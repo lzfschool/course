@@ -26,6 +26,18 @@ window.COURSES = [
           }
         ]
       }
+      ,{
+        no: 2,
+        title: "電阻",
+        sections: [
+          {
+            title: "2-1 ～ 2-5 電阻及電導、各種電阻器、歐姆定律、電阻溫度係數、焦耳定律",
+            items: [
+              { no: "互動教室", title: "電阻互動教室", desc: "導線電阻計算器、色碼讀值與隨機出題、V–I 實驗台、燈泡降壓、溫度與電阻圖、煮水加熱模擬與 15 題課堂練習。", href: "basic-electricity/ch2.html" }
+            ]
+          }
+        ]
+      }
     ]
   },
   {

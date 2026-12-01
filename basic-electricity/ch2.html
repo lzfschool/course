@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>電阻互動教室</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@400..700&display=swap">
+<style>
+/* Layout: dark hero with a live resistor, sticky chapter nav, then one band per section — reading column left, hands-on lab right */
+:root {
+  --bg: #F5F3EC;
+  --surface: #FFFDF8;
+  --sunk: #ECE8DC;
+  --line: #DAD2BF;
+  --fg: #1B2540;
+  --muted: #566176;
+  --accent: #A55F00;
+  --amber: #F2A541;
+  --blue: #2F6FDB;
+  --hero: #14213D;
+  --hero-fg: #F5F3EC;
+  --hero-muted: #B9C4D8;
+  --ok: #1F7A4D;
+  --bad: #B3261E;
+  --font-body: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-num: 'Space Grotesk', 'Noto Sans TC', ui-monospace, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1629; --surface: #17223C; --sunk: #111B31; --line: #2B3A5C; --fg: #E7EBF3; --muted: #A7B2C6;
+    --accent: #F2A541; --amber: #F2A541; --blue: #7FAEFF; --hero: #0A1122; --hero-fg: #E7EBF3; --hero-muted: #A7B2C6; --ok: #5FD39A; --bad: #FF8A80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1629; --surface: #17223C; --sunk: #111B31; --line: #2B3A5C; --fg: #E7EBF3; --muted: #A7B2C6;
+  --accent: #F2A541; --amber: #F2A541; --blue: #7FAEFF; --hero: #0A1122; --hero-fg: #E7EBF3; --hero-muted: #A7B2C6; --ok: #5FD39A; --bad: #FF8A80;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.7; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1120px; margin: 0 auto; }
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.25; }
+p { margin: 0; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+.hero { background: var(--hero); color: var(--hero-fg); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px; align-items: center; padding-block: 56px 48px; }
+.eyebrow { font-family: var(--font-num); font-size: 13px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+.hero .eyebrow { color: var(--amber); }
+.hero h1 { font-size: clamp(40px, 7vw, 76px); font-weight: 900; margin-top: 12px; letter-spacing: 0.02em; }
+.hero .lede { color: var(--hero-muted); font-size: 18px; margin-top: 16px; max-width: 34em; }
+.hero-stats { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 28px; }
+.hero-stats div { display: flex; flex-direction: column; }
+.hero-stats b { font-family: var(--font-num); font-size: 30px; color: var(--amber); line-height: 1.1; }
+.hero-stats span { font-size: 14px; color: var(--hero-muted); }
+#heroCv { width: 100%; max-width: 420px; aspect-ratio: 2 / 1; justify-self: center; display: block; }
+
+.chapnav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.chapnav .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 8px; scrollbar-width: thin; }
+.chapnav a { flex: none; text-decoration: none; color: var(--muted); font-size: 15px; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+.chapnav a b { font-family: var(--font-num); color: var(--accent); margin-right: 6px; font-weight: 700; }
+.chapnav a:hover, .chapnav a.on { background: var(--sunk); color: var(--fg); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.band { padding-block: 64px; border-bottom: 1px solid var(--line); scroll-margin-top: 56px; }
+.band:nth-of-type(even) { background: var(--sunk); }
+.band .wrap { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; align-items: start; }
+.band h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 900; margin-top: 8px; }
+.copy { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.copy > p { color: var(--muted); max-width: 34em; }
+.copy ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.copy strong { color: var(--fg); }
+.formula { font-family: var(--font-num); font-size: 22px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; overflow-x: auto; white-space: nowrap; }
+
+.lab { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lab-title h3 { font-size: 19px; font-weight: 700; }
+.lab-title span { font-size: 13px; color: var(--muted); }
+.lab canvas { width: 100%; display: block; border-radius: 10px; background: var(--sunk); }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label { font-size: 14px; color: var(--muted); }
+.field output { font-family: var(--font-num); font-weight: 700; color: var(--fg); }
+input[type="number"], input[type="text"], select {
+  font: inherit; font-family: var(--font-num); color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0;
+}
+input[type="range"] { width: 100%; accent-color: var(--blue); }
+.readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.stat { background: var(--sunk); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; min-width: 0; }
+.stat span { font-size: 13px; color: var(--muted); }
+.stat b { font-family: var(--font-num); font-size: 22px; line-height: 1.3; overflow-wrap: anywhere; }
+.stat.hl b { color: var(--accent); }
+.note { font-size: 15px; color: var(--muted); }
+.bigline { font-family: var(--font-num); font-size: clamp(20px, 3vw, 26px); font-weight: 700; overflow-wrap: anywhere; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg button, .btn { font: inherit; font-size: 15px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 6px 14px; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #FFFDF8; }
+.btn:hover, .seg button:hover { border-color: var(--fg); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* bars */
+.bars { display: flex; flex-direction: column; gap: 8px; }
+.bar { display: grid; grid-template-columns: 5.5em minmax(0, 1fr) 4.5em; gap: 10px; align-items: center; font-size: 15px; }
+.bar .track { background: var(--sunk); border-radius: 6px; height: 18px; overflow: hidden; }
+.bar .fill { height: 100%; background: var(--blue); border-radius: 6px; }
+.bar.base .fill { background: var(--amber); }
+.bar .v { font-family: var(--font-num); text-align: right; }
+
+/* color code */
+#resSvg { width: 100%; height: auto; display: block; background: var(--sunk); border-radius: 10px; }
+.bands { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+.swatch-sel { display: flex; align-items: center; gap: 8px; }
+.swatch-sel i { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--line); flex: none; }
+.chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.chips span { border-radius: 8px; padding: 6px 4px; text-align: center; font-size: 14px; font-weight: 700; }
+.feedback { font-weight: 700; }
+.feedback.ok { color: var(--ok); }
+.feedback.no { color: var(--bad); }
+
+/* joule */
+.thermo { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.tube { position: relative; background: var(--sunk); border: 2px solid var(--line); border-radius: 28px; height: 220px; overflow: hidden; }
+.tube .lvl { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(to top, #E0711F, #F2A541); transition: height .2s linear; }
+
+/* quiz & summary */
+.quiz { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.q p { font-size: 16px; }
+.q .qn { font-family: var(--font-num); font-weight: 700; color: var(--accent); margin-right: 6px; }
+.q .ans { background: var(--sunk); border-radius: 8px; padding: 8px 12px; font-size: 15px; }
+.q .ans b { color: var(--ok); font-family: var(--font-num); }
+.q .btn { align-self: flex-start; font-size: 14px; padding: 4px 12px; }
+.fullband .wrap { display: block; }
+.fullband .head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.sumgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.sum { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.sum b { font-family: var(--font-num); font-size: 20px; display: block; }
+.sum span { font-size: 14px; color: var(--muted); }
+.pitfalls { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 24px; padding: 0; list-style: none; }
+.pitfalls li { padding-left: 18px; position: relative; color: var(--muted); }
+.pitfalls li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 860px) {
+  .hero .wrap, .band .wrap { grid-template-columns: minmax(0, 1fr); }
+  #heroCv { max-width: 320px; }
+  .band { padding-block: 44px; }
+}
+@media (max-width: 520px) { .chips { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .tube .lvl { transition: none; } }
+</style>
+
+<header class="hero gutter">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">基本電學（上）· Chapter 2</p>
+      <h1>電阻</h1>
+      <p class="lede">電阻決定電流能流多少、電器會產生多少熱。這一頁從導線的粗細長短開始，讀色碼、玩歐姆定律，最後算出煮一壺水要多久。</p>
+      <div class="hero-stats">
+        <div><b>5</b><span>節課本內容</span></div>
+        <div><b>6</b><span>個互動實驗</span></div>
+        <div><b>15</b><span>題課堂練習</span></div>
+      </div>
+    </div>
+    <canvas id="heroCv" aria-label="色碼電阻動畫：電荷沿導線通過電阻" role="img"></canvas>
+  </div>
+</header>
+
+<nav class="chapnav gutter" aria-label="章節導覽">
+  <div class="wrap">
+    <a href="#wire"><b>2-1</b>電阻與電導</a>
+    <a href="#color"><b>2-2</b>色碼電阻</a>
+    <a href="#ohm"><b>2-3</b>歐姆定律</a>
+    <a href="#temp"><b>2-4</b>溫度係數</a>
+    <a href="#joule"><b>2-5</b>焦耳定律</a>
+    <a href="#quiz"><b>練習</b>15 題</a>
+    <a href="#summary"><b>總結</b>公式</a>
+  </div>
+</nav>
+
+<main>
+<!-- 2-1 -->
+<section class="band gutter" id="wire">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">2-1 電阻及電導</p>
+      <h2>粗短電阻小，細長電阻大</h2>
+      <p>電阻是電荷在物體中移動時受到的阻力，單位歐姆 Ω。影響電阻的三個因素：截面積、長度、材料的電阻係數。</p>
+      <p class="formula">R = ρ × ℓ ÷ A</p>
+      <ul>
+        <li>截面積 A 越大（越粗）電阻越小；長度 ℓ 越長電阻越大。</li>
+        <li>體積不變拉長 n 倍：截面積變 1/n，<strong>電阻變 n² 倍</strong>。</li>
+        <li>單位先換成 SI：1 mm² = 10⁻⁶ m²。</li>
+      </ul>
+      <p class="formula">G = 1 ÷ R（西門子 S）</p>
+      <p>電導越大越好導電。百分率電導係數以標準韌銅為 100%：</p>
+      <div class="bars" id="sigmaBars" aria-label="各材料百分率電導係數"></div>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>導線電阻計算器</h3><span>預設為課本例題 2-1：鋁線 2 km、14 mm²</span></div>
+      <canvas id="wireCv" height="150" aria-label="導線粗細與長度示意動畫" role="img"></canvas>
+      <div class="controls">
+        <div class="field"><label for="wMat">材料</label><select id="wMat"></select></div>
+        <div class="field"><label for="wLen">長度 ℓ（m）</label><input type="number" id="wLen" value="2000" min="0" step="any"></div>
+        <div class="field"><label for="wArea">截面積 A（mm²）</label><input type="number" id="wArea" value="14" min="0.000001" step="any"></div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="wStretch">拉長 2 倍（體積不變）</button>
+        <button type="button" class="btn" id="wHalfD">線徑減半</button>
+        <button type="button" class="btn" id="wReset">回到例題</button>
+      </div>
+      <div class="readout">
+        <div class="stat hl"><span>電阻 R</span><b id="wR">4.04 Ω</b></div>
+        <div class="stat"><span>電導 G</span><b id="wG">0.247 S</b></div>
+        <div class="stat"><span>與例題相比</span><b id="wRatio">× 1</b></div>
+      </div>
+      <p class="note" id="wHow"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 2-2 -->
+<section class="band gutter" id="color">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">2-2 各種電阻器</p>
+      <h2>黑棕紅橙黃綠藍紫灰白 = 0 到 9</h2>
+      <ul>
+        <li><strong>固定電阻</strong>：碳膜、金屬膜、線繞、水泥電阻。</li>
+        <li><strong>可變電阻 VR</strong>：旋轉或滑動調整，用於音量、亮度。</li>
+        <li><strong>半可調電阻</strong>：一字起子調整，用於電路校正。</li>
+        <li><strong>光敏電阻 CdS</strong>：光越強電阻越小。</li>
+        <li><strong>熱阻器 NTC</strong> 溫度升高電阻減少；<strong>敏阻器 PTC</strong> 溫度升高電阻增加。</li>
+      </ul>
+      <p>四環：數字、數字、乘冪、誤差。五環多一位數字，用於精密電阻。三環沒有誤差環，誤差 ±20%。</p>
+      <div class="chips" id="colorChips" aria-label="色碼數值對照"></div>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>色碼電阻讀值器</h3><span>選顏色讀阻值，或讓電腦出題考你</span></div>
+      <div class="seg" id="bandMode" role="group" aria-label="環數">
+        <button type="button" data-n="4" aria-pressed="true">四環</button>
+        <button type="button" data-n="5" aria-pressed="false">五環</button>
+      </div>
+      <svg id="resSvg" viewBox="0 0 600 180" role="img" aria-label="色碼電阻"></svg>
+      <div class="bands" id="bandSels"></div>
+      <p class="bigline" id="resOut" aria-live="polite"></p>
+      <p class="note" id="resRange"></p>
+      <div class="lab-title" style="margin-top:4px"><h3>出題考考你</h3><span>讀上方電阻，輸入阻值（可寫 4.7k、1M）</span></div>
+      <div class="row">
+        <button type="button" class="btn primary" id="rqNew">隨機出一題</button>
+        <input type="text" id="rqAns" placeholder="例如 4.7k" style="max-width:180px" aria-label="你的答案（歐姆）">
+        <button type="button" class="btn" id="rqCheck">對答案</button>
+      </div>
+      <p class="feedback" id="rqFb" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 2-3 -->
+<section class="band gutter" id="ohm">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">2-3 歐姆定律</p>
+      <h2>電流與電壓成正比，與電阻成反比</h2>
+      <p class="formula">I = V ÷ R　　V = IR　　R = V ÷ I</p>
+      <p class="formula">P = VI = I²R = V² ÷ R</p>
+      <ul>
+        <li>電阻固定時，V–I 圖是一條直線，斜率就是電阻。</li>
+        <li>電壓固定時，電阻越大電流越小。</li>
+        <li>燈泡規格 V／P 可求內阻 R = V² ÷ P；同電壓下瓦數越大電阻越小。</li>
+        <li>電阻不變時電壓減半，功率剩 1/4。</li>
+      </ul>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>V–I 實驗台</h3><span>灰線是 3 Ω、6 Ω、12 Ω 的參考線</span></div>
+      <canvas id="ohmCv" height="260" aria-label="V–I 圖與目前工作點" role="img"></canvas>
+      <div class="controls">
+        <div class="field"><label for="oV">電壓 V <output id="oVo" class="num">12 V</output></label><input type="range" id="oV" min="0" max="24" step="0.5" value="12"></div>
+        <div class="field"><label for="oR">電阻 R <output id="oRo" class="num">6 Ω</output></label><input type="range" id="oR" min="2" max="48" step="1" value="6"></div>
+      </div>
+      <div class="readout">
+        <div class="stat hl"><span>電流 I = V ÷ R</span><b id="oI">2 A</b></div>
+        <div class="stat"><span>功率 P = VI</span><b id="oP">24 W</b></div>
+      </div>
+
+      <div class="lab-title" style="margin-top:8px"><h3>燈泡接錯電壓會怎樣？</h3><span>課本例題 2-11</span></div>
+      <div class="controls">
+        <div class="field"><label for="bV">額定電壓（V）</label><input type="number" id="bV" value="220" min="1"></div>
+        <div class="field"><label for="bP">額定功率（W）</label><input type="number" id="bP" value="100" min="0.1"></div>
+        <div class="field"><label for="bA">實際電壓（V）</label><input type="number" id="bA" value="110" min="0"></div>
+      </div>
+      <div class="readout">
+        <div class="stat"><span>內阻 R = V² ÷ P</span><b id="bR">484 Ω</b></div>
+        <div class="stat"><span>實際電流</span><b id="bI">0.227 A</b></div>
+        <div class="stat hl"><span>實際功率</span><b id="bPo">25 W</b></div>
+      </div>
+      <p class="note" id="bHow"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 2-4 -->
+<section class="band gutter" id="temp">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">2-4 電阻溫度係數</p>
+      <h2>金屬越熱電阻越大，半導體正好相反</h2>
+      <ul>
+        <li><strong>正 α</strong>：溫度升高電阻變大，一般金屬導體。</li>
+        <li><strong>負 α</strong>：溫度升高電阻變小，半導體與絕緣體。</li>
+        <li>電阻為 0 Ω 時的溫度叫絕對溫度 T₀，軟銅 T₀ = −234.5°C。</li>
+      </ul>
+      <p class="formula">R₂ = R₁ × [1 + α₁ × (t₂ − t₁)]</p>
+      <p class="formula">R₂ ÷ R₁ = (|T₀| + t₂) ÷ (|T₀| + t₁)</p>
+      <p>α_t = 1 ÷ (|T₀| + t)。銅：α₀ = 0.00427，α₂₀ = 0.00393。精密儀表要選 α 小的材料。</p>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>溫度與電阻</h3><span>直線延伸到 T₀ 時電阻為 0</span></div>
+      <div class="seg" id="tMode" role="group" aria-label="計算方式">
+        <button type="button" data-m="t0" aria-pressed="true">用絕對溫度 T₀</button>
+        <button type="button" data-m="alpha" aria-pressed="false">用溫度係數 α</button>
+      </div>
+      <canvas id="tempCv" height="230" aria-label="電阻與溫度關係圖" role="img"></canvas>
+      <div class="controls">
+        <div class="field" id="tMatF"><label for="tMat">材料（T₀）</label><select id="tMat"></select></div>
+        <div class="field" id="tAlphaF" hidden><label for="tAlpha">α₁（°C⁻¹）</label><input type="number" id="tAlpha" value="0.005" step="0.0001"></div>
+        <div class="field"><label for="tR1">R₁（Ω）</label><input type="number" id="tR1" value="10" min="0" step="any"></div>
+        <div class="field"><label for="tT1">t₁（°C）</label><input type="number" id="tT1" value="25.5" step="any"></div>
+        <div class="field"><label for="tT2">t₂（°C） <output id="tT2o" class="num">51.5</output></label><input type="range" id="tT2" min="-150" max="200" step="0.5" value="51.5"></div>
+      </div>
+      <div class="readout">
+        <div class="stat hl"><span>R₂</span><b id="tR2">11 Ω</b></div>
+        <div class="stat"><span>t₁ 時的 α</span><b id="tA1">0.00385</b></div>
+      </div>
+      <p class="note" id="tHow"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 2-5 -->
+<section class="band gutter" id="joule">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">2-5 焦耳定律</p>
+      <h2>電流越大，熱量以平方增加</h2>
+      <p>電流流過電阻產生的熱量，與電流平方、電阻、通電時間成正比。</p>
+      <p class="formula">H = I²Rt = Pt = V²t ÷ R（J）</p>
+      <p class="formula">H = 0.24 × I²Rt（cal）</p>
+      <p class="formula">H = m × s × ΔT（cal）</p>
+      <ul>
+        <li>1 卡 ≈ 4.2 J；1 J = 0.24 卡；1 BTU = 252 卡 = 1055 J。</li>
+        <li>水的比熱 s = 1 cal/g·°C；1 公升水 = 1000 g。</li>
+      </ul>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>電熱器發熱</h3><span>課本例題 2-17：10 Ω 接 220 V，1 分鐘</span></div>
+      <div class="controls">
+        <div class="field"><label for="hV">電壓 V</label><input type="number" id="hV" value="220" min="0"></div>
+        <div class="field"><label for="hR">電阻 R（Ω）</label><input type="number" id="hR" value="10" min="0.001" step="any"></div>
+        <div class="field"><label for="hT">時間 t（秒）</label><input type="number" id="hT" value="60" min="0"></div>
+      </div>
+      <div class="readout">
+        <div class="stat"><span>電流 I</span><b id="hI">22 A</b></div>
+        <div class="stat"><span>功率 P</span><b id="hP">4840 W</b></div>
+        <div class="stat hl"><span>熱量 H</span><b id="hJ">290 400 J</b></div>
+        <div class="stat"><span>換成卡</span><b id="hC">69 696 cal</b></div>
+      </div>
+
+      <div class="lab-title" style="margin-top:8px"><h3>煮一壺水要多久？</h3><span>課本例題 2-18：1 公升、20 → 100°C、1 kW</span></div>
+      <div class="controls">
+        <div class="field"><label for="kP">電熱器功率（W）</label><input type="number" id="kP" value="1000" min="1"></div>
+        <div class="field"><label for="kL">水量（公升）</label><input type="number" id="kL" value="1" min="0.1" step="0.1"></div>
+        <div class="field"><label for="kT1">起始溫度（°C）</label><input type="number" id="kT1" value="20"></div>
+        <div class="field"><label for="kT2">目標溫度（°C）</label><input type="number" id="kT2" value="100"></div>
+      </div>
+      <div class="thermo">
+        <div class="tube" aria-hidden="true"><div class="lvl" id="kLvl" style="height:20%"></div></div>
+        <div class="field" style="justify-content:center; gap:10px">
+          <div class="readout">
+            <div class="stat"><span>需要熱量</span><b id="kH">80 000 cal</b></div>
+            <div class="stat hl"><span>需要時間</span><b id="kTime">333 秒</b></div>
+          </div>
+          <p class="bigline" id="kNow" aria-live="polite">水溫 20.0°C</p>
+          <div class="row"><button type="button" class="btn primary" id="kGo">開始加熱（快轉）</button><button type="button" class="btn" id="kStop">重來</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- quiz -->
+<section class="band gutter fullband" id="quiz">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">課堂練習</p><h2>動手算算看</h2></div>
+      <div class="seg"><button type="button" class="btn" id="qzAll">全部顯示答案</button><button type="button" class="btn" id="qzNone">全部隱藏</button></div>
+    </div>
+    <div class="quiz" id="quizList"></div>
+  </div>
+</section>
+
+<!-- summary -->
+<section class="band gutter fullband" id="summary">
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow">本章總結</p><h2>六條公式，四個換算</h2></div></div>
+    <div class="sumgrid">
+      <div class="sum"><b>R = ρℓ ÷ A</b><span>電阻三要素（Ω）</span></div>
+      <div class="sum"><b>G = 1 ÷ R</b><span>電導（S）</span></div>
+      <div class="sum"><b>I = V ÷ R</b><span>歐姆定律（A）</span></div>
+      <div class="sum"><b>P = I²R = V² ÷ R</b><span>電功率（W）</span></div>
+      <div class="sum"><b>R₂ = R₁[1 + α(t₂ − t₁)]</b><span>溫度改變後的電阻</span></div>
+      <div class="sum"><b>H = 0.24 I²Rt</b><span>焦耳定律（cal）</span></div>
+      <div class="sum"><b>1 mm² = 10⁻⁶ m²</b><span>面積換算</span></div>
+      <div class="sum"><b>銅 T₀ = −234.5°C</b><span>α₀ = 0.00427</span></div>
+      <div class="sum"><b>1 卡 ≈ 4.2 J</b><span>1 J = 0.24 卡</span></div>
+      <div class="sum"><b>1 BTU = 252 卡</b><span>= 1055 J</span></div>
+    </div>
+    <ul class="pitfalls">
+      <li>電阻與線徑（直徑）的平方成反比。</li>
+      <li>體積不變拉長 n 倍，電阻變 n² 倍。</li>
+      <li>四環色碼第三環是乘冪，不是數字。</li>
+      <li>金環當乘冪 ×0.1，當誤差 ±5%。</li>
+      <li>同電壓下燈泡瓦數越大，內阻越小。</li>
+      <li>熱量用卡時要乘 0.24。</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="gutter"><div class="wrap">基本電學（上）第二章　電阻・課後作業：課本 p.73–75，選擇題 1–20、問答與計算 1–5</div></footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tok = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+  const sup = n => String(n).split('').map(c => SUP[c] || c).join('');
+  const plain = (x, d = 4) => Number(x.toFixed(d)).toLocaleString('zh-TW', { maximumFractionDigits: d });
+  function sci(x, digits = 3) {
+    if (!isFinite(x)) return '—';
+    if (x === 0) return '0';
+    const a = Math.abs(x);
+    if (a >= 1e-3 && a < 1e7) return plain(Number(x.toPrecision(digits + 1)), 6);
+    let e = Math.floor(Math.log10(a)); let m = Number((x / 10 ** e).toPrecision(digits));
+    if (Math.abs(m) >= 10) { m /= 10; e += 1; }
+    return m + ' × 10' + sup(e);
+  }
+  function ohms(r) {
+    if (!isFinite(r)) return '—';
+    const a = Math.abs(r);
+    if (a >= 1e9) return plain(r / 1e9, 3) + ' GΩ';
+    if (a >= 1e6) return plain(r / 1e6, 3) + ' MΩ';
+    if (a >= 1e3) return plain(r / 1e3, 3) + ' kΩ';
+    if (a >= 1 || a === 0) return plain(r, 3) + ' Ω';
+    if (a >= 1e-3) return plain(r * 1e3, 3) + ' mΩ';
+    return plain(r * 1e6, 3) + ' μΩ';
+  }
+  function fit(cv, h) {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 300, ht = h || cv.clientHeight || 200;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(ht * dpr);
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return { ctx, w, h: ht };
+  }
+  const loops = [];
+  function loop(t) { loops.forEach(f => f(t / 1000)); if (!reduce) requestAnimationFrame(loop); }
+
+  const COLORS = [
+    { n: '黑', c: '#1E1E1E', d: 0, m: 0 }, { n: '棕', c: '#7A4A22', d: 1, m: 1, t: 1 }, { n: '紅', c: '#C0392B', d: 2, m: 2, t: 2 },
+    { n: '橙', c: '#E67E22', d: 3, m: 3 }, { n: '黃', c: '#F1C40F', d: 4, m: 4 }, { n: '綠', c: '#27AE60', d: 5, m: 5, t: 0.5 },
+    { n: '藍', c: '#2F6FDB', d: 6, m: 6, t: 0.25 }, { n: '紫', c: '#7B4FB8', d: 7, m: 7, t: 0.1 }, { n: '灰', c: '#8C8C8C', d: 8, m: 8, t: 0.05 },
+    { n: '白', c: '#F2F2F2', d: 9, m: 9 }, { n: '金', c: '#C9A227', m: -1, t: 5 }, { n: '銀', c: '#BFC5CC', m: -2, t: 10 }, { n: '無色', c: null, t: 20 },
+  ];
+  const lightText = c => ['黑', '棕', '紅', '藍', '紫'].includes(c.n);
+
+  // ---------- hero ----------
+  const hero = $('heroCv'); let heroC = fit(hero, (hero.clientWidth || 400) / 2);
+  const heroBands = ['#C0392B', '#7B4FB8', '#F1C40F', '#C9A227'];
+  loops.push(t => {
+    const { ctx, w, h } = heroC; ctx.clearRect(0, 0, w, h);
+    const y = h / 2, bx = w * 0.25, bw = w * 0.5, bh = h * 0.5;
+    ctx.strokeStyle = '#8A96AD'; ctx.lineWidth = Math.max(3, h * 0.04); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(6, y); ctx.lineTo(w - 6, y); ctx.stroke();
+    ctx.fillStyle = '#D9C7A0'; ctx.beginPath(); ctx.roundRect(bx, y - bh / 2, bw, bh, bh / 2.2); ctx.fill();
+    [0.14, 0.3, 0.46, 0.78].forEach((p, i) => { ctx.fillStyle = heroBands[i]; ctx.fillRect(bx + bw * p, y - bh / 2, bw * 0.08, bh); });
+    ctx.fillStyle = '#8DB8FF';
+    for (let k = 0; k < 4; k++) {
+      const p = ((reduce ? k * 0.25 : t * 0.25) + k * 0.25) % 1;
+      const segL = bx - 6, x = p < 0.5 ? 6 + segL * (p / 0.5) : bx + bw + segL * ((p - 0.5) / 0.5);
+      ctx.beginPath(); ctx.arc(x, y, Math.max(4, h * 0.035), 0, Math.PI * 2); ctx.fill();
+    }
+  });
+
+  // ---------- 2-1 wire ----------
+  const MATS = [['銀', 1.64e-8], ['標準韌銅', 1.724e-8], ['硬抽銅', 1.77e-8], ['金', 2.44e-8], ['鋁', 2.83e-8], ['鎢', 5.6e-8], ['鐵', 10e-8], ['矽鋼', 62.5e-8], ['鎳鉻合金', 150e-8]];
+  MATS.forEach(([n, r], i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${n}（${sci(r, 4)} Ω·m）`; $('wMat').appendChild(o); });
+  $('wMat').value = 4;
+  const sb = $('sigmaBars');
+  MATS.slice(0, 7).forEach(([n, r]) => {
+    const s = 1.724e-8 / r * 100;
+    const d = document.createElement('div'); d.className = 'bar' + (n === '標準韌銅' ? ' base' : '');
+    d.innerHTML = `<span>${n}</span><span class="track"><span class="fill" style="display:block;width:${Math.min(100, s / 1.05)}%"></span></span><span class="v">${s.toFixed(1)}%</span>`;
+    sb.appendChild(d);
+  });
+  const W0 = { len: 2000, area: 14 }; let R0 = 0;
+  const wireCv = $('wireCv'); let wireC = fit(wireCv, 150), wpos = 0, wlast = 0, wSpeed = 60, wLenRatio = 1, wAreaRatio = 1;
+  function renderWire() {
+    const rho = MATS[+$('wMat').value][1], L = +$('wLen').value, A = +$('wArea').value * 1e-6;
+    const R = A > 0 ? rho * L / A : Infinity;
+    if (!R0) R0 = 2.83e-8 * W0.len / (W0.area * 1e-6);
+    $('wR').textContent = ohms(R); $('wG').textContent = sci(1 / R, 3) + ' S';
+    $('wRatio').textContent = '× ' + plain(R / R0, 3);
+    $('wHow').textContent = `R = ${sci(rho, 4)} × ${plain(L, 3)} ÷ (${plain(+$('wArea').value, 4)} × 10⁻⁶) = ${ohms(R)}`;
+    wLenRatio = L / W0.len; wAreaRatio = (+$('wArea').value) / W0.area;
+    wSpeed = Math.max(8, Math.min(260, 60 * R0 / R));
+    if (reduce) drawWire(0);
+  }
+  ['wMat', 'wLen', 'wArea'].forEach(id => $(id).addEventListener('input', renderWire));
+  $('wStretch').onclick = () => { $('wLen').value = +( +$('wLen').value * 2).toPrecision(8); $('wArea').value = +(+$('wArea').value / 2).toPrecision(8); renderWire(); };
+  $('wHalfD').onclick = () => { $('wArea').value = +(+$('wArea').value / 4).toPrecision(8); renderWire(); };
+  $('wReset').onclick = () => { $('wMat').value = 4; $('wLen').value = W0.len; $('wArea').value = W0.area; renderWire(); };
+  function drawWire(t) {
+    const { ctx, w, h } = wireC; ctx.clearRect(0, 0, w, h);
+    const maxL = w - 40, len = Math.max(30, Math.min(maxL, maxL * 0.45 * Math.sqrt(wLenRatio)));
+    const th = Math.max(3, Math.min(90, 34 * Math.sqrt(wAreaRatio)));
+    const x0 = (w - len) / 2, y = h / 2;
+    ctx.fillStyle = tok('--amber'); ctx.globalAlpha = 0.85;
+    ctx.beginPath(); ctx.roundRect(x0, y - th / 2, len, th, Math.min(th / 2, 12)); ctx.fill(); ctx.globalAlpha = 1;
+    const dt = reduce ? 0 : Math.min(0.05, t - wlast); wlast = t; wpos = (wpos + dt * wSpeed) % 36;
+    ctx.fillStyle = tok('--blue');
+    for (let x = 0; x < len; x += 36) { const p = (x + wpos) % len; ctx.beginPath(); ctx.arc(x0 + p, y, Math.min(5, th / 2.2), 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = tok('--muted'); ctx.font = `14px 'Noto Sans TC', sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText(`長度 × ${plain(wLenRatio, 3)}　截面積 × ${plain(wAreaRatio, 3)}`, w / 2, h - 12);
+  }
+  loops.push(drawWire); renderWire();
+
+  // ---------- 2-2 color code ----------
+  const chips = $('colorChips');
+  COLORS.slice(0, 12).forEach(c => {
+    const s = document.createElement('span'); s.style.background = c.c; s.style.color = lightText(c) ? '#F5F3EC' : '#14213D';
+    if (c.n === '白') s.style.border = '1px solid #D9D1BE';
+    s.textContent = c.d !== undefined ? `${c.n} ${c.d}` : `${c.n} ${c.n === '金' ? '±5%' : '±10%'}`;
+    chips.appendChild(s);
+  });
+  let nBands = 4;
+  let sel = { 4: ['黃', '紫', '紅', '金'], 5: ['棕', '紅', '紅', '紅', '棕'] };
+  function bandRoles(n) { return n === 4 ? ['第 1 位數字', '第 2 位數字', '乘冪', '誤差'] : ['第 1 位數字', '第 2 位數字', '第 3 位數字', '乘冪', '誤差']; }
+  function optionsFor(role) {
+    if (role.includes('數字')) return COLORS.filter(c => c.d !== undefined);
+    if (role === '乘冪') return COLORS.filter(c => c.m !== undefined);
+    return COLORS.filter(c => c.t !== undefined && (nBands === 4 || c.c));
+  }
+  function buildSels() {
+    const box = $('bandSels'); box.innerHTML = '';
+    bandRoles(nBands).forEach((role, i) => {
+      const f = document.createElement('div'); f.className = 'field';
+      const id = `band${i}`;
+      f.innerHTML = `<label for="${id}">${role}</label><div class="swatch-sel"><i></i><select id="${id}"></select></div>`;
+      const s = f.querySelector('select');
+      optionsFor(role).forEach(c => {
+        const o = document.createElement('option'); o.value = c.n;
+        o.textContent = role.includes('數字') ? `${c.n} ${c.d}` : role === '乘冪' ? `${c.n} ×10${sup(c.m)}` : `${c.n} ±${c.t}%`;
+        s.appendChild(o);
+      });
+      s.value = sel[nBands][i];
+      s.addEventListener('change', () => { sel[nBands][i] = s.value; renderRes(); });
+      box.appendChild(f);
+    });
+  }
+  const C = n => COLORS.find(c => c.n === n);
+  function resValue(bands) {
+    const n = bands.length, digits = bands.slice(0, n - 2).map(b => C(b).d).join('');
+    return { r: Number(digits) * 10 ** C(bands[n - 2]).m, tol: C(bands[n - 1]).t, digits, m: C(bands[n - 2]).m };
+  }
+  function drawRes(bands) {
+    const svg = $('resSvg'), body = '#D9C7A0';
+    const pos = bands.length === 4 ? [170, 230, 290, 400] : [160, 210, 260, 310, 400];
+    let s = `<line x1="10" y1="90" x2="590" y2="90" stroke="#8A96AD" stroke-width="8" stroke-linecap="round"/>
+      <rect x="120" y="40" width="360" height="100" rx="44" fill="${body}"/>`;
+    bands.forEach((b, i) => { const c = C(b); if (c.c) s += `<rect x="${pos[i]}" y="40" width="30" height="100" fill="${c.c}"${c.n === '白' ? ' stroke="#BBB"' : ''}/>`; });
+    svg.innerHTML = s;
+    svg.setAttribute('aria-label', '色碼電阻：' + bands.join('、'));
+  }
+  function renderRes() {
+    const b = sel[nBands]; drawRes(b);
+    [...$('bandSels').querySelectorAll('.swatch-sel')].forEach((w, i) => { const c = C(b[i]); w.querySelector('i').style.background = c.c || 'transparent'; });
+    const { r, tol, digits, m } = resValue(b);
+    $('resOut').textContent = `${ohms(r)} ±${tol}%`;
+    $('resRange').textContent = `${digits} × 10${sup(m)} = ${plain(r, 4)} Ω，範圍 ${ohms(r * (1 - tol / 100))} ～ ${ohms(r * (1 + tol / 100))}` + (tol === 20 ? '（沒有誤差環，就是三環電阻）' : '');
+  }
+  [...$('bandMode').children].forEach(btn => btn.onclick = () => {
+    nBands = +btn.dataset.n; [...$('bandMode').children].forEach(x => x.setAttribute('aria-pressed', x === btn));
+    buildSels(); renderRes(); $('rqFb').textContent = '';
+  });
+  buildSels(); renderRes();
+  // quiz mode
+  const rand = a => a[Math.floor(Math.random() * a.length)];
+  $('rqNew').onclick = () => {
+    const digitC = COLORS.filter(c => c.d !== undefined), first = digitC.filter(c => c.d > 0);
+    const mulC = COLORS.filter(c => c.m !== undefined && c.m >= -1 && c.m <= 5);
+    const b = [rand(first).n, rand(digitC).n];
+    if (nBands === 5) b.push(rand(digitC).n);
+    b.push(rand(mulC).n);
+    b.push(nBands === 4 ? rand([C('金'), C('銀')]).n : rand([C('棕'), C('紅')]).n);
+    sel[nBands] = b; buildSels(); renderRes();
+    $('resOut').textContent = '？　先自己讀讀看'; $('resRange').textContent = ''; $('rqAns').value = ''; $('rqFb').textContent = ''; $('rqFb').className = 'feedback';
+    $('rqAns').focus();
+  };
+  function parseOhm(s) {
+    const m = String(s).trim().replace(/Ω|ohm/gi, '').match(/^([0-9.]+)\s*([kKmMgG]?)$/);
+    if (!m) return NaN; const k = { '': 1, k: 1e3, K: 1e3, m: 1e6, M: 1e6, g: 1e9, G: 1e9 }[m[2]]; return parseFloat(m[1]) * k;
+  }
+  $('rqCheck').onclick = () => {
+    const v = parseOhm($('rqAns').value), { r, tol } = resValue(sel[nBands]);
+    const fb = $('rqFb');
+    if (!isFinite(v)) { fb.textContent = '請輸入數字，例如 470、4.7k、1M'; fb.className = 'feedback no'; return; }
+    const ok = Math.abs(v - r) <= r * 0.005;
+    fb.textContent = ok ? `答對了！${ohms(r)} ±${tol}%` : `再想想：正確答案是 ${ohms(r)} ±${tol}%`;
+    fb.className = 'feedback ' + (ok ? 'ok' : 'no');
+    renderRes();
+  };
+  $('rqAns').addEventListener('keydown', e => { if (e.key === 'Enter') $('rqCheck').click(); });
+
+  // ---------- 2-3 ohm ----------
+  const ohmCv = $('ohmCv'); let ohmC = fit(ohmCv, 260);
+  function renderOhm() {
+    const V = +$('oV').value, R = +$('oR').value, I = V / R;
+    $('oVo').textContent = V + ' V'; $('oRo').textContent = R + ' Ω';
+    $('oI').textContent = plain(I, 3) + ' A'; $('oP').textContent = plain(V * I, 2) + ' W';
+    drawOhm(V, R);
+  }
+  function drawOhm(V, R) {
+    const { ctx, w, h } = ohmC; ctx.clearRect(0, 0, w, h);
+    const L = 46, B = h - 34, T = 14, Rr = w - 16, Vmax = 24, Imax = 12;
+    const X = v => L + (Rr - L) * v / Vmax, Y = i => B - (B - T) * i / Imax;
+    const fg = tok('--fg'), muted = tok('--muted'), line = tok('--line'), blue = tok('--blue'), amber = tok('--amber');
+    ctx.strokeStyle = line; ctx.lineWidth = 1;
+    ctx.font = `12px 'Space Grotesk', sans-serif`; ctx.fillStyle = muted; ctx.textAlign = 'center';
+    for (let v = 0; v <= 24; v += 6) { ctx.beginPath(); ctx.moveTo(X(v), T); ctx.lineTo(X(v), B); ctx.stroke(); ctx.fillText(v + ' V', X(v), B + 18); }
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 12; i += 3) { ctx.beginPath(); ctx.moveTo(L, Y(i)); ctx.lineTo(Rr, Y(i)); ctx.stroke(); ctx.fillText(i + ' A', L - 6, Y(i) + 4); }
+    [3, 6, 12].forEach(r => { ctx.strokeStyle = line; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(X(0), Y(0)); const ve = Math.min(Vmax, Imax * r); ctx.lineTo(X(ve), Y(ve / r)); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.fillText(r + ' Ω', X(ve) + (ve < Vmax ? 4 : -34), Y(ve / r) + (ve < Vmax ? 12 : -6)); });
+    ctx.strokeStyle = blue; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); const ve = Math.min(Vmax, Imax * R); ctx.lineTo(X(ve), Y(ve / R)); ctx.stroke();
+    const I = V / R; ctx.fillStyle = amber; ctx.beginPath(); ctx.arc(X(V), Y(Math.min(I, Imax)), 8, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = fg; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.lineTo(Rr, B); ctx.stroke();
+    ohmCv.setAttribute('aria-label', `V–I 圖：R = ${R} Ω，V = ${V} V 時 I = ${plain(I, 3)} A`);
+  }
+  ['oV', 'oR'].forEach(id => $(id).addEventListener('input', renderOhm)); renderOhm();
+  function renderBulb() {
+    const v = +$('bV').value, p = +$('bP').value, a = +$('bA').value;
+    if (!(v > 0 && p > 0)) return;
+    const R = v * v / p, I = a / R, P = a * a / R;
+    $('bR').textContent = ohms(R); $('bI').textContent = plain(I, 3) + ' A'; $('bPo').textContent = plain(P, 2) + ' W';
+    const k = a / v;
+    $('bHow').textContent = `電壓變為額定的 ${plain(k, 3)} 倍，功率變為 ${plain(k * k, 4)} 倍（P 與 V² 成正比）。` + (a > v ? '超過額定電壓，燈泡可能燒毀。' : '');
+  }
+  ['bV', 'bP', 'bA'].forEach(id => $(id).addEventListener('input', renderBulb)); renderBulb();
+
+  // ---------- 2-4 temperature ----------
+  const T0S = [['金', -273], ['銀', -243], ['鋁', -236], ['軟銅', -234.5], ['鎢', -204], ['鐵', -180], ['鎳', -147]];
+  T0S.forEach(([n, t], i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${n}（${t}°C）`; $('tMat').appendChild(o); });
+  $('tMat').value = 3;
+  let tMode = 't0';
+  [...$('tMode').children].forEach(btn => btn.onclick = () => {
+    tMode = btn.dataset.m; [...$('tMode').children].forEach(x => x.setAttribute('aria-pressed', x === btn));
+    $('tMatF').hidden = tMode !== 't0'; $('tAlphaF').hidden = tMode !== 'alpha';
+    if (tMode === 'alpha') { $('tR1').value = 10; $('tT1').value = 20; $('tT2').value = 100; }
+    else { $('tR1').value = 10; $('tT1').value = 25.5; $('tT2').value = 51.5; }
+    renderTemp();
+  });
+  const tempCv = $('tempCv'); let tempC = fit(tempCv, 230);
+  function renderTemp() {
+    const R1 = +$('tR1').value, t1 = +$('tT1').value, t2 = +$('tT2').value;
+    $('tT2o').textContent = t2;
+    let a1, R2, T0;
+    if (tMode === 't0') { T0 = T0S[+$('tMat').value][1]; a1 = 1 / (Math.abs(T0) + t1); R2 = R1 * (Math.abs(T0) + t2) / (Math.abs(T0) + t1); }
+    else { a1 = +$('tAlpha').value; R2 = R1 * (1 + a1 * (t2 - t1)); T0 = a1 !== 0 ? t1 - 1 / a1 : -Infinity; }
+    $('tR2').textContent = plain(R2, 4) + ' Ω'; $('tA1').textContent = plain(a1, 6) + ' /°C';
+    $('tHow').textContent = tMode === 't0'
+      ? `R₂ = ${R1} × (${Math.abs(T0)} + ${t2}) ÷ (${Math.abs(T0)} + ${t1}) = ${plain(R2, 4)} Ω`
+      : `R₂ = ${R1} × [1 + ${a1} × (${t2} − ${t1})] = ${plain(R2, 4)} Ω` + (isFinite(T0) ? `，延伸到 0 Ω 時約 ${plain(T0, 1)}°C` : '');
+    drawTemp(R1, t1, t2, R2, T0);
+  }
+  function drawTemp(R1, t1, t2, R2, T0) {
+    const { ctx, w, h } = tempC; ctx.clearRect(0, 0, w, h);
+    const L = 46, B = h - 30, T = 14, Rr = w - 14;
+    const tmin = Math.min(-280, isFinite(T0) ? T0 - 10 : -280), tmax = 220;
+    const Rmax = Math.max(R1, R2, 1) * 1.25;
+    const X = t => L + (Rr - L) * (t - tmin) / (tmax - tmin), Y = r => B - (B - T) * r / Rmax;
+    const fg = tok('--fg'), muted = tok('--muted'), line = tok('--line'), blue = tok('--blue'), amber = tok('--amber');
+    ctx.font = `12px 'Space Grotesk', sans-serif`; ctx.fillStyle = muted; ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.textAlign = 'center';
+    for (let t = -250; t <= 200; t += 50) { ctx.beginPath(); ctx.moveTo(X(t), T); ctx.lineTo(X(t), B); ctx.stroke(); ctx.fillText(t + '°', X(t), B + 18); }
+    const slope = (R2 - R1) / ((t2 - t1) || 1e-9);
+    const rAt = t => R1 + slope * (t - t1);
+    const ts = isFinite(T0) ? Math.max(tmin, T0) : tmin;
+    ctx.save(); ctx.beginPath(); ctx.rect(L, T, Rr - L, B - T); ctx.clip();
+    ctx.strokeStyle = blue; ctx.lineWidth = 3; ctx.beginPath();
+    ctx.moveTo(X(ts), Y(rAt(ts))); ctx.lineTo(X(tmax), Y(rAt(tmax))); ctx.stroke();
+    ctx.restore();
+    if (isFinite(T0) && T0 > tmin) { ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(X(T0), Y(0), 5, 0, Math.PI * 2); ctx.fill(); ctx.textAlign = 'left'; ctx.fillText(`T₀ ${plain(T0, 1)}°C`, X(T0) + 6, Y(0) - 8); }
+    [[t1, R1, 'R₁'], [t2, R2, 'R₂']].forEach(([t, r, lab], i) => {
+      ctx.fillStyle = i ? amber : blue; ctx.beginPath(); ctx.arc(X(t), Y(r), 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = fg;
+      if (i === 0) { ctx.textAlign = 'right'; ctx.fillText(`${lab} ${plain(r, 3)} Ω`, X(t) - 10, Y(r) + 18); }
+      else { ctx.textAlign = 'left'; ctx.fillText(`${lab} ${plain(r, 3)} Ω`, X(t) + 10, Y(r) - 10); }
+    });
+    ctx.strokeStyle = fg; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.lineTo(Rr, B); ctx.stroke();
+    ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.fillText('R', L + 6, T + 10);
+  }
+  ['tMat', 'tAlpha', 'tR1', 'tT1', 'tT2'].forEach(id => $(id).addEventListener('input', renderTemp)); renderTemp();
+
+  // ---------- 2-5 joule ----------
+  function renderHeat() {
+    const V = +$('hV').value, R = +$('hR').value, t = +$('hT').value;
+    if (!(R > 0)) return;
+    const I = V / R, P = V * I, H = P * t;
+    $('hI').textContent = plain(I, 3) + ' A'; $('hP').textContent = plain(P, 2) + ' W';
+    $('hJ').textContent = plain(H, 1) + ' J'; $('hC').textContent = plain(H * 0.24, 1) + ' cal';
+  }
+  ['hV', 'hR', 'hT'].forEach(id => $(id).addEventListener('input', renderHeat)); renderHeat();
+  let kTimer = null, kTemp = 20;
+  function kettle() {
+    const P = +$('kP').value, Lt = +$('kL').value, T1 = +$('kT1').value, T2 = +$('kT2').value;
+    const H = Lt * 1000 * 1 * (T2 - T1), tsec = H / (0.24 * P);
+    $('kH').textContent = plain(H, 1) + ' cal';
+    $('kTime').textContent = tsec >= 60 ? `${plain(tsec, 0)} 秒（${Math.floor(tsec / 60)} 分 ${Math.round(tsec % 60)} 秒）` : `${plain(tsec, 1)} 秒`;
+    return { P, Lt, T1, T2, tsec };
+  }
+  function showTemp(v, k) {
+    kTemp = v; $('kNow').textContent = `水溫 ${v.toFixed(1)}°C`;
+    $('kLvl').style.height = Math.max(4, Math.min(100, v)) + '%';
+  }
+  function stopK() { if (kTimer) { clearInterval(kTimer); kTimer = null; } }
+  ['kP', 'kL', 'kT1', 'kT2'].forEach(id => $(id).addEventListener('input', () => { stopK(); const k = kettle(); showTemp(k.T1, k); }));
+  $('kGo').onclick = () => {
+    stopK(); const k = kettle(); if (!(k.tsec > 0)) return;
+    let sim = 0; const step = k.tsec / 60; showTemp(k.T1, k);
+    if (reduce) { showTemp(k.T2, k); $('kNow').textContent += `，用了 ${plain(k.tsec, 0)} 秒`; return; }
+    kTimer = setInterval(() => {
+      sim = Math.min(k.tsec, sim + step);
+      showTemp(k.T1 + (k.T2 - k.T1) * sim / k.tsec, k);
+      $('kNow').textContent += `（經過 ${plain(sim, 0)} 秒）`;
+      if (sim >= k.tsec) stopK();
+    }, 50);
+  };
+  $('kStop').onclick = () => { stopK(); const k = kettle(); showTemp(k.T1, k); };
+  { const k = kettle(); showTemp(k.T1, k); }
+
+  // ---------- quiz ----------
+  const QZ = [
+    ['5.5 mm² 的標準韌銅導線長 100 m，電阻約為多少？', '約 0.31 Ω', '1.724×10⁻⁸ × 100 ÷ 5.5×10⁻⁶'],
+    ['A 直徑 1.6 mm、長 10 m、電阻 1 Ω；同材料 B 直徑 0.8 mm、長 40 m，B 的電阻？', '16 Ω', '面積 1/4、長度 ×4 → 16 倍'],
+    ['R = 50 Ω 時 G = ? mS；R = 50 MΩ 時 G = ? nS', '20 mS；20 nS', 'G = 1 ÷ R'],
+    ['某材料電導為 125×10⁴ S，電阻為多少？', '0.8 μΩ', '1 ÷ 1.25×10⁶'],
+    ['線徑由 3.2 mm 變為 1.6 mm、長度不變，電阻變為幾倍？', '4 倍', '面積變 1/4'],
+    ['三環色碼「紅 紫 橙」的阻值與誤差？', '27 kΩ ±20%', '27 × 10³'],
+    ['色碼「黃 紫 紅 金」的電阻，最小可能值？', '4465 Ω', '4700 × 95%'],
+    ['五環色碼「棕 紅 紅 紅 棕」的阻值與誤差？', '12.2 kΩ ±1%', '122 × 10²'],
+    ['500 Ω 電阻流過 20 mA，端電壓為多少？', '10 V', '500 × 0.02'],
+    ['100 V 加在 2 kΩ 上，電流多少 mA？改為 5 kΩ 呢？', '50 mA；20 mA', '100 ÷ 2000；100 ÷ 5000'],
+    ['4 Ω 電阻消耗 100 W，電流與端電壓？', '5 A；20 V', 'I = √(P ÷ R)；V = IR'],
+    ['12 V／55 W 頭燈，量得兩端 11.8 V，電流約多少？', '約 4.5 A', 'R ≈ 2.62 Ω；11.8 ÷ 2.62'],
+    ['某材料 30°C 時 50 Ω，α₃₀ = 0.004，80°C 時電阻？', '60 Ω', '50 × [1 + 0.004 × 50]'],
+    ['銅線 5.5°C 時 1.6 Ω，35.5°C 時電阻？', '1.8 Ω', '1.6 × 270 ÷ 240'],
+    ['20 Ω 電熱器接 110 V，60 秒產生多少卡？', '8712 cal', '0.24 × 110² ÷ 20 × 60'],
+  ];
+  const qBtns = QZ.map(([q, a, how], i) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<p><span class="qn">${i + 1}</span>${q}</p><button type="button" class="btn" aria-expanded="false" aria-controls="qa${i}">顯示答案</button><div class="ans" id="qa${i}" hidden><b>${a}</b>　${how}</div>`;
+    const b = d.querySelector('button'), ans = d.querySelector('.ans');
+    b.onclick = () => setQ(b, ans, ans.hidden);
+    $('quizList').appendChild(d); return [b, ans];
+  });
+  function setQ(b, ans, show) { ans.hidden = !show; b.setAttribute('aria-expanded', show); b.textContent = show ? '隱藏答案' : '顯示答案'; }
+  $('qzAll').onclick = () => qBtns.forEach(([b, a]) => setQ(b, a, true));
+  $('qzNone').onclick = () => qBtns.forEach(([b, a]) => setQ(b, a, false));
+
+  // ---------- nav, resize, theme ----------
+  const links = [...document.querySelectorAll('.chapnav a')];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-40% 0px -55% 0px' });
+  document.querySelectorAll('main section').forEach(s => io.observe(s));
+  function redrawStatic() { renderOhm(); renderTemp(); if (reduce) loop(0); }
+  function refit() {
+    heroC = fit(hero, (hero.clientWidth || 400) / 2); wireC = fit(wireCv, 150); ohmC = fit(ohmCv, 260); tempC = fit(tempCv, 230);
+    redrawStatic();
+  }
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(refit, 120); });
+  new MutationObserver(redrawStatic).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawStatic);
+  requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>
