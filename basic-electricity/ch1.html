@@ -430,12 +430,13 @@ html { scroll-behavior: smooth; }
       </ul>
     </div>
     <div class="lab">
-      <div class="lab-title"><h3>導線裡的電荷</h3><span>電流越大，點跑得越快</span></div>
+      <div class="lab-title"><h3>導線裡的電荷</h3><span>箭頭指出流動方向，電流越大跑得越快</span></div>
       <div class="seg" id="flowSeg" role="group" aria-label="顯示方向">
         <button type="button" data-v="both" aria-pressed="true">兩者對照</button>
         <button type="button" data-v="cur" aria-pressed="false">只看電流</button>
         <button type="button" data-v="ele" aria-pressed="false">只看電子流</button>
       </div>
+      <button type="button" class="btn" id="wirePlay" style="align-self:flex-start; width:auto; margin:8px 0 0"></button>
       <canvas id="wireCanvas" height="170" aria-label="導線中電流與電子流方向動畫" role="img"></canvas>
       <div class="controls">
         <div class="field"><label for="cQ">電量 Q（C）</label><input type="number" id="cQ" value="3000" min="0"></div>
@@ -790,7 +791,19 @@ html { scroll-behavior: smooth; }
 
   // ---------- current wire ----------
   const wireCv = $('wireCanvas');
-  let wireC = fit(wireCv, 170), wireMode = 'both', curI = 10, wpos = 0, wlast = 0;
+  let wireC = fit(wireCv, 170), wireMode = 'both', curI = 10, wpos = 0, wlast = 0, wirePlaying = !reduce;
+  const wirePlay = $('wirePlay');
+  function setWireBtn() { wirePlay.textContent = wirePlaying ? '❚❚ 暫停' : '▶ 播放動畫'; wirePlay.setAttribute('aria-pressed', wirePlaying); }
+  function wireTick(ts) { if (!wirePlaying || !reduce) return; drawWire(ts / 1000); requestAnimationFrame(wireTick); }
+  wirePlay.onclick = () => { wirePlaying = !wirePlaying; setWireBtn(); wlast = performance.now() / 1000; if (reduce) { if (wirePlaying) requestAnimationFrame(wireTick); else drawWire(wlast); } };
+  setWireBtn();
+  // arrowhead pointing right (dir = 1) or left (dir = -1)
+  function chevron(ctx, cx, cy, dir, s) { ctx.beginPath(); ctx.moveTo(cx + dir * s, cy); ctx.lineTo(cx - dir * s, cy - s * 0.85); ctx.lineTo(cx - dir * s * 0.35, cy); ctx.lineTo(cx - dir * s, cy + s * 0.85); ctx.closePath(); ctx.fill(); }
+  function arrowLine(ctx, xa, xb, yy, dir, color) {
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(xa, yy); ctx.lineTo(xb, yy); ctx.stroke();
+    const tip = dir > 0 ? xb : xa; ctx.beginPath(); ctx.moveTo(tip + dir * 4, yy); ctx.lineTo(tip - dir * 10, yy - 7); ctx.lineTo(tip - dir * 10, yy + 7); ctx.closePath(); ctx.fill();
+  }
   [...$('flowSeg').children].forEach(b => b.onclick = () => {
     wireMode = b.dataset.v; [...$('flowSeg').children].forEach(x => x.setAttribute('aria-pressed', x === b));
     if (reduce) drawWire(0);
@@ -812,20 +825,22 @@ html { scroll-behavior: smooth; }
     ctx.beginPath(); ctx.roundRect(x1, y - r, x2 - x1, r * 2, r); ctx.fill(); ctx.stroke();
     ctx.fillStyle = fg; ctx.font = `700 22px 'Space Grotesk', sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('+', 18, y); ctx.fillText('−', w - 18, y);
-    const dt = reduce ? 0 : Math.min(0.05, t - wlast); wlast = t;
+    const dt = wirePlaying ? Math.max(0, Math.min(0.05, t - wlast)) : 0; wlast = t;
     const speed = Math.min(260, 12 + Math.sqrt(Math.abs(curI)) * 28);
-    wpos = (wpos + dt * speed) % 46;
-    const len = x2 - x1 - 24;
+    wpos = (wpos + dt * speed) % 4600;
+    const len = x2 - x1 - 24, nA = Math.max(1, Math.round(len / 46)), step = len / nA, off = wpos % step;
     ctx.font = `700 13px 'Noto Sans TC', sans-serif`; ctx.textAlign = 'left';
     if (wireMode !== 'ele') {
       ctx.fillStyle = amber;
-      for (let x = 0; x < len; x += 46) { const p = (x + wpos) % len; ctx.beginPath(); ctx.arc(x1 + 12 + p, wireMode === 'both' ? y - 13 : y, 6, 0, Math.PI * 2); ctx.fill(); }
-      ctx.fillStyle = muted; ctx.fillText('電流：+ → −', x1, 16);
+      for (let i = 0; i < nA; i++) { const p = i * step + off; chevron(ctx, x1 + 12 + p, wireMode === 'both' ? y - 13 : y, 1, 8); }
+      arrowLine(ctx, x1 + 120, x2 - 20, y - r - 12, 1, amber);
+      ctx.fillStyle = amber; ctx.fillText('電流 I：+ → −', x1, y - r - 12);
     }
     if (wireMode !== 'cur') {
       ctx.fillStyle = blue;
-      for (let x = 0; x < len; x += 46) { const p = (x + wpos) % len; ctx.beginPath(); ctx.arc(x2 - 12 - p, wireMode === 'both' ? y + 13 : y, 6, 0, Math.PI * 2); ctx.fill(); }
-      ctx.fillStyle = muted; ctx.textAlign = 'right'; ctx.fillText('電子流：− → +', x2, h - 14);
+      for (let i = 0; i < nA; i++) { const p = i * step + off; chevron(ctx, x2 - 12 - p, wireMode === 'both' ? y + 13 : y, -1, 8); }
+      arrowLine(ctx, x1 + 20, x2 - 130, y + r + 12, -1, blue);
+      ctx.fillStyle = blue; ctx.textAlign = 'right'; ctx.fillText('電子流：− → +', x2, y + r + 12);
     }
   }
   loops.push(drawWire);
