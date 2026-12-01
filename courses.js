@@ -10,6 +10,25 @@
 */
 window.COURSES = [
   {
+    id: "basic-electricity",
+    name: "基本電學",
+    desc: "可動手調整的互動教學網頁：動畫實驗、即時計算與課堂練習。",
+    chapters: [
+      {
+        no: 1,
+        title: "電學基本概念",
+        sections: [
+          {
+            title: "1-1 ～ 1-7 電的特性、單位、電能、電荷、電壓、電流、電功率",
+            items: [
+              { no: "互動教室", title: "電學基本概念互動教室", desc: "原子觀察站、字首換算、電荷換算、水位與電位、導線電流動畫、電費計算機、效率鏈與 15 題課堂練習。", href: "basic-electricity/ch1.html" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: "basic-electricity-lab",
     name: "基本電學實習",
     desc: "可操作的電路圖與麵包板接線圖、數位三用電表、可更換的色碼電阻，以及可檢查答案的學習單。",
