@@ -186,6 +186,18 @@ td input { padding: 6px 8px; }
 .pitfalls { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 24px; padding: 0; list-style: none; }
 .pitfalls li { padding-left: 18px; position: relative; color: var(--muted); }
 .pitfalls li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+
+/* symbol pronunciation tables */
+.symwrap { overflow-x: auto; position: relative; }
+table.sym { border-collapse: collapse; width: 100%; min-width: 0; font-size: 15px; }
+table.sym th { text-align: left; font-weight: 700; color: var(--muted); font-size: 13px; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.sym td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.sym td.s { font-family: var(--font-num); font-size: 20px; font-weight: 700; color: var(--blue); white-space: nowrap; }
+table.sym td.n { font-family: var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.say { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+.say:hover { border-color: var(--blue); color: var(--blue); }
+.q .qs { font-family: var(--font-num); font-size: 12px; background: var(--sunk); color: var(--muted); border-radius: 999px; padding: 1px 8px; margin-right: 6px; }
+
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
 
@@ -214,7 +226,7 @@ html { scroll-behavior: smooth; }
       <div class="hero-stats">
         <div><b>7</b><span>節課本內容</span></div>
         <div><b>8</b><span>個互動實驗</span></div>
-        <div><b>15</b><span>題課堂練習</span></div>
+        <div><b>38</b><span>題課堂練習</span></div>
       </div>
     </div>
     <canvas id="heroAtom" aria-label="原子模型動畫：電子繞著原子核運行" role="img"></canvas>
@@ -230,7 +242,7 @@ html { scroll-behavior: smooth; }
     <a href="#voltage"><b>1-5</b>電壓</a>
     <a href="#current"><b>1-6</b>電流</a>
     <a href="#power"><b>1-7</b>電功率</a>
-    <a href="#quiz"><b>練習</b>15 題</a>
+    <a href="#quiz"><b>練習</b>38 題</a>
     <a href="#summary"><b>總結</b>公式</a>
   </div>
 </nav>
@@ -282,6 +294,11 @@ html { scroll-behavior: smooth; }
         <div class="unit"><b>W</b><span>電能・焦耳 J</span></div>
       </div>
       <p>SI 制就是 MKS 制：公尺、公斤、秒。大寫 <strong>M = 10⁶</strong>，小寫 <strong>m = 10⁻³</strong>，兩者差 10⁹ 倍，最常寫錯。</p>
+      <h3 style="font-size:18px">單位字首怎麼唸</h3>
+      <p class="note">課本表 1-5。按喇叭可聽英文發音（需要瀏覽器支援語音）。</p>
+      <div class="symwrap" id="prefixTbl"></div>
+      <h3 style="font-size:18px">本章的希臘字母</h3>
+      <div class="symwrap" id="greekTbl"></div>
     </div>
     <div class="lab">
       <div class="lab-title"><h3>字首換算器</h3><span>藍色是原單位，橘色是目標單位</span></div>
@@ -295,6 +312,7 @@ html { scroll-behavior: smooth; }
       <div class="field"><label>換成（點一下）</label><div class="ladder" id="ladderTo"></div></div>
       <p class="bigline" id="pxOut" aria-live="polite"></p>
       <p class="note" id="pxHow"></p>
+      <p class="note" id="pxSay"></p>
     </div>
   </div>
 </section>
@@ -480,9 +498,10 @@ html { scroll-behavior: smooth; }
 <section class="band gutter fullband" id="quiz">
   <div class="wrap">
     <div class="head">
-      <div><p class="eyebrow">課堂練習</p><h2>動手算算看</h2></div>
-      <div class="seg"><button type="button" class="btn" id="qzAll">全部顯示答案</button><button type="button" class="btn" id="qzNone">全部隱藏</button></div>
+      <div><p class="eyebrow">課堂練習</p><h2>動手算算看</h2><p class="note">共 38 題，可依小節篩選；每題先自己算，再按「顯示答案」。</p></div>
+      <div class="seg"><button type="button" class="btn" id="qzAll">顯示目前題目的答案</button><button type="button" class="btn" id="qzNone">全部隱藏</button></div>
     </div>
+    <div class="seg" id="qzFilter" role="group" aria-label="依小節篩選" style="margin-bottom:16px"></div>
     <div class="quiz" id="quizList"></div>
   </div>
 </section>
@@ -536,6 +555,31 @@ html { scroll-behavior: smooth; }
     return m + ' × 10' + sup(e);
   }
   const parseNum = s => Number(String(s).trim().replace(/\s/g, '').replace(/−/g, '-').replace(/[×xX*]10\^?/, 'e'));
+
+
+  // ---------- symbol pronunciation ----------
+  const canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+  const SPEAKER = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  function speak(word) {
+    try { const u = new SpeechSynthesisUtterance(word); u.lang = 'en-US'; u.rate = 0.8; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+  }
+  // rows: arrays of cells; wi = index of the English word to speak; numCols = indexes shown as numbers
+  function symTable(el, head, rows, wi, numCols = []) {
+    if (!el) return;
+    el.innerHTML = `<table class="sym"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}${canSpeak ? '<th><span class="sr">發音</span></th>' : ''}</tr></thead><tbody>${
+      rows.map(r => `<tr>${r.map((c, j) => `<td${j === 0 ? ' class="s"' : numCols.includes(j) ? ' class="n"' : ''}${j === wi ? ' lang="en"' : ''}>${c}</td>`).join('')}${
+        canSpeak ? `<td><button type="button" class="say" data-w="${r[wi]}" aria-label="播放 ${r[wi]} 的英文發音">${SPEAKER}</button></td>` : ''}</tr>`).join('')
+    }</tbody></table>`;
+    el.querySelectorAll('.say').forEach(b => b.addEventListener('click', () => speak(b.dataset.w)));
+  }
+
+  symTable($('prefixTbl'), ['符號', '代表大小', '中文', '英文', '唸法'], [
+    ['T', '10¹²', '兆', 'tera', '泰拉'], ['G', '10⁹', '十億', 'giga', '吉嘎'], ['M', '10⁶', '百萬', 'mega', '梅嘎'], ['k', '10³', '仟', 'kilo', '基洛'],
+    ['m', '10⁻³', '毫', 'milli', '米利'], ['μ', '10⁻⁶', '微', 'micro', '麥克羅'], ['n', '10⁻⁹', '毫微，奈', 'nano', '奈諾'], ['p', '10⁻¹²', '微微，披', 'pico', '皮扣'],
+  ], 3, [1]);
+  symTable($('greekTbl'), ['符號', '本章用途', '英文', '唸法'], [
+    ['Ω', '電阻的單位 歐姆', 'omega', '歐米嘎'], ['μ', '字首「微」10⁻⁶', 'mu', '謬'], ['η', '效率', 'eta', '伊塔'], ['Δ', '變化量', 'delta', '德爾他'],
+  ], 2);
 
   // canvas helper
   function fit(cv, h) {
@@ -621,7 +665,7 @@ html { scroll-behavior: smooth; }
   renderElem();
 
   // ---------- prefix converter ----------
-  const PREF = [['T', 12, '兆'], ['G', 9, '十億'], ['M', 6, '百萬'], ['k', 3, '仟'], ['', 0, '基本'], ['m', -3, '毫'], ['μ', -6, '微'], ['n', -9, '奈'], ['p', -12, '披']];
+  const PREF = [['T', 12, '兆', 'tera', '泰拉'], ['G', 9, '十億', 'giga', '吉嘎'], ['M', 6, '百萬', 'mega', '梅嘎'], ['k', 3, '仟', 'kilo', '基洛'], ['', 0, '基本', '', ''], ['m', -3, '毫', 'milli', '米利'], ['μ', -6, '微', 'micro', '麥克羅'], ['n', -9, '奈', 'nano', '奈諾'], ['p', -12, '披', 'pico', '皮扣']];
   let pFrom = 6, pTo = 7;
   function ladder(el, isFrom) {
     PREF.forEach((p, i) => {
@@ -641,6 +685,8 @@ html { scroll-behavior: smooth; }
     const out = v * 10 ** d;
     if (!isFinite(v)) { $('pxOut').textContent = '請輸入數字'; $('pxHow').textContent = ''; return; }
     $('pxOut').textContent = `${sci(v, 4)} ${PREF[pFrom][0]}${u} = ${sci(out, 4)} ${PREF[pTo][0]}${u}`;
+    const sayP = q => q[0] ? `${q[0]} 唸 ${q[3]}（${q[4]}），中文「${q[2]}」` : '基本單位沒有字首';
+    $('pxSay').textContent = `唸法：${sayP(PREF[pFrom])}；${sayP(PREF[pTo])}。`;
     $('pxHow').textContent = d === 0 ? '字首相同，數值不變。' : `從 ${PREF[pFrom][0] || '基本單位'} 到 ${PREF[pTo][0] || '基本單位'} 差 10${sup(d)} 倍，所以數值 × 10${sup(d)}。`;
   }
   $('pxVal').addEventListener('input', renderPx); $('pxUnit').addEventListener('change', renderPx);
@@ -831,32 +877,69 @@ html { scroll-behavior: smooth; }
 
   // ---------- quiz ----------
   const QZ = [
-    ['矽原子有 14 個電子，最外層有幾個價電子？屬於哪一類材料？', '4 個，半導體', 'K2、L8、M4'],
-    ['0.047 μF = ____ nF', '47 nF', '0.047×10⁻⁶ = 47×10⁻⁹'],
-    ['2×10⁻⁵ A 以適當字首表示為？', '20 μA', '2×10⁻⁵ = 20×10⁻⁶'],
-    ['4 C 相當於多少個電子的帶電量？', '2.5×10¹⁹ 個', '4 × 6.25×10¹⁸'],
-    ['將 2 C 正電荷從 30 V 處移到 60 V 處，需作功多少？', '60 J', 'W = Q × ΔV = 2 × 30'],
-    ['A 點對地 30 V、B 點對地 50 V，V_AB = ？', '−20 V', '30 − 50'],
-    ['蓄電池電量由 200 C 充到 800 C，花 5 分鐘，平均充電電流？', '2 A', '600 C ÷ 300 s'],
-    ['線路電流 40 mA，每秒有多少個電子流過截面？', '2.5×10¹⁷ 個', '0.04 × 6.25×10¹⁸'],
-    ['以 5 A 對電池充電 30 分鐘，充入多少庫侖？等於多少 Ah？', '9000 C，2.5 Ah', '5 × 1800；5 A × 0.5 h'],
-    ['LED 煞車燈 12 V、總電流 300 mA，由 12 顆相同 LED 組成，總功率與每顆功率？', '3.6 W；300 mW', '12 × 0.3；3.6 ÷ 12'],
-    ['2 hp 洗衣機運轉 10 分鐘，消耗多少焦耳？', '895 200 J', '2 × 746 × 600'],
-    ['300 W 電視每天看 6 小時，一個月 30 天，每度 2.5 元，電費多少？', '135 元', '0.3 × 6 × 30 = 54 度'],
-    ['1 hp 電動機約運轉幾小時會用掉 1 度電？', '約 4/3 小時', '1 kWh ÷ 0.746 kW ≈ 1.34 h'],
-    ['直流電動機接 48 V、輸入 50 A，輸出 2.5 hp，效率為何？', '約 77.7%', '1865 W ÷ 2400 W'],
-    ['1500 W 電動機效率 80%，使用 10 小時，每度 4 元，損失部分的電費？', '12 元', '損失 300 W × 10 h = 3 度'],
+    ['1-1', '矽原子有 14 個電子，最外層有幾個價電子？屬於哪一類材料？', '4 個，半導體', 'K2、L8、M4'],
+    ['1-1', '電子軌道第 n 層最多可容納幾個電子？M 層最多幾個？', '2n² 個；M 層 18 個', 'M 層 n = 3，2 × 3² = 18'],
+    ['1-1', '某原子游離後有 3 個電子、5 個質子，帶電量多少？', '+3.2 × 10⁻¹⁹ C', '少 2 個電子：2 × 1.6×10⁻¹⁹'],
+    ['1-1', '石英、雲母、石墨、矽四者中，哪一個可當導體？', '石墨', '石英、雲母是絕緣體，矽是半導體'],
+    ['1-2', '0.047 μF = ____ nF', '47 nF', '0.047×10⁻⁶ = 47×10⁻⁹'],
+    ['1-2', '2×10⁻⁵ A 以適當字首表示為？', '20 μA', '2×10⁻⁵ = 20×10⁻⁶'],
+    ['1-2', '10 kΩ 等於多少 MΩ？', '0.01 MΩ', '10×10³ ÷ 10⁶'],
+    ['1-2', '0.01 奈米等於多少公尺？', '10⁻¹¹ m（= 10 pm）', '0.01 × 10⁻⁹'],
+    ['1-2', '100 pF 等於多少 nF？', '0.1 nF', '100×10⁻¹² = 0.1×10⁻⁹'],
+    ['1-2', '10 GΩ 換算成 mΩ 是多少？', '10¹³ mΩ', '10×10⁹ ÷ 10⁻³'],
+    ['1-3', '電動機、發電機、喇叭、麥克風各是哪一種能量轉換？', '電→動、動→電、電→聲、聲→電', '對照 1-3 能量轉換表'],
+    ['1-4', '4 C 相當於多少個電子的帶電量？', '2.5×10¹⁹ 個', '4 × 6.25×10¹⁸'],
+    ['1-4', '2.5 × 10¹⁶ 個電子帶多少庫侖？', '4 × 10⁻³ C', '2.5×10¹⁶ × 1.6×10⁻¹⁹'],
+    ['1-4', '5 個電子的帶電量是多少庫侖？', '8 × 10⁻¹⁹ C', '5 × 1.6×10⁻¹⁹'],
+    ['1-5', '將 2 C 正電荷從 30 V 處移到 60 V 處，需作功多少？', '60 J', 'W = Q × ΔV = 2 × 30'],
+    ['1-5', 'A 點對地 30 V、B 點對地 50 V，V_AB = ？', '−20 V', '30 − 50'],
+    ['1-5', '將 0.05 C 正電荷由 b 點移到 a 點需作功 400 mJ，V_ab = ？', '8 V', '0.4 J ÷ 0.05 C'],
+    ['1-5', '將 1 C 正電荷由 A 點移到 B 點需作功 1 J，A 點對地 1 V，B 點對地幾伏？', '2 V', '需要作功表示 B 比 A 高 1 V'],
+    ['1-5', '5 C 電荷由 C 點移到 D 點需作功 30 J，兩點電位差為多少？', '6 V', '30 ÷ 5'],
+    ['1-6', '蓄電池電量由 200 C 充到 800 C，花 5 分鐘，平均充電電流？', '2 A', '600 C ÷ 300 s'],
+    ['1-6', '線路電流 40 mA，每秒有多少個電子流過截面？', '2.5×10¹⁷ 個', '0.04 × 6.25×10¹⁸'],
+    ['1-6', '以 5 A 對電池充電 30 分鐘，充入多少庫侖？等於多少 Ah？', '9000 C，2.5 Ah', '5 × 1800；5 A × 0.5 h'],
+    ['1-6', '以 2 A 連續充電 2 小時，總電荷量是多少？', '14 400 C', '2 × 7200 s'],
+    ['1-6', '2 A 電流流過導體 5 秒，通過多少個電子？', '6.25 × 10¹⁹ 個', '10 C × 6.25×10¹⁸'],
+    ['1-6', '截面積 5.5 mm² 的導線流過 10 A，1 分鐘的電荷量？', '600 C', '10 × 60，與截面積無關'],
+    ['1-7', 'LED 煞車燈 12 V、總電流 300 mA，由 12 顆相同 LED 組成，總功率與每顆功率？', '3.6 W；300 mW', '12 × 0.3；3.6 ÷ 12'],
+    ['1-7', '2 hp 洗衣機運轉 10 分鐘，消耗多少焦耳？', '895 200 J', '2 × 746 × 600'],
+    ['1-7', '300 W 電視每天看 6 小時，一個月 30 天，每度 2.5 元，電費多少？', '135 元', '0.3 × 6 × 30 = 54 度'],
+    ['1-7', '1 hp 電動機約運轉幾小時會用掉 1 度電？', '約 4/3 小時', '1 kWh ÷ 0.746 kW ≈ 1.34 h'],
+    ['1-7', '直流電動機接 48 V、輸入 50 A，輸出 2.5 hp，效率為何？', '約 77.7%', '1865 W ÷ 2400 W'],
+    ['1-7', '1500 W 電動機效率 80%，使用 10 小時，每度 4 元，損失部分的電費？', '12 元', '損失 300 W × 10 h = 3 度'],
+    ['1-7', '5 hp 抽水馬達運轉 20 分鐘，消耗幾度電？', '約 1.24 度', '5 × 0.746 kW × 1/3 h'],
+    ['1-7', '12 V、60 Ah 電瓶接 12 V／12 W 燈泡，多久耗盡？', '60 小時', '720 Wh ÷ 12 W'],
+    ['1-7', '10 支 15 W 省電燈泡換成同亮度的 10 W LED，每天 8 小時，30 天省幾度？', '12 度', '5 W × 10 × 8 × 30 = 12 kWh'],
+    ['1-7', '某電器 5 秒消耗 2000 J，連續使用 10 小時消耗幾度電？', '4 度', 'P = 400 W；0.4 kW × 10 h'],
+    ['1-7', '110 V 馬達電流 9 A、輸出 1 hp，效率約多少？', '約 75%', '746 ÷ 990'],
+    ['1-7', '手機待機功率 0.036 W，電池 3.6 V、900 mAh，可待機幾小時？', '90 小時', '3.24 Wh ÷ 0.036 W'],
+    ['1-7', '2 C 正電荷從 20 V 移到 100 V 花 10 秒，平均功率？', '16 W', '2 × 80 = 160 J ÷ 10 s'],
   ];
-  const qBtns = QZ.map(([q, a, how], i) => {
-    const d = document.createElement('div'); d.className = 'q';
-    d.innerHTML = `<p><span class="qn">${i + 1}</span>${q}</p><button type="button" class="btn" aria-expanded="false" aria-controls="qa${i}">顯示答案</button><div class="ans" id="qa${i}" hidden><b>${a}</b>　${how}</div>`;
+
+  const SECS = [...new Set(QZ.map(q => q[0]))];
+  const qCards = QZ.map(([sec, q, a, how], i) => {
+    const d = document.createElement('div'); d.className = 'q'; d.dataset.sec = sec;
+    d.innerHTML = `<p><span class="qn">${i + 1}</span><span class="qs">${sec}</span>${q}</p><button type="button" class="btn" aria-expanded="false" aria-controls="qa${i}">顯示答案</button><div class="ans" id="qa${i}" hidden><b>${a}</b>　${how}</div>`;
     const b = d.querySelector('button'), ans = d.querySelector('.ans');
     b.onclick = () => setQ(b, ans, ans.hidden);
-    $('quizList').appendChild(d); return [b, ans];
+    $('quizList').appendChild(d); return { d, b, ans };
   });
   function setQ(b, ans, show) { ans.hidden = !show; b.setAttribute('aria-expanded', show); b.textContent = show ? '隱藏答案' : '顯示答案'; }
-  $('qzAll').onclick = () => qBtns.forEach(([b, a]) => setQ(b, a, true));
-  $('qzNone').onclick = () => qBtns.forEach(([b, a]) => setQ(b, a, false));
+  const visibleQ = () => qCards.filter(c => !c.d.hidden);
+  $('qzAll').onclick = () => visibleQ().forEach(c => setQ(c.b, c.ans, true));
+  $('qzNone').onclick = () => visibleQ().forEach(c => setQ(c.b, c.ans, false));
+  const qf = $('qzFilter');
+  ['全部', ...SECS].forEach((s, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.s = i ? s : '';
+    b.textContent = i ? `${s}（${QZ.filter(q => q[0] === s).length}）` : `全部（${QZ.length}）`;
+    b.setAttribute('aria-pressed', i === 0);
+    b.onclick = () => {
+      [...qf.children].forEach(x => x.setAttribute('aria-pressed', x === b));
+      qCards.forEach(c => { c.d.hidden = !!b.dataset.s && c.d.dataset.sec !== b.dataset.s; });
+    };
+    qf.appendChild(b);
+  });
 
   // ---------- nav highlight ----------
   const links = [...document.querySelectorAll('.chapnav a')];
