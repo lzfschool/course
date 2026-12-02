@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>串並聯電路互動教室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@400..700&display=swap">
+<style>
+/* Layout: dark hero with live series-parallel circuit, sticky chapter nav, then one band per section — reading column left, hands-on lab right */
+:root {
+  color-scheme: light dark;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #F5F3EC;
+  --surface: #FFFDF8;
+  --sunk: #ECE8DC;
+  --line: #DAD2BF;
+  --fg: #1B2540;
+  --muted: #566176;
+  --accent: #A55F00;
+  --amber: #F2A541;
+  --blue: #2F6FDB;
+  --hero: #14213D;
+  --hero-fg: #F5F3EC;
+  --hero-muted: #B9C4D8;
+  --ok: #1F7A4D;
+  --bad: #B3261E;
+  --font-body: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-num: 'Space Grotesk', 'Noto Sans TC', ui-monospace, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1629; --surface: #17223C; --sunk: #111B31; --line: #2B3A5C; --fg: #E7EBF3; --muted: #A7B2C6;
+    --accent: #F2A541; --amber: #F2A541; --blue: #7FAEFF; --hero: #0A1122; --hero-fg: #E7EBF3; --hero-muted: #A7B2C6; --ok: #5FD39A; --bad: #FF8A80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1629; --surface: #17223C; --sunk: #111B31; --line: #2B3A5C; --fg: #E7EBF3; --muted: #A7B2C6;
+  --accent: #F2A541; --amber: #F2A541; --blue: #7FAEFF; --hero: #0A1122; --hero-fg: #E7EBF3; --hero-muted: #A7B2C6; --ok: #5FD39A; --bad: #FF8A80;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.7; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1120px; margin: 0 auto; }
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.25; }
+p { margin: 0; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+/* hero */
+.hero { background: var(--hero); color: var(--hero-fg); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px; align-items: center; padding-block: 56px 48px; }
+.eyebrow { font-family: var(--font-num); font-size: 13px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+.hero .eyebrow { color: var(--amber); }
+.hero h1 { font-size: clamp(40px, 7vw, 72px); font-weight: 900; margin-top: 12px; letter-spacing: 0.02em; }
+.hero .lede { color: var(--hero-muted); font-size: 18px; margin-top: 16px; max-width: 34em; }
+.hero-stats { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 28px; }
+.hero-stats div { display: flex; flex-direction: column; }
+.hero-stats b { font-family: var(--font-num); font-size: 30px; color: var(--amber); line-height: 1.1; }
+.hero-stats span { font-size: 14px; color: var(--hero-muted); }
+#heroCv { width: 100%; max-width: 440px; aspect-ratio: 16 / 10; justify-self: center; display: block; }
+
+/* nav */
+.chapnav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.chapnav .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 8px; scrollbar-width: thin; }
+.chapnav a { flex: none; text-decoration: none; color: var(--muted); font-size: 15px; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+.chapnav a b { font-family: var(--font-num); color: var(--accent); margin-right: 6px; font-weight: 700; }
+.chapnav a:hover, .chapnav a.on { background: var(--sunk); color: var(--fg); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+/* sections */
+.band { padding-block: 64px; border-bottom: 1px solid var(--line); scroll-margin-top: 56px; }
+.band:nth-of-type(even) { background: var(--sunk); }
+.band .wrap { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; align-items: start; }
+.band h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 900; margin-top: 8px; }
+.copy { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.copy > p { color: var(--muted); max-width: 34em; }
+.copy ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.copy strong { color: var(--fg); }
+.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; overflow-x: auto; white-space: nowrap; }
+
+/* lab panel */
+.lab { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lab-title h3 { font-size: 19px; font-weight: 700; }
+.lab-title span { font-size: 13px; color: var(--muted); }
+.lab canvas { width: 100%; display: block; border-radius: 10px; background: var(--sunk); }
+.lab svg.diag { width: 100%; height: auto; display: block; border-radius: 10px; background: var(--sunk); }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label { font-size: 14px; color: var(--muted); }
+.field output { font-family: var(--font-num); font-weight: 700; color: var(--fg); }
+input[type="number"], input[type="text"], select {
+  font: inherit; font-family: var(--font-num); color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0;
+}
+input[type="range"], input[type="checkbox"] { accent-color: var(--blue); }
+input[type="range"] { width: 100%; }
+.readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.stat { background: var(--sunk); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; min-width: 0; }
+.stat span { font-size: 13px; color: var(--muted); }
+.stat b { font-family: var(--font-num); font-size: 20px; line-height: 1.3; overflow-wrap: anywhere; }
+.stat.hl b { color: var(--accent); }
+.stat.ok b { color: var(--ok); }
+.stat.bad b { color: var(--bad); }
+.note { font-size: 15px; color: var(--muted); }
+.bigline { font-family: var(--font-num); font-size: clamp(19px, 2.8vw, 24px); font-weight: 700; overflow-wrap: anywhere; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg button, .btn { font: inherit; font-size: 15px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 6px 14px; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #FFFDF8; }
+.btn:hover, .seg button:hover { border-color: var(--fg); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.feedback { font-weight: 700; }
+.feedback.ok { color: var(--ok); }
+.feedback.no { color: var(--bad); }
+
+/* ratio bars (voltage divider / current divider) */
+.vbar { display: flex; height: 42px; border-radius: 10px; overflow: hidden; background: var(--sunk); }
+.vbar div { display: flex; align-items: center; justify-content: center; font-family: var(--font-num); font-weight: 700; font-size: 14px; transition: flex-grow .25s ease; min-width: 0; overflow: hidden; white-space: nowrap; padding-inline: 6px; }
+.vbar .c1 { background: var(--blue); color: #FFFDF8; }
+.vbar .c2 { background: var(--amber); color: #14213D; }
+.vbar .c3 { background: var(--ok); color: #FFFDF8; }
+
+/* switch toggle */
+.switches { display: flex; flex-wrap: wrap; gap: 14px; }
+.switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 15px; background: var(--sunk); padding: 6px 12px; border-radius: 999px; }
+.switch input { width: 18px; height: 18px; margin: 0; }
+
+/* bulbs */
+.bulbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.bulb-card { background: var(--sunk); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.bulb-orb { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-family: var(--font-num); font-weight: 700; font-size: 14px; transition: background .25s ease, box-shadow .25s ease; }
+.bulb-card b { font-family: var(--font-num); font-size: 18px; }
+.bulb-card small { font-size: 13px; color: var(--muted); }
+
+/* symbol pronunciation & reference tables */
+.symwrap { overflow-x: auto; position: relative; }
+table.sym { border-collapse: collapse; width: 100%; min-width: 0; font-size: 15px; }
+table.sym th { text-align: left; font-weight: 700; color: var(--muted); font-size: 13px; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.sym td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.sym td.s { font-family: var(--font-num); font-size: 19px; font-weight: 700; color: var(--blue); white-space: nowrap; }
+table.sym td.n { font-family: var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.say { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+.say:hover { border-color: var(--blue); color: var(--blue); }
+
+/* quiz & summary */
+.quiz { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.q p { font-size: 16px; }
+.q .qn { font-family: var(--font-num); font-weight: 700; color: var(--accent); margin-right: 6px; }
+.q .qs { font-family: var(--font-num); font-size: 12px; background: var(--sunk); color: var(--muted); border-radius: 999px; padding: 1px 8px; margin-right: 6px; }
+.q .src { margin: -4px 0 6px; font-size: 13px; color: var(--muted); }
+.q .ans { background: var(--sunk); border-radius: 8px; padding: 8px 12px; font-size: 15px; }
+.q .ans .how { display: block; margin-top: 4px; color: var(--muted); overflow-wrap: anywhere; }
+.q .ans b { color: var(--ok); font-family: var(--font-num); }
+.q .btn { align-self: flex-start; font-size: 14px; padding: 4px 12px; }
+.fullband .wrap { display: block; }
+.fullband .head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.sumgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.sum { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.sum b { font-family: var(--font-num); font-size: 19px; display: block; }
+.sum span { font-size: 14px; color: var(--muted); }
+.pitfalls { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 24px; padding: 0; list-style: none; }
+.pitfalls li { padding-left: 18px; position: relative; color: var(--muted); }
+.pitfalls li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 860px) {
+  .hero .wrap, .band .wrap { grid-template-columns: minmax(0, 1fr); }
+  #heroCv { max-width: 340px; }
+  .band { padding-block: 44px; }
+}
+@media (max-width: 520px) { .bulbs { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .vbar div, .bulb-orb { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero gutter">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">基本電學（上）· Chapter 3</p>
+      <h1>串並聯電路</h1>
+      <p class="lede">一個元件不夠看，多個電阻怎麼接、電壓電流怎麼分才是電路分析的核心。從串聯分壓、並聯分流、KVL 與 KCL，一路玩到電源轉換、Y–△ 互換與惠斯登電橋。</p>
+      <div class="hero-stats">
+        <div><b>8</b><span>節課本內容</span></div>
+        <div><b>9</b><span>個互動實驗</span></div>
+        <div><b>40</b><span>題課堂練習</span></div>
+      </div>
+    </div>
+    <canvas id="heroCv" aria-label="串並聯電路動畫：電流由電源出發，分流通過並聯支路後匯合" role="img"></canvas>
+  </div>
+</header>
+
+<nav class="chapnav gutter" aria-label="章節導覽">
+  <div class="wrap">
+    <a href="#series"><b>3-1</b>串聯電路</a>
+    <a href="#kvl"><b>3-2</b>KVL 與分壓</a>
+    <a href="#parallel"><b>3-3</b>並聯電路</a>
+    <a href="#kcl"><b>3-4</b>KCL 與分流</a>
+    <a href="#sources"><b>3-5</b>電源轉換</a>
+    <a href="#ydelta"><b>3-6</b>Y–△ 互換</a>
+    <a href="#bridge"><b>3-7</b>惠斯登電橋</a>
+    <a href="#apps"><b>3-8</b>電錶與燈泡</a>
+    <a href="#quiz"><b>練習</b>40 題</a>
+    <a href="#summary"><b>總結</b>公式</a>
+  </div>
+</nav>
+
+<main>
+<!-- 3-1 -->
+<section class="band gutter" id="series">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">3-1 串聯電路的定義及特性</p>
+      <h2>單一路徑，處處電流相等</h2>
+      <p>完整電路由<strong>電源、導線、開關、負載</strong>四部分組成。電流沒有分歧、依序流過所有元件的電路就是串聯電路。</p>
+      <p class="formula">I = I₁ = I₂ = … = In</p>
+      <p class="formula">RT = R₁ + R₂ + … + Rn</p>
+      <p class="formula">E = V₁ + V₂ + … + Vn　　PT = P₁ + P₂ + … + Pn</p>
+      <ul>
+        <li><strong>通路</strong>：形成封閉迴路，負載正常作功。</li>
+        <li><strong>斷路（開路）</strong>：任一處斷開，整個串聯電路電流降為 <strong>0 A</strong>。</li>
+        <li><strong>短路</strong>：電流繞過負載直接回電源，若整條迴路無電阻將產生危險大電流。</li>
+        <li>串聯時<strong>電阻越大，電壓降與消耗功率越大</strong>（V ∝ R，P = I²R ∝ R）。</li>
+        <li>不同額定功率的電阻串聯時，總電流上限由<strong>額定電流較小者</strong>決定。</li>
+      </ul>
+      <h3 style="font-size:18px">本章符號怎麼唸</h3>
+      <p class="note">按喇叭可聽英文發音（需要瀏覽器支援語音）。</p>
+      <div class="symwrap" id="symTbl"></div>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>串聯電路實驗台</h3><span>預設為課本例題 3-5：E = 36 V，R = 3、6、9 Ω</span></div>
+      <div class="seg" id="serFault" role="group" aria-label="電路狀態">
+        <button type="button" data-f="ok" aria-pressed="true">正常通路</button>
+        <button type="button" data-f="open" aria-pressed="false">R₂ 斷路</button>
+        <button type="button" data-f="short" aria-pressed="false">R₂ 短路</button>
+      </div>
+      <canvas id="serCv" height="200" aria-label="串聯電路電流流動動畫" role="img"></canvas>
+      <div class="controls">
+        <div class="field"><label for="sE">電源 E（V）</label><input type="number" id="sE" value="36" min="0" step="any"></div>
+        <div class="field"><label for="sR1">R₁（Ω）</label><input type="number" id="sR1" value="3" min="0.1" step="any"></div>
+        <div class="field"><label for="sR2">R₂（Ω）</label><input type="number" id="sR2" value="6" min="0.1" step="any"></div>
+        <div class="field"><label for="sR3">R₃（Ω）</label><input type="number" id="sR3" value="9" min="0.1" step="any"></div>
+      </div>
+      <div class="readout">
+        <div class="stat"><span>總電阻 RT</span><b id="sRT">18 Ω</b></div>
+        <div class="stat hl"><span>總電流 I</span><b id="sI">2 A</b></div>
+        <div class="stat"><span>總功率 PT</span><b id="sPT">72 W</b></div>
+      </div>
+      <div class="readout">
+        <div class="stat"><span>R₁ 壓降／功率</span><b id="s1">6 V／12 W</b></div>
+        <div class="stat"><span>R₂ 壓降／功率</span><b id="s2">12 V／24 W</b></div>
+        <div class="stat"><span>R₃ 壓降／功率</span><b id="s3">18 V／36 W</b></div>
+      </div>
+      <p class="note" id="sHow"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 3-2 -->
+<section class="band gutter" id="kvl">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">3-2 克希荷夫電壓定律、分壓原理</p>
+      <h2>繞迴路一圈，電壓升等於電壓降</h2>
+      <p>克希荷夫電壓定律（<strong>KVL</strong>）：沿著任意封閉迴路順時針或逆時針繞行一圈，所有電壓升的總和等於所有電壓降的總和。</p>
+      <p class="formula">∑Vrise = ∑Vdrop　或　∑V = 0</p>
+      <ul>
+        <li>沿電流方向經過電源，由 <strong>− 到 +</strong> 為電壓升，由 <strong>+ 到 −</strong> 為電壓降。</li>
+        <li>沿電流方向經過電阻，一律為<strong>電壓降</strong>（IR）。</li>
+        <li>解出電流為<strong>負值</strong>時，代表實際電流方向與假設相反。</li>
+      </ul>
+      <p>由 KVL 推得<strong>電壓分配原理</strong>：串聯電阻分得的電壓與本身電阻成正比。</p>
+      <p class="formula">V₁ = E × R₁ ÷ (R₁ + R₂)　　Vn = E × Rn ÷ RT</p>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>KVL 雙電源迴路</h3><span>預設為課本例題 3-7：50 V 與 10 V 反向串聯</span></div>
+      <div class="seg" id="kvlPol" role="group" aria-label="E2 接法">
+        <button type="button" data-p="-1" aria-pressed="true">E₂ 反向（電壓降）</button>
+        <button type="button" data-p="1" aria-pressed="false">E₂ 順向（電壓升）</button>
+      </div>
+      <canvas id="kvlCv" height="200" aria-label="KVL 雙電源封閉迴路圖" role="img"></canvas>
+      <div class="controls">
+        <div class="field"><label for="kE1">E₁（V）</label><input type="number" id="kE1" value="50" min="0" step="any"></div>
+        <div class="field"><label for="kE2">E₂（V）</label><input type="number" id="kE2" value="10" min="0" step="any"></div>
+        <div class="field"><label for="kR1">R₁（Ω）</label><input type="number" id="kR1" value="12" min="0.1" step="any"></div>
+        <div class="field"><label for="kR2">R₂（Ω）</label><input type="number" id="kR2" value="8" min="0.1" step="any"></div>
+      </div>
+      <div class="readout">
+        <div class="stat hl"><span>迴路電流 I</span><b id="kI">2 A</b></div>
+        <div class="stat"><span>V₁ = I × R₁</span><b id="kV1">24 V</b></div>
+        <div class="stat"><span>V₂ = I × R₂</span><b id="kV2">16 V</b></div>
+      </div>
+      <p class="note" id="kEq"></p>
+
+      <div class="lab-title" style="margin-top:6px"><h3>分壓比例條</h3><span>課本例題 3-10：E = 24 V，R₁、R₂、R₃ 串聯</span></div>
+      <div class="controls">
+        <div class="field"><label for="dE">總電壓 E（V）</label><input type="number" id="dE" value="24" min="0" step="any"></div>
+        <div class="field"><label for="dR1">R₁ <output id="dR1o" class="num">2 Ω</output></label><input type="range" id="dR1" min="1" max="20" step="1" value="2"></div>
+        <div class="field"><label for="dR2">R₂ <output id="dR2o" class="num">4 Ω</output></label><input type="range" id="dR2" min="1" max="20" step="1" value="4"></div>
+        <div class="field"><label for="dR3">R₃ <output id="dR3o" class="num">6 Ω</output></label><input type="range" id="dR3" min="1" max="20" step="1" value="6"></div>
+      </div>
+      <div class="vbar" aria-label="三個串聯電阻的電壓分配比例">
+        <div class="c1" id="dB1">V₁ 4 V</div>
+        <div class="c2" id="dB2">V₂ 8 V</div>
+        <div class="c3" id="dB3">V₃ 12 V</div>
+      </div>
+      <p class="note" id="dHow"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 3-3 -->
+<section class="band gutter" id="parallel">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">3-3 並聯電路的定義及特性</p>
+      <h2>電壓相同，支路越多總電阻越小</h2>
+      <p>兩個以上元件共用相同的兩個節點，稱為並聯（記作 <strong>R₁ // R₂</strong>）。家裡的插座與電器都是並聯，開關一台不會影響其他電器。</p>
+      <p class="formula">E = V₁ = V₂ = … = Vn</p>
+      <p class="formula">IT = I₁ + I₂ + … + In　　GT = G₁ + G₂ + … + Gn</p>
+      <p class="formula">1 ÷ RT = 1 ÷ R₁ + 1 ÷ R₂ + … + 1 ÷ Rn</p>
+      <p class="formula">兩電阻：RT = (R₁ × R₂) ÷ (R₁ + R₂)　　n 個相同：RT = R ÷ n</p>
+      <ul>
+        <li>並聯後的總電阻 <strong>RT 一定小於最小的支路電阻</strong>。</li>
+        <li>電阻越小，分得的支路電流與消耗功率越大（I ∝ 1/R，P = E²/R）。</li>
+        <li>兩懸殊電阻並聯（如 1 Ω // 1000 Ω），總電阻約等於小電阻，幾乎所有電流都流過小電阻。</li>
+        <li>家用三孔插座：<strong>火線</strong>（紅、短孔）、<strong>中性線</strong>（白、長孔）、<strong>地線</strong>（綠、圓孔）。</li>
+      </ul>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>並聯支路實驗台</h3><span>預設為課本例題 3-14：E = 24 V，4 // 8 // 12 Ω</span></div>
+      <div class="row">
+        <button type="button" class="btn" id="pEx14">例題 3-14（4 // 8 // 12）</button>
+        <button type="button" class="btn" id="pEx15">例題 3-15（1 // 1000）</button>
+        <button type="button" class="btn" id="pEq">三個 12 Ω</button>
+      </div>
+      <div class="switches" aria-label="支路開關">
+        <label class="switch"><input type="checkbox" id="pS1" checked>支路 1（R₁）</label>
+        <label class="switch"><input type="checkbox" id="pS2" checked>支路 2（R₂）</label>
+        <label class="switch"><input type="checkbox" id="pS3" checked>支路 3（R₃）</label>
+      </div>
+      <canvas id="parCv" height="220" aria-label="三支路並聯電路動畫" role="img"></canvas>
+      <div class="controls">
+        <div class="field"><label for="pE">電源 E（V）</label><input type="number" id="pE" value="24" min="0" step="any"></div>
+        <div class="field"><label for="pR1">R₁（Ω）</label><input type="number" id="pR1" value="4" min="0.1" step="any"></div>
+        <div class="field"><label for="pR2">R₂（Ω）</label><input type="number" id="pR2" value="8" min="0.1" step="any"></div>
+        <div class="field"><label for="pR3">R₃（Ω）</label><input type="number" id="pR3" value="12" min="0.1" step="any"></div>
+      </div>
+      <div class="readout">
+        <div class="stat hl"><span>總電阻 RT</span><b id="pRT">2.182 Ω</b></div>
+        <div class="stat"><span>總電導 GT</span><b id="pGT">0.458 S</b></div>
+        <div class="stat hl"><span>總電流 IT</span><b id="pIT">11 A</b></div>
+        <div class="stat"><span>總功率 PT</span><b id="pPT">264 W</b></div>
+      </div>
+      <p class="note" id="pHow"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 3-4 -->
+<section class="band gutter" id="kcl">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">3-4 克希荷夫電流定律、分流原理</p>
+      <h2>流進節點的電流，等於流出的電流</h2>
+      <p>克希荷夫電流定律（<strong>KCL</strong>）：電荷不會在節點憑空消失或累積，所以任一節點的總流入電流必等於總流出電流。</p>
+      <p class="formula">∑Iin = ∑Iout　或　∑I = 0</p>
+      <p>由並聯特性推得<strong>電流分配原理</strong>：並聯支路的電流與電阻成反比，電阻越大電流越小。</p>
+      <p class="formula">兩電阻：I₁ = I × R₂ ÷ (R₁ + R₂)　　I₂ = I × R₁ ÷ (R₁ + R₂)</p>
+      <p class="formula">n 個電阻：In = I × RT ÷ Rn</p>
+      <ul>
+        <li>兩電阻分流口訣：求 I₁ 分子放<strong>對方電阻 R₂</strong>，別放錯成 R₁。</li>
+        <li>三個以上電阻分流時，先算並聯總電阻 <strong>RT</strong>，再用 <strong>I × RT ÷ Rn</strong>（RT 不是電阻之和！）。</li>
+      </ul>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>KCL 節點天平</h3><span>調整 3 條支路的大小與方向，自動解出未知電流 Ix</span></div>
+      <canvas id="kclCv" height="190" aria-label="KCL 節點電流流入與流出示意圖" role="img"></canvas>
+      <div class="controls">
+        <div class="field"><label for="cI1">I₁（A）</label><input type="number" id="cI1" value="8" min="0" step="0.5"></div>
+        <div class="field"><label for="cD1">I₁ 方向</label><select id="cD1"><option value="1" selected>流入節點</option><option value="-1">流出節點</option></select></div>
+        <div class="field"><label for="cI2">I₂（A）</label><input type="number" id="cI2" value="1" min="0" step="0.5"></div>
+        <div class="field"><label for="cD2">I₂ 方向</label><select id="cD2"><option value="1">流入節點</option><option value="-1" selected>流出節點</option></select></div>
+        <div class="field"><label for="cI3">I₃（A）</label><input type="number" id="cI3" value="3" min="0" step="0.5"></div>
+        <div class="field"><label for="cD3">I₃ 方向</label><select id="cD3"><option value="1">流入節點</option><option value="-1" selected>流出節點</option></select></div>
+      </div>
+      <div class="readout">
+        <div class="stat hl"><span>未知電流 Ix（設流出）</span><b id="cIx">4 A</b></div>
+        <div class="stat"><span>實際方向</span><b id="cDir">流出節點</b></div>
+      </div>
+      <p class="note" id="cEq"></p>
+
+      <div class="lab-title" style="margin-top:6px"><h3>兩電阻分流器</h3><span>預設為課本例題 3-19：I = 9 A，30 Ω // 60 Ω</span></div>
+      <div class="controls">
+        <div class="field"><label for="cdI">總電流 I（A）</label><input type="number" id="cdI" value="9" min="0" step="any"></div>
+        <div class="field"><label for="cdR1">R₁ <output id="cdR1o" class="num">30 Ω</output></label><input type="range" id="cdR1" min="5" max="120" step="5" value="30"></div>
+        <div class="field"><label for="cdR2">R₂ <output id="cdR2o" class="num">60 Ω</output></label><input type="range" id="cdR2" min="5" max="120" step="5" value="60"></div>
+      </div>
+      <div class="vbar" aria-label="兩並聯電阻的電流分配比例">
+        <div class="c1" id="cdB1">I₁ 6 A</div>
+        <div class="c2" id="cdB2">I₂ 3 A</div>
+      </div>
+      <p class="note" id="cdHow"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 3-5 -->
+<section class="band gutter" id="sources">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">3-5 電壓源及電流源</p>
+      <h2>電壓源串內阻，電流源並內阻</h2>
+      <p>實際電源都有內部電阻 r。為了化簡複雜電路，實際電壓源與實際電流源可以透過歐姆定律<strong>等效互換</strong>，對外接負載 RL 而言效果完全一樣。</p>
+      <p class="formula">電壓源 → 電流源：I = E ÷ r（r 改並聯）</p>
+      <p class="formula">電流源 → 電壓源：E = I × r（r 改串聯）</p>
+      <ul>
+        <li><strong>理想電壓源</strong>：內阻 r = 0（視為短路），負載端電壓恆等於 E。實際電壓源內阻<strong>越小越好</strong>。</li>
+        <li><strong>理想電流源</strong>：內阻 r = ∞（視為開路），負載電流恆等於 I。實際電流源內阻<strong>越大越好</strong>。</li>
+        <li><strong>電壓源並聯</strong>需電動勢與內阻皆相同，且同極性相接；<strong>電流源串聯</strong>需電流大小與方向皆相同，否則會產生內部環流耗損。</li>
+        <li>互換時，電流源箭頭指向電壓源的<strong>正極（+）</strong>。</li>
+      </ul>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>電壓源 ⇄ 電流源 等效互換</h3><span>預設為課本例題 3-26：10 V / 2 Ω ⇄ 5 A / 2 Ω</span></div>
+      <div class="seg" id="srcMode" role="group" aria-label="轉換方向">
+        <button type="button" data-m="v2i" aria-pressed="true">電壓源 → 電流源</button>
+        <button type="button" data-m="i2v" aria-pressed="false">電流源 → 電壓源</button>
+      </div>
+      <svg class="diag" id="srcSvg" viewBox="0 0 600 210" role="img" aria-label="電壓源與電流源等效轉換圖"></svg>
+      <div class="controls">
+        <div class="field" id="srcEF"><label for="srcE">電壓源 E（V）</label><input type="number" id="srcE" value="10" step="any"></div>
+        <div class="field" id="srcIF" hidden><label for="srcI">電流源 I（A）</label><input type="number" id="srcI" value="5" step="any"></div>
+        <div class="field"><label for="srcR">內阻 r（Ω）</label><input type="number" id="srcR" value="2" min="0.1" step="any"></div>
+        <div class="field"><label for="srcRL">外接負載 RL（Ω）</label><input type="number" id="srcRL" value="8" min="0.1" step="any"></div>
+      </div>
+      <div class="readout">
+        <div class="stat hl"><span id="srcOutLab">等效電流源 I</span><b id="srcOut">5 A</b></div>
+        <div class="stat"><span>等效內阻 r</span><b id="srcROut">2 Ω</b></div>
+        <div class="stat ok"><span>負載電流 IL</span><b id="srcIL">1 A</b></div>
+        <div class="stat ok"><span>負載電壓 VL</span><b id="srcVL">8 V</b></div>
+      </div>
+      <p class="note" id="srcHow"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 3-6 -->
+<section class="band gutter" id="ydelta">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">3-6 Y 形及△形電路互換法</p>
+      <h2>無法直接串並聯時，靠星三角解鎖</h2>
+      <p>Y 形又稱星形（Star）或 T 形；△ 形又稱三角形（Delta）或 π 形。標記時務必對準：<strong>頂點 a 對面是 R₁，b 對面是 R₂，c 對面是 R₃</strong>。</p>
+      <p class="formula">△ → Y：Ra = (R₂ × R₃) ÷ (R₁ + R₂ + R₃)</p>
+      <p class="formula">Y → △：R₁ = (RaRb + RbRc + RcRa) ÷ Ra</p>
+      <p class="formula">三電阻相同：R△ = 3 × RY（口訣：三角等於三 Y）</p>
+      <ul>
+        <li><strong>△ 化 Y 口訣</strong>：夾住該頂點的<strong>兩側電阻乘積</strong> ÷ △ 三邊總和。</li>
+        <li><strong>Y 化 △ 口訣</strong>：Y 形<strong>兩兩相乘之和</strong> ÷ <strong>對面最遠</strong>的電阻。</li>
+        <li>轉換後任意兩端（a-b、b-c、c-a）測得的等效電阻完全不變。</li>
+      </ul>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>Y–△ 雙向轉換器</h3><span>預設為課本例題 3-27（△→Y）與例題 3-28（Y→△）</span></div>
+      <div class="seg" id="ydMode" role="group" aria-label="轉換方向">
+        <button type="button" data-m="d2y" aria-pressed="true">△ 形 → Y 形</button>
+        <button type="button" data-m="y2d" aria-pressed="false">Y 形 → △ 形</button>
+      </div>
+      <svg class="diag" id="ydSvg" viewBox="0 0 600 240" role="img" aria-label="Y 形與 △ 形電路對照圖"></svg>
+      <div class="controls" id="ydInD">
+        <div class="field"><label for="ydR1">R₁（bc 邊，Ω）</label><input type="number" id="ydR1" value="8" min="0.1" step="any"></div>
+        <div class="field"><label for="ydR2">R₂（ca 邊，Ω）</label><input type="number" id="ydR2" value="4" min="0.1" step="any"></div>
+        <div class="field"><label for="ydR3">R₃（ab 邊，Ω）</label><input type="number" id="ydR3" value="4" min="0.1" step="any"></div>
+      </div>
+      <div class="controls" id="ydInY" hidden>
+        <div class="field"><label for="ydRa">Ra（a 端，Ω）</label><input type="number" id="ydRa" value="3" min="0.1" step="any"></div>
+        <div class="field"><label for="ydRb">Rb（b 端，Ω）</label><input type="number" id="ydRb" value="6" min="0.1" step="any"></div>
+        <div class="field"><label for="ydRc">Rc（c 端，Ω）</label><input type="number" id="ydRc" value="2" min="0.1" step="any"></div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="ydEqual">三電阻等值示範</button>
+        <button type="button" class="btn" id="ydReset">回到課本例題</button>
+      </div>
+      <div class="readout">
+        <div class="stat hl"><span id="ydL1">Ra（a 端）</span><b id="ydO1">1 Ω</b></div>
+        <div class="stat hl"><span id="ydL2">Rb（b 端）</span><b id="ydO2">2 Ω</b></div>
+        <div class="stat hl"><span id="ydL3">Rc（c 端）</span><b id="ydO3">2 Ω</b></div>
+        <div class="stat ok"><span>驗證 Rab</span><b id="ydRab">3 Ω</b></div>
+      </div>
+      <p class="note" id="ydHow"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 3-7 -->
+<section class="band gutter" id="bridge">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">3-7 惠斯登電橋及其電路</p>
+      <h2>對邊乘積相等，檢流計歸零</h2>
+      <p>惠斯登電橋是用來精密測量未知電阻 Rx 的經典電路。調整可變電阻 Rs，直到中間檢流計 G 電流為 <strong>0 A</strong>，即達<strong>電橋平衡</strong>。</p>
+      <p class="formula">R₁ × Rx = R₂ × Rs　　⇒　　Rx = (R₂ ÷ R₁) × Rs</p>
+      <ul>
+        <li>平衡時 <strong>Va = Vb</strong>，兩點電位差為 0，中間支路沒有電流流過。</li>
+        <li>因此中間元件（檢流計或電阻）可視為<strong>開路</strong>或<strong>短路</strong>，不必做 Y–△ 轉換！</li>
+        <li>平衡時總電阻直接簡化為 <strong>(R₁ + Rs) // (R₂ + Rx)</strong>。</li>
+      </ul>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>惠斯登電橋調平衡實驗</h3><span>調整 Rs 讓檢流計指針歸零（預設課本例題 3-29）</span></div>
+      <canvas id="brCv" height="240" aria-label="惠斯登電橋與檢流計指針動畫" role="img"></canvas>
+      <div class="controls">
+        <div class="field"><label for="brR1">R₁（左上，Ω）</label><input type="number" id="brR1" value="12" min="1" step="any"></div>
+        <div class="field"><label for="brR2">R₂（右上，Ω）</label><input type="number" id="brR2" value="4" min="1" step="any"></div>
+        <div class="field"><label for="brRx">待測 Rx（右下，Ω）</label><input type="number" id="brRx" value="3" min="1" step="any"></div>
+        <div class="field"><label for="brRs">可調 Rs <output id="brRso" class="num">9 Ω</output></label><input type="range" id="brRs" min="1" max="36" step="0.5" value="9"></div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn primary" id="brQuiz">隱藏 Rx 考考你</button>
+        <input type="text" id="brAns" placeholder="輸入推算的 Rx" style="max-width:160px" aria-label="推算的待測電阻 Rx（歐姆）" hidden>
+        <button type="button" class="btn" id="brCheck" hidden>對答案</button>
+        <button type="button" class="btn" id="brReset">回到例題 3-29</button>
+      </div>
+      <p class="feedback" id="brFb" aria-live="polite"></p>
+      <div class="readout">
+        <div class="stat" id="brStStat"><span>電橋狀態</span><b id="brState">已平衡</b></div>
+        <div class="stat"><span>對邊乘積比較</span><b id="brProd">36 = 36</b></div>
+        <div class="stat hl"><span>檢流計電流 IG</span><b id="brIG">0 mA</b></div>
+        <div class="stat"><span>等效電阻 Rab</span><b id="brRab">5.25 Ω</b></div>
+      </div>
+      <p class="note" id="brHow"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 3-8 -->
+<section class="band gutter" id="apps">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">3-8 串並聯電路應用實例（※選讀）</p>
+      <h2>擴充儀表量程，看懂燈泡亮暗</h2>
+      <p>利用串聯分壓與並聯分流，就能把小量程電錶改裝成大量程電錶：</p>
+      <p class="formula">電壓錶倍增器（串聯）：Rm = RV × (m − 1)</p>
+      <p class="formula">電流錶分流器（並聯）：Rs = RA ÷ (n − 1)</p>
+      <ul>
+        <li><strong>電壓錶</strong>與待測元件<strong>並聯</strong>，內阻越大越好（理想為 ∞），擴大範圍要<strong>串聯高電阻</strong>。</li>
+        <li><strong>電流錶</strong>與待測元件<strong>串聯</strong>，內阻越小越好（理想為 0），擴大範圍要<strong>並聯低電阻</strong>。</li>
+        <li><strong>燈泡串並聯陷阱</strong>：同額定電壓的兩顆燈泡（如 110 V / 25 W 與 110 V / 100 W），瓦數小者內阻 R = V²/P 較大，所以<strong>串聯時 25 W 反而較亮</strong>（甚至過壓燒毀）！</li>
+      </ul>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>電錶量程擴充計算器</h3><span>預設課本例題 3-31（電壓錶）與例題 3-32（電流錶）</span></div>
+      <div class="seg" id="mtMode" role="group" aria-label="儀表種類">
+        <button type="button" data-m="v" aria-pressed="true">電壓錶（串聯倍增器）</button>
+        <button type="button" data-m="a" aria-pressed="false">電流錶（並聯分流器）</button>
+      </div>
+      <div class="controls">
+        <div class="field"><label for="mtOrig" id="mtOrigL">原滿刻度電壓 VV（V）</label><input type="number" id="mtOrig" value="10" min="0.001" step="any"></div>
+        <div class="field"><label for="mtTarget" id="mtTargetL">目標量測電壓 VT（V）</label><input type="number" id="mtTarget" value="100" min="0.001" step="any"></div>
+        <div class="field"><label for="mtR" id="mtRL">電錶內阻 RV（Ω）</label><input type="number" id="mtR" value="1000" min="0.001" step="any"></div>
+      </div>
+      <div class="readout">
+        <div class="stat"><span>倍增率</span><b id="mtMul">10 倍</b></div>
+        <div class="stat hl"><span id="mtOutL">串聯倍增器 Rm</span><b id="mtOut">9 kΩ</b></div>
+      </div>
+      <p class="note" id="mtHow"></p>
+
+      <div class="lab-title" style="margin-top:8px"><h3>雙燈泡串聯 vs 並聯亮度比較</h3><span>課本例題 3-33 與練習 43</span></div>
+      <div class="seg" id="lbMode" role="group" aria-label="燈泡接法">
+        <button type="button" data-m="ser" aria-pressed="true">串聯連接</button>
+        <button type="button" data-m="par" aria-pressed="false">並聯連接</button>
+      </div>
+      <div class="controls">
+        <div class="field"><label for="lbE">外加電源 E（V）</label><input type="number" id="lbE" value="220" min="0" step="10"></div>
+        <div class="field"><label for="lbP1">燈泡 1 額定（110 V / W）</label><input type="number" id="lbP1" value="25" min="1" step="5"></div>
+        <div class="field"><label for="lbP2">燈泡 2 額定（110 V / W）</label><input type="number" id="lbP2" value="100" min="1" step="5"></div>
+      </div>
+      <div class="bulbs">
+        <div class="bulb-card">
+          <div class="bulb-orb" id="lbOrb1">B₁</div>
+          <b id="lbOut1">64 W</b>
+          <small id="lbInfo1">內阻 484 Ω・實得 176 V</small>
+        </div>
+        <div class="bulb-card">
+          <div class="bulb-orb" id="lbOrb2">B₂</div>
+          <b id="lbOut2">16 W</b>
+          <small id="lbInfo2">內阻 121 Ω・實得 44 V</small>
+        </div>
+      </div>
+      <p class="note" id="lbHow"></p>
+    </div>
+  </div>
+</section>
+
+<!-- quiz -->
+<section class="band gutter fullband" id="quiz">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">課堂練習</p><h2>動手算算看</h2><p class="note">共 40 題，可依小節篩選；每題先自己算，再按「顯示答案」。</p></div>
+      <div class="seg"><button type="button" class="btn" id="qzAll">顯示目前題目的答案</button><button type="button" class="btn" id="qzNone">全部隱藏</button></div>
+    </div>
+    <div class="seg" id="qzFilter" role="group" aria-label="依小節篩選" style="margin-bottom:16px"></div>
+    <div class="quiz" id="quizList"></div>
+  </div>
+</section>
+
+<!-- summary -->
+<section class="band gutter fullband" id="summary">
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow">本章總結</p><h2>十二條公式，七個常考陷阱</h2></div></div>
+    <div class="sumgrid">
+      <div class="sum"><b>RT = R₁ + R₂ + … + Rn</b><span>串聯總電阻（電流相同）</span></div>
+      <div class="sum"><b>∑Vrise = ∑Vdrop</b><span>克希荷夫電壓定律 KVL</span></div>
+      <div class="sum"><b>Vn = E × Rn ÷ RT</b><span>串聯分壓（與電阻成正比）</span></div>
+      <div class="sum"><b>1/RT = 1/R₁ + 1/R₂ + …</b><span>並聯總電阻（電壓相同）</span></div>
+      <div class="sum"><b>RT = R₁R₂ ÷ (R₁ + R₂)</b><span>兩電阻並聯速算</span></div>
+      <div class="sum"><b>∑Iin = ∑Iout</b><span>克希荷夫電流定律 KCL</span></div>
+      <div class="sum"><b>I₁ = I × R₂ ÷ (R₁ + R₂)</b><span>兩電阻分流（乘以對方電阻）</span></div>
+      <div class="sum"><b>In = I × RT ÷ Rn</b><span>多電阻並聯分流</span></div>
+      <div class="sum"><b>E = I × r ⇄ I = E ÷ r</b><span>電壓源與電流源互換</span></div>
+      <div class="sum"><b>R△ = 3 × RY</b><span>等值 Y–△ 轉換口訣</span></div>
+      <div class="sum"><b>R₁ × Rx = R₂ × Rs</b><span>惠斯登電橋平衡條件</span></div>
+      <div class="sum"><b>Rm = RV(m−1)／Rs = RA/(n−1)</b><span>倍增器（串）與分流器（並）</span></div>
+    </div>
+    <ul class="pitfalls">
+      <li>並聯後的總電阻一定比任何單一支路電阻都小。</li>
+      <li>兩電阻分流公式的分子要放「對方電阻」，多電阻分流則是 I × RT ÷ Rn（RT 不是電阻和）。</li>
+      <li>不同額定功率電阻串聯時，總電流上限由「額定電流較小者」決定。</li>
+      <li>電壓源並聯需同電壓同內阻；電流源串聯需同電流同方向，否則產生內部環流。</li>
+      <li>Y–△ 轉換務必核對「頂點與對邊」，a 對面是 R₁、b 對面是 R₂、c 對面是 R₃。</li>
+      <li>惠斯登電橋平衡時，中間支路開路或短路結果都一樣，免做 Y–△ 轉換。</li>
+      <li>同額定電壓的燈泡串聯時，額定瓦數「較小」者內阻較大，分得電壓高、反而較亮（甚至燒毀）。</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="gutter"><div class="wrap">基本電學（上）第三章　串並聯電路・課後作業：課本 p.130–135，選擇題 1–25、問答與計算 1–8</div></footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tok = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const plain = (x, d = 3) => (!isFinite(x) ? '—' : Number(x.toFixed(d)).toLocaleString('zh-TW', { maximumFractionDigits: d }));
+  function ohms(r) {
+    if (!isFinite(r)) return '∞（開路）';
+    const a = Math.abs(r);
+    if (a >= 1e6) return plain(r / 1e6, 3) + ' MΩ';
+    if (a >= 1e3) return plain(r / 1e3, 3) + ' kΩ';
+    if (a >= 1 || a === 0) return plain(r, 3) + ' Ω';
+    return plain(r * 1e3, 2) + ' mΩ';
+  }
+  function amps(i) {
+    if (!isFinite(i)) return '—';
+    const a = Math.abs(i);
+    if (a > 0 && a < 0.05) return plain(i * 1e3, 2) + ' mA';
+    return plain(i, 3) + ' A';
+  }
+  function fit(cv, h) {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 320, ht = h || cv.clientHeight || 200;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(ht * dpr);
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h: ht };
+  }
+  const loops = [];
+  function loop(t) { loops.forEach(f => f(t / 1000)); if (!reduce) requestAnimationFrame(loop); }
+
+  // ---------- symbol pronunciation ----------
+  const canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+  const SPEAKER = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  function speak(word) {
+    try { const u = new SpeechSynthesisUtterance(word); u.lang = 'en-US'; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+  }
+  function symTable(el, head, rows, wi) {
+    if (!el) return;
+    el.innerHTML = `<table class="sym"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}${canSpeak ? '<th><span class="sr">發音</span></th>' : ''}</tr></thead><tbody>${
+      rows.map(r => `<tr>${r.map((c, j) => `<td${j === 0 ? ' class="s"' : ''}${j === wi ? ' lang="en"' : ''}>${c}</td>`).join('')}${
+        canSpeak ? `<td><button type="button" class="say" data-w="${r[wi]}" aria-label="播放 ${r[wi]} 的英文發音">${SPEAKER}</button></td>` : ''}</tr>`).join('')
+    }</tbody></table>`;
+    el.querySelectorAll('.say').forEach(b => b.addEventListener('click', () => speak(b.dataset.w)));
+  }
+  symTable($('symTbl'), ['符號', '本章用途', '英文', '唸法'], [
+    ['∑', '總和（KVL、KCL）', 'sigma', '西格瑪'],
+    ['//', '並聯連接', 'parallel', '並聯'],
+    ['KVL', '克希荷夫電壓定律', 'Kirchhoff voltage law', 'K-V-L'],
+    ['KCL', '克希荷夫電流定律', 'Kirchhoff current law', 'K-C-L'],
+    ['△', '三角形電路', 'delta', '德爾他'],
+    ['Y', '星形電路', 'wye', 'Y 形／星形'],
+    ['π', '拍形（同 △ 形）', 'pi', '拍'],
+    ['G', '檢流計（或電導）', 'galvanometer', '檢流計'],
+  ], 2);
+
+  // ---------- drawing helpers ----------
+  function drawResistor(ctx, x, y, w, h, label, sub, color) {
+    ctx.fillStyle = tok('--surface');
+    ctx.strokeStyle = color || tok('--fg');
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = tok('--fg'); ctx.font = "700 13px 'Space Grotesk', 'Noto Sans TC', sans-serif"; ctx.textAlign = 'center';
+    ctx.fillText(label, x, y + 4);
+    if (sub) {
+      ctx.fillStyle = tok('--muted'); ctx.font = "12px 'Space Grotesk', 'Noto Sans TC', sans-serif";
+      ctx.fillText(sub, x, y + h / 2 + 15);
+    }
+  }
+  function drawBattery(ctx, x, y, label, invert = false) {
+    ctx.fillStyle = tok('--sunk'); ctx.fillRect(x - 14, y - 16, 28, 32);
+    ctx.strokeStyle = tok('--amber'); ctx.lineWidth = 3;
+    const topLong = !invert;
+    ctx.beginPath();
+    ctx.moveTo(x - (topLong ? 14 : 8), y - 6); ctx.lineTo(x + (topLong ? 14 : 8), y - 6);
+    ctx.moveTo(x - (topLong ? 8 : 14), y + 6); ctx.lineTo(x + (topLong ? 8 : 14), y + 6);
+    ctx.stroke();
+    ctx.fillStyle = tok('--accent'); ctx.font = "700 13px 'Space Grotesk', sans-serif"; ctx.textAlign = 'right';
+    ctx.fillText(label, x - 18, y + 5);
+    ctx.font = "700 12px 'Space Grotesk', sans-serif"; ctx.textAlign = 'left';
+    ctx.fillText(topLong ? '+' : '−', x + 16, y - 4);
+    ctx.fillText(topLong ? '−' : '+', x + 16, y + 12);
+  }
+  function pointOnPoly(pts, u) {
+    let lens = [], total = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+      lens.push(l); total += l;
+    }
+    let d = ((u % 1) + 1) % 1 * total;
+    for (let i = 0; i < lens.length; i++) {
+      if (d <= lens[i] || i === lens.length - 1) {
+        const f = lens[i] ? d / lens[i] : 0;
+        return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f];
+      }
+      d -= lens[i];
+    }
+    return pts[0];
+  }
+
+  // ---------- hero canvas ----------
+  const hero = $('heroCv'); let heroC = fit(hero, (hero.clientWidth || 420) * 10 / 16);
+  loops.push(t => {
+    const { ctx, w, h } = heroC; ctx.clearRect(0, 0, w, h);
+    const L = w * 0.12, R = w * 0.88, M = w * 0.56, T = h * 0.2, B = h * 0.8, MY = h * 0.5;
+    ctx.strokeStyle = '#6B7EA3'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(L, B); ctx.lineTo(L, T); ctx.lineTo(R, T); ctx.lineTo(R, B); ctx.lineTo(L, B);
+    ctx.moveTo(M, T); ctx.lineTo(M, B);
+    ctx.stroke();
+    // battery on left
+    ctx.fillStyle = tok('--hero'); ctx.fillRect(L - 12, MY - 14, 24, 28);
+    ctx.strokeStyle = '#F2A541'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(L - 14, MY - 6); ctx.lineTo(L + 14, MY - 6); ctx.moveTo(L - 8, MY + 6); ctx.lineTo(L + 8, MY + 6); ctx.stroke();
+    // resistors
+    const box = (x, y, rw, rh, txt) => {
+      ctx.fillStyle = '#1E2F54'; ctx.strokeStyle = '#F2A541'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(x - rw / 2, y - rh / 2, rw, rh, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#F5F3EC'; ctx.font = "700 13px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center';
+      ctx.fillText(txt, x, y + 4);
+    };
+    box((L + M) / 2, T, 52, 24, 'R₁');
+    box(M, MY, 42, 46, 'R₂');
+    box(R, MY, 42, 46, 'R₃');
+    // nodes
+    ctx.fillStyle = '#F2A541';
+    [[M, T], [M, B]].forEach(([nx, ny]) => { ctx.beginPath(); ctx.arc(nx, ny, 4.5, 0, Math.PI * 2); ctx.fill(); });
+    // animated charges on two loops
+    const p1 = [[L, B], [L, T], [M, T], [M, B], [L, B]];
+    const p2 = [[L, B], [L, T], [R, T], [R, B], [L, B]];
+    ctx.fillStyle = '#8DB8FF';
+    for (let k = 0; k < 5; k++) {
+      const [x, y] = pointOnPoly(p1, (reduce ? 0 : t * 0.18) + k / 5);
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#5FD39A';
+    for (let k = 0; k < 4; k++) {
+      const [x, y] = pointOnPoly(p2, (reduce ? 0.1 : t * 0.13) + k / 4);
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+
+  // ---------- 3-1 series ----------
+  const serCv = $('serCv'); let serC = fit(serCv, 200);
+  let serFault = 'ok', serI = 2, serPos = 0, serLast = 0;
+  [...$('serFault').children].forEach(b => b.onclick = () => {
+    serFault = b.dataset.f;
+    [...$('serFault').children].forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderSeries();
+  });
+  function renderSeries() {
+    const E = Math.max(0, +$('sE').value || 0);
+    const R1 = Math.max(0.01, +$('sR1').value || 0.01);
+    const R2raw = Math.max(0.01, +$('sR2').value || 0.01);
+    const R3 = Math.max(0.01, +$('sR3').value || 0.01);
+    const R2 = serFault === 'open' ? Infinity : serFault === 'short' ? 0 : R2raw;
+    const RT = R1 + R2 + R3;
+    const I = isFinite(RT) && RT > 0 ? E / RT : 0;
+    serI = I;
+    const V1 = I * R1, V2 = serFault === 'open' ? E : I * R2, V3 = I * R3;
+    const P1 = I * I * R1, P2 = serFault === 'open' ? 0 : I * I * R2, P3 = I * I * R3;
+    $('sRT').textContent = ohms(RT);
+    $('sI').textContent = amps(I);
+    $('sPT').textContent = plain(E * I, 2) + ' W';
+    $('s1').textContent = `${plain(V1, 2)} V／${plain(P1, 2)} W`;
+    $('s2').textContent = serFault === 'open' ? `${plain(E, 2)} V（開路跨壓）／0 W` : `${plain(V2, 2)} V／${plain(P2, 2)} W`;
+    $('s3').textContent = `${plain(V3, 2)} V／${plain(P3, 2)} W`;
+    $('sHow').textContent = serFault === 'open'
+      ? `R₂ 斷路使整個迴路電流 I = 0 A，R₁、R₃ 壓降皆為 0 V，全部電源電壓 ${plain(E, 2)} V 落在斷路兩端。`
+      : serFault === 'short'
+        ? `R₂ 短路等同 0 Ω，RT = ${plain(R1, 2)} + 0 + ${plain(R3, 2)} = ${plain(RT, 2)} Ω，電流上升至 ${amps(I)}。`
+        : `RT = ${plain(R1, 2)} + ${plain(R2, 2)} + ${plain(R3, 2)} = ${plain(RT, 2)} Ω；I = ${plain(E, 2)} ÷ ${plain(RT, 2)} = ${amps(I)}；V₁ + V₂ + V₃ = ${plain(V1 + V2 + V3, 2)} V = E。`;
+    if (reduce) drawSeries(0);
+  }
+  function drawSeries(t) {
+    const { ctx, w, h } = serC; ctx.clearRect(0, 0, w, h);
+    const L = 76, R = w - 36, T = 42, B = h - 38;
+    const pts = [[L, B], [L, T], [R, T], [R, B], [L, B]];
+    ctx.strokeStyle = tok('--muted'); ctx.lineWidth = 3; ctx.lineJoin = 'round';
+    ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+    drawBattery(ctx, L, (T + B) / 2, `${plain(+$('sE').value || 0, 1)} V`);
+    const x1 = L + (R - L) * 0.22, x2 = L + (R - L) * 0.52, x3 = L + (R - L) * 0.82;
+    drawResistor(ctx, x1, T, 60, 26, `R₁ ${plain(+$('sR1').value || 0, 1)}Ω`);
+    if (serFault === 'open') {
+      ctx.fillStyle = tok('--sunk'); ctx.fillRect(x2 - 26, T - 14, 52, 28);
+      ctx.strokeStyle = tok('--bad'); ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x2 - 24, T); ctx.lineTo(x2 - 8, T - 14); ctx.stroke();
+      ctx.fillStyle = tok('--bad'); ctx.font = "700 13px 'Noto Sans TC', sans-serif"; ctx.textAlign = 'center';
+      ctx.fillText('R₂ 斷路', x2, T + 24);
+    } else if (serFault === 'short') {
+      ctx.strokeStyle = tok('--amber'); ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(x2 - 30, T); ctx.lineTo(x2 + 30, T); ctx.stroke();
+      ctx.fillStyle = tok('--accent'); ctx.font = "700 13px 'Noto Sans TC', sans-serif"; ctx.textAlign = 'center';
+      ctx.fillText('R₂ 短路 (0 Ω)', x2, T + 24);
+    } else {
+      drawResistor(ctx, x2, T, 60, 26, `R₂ ${plain(+$('sR2').value || 0, 1)}Ω`);
+    }
+    drawResistor(ctx, x3, T, 60, 26, `R₃ ${plain(+$('sR3').value || 0, 1)}Ω`);
+    const dt = reduce ? 0 : Math.min(0.05, t - serLast); serLast = t;
+    if (serI > 0) serPos = (serPos + dt * Math.min(0.45, 0.06 + serI * 0.04)) % 1;
+    if (serI > 0) {
+      ctx.fillStyle = tok('--blue');
+      for (let k = 0; k < 8; k++) {
+        const [px, py] = pointOnPoly(pts, serPos + k / 8);
+        ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.fillStyle = tok('--muted'); ctx.font = "13px 'Space Grotesk', 'Noto Sans TC', sans-serif"; ctx.textAlign = 'center';
+    ctx.fillText(`電流 I = ${amps(serI)}（串聯各點皆同）`, (L + R) / 2, B + 22);
+  }
+  ['sE', 'sR1', 'sR2', 'sR3'].forEach(id => $(id).addEventListener('input', renderSeries));
+  loops.push(drawSeries); renderSeries();
+
+  // ---------- 3-2 KVL & voltage divider ----------
+  const kvlCv = $('kvlCv'); let kvlC = fit(kvlCv, 200);
+  let kPol = -1;
+  [...$('kvlPol').children].forEach(b => b.onclick = () => {
+    kPol = +b.dataset.p;
+    [...$('kvlPol').children].forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderKvl();
+  });
+  function renderKvl() {
+    const E1 = Math.max(0, +$('kE1').value || 0), E2 = Math.max(0, +$('kE2').value || 0);
+    const R1 = Math.max(0.1, +$('kR1').value || 0.1), R2 = Math.max(0.1, +$('kR2').value || 0.1);
+    const netE = E1 + kPol * E2;
+    const I = netE / (R1 + R2);
+    const V1 = I * R1, V2 = I * R2;
+    $('kI').textContent = amps(I) + (I < 0 ? '（逆時針）' : '（順時針）');
+    $('kV1').textContent = plain(V1, 2) + ' V';
+    $('kV2').textContent = plain(V2, 2) + ' V';
+    $('kEq').textContent = kPol < 0
+      ? `KVL（順時針）：${plain(E1, 1)} = ${plain(E2, 1)} + I × (${plain(R1, 1)} + ${plain(R2, 1)}) ⇒ I = ${amps(I)}` + (I < 0 ? '，負號代表實際電流為逆時針。' : '。')
+      : `KVL（順時針）：${plain(E1, 1)} + ${plain(E2, 1)} = I × (${plain(R1, 1)} + ${plain(R2, 1)}) ⇒ I = ${amps(I)}。`;
+    drawKvl(E1, E2, R1, R2, I);
+  }
+  function drawKvl(E1, E2, R1, R2, I) {
+    const { ctx, w, h } = kvlC; ctx.clearRect(0, 0, w, h);
+    const L = 76, R = w - 76, T = 40, B = h - 38;
+    ctx.strokeStyle = tok('--muted'); ctx.lineWidth = 3;
+    ctx.strokeRect(L, T, R - L, B - T);
+    drawBattery(ctx, L, (T + B) / 2, `E₁ ${plain(E1, 1)}V`, false);
+    drawBattery(ctx, R, (T + B) / 2, `E₂ ${plain(E2, 1)}V`, kPol > 0);
+    drawResistor(ctx, (L + R) / 2, T, 76, 26, `R₁ ${plain(R1, 1)}Ω`, `V₁ = ${plain(I * R1, 1)}V`);
+    drawResistor(ctx, (L + R) / 2, B, 76, 26, `R₂ ${plain(R2, 1)}Ω`, `V₂ = ${plain(I * R2, 1)}V`);
+    // loop direction arrow in center
+    const cx = (L + R) / 2, cy = (T + B) / 2 + 4;
+    ctx.strokeStyle = I >= 0 ? tok('--blue') : tok('--bad'); ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(cx, cy, 22, -Math.PI * 0.7, Math.PI * 0.7, false); ctx.stroke();
+    ctx.fillStyle = I >= 0 ? tok('--blue') : tok('--bad');
+    ctx.font = "700 13px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center';
+    ctx.fillText(I >= 0 ? 'I ↻' : 'I ↺', cx, cy + 5);
+  }
+  ['kE1', 'kE2', 'kR1', 'kR2'].forEach(id => $(id).addEventListener('input', renderKvl)); renderKvl();
+
+  function renderVdiv() {
+    const E = Math.max(0, +$('dE').value || 0), R1 = +$('dR1').value, R2 = +$('dR2').value, R3 = +$('dR3').value;
+    const RT = R1 + R2 + R3;
+    const V1 = E * R1 / RT, V2 = E * R2 / RT, V3 = E * R3 / RT;
+    $('dR1o').textContent = R1 + ' Ω'; $('dR2o').textContent = R2 + ' Ω'; $('dR3o').textContent = R3 + ' Ω';
+    $('dB1').style.flexGrow = R1; $('dB2').style.flexGrow = R2; $('dB3').style.flexGrow = R3;
+    $('dB1').textContent = `V₁ ${plain(V1, 2)} V`; $('dB2').textContent = `V₂ ${plain(V2, 2)} V`; $('dB3').textContent = `V₃ ${plain(V3, 2)} V`;
+    $('dHow').textContent = `V₁ : V₂ : V₃ = ${R1} : ${R2} : ${R3}（總電阻 RT = ${RT} Ω，V₁ + V₂ + V₃ = ${plain(E, 2)} V）。`;
+  }
+  ['dE', 'dR1', 'dR2', 'dR3'].forEach(id => $(id).addEventListener('input', renderVdiv)); renderVdiv();
+
+  // ---------- 3-3 parallel ----------
+  const parCv = $('parCv'); let parC = fit(parCv, 220);
+  let parData = { E: 24, branches: [] }, parLast = 0, parPos = [0, 0, 0];
+  function renderPar() {
+    const E = Math.max(0, +$('pE').value || 0);
+    const rs = [Math.max(0.1, +$('pR1').value || 0.1), Math.max(0.1, +$('pR2').value || 0.1), Math.max(0.1, +$('pR3').value || 0.1)];
+    const on = [$('pS1').checked, $('pS2').checked, $('pS3').checked];
+    let GT = 0, IT = 0, minR = Infinity;
+    const branches = rs.map((r, i) => {
+      const I = on[i] ? E / r : 0;
+      if (on[i]) { GT += 1 / r; IT += I; minR = Math.min(minR, r); }
+      return { r, on: on[i], I, P: E * I };
+    });
+    const RT = GT > 0 ? 1 / GT : Infinity;
+    parData = { E, branches };
+    $('pRT').textContent = ohms(RT);
+    $('pGT').textContent = plain(GT, 4) + ' S';
+    $('pIT').textContent = amps(IT);
+    $('pPT').textContent = plain(E * IT, 2) + ' W';
+    const act = branches.filter(b => b.on);
+    $('pHow').textContent = act.length === 0
+      ? '所有支路開關皆斷開，IT = 0 A。'
+      : `各支路電流：I₁ = ${amps(branches[0].I)}、I₂ = ${amps(branches[1].I)}、I₃ = ${amps(branches[2].I)}。總電阻 ${ohms(RT)} ${act.length > 1 ? `確實小於最小支路電阻 ${ohms(minR)}` : '等於唯一導通支路'}。`;
+    if (reduce) drawPar(0);
+  }
+  function drawPar(t) {
+    const { ctx, w, h } = parC; ctx.clearRect(0, 0, w, h);
+    const L = 76, T = 34, B = h - 34, xs = [L + (w - L - 36) * 0.32, L + (w - L - 36) * 0.64, w - 44];
+    ctx.strokeStyle = tok('--muted'); ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(L, B); ctx.lineTo(L, T); ctx.lineTo(xs[2], T); ctx.moveTo(L, B); ctx.lineTo(xs[2], B); ctx.stroke();
+    drawBattery(ctx, L, (T + B) / 2, `${plain(parData.E, 1)}V`);
+    const dt = reduce ? 0 : Math.min(0.05, t - parLast); parLast = t;
+    parData.branches.forEach((b, i) => {
+      const x = xs[i];
+      ctx.strokeStyle = b.on ? tok('--muted') : tok('--line'); ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, B); ctx.stroke();
+      if (!b.on) {
+        ctx.fillStyle = tok('--sunk'); ctx.fillRect(x - 10, T + 12, 20, 22);
+        ctx.strokeStyle = tok('--bad'); ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(x, T + 12); ctx.lineTo(x + 12, T + 30); ctx.stroke();
+      }
+      drawResistor(ctx, x, (T + B) / 2 + 8, 56, 36, `R${i + 1}`, `${plain(b.r, 1)}Ω / ${amps(b.I)}`, b.on ? tok('--fg') : tok('--line'));
+      if (b.on && b.I > 0) {
+        parPos[i] = (parPos[i] + dt * Math.min(0.9, 0.1 + Math.log1p(b.I) * 0.25)) % 1;
+        ctx.fillStyle = [tok('--blue'), tok('--amber'), tok('--ok')][i];
+        const nDots = Math.max(1, Math.min(5, Math.ceil(b.I / 2.5)));
+        for (let k = 0; k < nDots; k++) {
+          const py = T + ((parPos[i] + k / nDots) % 1) * (B - T);
+          ctx.beginPath(); ctx.arc(x, py, 4, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    });
+  }
+  ['pE', 'pR1', 'pR2', 'pR3', 'pS1', 'pS2', 'pS3'].forEach(id => $(id).addEventListener('input', renderPar));
+  $('pEx14').onclick = () => { $('pE').value = 24; $('pR1').value = 4; $('pR2').value = 8; $('pR3').value = 12; $('pS1').checked = $('pS2').checked = $('pS3').checked = true; renderPar(); };
+  $('pEx15').onclick = () => { $('pE').value = 10; $('pR1').value = 1; $('pR2').value = 1000; $('pS1').checked = $('pS2').checked = true; $('pS3').checked = false; renderPar(); };
+  $('pEq').onclick = () => { $('pE').value = 24; $('pR1').value = 12; $('pR2').value = 12; $('pR3').value = 12; $('pS1').checked = $('pS2').checked = $('pS3').checked = true; renderPar(); };
+  loops.push(drawPar); renderPar();
+
+  // ---------- 3-4 KCL & current divider ----------
+  const kclCv = $('kclCv'); let kclC = fit(kclCv, 190);
+  function renderKcl() {
+    const I1 = +$('cI1').value || 0, D1 = +$('cD1').value;
+    const I2 = +$('cI2').value || 0, D2 = +$('cD2').value;
+    const I3 = +$('cI3').value || 0, D3 = +$('cD3').value;
+    // sum(in) = sum(out) => D1*I1 + D2*I2 + D3*I3 - Ix = 0 => Ix = D1*I1 + D2*I2 + D3*I3
+    const Ix = D1 * I1 + D2 * I2 + D3 * I3;
+    $('cIx').textContent = plain(Ix, 2) + ' A';
+    $('cDir').textContent = Ix > 0 ? '流出節點' : Ix < 0 ? '流入節點（與假設相反）' : '零電流';
+    const ins = [], outs = [];
+    [[I1, D1, 'I₁'], [I2, D2, 'I₂'], [I3, D3, 'I₃']].forEach(([v, d, n]) => (d > 0 ? ins : outs).push(`${n}(${plain(v, 1)})`));
+    outs.push(`Ix(${plain(Ix, 1)})`);
+    $('cEq').textContent = `∑Iin = ∑Iout：${ins.length ? ins.join(' + ') : '0'} = ${outs.join(' + ')} ⇒ Ix = ${plain(Ix, 2)} A`;
+    drawKcl([[I1, D1, 'I₁'], [I2, D2, 'I₂'], [I3, D3, 'I₃'], [Math.abs(Ix), Ix >= 0 ? -1 : 1, `Ix ${plain(Ix, 1)}A`]]);
+  }
+  function drawKcl(branches) {
+    const { ctx, w, h } = kclC; ctx.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2, r = Math.min(w * 0.36, h * 0.42);
+    const angs = [-Math.PI * 0.78, -Math.PI * 0.22, Math.PI * 0.78, Math.PI * 0.22];
+    branches.forEach(([val, dir, lab], i) => {
+      const a = angs[i], ex = cx + Math.cos(a) * r, ey = cy + Math.sin(a) * r;
+      const isIn = dir > 0;
+      ctx.strokeStyle = i === 3 ? tok('--accent') : (isIn ? tok('--blue') : tok('--ok'));
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+      // arrowhead at midpoint
+      const mx = (cx + ex) / 2, my = (cy + ey) / 2;
+      const ha = isIn ? a + Math.PI : a;
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.beginPath();
+      ctx.moveTo(mx + Math.cos(ha) * 8, my + Math.sin(ha) * 8);
+      ctx.lineTo(mx + Math.cos(ha + 2.5) * 8, my + Math.sin(ha + 2.5) * 8);
+      ctx.lineTo(mx + Math.cos(ha - 2.5) * 8, my + Math.sin(ha - 2.5) * 8);
+      ctx.fill();
+      ctx.fillStyle = tok('--fg'); ctx.font = "700 13px 'Space Grotesk', sans-serif";
+      ctx.textAlign = Math.cos(a) > 0 ? 'left' : 'right';
+      ctx.fillText(i === 3 ? lab : `${lab} = ${plain(val, 1)} A`, ex + (Math.cos(a) > 0 ? 8 : -8), ey + 4);
+    });
+    ctx.fillStyle = tok('--amber'); ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#14213D'; ctx.font = "700 12px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center'; ctx.fillText('A', cx, cy + 4);
+  }
+  ['cI1', 'cD1', 'cI2', 'cD2', 'cI3', 'cD3'].forEach(id => $(id).addEventListener('input', renderKcl)); renderKcl();
+
+  function renderCdiv() {
+    const I = Math.max(0, +$('cdI').value || 0), R1 = +$('cdR1').value, R2 = +$('cdR2').value;
+    const I1 = I * R2 / (R1 + R2), I2 = I * R1 / (R1 + R2), E = I1 * R1;
+    $('cdR1o').textContent = R1 + ' Ω'; $('cdR2o').textContent = R2 + ' Ω';
+    $('cdB1').style.flexGrow = R2; $('cdB2').style.flexGrow = R1;
+    $('cdB1').textContent = `I₁ ${plain(I1, 2)} A`; $('cdB2').textContent = `I₂ ${plain(I2, 2)} A`;
+    $('cdHow').textContent = `I₁ = ${plain(I, 2)} × ${R2} ÷ (${R1} + ${R2}) = ${plain(I1, 2)} A；I₂ = ${plain(I2, 2)} A；端電壓 E = ${plain(E, 2)} V。`;
+  }
+  ['cdI', 'cdR1', 'cdR2'].forEach(id => $(id).addEventListener('input', renderCdiv)); renderCdiv();
+
+  // ---------- 3-5 source transformation ----------
+  let srcMode = 'v2i';
+  [...$('srcMode').children].forEach(b => b.onclick = () => {
+    srcMode = b.dataset.m;
+    [...$('srcMode').children].forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('srcEF').hidden = srcMode !== 'v2i';
+    $('srcIF').hidden = srcMode !== 'i2v';
+    renderSrc();
+  });
+  function renderSrc() {
+    const r = Math.max(0.01, +$('srcR').value || 0.01), RL = Math.max(0.01, +$('srcRL').value || 0.01);
+    let E, I;
+    if (srcMode === 'v2i') { E = +$('srcE').value || 0; I = E / r; $('srcOutLab').textContent = '等效電流源 I'; $('srcOut').textContent = amps(I); }
+    else { I = +$('srcI').value || 0; E = I * r; $('srcOutLab').textContent = '等效電壓源 E'; $('srcOut').textContent = plain(E, 2) + ' V'; }
+    const IL = E / (r + RL), VL = IL * RL;
+    $('srcROut').textContent = ohms(r);
+    $('srcIL').textContent = amps(IL);
+    $('srcVL').textContent = plain(VL, 2) + ' V';
+    $('srcHow').textContent = `驗證負載 RL = ${ohms(RL)}：電壓源算法 IL = ${plain(E, 2)} ÷ (${plain(r, 2)} + ${plain(RL, 2)}) = ${amps(IL)}；電流源分流算法 IL = ${plain(I, 2)} × ${plain(r, 2)} ÷ (${plain(r, 2)} + ${plain(RL, 2)}) = ${amps(IL)}，兩者完全等效！`;
+    const fg = tok('--fg'), muted = tok('--muted'), blue = tok('--blue'), amber = tok('--amber'), surf = tok('--surface');
+    $('srcSvg').innerHTML = `
+      <g stroke="${muted}" stroke-width="2.5" fill="none">
+        <rect x="40" y="42" width="190" height="126" rx="4"/>
+        <rect x="370" y="42" width="190" height="126" rx="4"/>
+        <line x1="455" y1="42" x2="455" y2="168"/>
+      </g>
+      <circle cx="40" cy="105" r="22" fill="${surf}" stroke="${blue}" stroke-width="2.5"/>
+      <text x="40" y="100" text-anchor="middle" fill="${blue}" font-size="12" font-weight="700" font-family="Space Grotesk">+</text>
+      <text x="40" y="116" text-anchor="middle" fill="${blue}" font-size="12" font-weight="700" font-family="Space Grotesk">−</text>
+      <text x="40" y="146" text-anchor="middle" fill="${fg}" font-size="13" font-weight="700" font-family="Space Grotesk">${plain(E, 1)} V</text>
+      <rect x="105" y="29" width="60" height="26" rx="6" fill="${surf}" stroke="${amber}" stroke-width="2.5"/>
+      <text x="135" y="46" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700" font-family="Space Grotesk">r ${plain(r, 1)}Ω</text>
+      <rect x="205" y="80" width="50" height="50" rx="6" fill="${surf}" stroke="${fg}" stroke-width="2.5"/>
+      <text x="230" y="109" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700" font-family="Space Grotesk">RL ${plain(RL, 1)}Ω</text>
+      <text x="135" y="194" text-anchor="middle" fill="${muted}" font-size="13" font-weight="700">實際電壓源</text>
+
+      <text x="300" y="112" text-anchor="middle" fill="${amber}" font-size="26" font-weight="900">⇄</text>
+
+      <circle cx="370" cy="105" r="22" fill="${surf}" stroke="${blue}" stroke-width="2.5"/>
+      <line x1="370" y1="118" x2="370" y2="92" stroke="${blue}" stroke-width="2.5"/>
+      <polygon points="370,88 364,98 376,98" fill="${blue}"/>
+      <text x="370" y="146" text-anchor="middle" fill="${fg}" font-size="13" font-weight="700" font-family="Space Grotesk">${plain(I, 2)} A</text>
+      <rect x="430" y="80" width="50" height="50" rx="6" fill="${surf}" stroke="${amber}" stroke-width="2.5"/>
+      <text x="455" y="109" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700" font-family="Space Grotesk">r ${plain(r, 1)}Ω</text>
+      <rect x="535" y="80" width="50" height="50" rx="6" fill="${surf}" stroke="${fg}" stroke-width="2.5"/>
+      <text x="560" y="109" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700" font-family="Space Grotesk">RL ${plain(RL, 1)}Ω</text>
+      <text x="465" y="194" text-anchor="middle" fill="${muted}" font-size="13" font-weight="700">實際電流源</text>`;
+  }
+  ['srcE', 'srcI', 'srcR', 'srcRL'].forEach(id => $(id).addEventListener('input', renderSrc)); renderSrc();
+
+  // ---------- 3-6 Y-Delta ----------
+  let ydMode = 'd2y';
+  [...$('ydMode').children].forEach(b => b.onclick = () => {
+    ydMode = b.dataset.m;
+    [...$('ydMode').children].forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('ydInD').hidden = ydMode !== 'd2y'; $('ydInY').hidden = ydMode !== 'y2d';
+    renderYD();
+  });
+  function renderYD() {
+    let R1, R2, R3, Ra, Rb, Rc;
+    if (ydMode === 'd2y') {
+      R1 = Math.max(0.01, +$('ydR1').value || 0.01); R2 = Math.max(0.01, +$('ydR2').value || 0.01); R3 = Math.max(0.01, +$('ydR3').value || 0.01);
+      const S = R1 + R2 + R3;
+      Ra = R2 * R3 / S; Rb = R3 * R1 / S; Rc = R1 * R2 / S;
+      $('ydL1').textContent = 'Ra（a 端）'; $('ydL2').textContent = 'Rb（b 端）'; $('ydL3').textContent = 'Rc（c 端）';
+      $('ydO1').textContent = ohms(Ra); $('ydO2').textContent = ohms(Rb); $('ydO3').textContent = ohms(Rc);
+      $('ydHow').textContent = `三邊和 = ${plain(S, 2)} Ω ⇒ Ra = (${plain(R2, 2)}×${plain(R3, 2)}) ÷ ${plain(S, 2)} = ${ohms(Ra)}，Rb = ${ohms(Rb)}，Rc = ${ohms(Rc)}。`;
+    } else {
+      Ra = Math.max(0.01, +$('ydRa').value || 0.01); Rb = Math.max(0.01, +$('ydRb').value || 0.01); Rc = Math.max(0.01, +$('ydRc').value || 0.01);
+      const P = Ra * Rb + Rb * Rc + Rc * Ra;
+      R1 = P / Ra; R2 = P / Rb; R3 = P / Rc;
+      $('ydL1').textContent = 'R₁（bc 邊）'; $('ydL2').textContent = 'R₂（ca 邊）'; $('ydL3').textContent = 'R₃（ab 邊）';
+      $('ydO1').textContent = ohms(R1); $('ydO2').textContent = ohms(R2); $('ydO3').textContent = ohms(R3);
+      $('ydHow').textContent = `兩兩相乘和 = ${plain(P, 2)} ⇒ R₁ = ${plain(P, 2)} ÷ ${plain(Ra, 2)} = ${ohms(R1)}，R₂ = ${ohms(R2)}，R₃ = ${ohms(R3)}。`;
+    }
+    const Rab = Ra + Rb;
+    $('ydRab').textContent = ohms(Rab);
+    const fg = tok('--fg'), muted = tok('--muted'), blue = tok('--blue'), amber = tok('--amber'), surf = tok('--surface');
+    // Left: Delta, Right: Y
+    $('ydSvg').innerHTML = `
+      <g stroke="${amber}" stroke-width="3" fill="none">
+        <polygon points="155,44 65,194 245,194"/>
+      </g>
+      <circle cx="155" cy="44" r="6" fill="${fg}"/><text x="155" y="28" text-anchor="middle" fill="${fg}" font-size="14" font-weight="700">a</text>
+      <circle cx="65" cy="194" r="6" fill="${fg}"/><text x="48" y="200" text-anchor="end" fill="${fg}" font-size="14" font-weight="700">b</text>
+      <circle cx="245" cy="194" r="6" fill="${fg}"/><text x="262" y="200" text-anchor="start" fill="${fg}" font-size="14" font-weight="700">c</text>
+      <rect x="122" y="180" width="66" height="26" rx="6" fill="${surf}" stroke="${amber}" stroke-width="2"/><text x="155" y="197" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">R₁ ${plain(R1, 2)}Ω</text>
+      <rect x="180" y="102" width="66" height="26" rx="6" fill="${surf}" stroke="${amber}" stroke-width="2"/><text x="213" y="119" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">R₂ ${plain(R2, 2)}Ω</text>
+      <rect x="64" y="102" width="66" height="26" rx="6" fill="${surf}" stroke="${amber}" stroke-width="2"/><text x="97" y="119" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">R₃ ${plain(R3, 2)}Ω</text>
+      <text x="155" y="228" text-anchor="middle" fill="${muted}" font-size="13" font-weight="700">△ 形（三角形）</text>
+
+      <text x="300" y="132" text-anchor="middle" fill="${fg}" font-size="24" font-weight="900">${ydMode === 'd2y' ? '→' : '←'}</text>
+
+      <g stroke="${blue}" stroke-width="3" fill="none">
+        <line x1="445" y1="44" x2="445" y2="136"/>
+        <line x1="445" y1="136" x2="365" y2="194"/>
+        <line x1="445" y1="136" x2="525" y2="194"/>
+      </g>
+      <circle cx="445" cy="44" r="6" fill="${fg}"/><text x="445" y="28" text-anchor="middle" fill="${fg}" font-size="14" font-weight="700">a</text>
+      <circle cx="365" cy="194" r="6" fill="${fg}"/><text x="348" y="200" text-anchor="end" fill="${fg}" font-size="14" font-weight="700">b</text>
+      <circle cx="525" cy="194" r="6" fill="${fg}"/><text x="542" y="200" text-anchor="start" fill="${fg}" font-size="14" font-weight="700">c</text>
+      <circle cx="445" cy="136" r="5" fill="${blue}"/>
+      <rect x="412" y="74" width="66" height="26" rx="6" fill="${surf}" stroke="${blue}" stroke-width="2"/><text x="445" y="91" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">Ra ${plain(Ra, 2)}Ω</text>
+      <rect x="364" y="152" width="66" height="26" rx="6" fill="${surf}" stroke="${blue}" stroke-width="2"/><text x="397" y="169" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">Rb ${plain(Rb, 2)}Ω</text>
+      <rect x="460" y="152" width="66" height="26" rx="6" fill="${surf}" stroke="${blue}" stroke-width="2"/><text x="493" y="169" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">Rc ${plain(Rc, 2)}Ω</text>
+      <text x="445" y="228" text-anchor="middle" fill="${muted}" font-size="13" font-weight="700">Y 形（星形）</text>`;
+  }
+  ['ydR1', 'ydR2', 'ydR3', 'ydRa', 'ydRb', 'ydRc'].forEach(id => $(id).addEventListener('input', renderYD));
+  $('ydEqual').onclick = () => {
+    if (ydMode === 'd2y') { $('ydR1').value = 12; $('ydR2').value = 12; $('ydR3').value = 12; }
+    else { $('ydRa').value = 4; $('ydRb').value = 4; $('ydRc').value = 4; }
+    renderYD();
+  };
+  $('ydReset').onclick = () => {
+    $('ydR1').value = 8; $('ydR2').value = 4; $('ydR3').value = 4;
+    $('ydRa').value = 3; $('ydRb').value = 6; $('ydRc').value = 2;
+    renderYD();
+  };
+  renderYD();
+
+  // ---------- 3-7 Wheatstone bridge ----------
+  const brCv = $('brCv'); let brC = fit(brCv, 240);
+  let brHidden = false, brSecretRx = 3;
+  function solveBridge(E, R1, R2, Rs, Rx, Rg = 10) {
+    // Exact Thevenin across a (between R1, Rs) and b (between R2, Rx)
+    const Va0 = E * Rs / (R1 + Rs), Vb0 = E * Rx / (R2 + Rx);
+    const Vth = Va0 - Vb0;
+    const Rth = (R1 * Rs) / (R1 + Rs) + (R2 * Rx) / (R2 + Rx);
+    const IG = Vth / (Rth + Rg);
+    // Exact equivalent resistance seen by E via delta-Y or nodal
+    const G1 = 1 / R1, G2 = 1 / R2, Gs = 1 / Rs, Gx = 1 / Rx, Gg = 1 / Rg;
+    const a11 = G1 + Gs + Gg, a12 = -Gg, a21 = -Gg, a22 = G2 + Gx + Gg;
+    const det = a11 * a22 - a12 * a21;
+    const Va = (E * G1 * a22 - a12 * E * G2) / det;
+    const Vb = (a11 * E * G2 - a21 * E * G1) / det;
+    const Itot = (E - Va) * G1 + (E - Vb) * G2;
+    return { IG, Vth, Rab: E / Itot };
+  }
+  function renderBridge() {
+    const R1 = Math.max(1, +$('brR1').value || 1), R2 = Math.max(1, +$('brR2').value || 1);
+    const Rx = brHidden ? brSecretRx : Math.max(0.5, +$('brRx').value || 0.5);
+    const Rs = +$('brRs').value;
+    $('brRso').textContent = plain(Rs, 1) + ' Ω';
+    const { IG, Rab } = solveBridge(12, R1, R2, Rs, Rx, 10);
+    const bal = Math.abs(R1 * Rx - R2 * Rs) < 0.05;
+    $('brState').textContent = bal ? '電橋平衡！' : '未平衡';
+    $('brStStat').className = 'stat ' + (bal ? 'ok' : 'bad');
+    $('brProd').textContent = brHidden ? '（Rx 隱藏中）' : `${plain(R1 * Rx, 1)} ${bal ? '=' : '≠'} ${plain(R2 * Rs, 1)}`;
+    $('brIG').textContent = bal ? '0 mA' : `${plain(IG * 1e3, 1)} mA`;
+    $('brRab').textContent = ohms(Rab);
+    $('brHow').textContent = brHidden
+      ? '滑動 Rs 直到檢流計 G 指針垂直歸零，再用 Rx = (R₂ ÷ R₁) × Rs 算出待測電阻。'
+      : bal
+        ? `R₁ × Rx = ${plain(R1 * Rx, 1)}，R₂ × Rs = ${plain(R2 * Rs, 1)}，兩對邊乘積相等！中間檢流計可視為開路，Rab = (${R1}+${plain(Rs, 1)}) // (${R2}+${plain(Rx, 1)}) = ${ohms(Rab)}。`
+        : `目前 R₁ × Rx = ${plain(R1 * Rx, 1)}，R₂ × Rs = ${plain(R2 * Rs, 1)}，試著將 Rs 調到 ${plain(R1 * Rx / R2, 2)} Ω 讓檢流計歸零。`;
+    drawBridge(R1, R2, Rs, Rx, IG, bal);
+  }
+  function drawBridge(R1, R2, Rs, Rx, IG, bal) {
+    const { ctx, w, h } = brC; ctx.clearRect(0, 0, w, h);
+    const cx = w / 2, top = 28, bot = h - 28, mid = h / 2, span = Math.min(130, w * 0.34);
+    const L = cx - span, R = cx + span;
+    ctx.strokeStyle = tok('--muted'); ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(cx, top); ctx.lineTo(L, mid); ctx.lineTo(cx, bot); ctx.lineTo(R, mid); ctx.closePath();
+    ctx.moveTo(L, mid); ctx.lineTo(R, mid);
+    ctx.stroke();
+    drawResistor(ctx, (cx + L) / 2, (top + mid) / 2, 58, 24, `R₁ ${plain(R1, 1)}Ω`);
+    drawResistor(ctx, (cx + R) / 2, (top + mid) / 2, 58, 24, `R₂ ${plain(R2, 1)}Ω`);
+    drawResistor(ctx, (cx + L) / 2, (bot + mid) / 2, 58, 24, `Rs ${plain(Rs, 1)}Ω`, '', tok('--blue'));
+    drawResistor(ctx, (cx + R) / 2, (bot + mid) / 2, 58, 24, brHidden ? 'Rx = ?' : `Rx ${plain(Rx, 1)}Ω`, '', tok('--amber'));
+    // Galvanometer in center
+    ctx.fillStyle = tok('--surface'); ctx.strokeStyle = bal ? tok('--ok') : tok('--bad'); ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, mid, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    const ang = -Math.PI / 2 + Math.max(-0.9, Math.min(0.9, IG * 3.2));
+    ctx.strokeStyle = bal ? tok('--ok') : tok('--bad'); ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(cx, mid + 8); ctx.lineTo(cx + Math.cos(ang) * 18, mid + 8 + Math.sin(ang) * 18); ctx.stroke();
+    ctx.fillStyle = tok('--fg'); ctx.font = "700 11px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center';
+    ctx.fillText('G', cx, mid + 19);
+    ctx.fillStyle = tok('--muted'); ctx.fillText('a', L - 12, mid + 4); ctx.fillText('b', R + 12, mid + 4);
+  }
+  ['brR1', 'brR2', 'brRx', 'brRs'].forEach(id => $(id).addEventListener('input', renderBridge));
+  $('brQuiz').onclick = () => {
+    const pairs = [[10, 5, 6], [12, 4, 8], [8, 4, 5], [15, 5, 4], [10, 2, 3]];
+    const [r1, r2, rx] = pairs[Math.floor(Math.random() * pairs.length)];
+    brHidden = true; brSecretRx = rx;
+    $('brR1').value = r1; $('brR2').value = r2; $('brRx').value = ''; $('brRx').disabled = true;
+    $('brRs').value = 2; $('brAns').hidden = false; $('brCheck').hidden = false; $('brAns').value = ''; $('brFb').textContent = '';
+    renderBridge();
+  };
+  $('brCheck').onclick = () => {
+    const v = parseFloat($('brAns').value);
+    const fb = $('brFb');
+    if (!isFinite(v)) { fb.textContent = '請輸入數字（歐姆）'; fb.className = 'feedback no'; return; }
+    const ok = Math.abs(v - brSecretRx) <= 0.15;
+    fb.textContent = ok ? `答對了！待測電阻 Rx = ${brSecretRx} Ω` : `差一點，正確答案是 ${brSecretRx} Ω（平衡時 Rs = ${plain(+$('brR1').value * brSecretRx / +$('brR2').value, 1)} Ω）`;
+    fb.className = 'feedback ' + (ok ? 'ok' : 'no');
+    brHidden = false; $('brRx').disabled = false; $('brRx').value = brSecretRx;
+    renderBridge();
+  };
+  $('brReset').onclick = () => {
+    brHidden = false; $('brRx').disabled = false; $('brAns').hidden = true; $('brCheck').hidden = true; $('brFb').textContent = '';
+    $('brR1').value = 12; $('brR2').value = 4; $('brRx').value = 3; $('brRs').value = 9;
+    renderBridge();
+  };
+  renderBridge();
+
+  // ---------- 3-8 meter & bulbs ----------
+  let mtMode = 'v';
+  [...$('mtMode').children].forEach(b => b.onclick = () => {
+    mtMode = b.dataset.m;
+    [...$('mtMode').children].forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (mtMode === 'v') {
+      $('mtOrigL').textContent = '原滿刻度電壓 VV（V）'; $('mtTargetL').textContent = '目標量測電壓 VT（V）'; $('mtRL').textContent = '電錶內阻 RV（Ω）';
+      $('mtOutL').textContent = '串聯倍增器 Rm';
+      $('mtOrig').value = 10; $('mtTarget').value = 100; $('mtR').value = 1000;
+    } else {
+      $('mtOrigL').textContent = '原滿刻度電流 IA（mA）'; $('mtTargetL').textContent = '目標量測電流 IT（mA）'; $('mtRL').textContent = '電錶內阻 RA（Ω）';
+      $('mtOutL').textContent = '並聯分流器 Rs';
+      $('mtOrig').value = 10; $('mtTarget').value = 1000; $('mtR').value = 50;
+    }
+    renderMeter();
+  });
+  function renderMeter() {
+    const orig = +$('mtOrig').value, tgt = +$('mtTarget').value, r = +$('mtR').value;
+    if (!(orig > 0 && tgt > orig && r > 0)) { $('mtMul').textContent = '—'; $('mtOut').textContent = '目標須大於原值'; $('mtHow').textContent = ''; return; }
+    const k = tgt / orig;
+    $('mtMul').textContent = plain(k, 2) + ' 倍';
+    if (mtMode === 'v') {
+      const Rm = r * (k - 1);
+      $('mtOut').textContent = ohms(Rm);
+      $('mtHow').textContent = `m = ${plain(tgt, 2)} ÷ ${plain(orig, 2)} = ${plain(k, 2)} ⇒ 串聯倍增器 Rm = ${ohms(r)} × (${plain(k, 2)} − 1) = ${ohms(Rm)}。`;
+    } else {
+      const Rs = r / (k - 1);
+      $('mtOut').textContent = ohms(Rs);
+      $('mtHow').textContent = `n = ${plain(tgt, 2)} ÷ ${plain(orig, 2)} = ${plain(k, 2)} ⇒ 並聯分流器 Rs = ${ohms(r)} ÷ (${plain(k, 2)} − 1) = ${ohms(Rs)}。`;
+    }
+  }
+  ['mtOrig', 'mtTarget', 'mtR'].forEach(id => $(id).addEventListener('input', renderMeter)); renderMeter();
+
+  let lbMode = 'ser';
+  [...$('lbMode').children].forEach(b => b.onclick = () => {
+    lbMode = b.dataset.m;
+    [...$('lbMode').children].forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderBulbs();
+  });
+  function styleOrb(el, p, v, ratedV) {
+    const over = v > ratedV * 1.15;
+    const glow = Math.min(1, p / 100);
+    if (over) {
+      el.style.background = '#B3261E'; el.style.color = '#FFFDF8'; el.style.boxShadow = '0 0 20px rgba(179,38,30,0.6)';
+      el.textContent = '過壓!';
+    } else {
+      el.style.background = `rgba(242, 165, 65, ${0.15 + glow * 0.85})`;
+      el.style.color = glow > 0.45 ? '#14213D' : tok('--fg');
+      el.style.boxShadow = `0 0 ${Math.round(glow * 26)}px rgba(242, 165, 65, ${glow * 0.85})`;
+      el.textContent = p > 0.5 ? `${plain(p, 0)}W` : '暗';
+    }
+  }
+  function renderBulbs() {
+    const E = Math.max(0, +$('lbE').value || 0), P1r = Math.max(1, +$('lbP1').value || 1), P2r = Math.max(1, +$('lbP2').value || 1);
+    const Vr = 110, R1 = Vr * Vr / P1r, R2 = Vr * Vr / P2r;
+    let V1, V2, P1, P2;
+    if (lbMode === 'ser') {
+      const I = E / (R1 + R2);
+      V1 = I * R1; V2 = I * R2; P1 = I * I * R1; P2 = I * I * R2;
+    } else {
+      V1 = E; V2 = E; P1 = E * E / R1; P2 = E * E / R2;
+    }
+    $('lbOut1').textContent = plain(P1, 1) + ' W'; $('lbInfo1').textContent = `內阻 ${plain(R1, 1)} Ω・實得 ${plain(V1, 1)} V`;
+    $('lbOut2').textContent = plain(P2, 1) + ' W'; $('lbInfo2').textContent = `內阻 ${plain(R2, 1)} Ω・實得 ${plain(V2, 1)} V`;
+    styleOrb($('lbOrb1'), P1, V1, Vr); styleOrb($('lbOrb2'), P2, V2, Vr);
+    $('lbHow').textContent = lbMode === 'ser'
+      ? (P1 > P2 ? `串聯時 B₁ 內阻（${plain(R1, 1)} Ω）較大，分得電壓較高（${plain(V1, 1)} V），因此 B₁ 較亮` : P2 > P1 ? `串聯時 B₂ 內阻較大，分得電壓較高，因此 B₂ 較亮` : '兩燈泡規格相同，串聯分壓相等、一樣亮') + (V1 > Vr * 1.15 || V2 > Vr * 1.15 ? '——且已超過額定 110 V，容易燒毀！' : '。')
+      : `並聯時兩燈泡皆得 ${plain(E, 1)} V，內阻小（額定瓦數大）的燈泡電流大、較亮` + (E > Vr * 1.15 ? '——但外加電壓超過額定 110 V，兩顆都會燒毀！' : '。');
+  }
+  ['lbE', 'lbP1', 'lbP2'].forEach(id => $(id).addEventListener('input', renderBulbs)); renderBulbs();
+
+  // ---------- quiz (40 questions, 5 per section) ----------
+  const QZ = [
+    ['3-1', '三個電阻分別為 3 Ω、10 Ω、2 Ω 串聯後接上 30 V 電源，線路電流為何？', '2 A', 'RT = 3 + 10 + 2 = 15 Ω；I = E ÷ RT = 30 ÷ 15 = 2 A', '課本 p.130　章末選擇第 1 題'],
+    ['3-1', '10 Ω 與 15 Ω 兩電阻串聯接於 100 V 電源，總電阻、總電流與各電阻壓降為何？', '25 Ω；4 A；40 V 與 60 V', 'RT = 10 + 15 = 25 Ω；I = 100 ÷ 25 = 4 A；V₁ = 4×10 = 40 V，V₂ = 4×15 = 60 V', '課本 p.86　例題 3-4'],
+    ['3-1', '串聯電路的電阻比 R₁ : R₂ : R₃ = 3 : 2 : 1，其電壓比與消耗功率比各為何？', '皆為 3 : 2 : 1', '串聯電流相同，V = IR ∝ R，P = I²R ∝ R', '課本 p.86　練習 6、7'],
+    ['3-1', '將二只額定功率分別為 10 W、50 W 的 10 Ω 電阻串聯，最大額定總功率為多少？', '20 W', 'I₁max = √(10÷10) = 1 A，I₂max = √(50÷10) = √5 A；取較小電流 1 A，PT = 1² × (10+10) = 20 W', '課本 p.87　練習 8'],
+    ['3-1', '2 Ω、3 Ω、4 Ω 三電阻串聯接於 E，若 2 Ω 消耗功率 18 W，求線路電流 I 與電源 E。', 'I = 3 A；E = 27 V', 'I = √(18÷2) = 3 A；E = I × (2+3+4) = 3 × 9 = 27 V', '課本 p.87　3-1 隨堂第 2 題'],
+
+    ['3-2', '封閉迴路中，電壓升 50 V，順時針遇 R₁ = 12 Ω、反向電源 10 V 與 R₂ = 8 Ω，求電流 I。', '2 A', 'KVL：50 = 10 + I × (12 + 8) ⇒ 40 = 20I ⇒ I = 2 A', '課本 p.89　例題 3-7'],
+    ['3-2', '將六個內阻 0.5 Ω 的 1.5 V 電池正確串聯，外接 2 Ω 負載，求電路電流。', '1.8 A', 'E = 6 × 1.5 = 9 V；RT = 6 × 0.5 + 2 = 5 Ω；I = 9 ÷ 5 = 1.8 A', '課本 p.89　練習 11'],
+    ['3-2', 'R₁ = 100 Ω 與 R₂ = 150 Ω 串聯接於 100 V 電源，R₁ 兩端電壓為何？', '40 V', '分壓原理：V₁ = 100 × 100 ÷ (100 + 150) = 40 V', '課本 p.131　章末選擇第 8 題'],
+    ['3-2', '2 Ω、4 Ω、6 Ω 三電阻依序串聯接於 24 V 電源，4 Ω 電阻的端電壓為何？', '8 V', 'V = 24 × 4 ÷ (2 + 4 + 6) = 8 V', '課本 p.91　例題 3-10'],
+    ['3-2', '四個相同電阻 R 串聯接於 120 V，跨接其中三個電阻兩端的伏特計讀值為何？', '90 V', 'V = 120 × 3R ÷ 4R = 90 V', '課本 p.91　例題 3-11'],
+
+    ['3-3', '3 Ω 與 6 Ω 並聯的總電阻為何？兩個 12 Ω 並聯呢？', '2 Ω；6 Ω', '3//6 = (3×6)÷(3+6) = 2 Ω；相同兩電阻並聯為一半：12÷2 = 6 Ω', '課本 p.97　例題 3-13'],
+    ['3-3', '5 個 50 Ω 電阻串聯為 RA，並聯為 RB，則 RA ÷ RB 為何？', '25', 'RA = 5 × 50 = 250 Ω，RB = 50 ÷ 5 = 10 Ω；RA ÷ RB = 250 ÷ 10 = 25（n²）', '課本 p.97　練習 19'],
+    ['3-3', '並聯電路的電阻比 R₁ : R₂ : R₃ = 1 : 2 : 3，電流比與消耗功率比為何？', '皆為 6 : 3 : 2', '並聯電壓相同，I = E/R ∝ 1/R，P = E²/R ∝ 1/R ⇒ 1 : 1/2 : 1/3 = 6 : 3 : 2', '課本 p.98　練習 20、21'],
+    ['3-3', '4 個 20 Ω 電阻並聯接於 80 V 電源，求總電阻與總電流。', '5 Ω；16 A', 'RT = 20 ÷ 4 = 5 Ω；IT = 80 ÷ 5 = 16 A', '課本 p.99　3-3 隨堂第 3 題'],
+    ['3-3', 'R₁ 與 R₂ 並聯，已知 I₁ = 6 A、I₂ = 2 A、R₁ = 5 Ω，求 R₂ 消耗功率。', '60 W', '並聯電壓 E = I₁ × R₁ = 6 × 5 = 30 V；P₂ = E × I₂ = 30 × 2 = 60 W', '課本 p.131　章末選擇第 11 題'],
+
+    ['3-4', '一節點流入電流為 3、1、4、2、7 A，流出電流為 5、6 A 與 Ix，求 Ix。', '6 A', 'KCL：3 + 1 + 4 + 2 + 7 = 5 + 6 + Ix ⇒ 17 = 11 + Ix ⇒ Ix = 6 A', '課本 p.101　例題 3-16'],
+    ['3-4', '總電流 9 A 流入 30 Ω 與 60 Ω 並聯電路，兩電阻電流與端電壓各為何？', '6 A、3 A；180 V', 'I₁ = 9 × 60 ÷ (30+60) = 6 A，I₂ = 9 − 6 = 3 A；E = 6 × 30 = 180 V', '課本 p.103　例題 3-19'],
+    ['3-4', '總電流 18 A 流入 6 Ω、3 Ω、2 Ω 三並聯電阻，各支路電流為何？', '3 A、6 A、9 A', 'RT = 6//3//2 = 1 Ω；I₁ = 18×1/6 = 3 A，I₂ = 18×1/3 = 6 A，I₃ = 18×1/2 = 9 A', '課本 p.103　例題 3-20'],
+    ['3-4', '承上題（6//3//2 Ω 總電流 18 A），並聯兩端電壓 E 為何？', '18 V', 'E = IT × RT = 18 × 1 = 18 V', '課本 p.103　練習 28'],
+    ['3-4', '節點總電流 8 A 流入三個並聯支路，其中兩支路為 1 A 與 3 A，第三支路電阻 3 Ω，求電源電壓 E。', '12 V', 'KCL：I₂ = 8 − 1 − 3 = 4 A；E = 4 × 3 = 12 V', '課本 p.102　例題 3-18'],
+
+    ['3-5', '理想電壓源與理想電流源的內阻各為何？', '電壓源 0 Ω；電流源 ∞ Ω', '電壓源內阻串聯越小越好（理想為短路 0 Ω）；電流源內阻並聯越大越好（理想為開路 ∞）', '課本 p.111　3-5 隨堂第 1、2 題'],
+    ['3-5', '一訊號源開路電壓 10 V，接上 100 Ω 負載後端電壓降為 8 V，求訊號源內阻 r。', '25 Ω', '8 = 10 × 100 ÷ (r + 100) ⇒ 8r + 800 = 1000 ⇒ r = 25 Ω', '課本 p.107　練習 31'],
+    ['3-5', '三個 9 V、內阻 3 Ω 的相同電壓源並聯後接 2 Ω 負載，求負載電流 IL。', '3 A', 'Eab = 9 V，rab = 3//3//3 = 1 Ω；IL = 9 ÷ (1 + 2) = 3 A', '課本 p.107　例題 3-23'],
+    ['3-5', '三個電流源 6 A（上）、3 A（下）、9 A（上）並聯，內阻為 60、30、20 kΩ，求等效電流源。', '12 A（上），內阻 10 kΩ', 'Iab = 6 − 3 + 9 = 12 A；rab = 60k // 30k // 20k = 10 kΩ', '課本 p.109　例題 3-24'],
+    ['3-5', '將 5 A、並聯內阻 2 Ω 的電流源轉換成等效電壓源，其電動勢與串聯內阻為何？', '10 V，串聯 2 Ω', 'E = I × r = 5 × 2 = 10 V，內阻 r = 2 Ω 改為串聯', '課本 p.110　例題 3-26'],
+
+    ['3-6', '三個 12 Ω 電阻接成 △ 形，轉換為等效 Y 形時每個電阻為何？', '4 Ω', '三電阻相同時 RY = R△ ÷ 3 = 12 ÷ 3 = 4 Ω', '課本 p.113　公式 3-25'],
+    ['3-6', '三個 5 Ω 電阻接成 Y 形，轉換為等效 △ 形時每個電阻為何？', '15 Ω', '三電阻相同時 R△ = 3 × RY = 3 × 5 = 15 Ω', '課本 p.113　公式 3-30'],
+    ['3-6', '△ 形電阻 R₁ = 8 Ω、R₂ = 4 Ω、R₃ = 4 Ω，轉成 Y 形的 Ra、Rb、Rc 各為何？', '1 Ω、2 Ω、2 Ω', '總和 16 Ω；Ra = 4×4÷16 = 1 Ω，Rb = 4×8÷16 = 2 Ω，Rc = 4×8÷16 = 2 Ω', '課本 p.114　例題 3-27'],
+    ['3-6', 'Y 形電阻 Ra = 3 Ω、Rb = 6 Ω、Rc = 2 Ω，轉成 △ 形的 R₁、R₂、R₃ 各為何？', '12 Ω、6 Ω、18 Ω', '兩兩相乘和 = 3×6 + 6×2 + 2×3 = 36；R₁ = 36÷3 = 12，R₂ = 36÷6 = 6，R₃ = 36÷2 = 18 Ω', '課本 p.115　例題 3-28'],
+    ['3-6', '三個相同電阻 R 接成 △ 形，從任意兩端量測到的等效電阻 Rab 為 R 的幾倍？', '2/3 倍', 'Rab = R // (R + R) = R // 2R = (2R²) ÷ 3R = (2/3)R', '課本 p.97　練習 18'],
+
+    ['3-7', '惠斯登電橋中 R₁ = 12 Ω、R₂ = 4 Ω，調整 Rs = 9 Ω 時檢流計歸零，求待測電阻 Rx。', '3 Ω', '平衡條件 R₁ × Rx = R₂ × Rs ⇒ 12 × Rx = 4 × 9 ⇒ Rx = 3 Ω', '課本 p.118　例題 3-29'],
+    ['3-7', '承上題（R₁ = 12 Ω、R₂ = 4 Ω、Rs = 9 Ω、Rx = 3 Ω），電橋平衡時兩端總電阻 Rab 為何？', '5.25 Ω', '中間開路：Rab = (12 + 9) // (4 + 3) = 21 // 7 = 21×7 ÷ 28 = 5.25 Ω', '改編自課本 p.118　例題 3-29'],
+    ['3-7', '平衡電橋上臂 3 Ω 與 2 Ω、下臂 12 Ω 與 8 Ω，中間跨接 30 Ω 電阻，再整組並聯 3 Ω，求總電阻。', '2 Ω', '3×8 = 2×12 平衡，30 Ω 視為開路；Rab = (3+12)//(2+8)//3 = 15//10//3 = 6//3 = 2 Ω', '課本 p.118　例題 3-30'],
+    ['3-7', '平衡電橋中間支路電阻由 100 Ω 改為 10 Ω，流經電源的總電流會如何變化？', '不變', '電橋平衡時中間支路兩端等電位、無電流，改阻值不影響總電流', '課本 p.118　練習 39'],
+    ['3-7', '惠斯登電橋 R₁ = 1 kΩ、R₂ = 2 kΩ、Rs = 500 Ω 達平衡，若中間接 1 kΩ 電阻 Ry，流過 Ry 電流為何？', '0 A（Rx = 1 kΩ）', 'Rx = (2k ÷ 1k) × 500 = 1 kΩ；平衡時中間無電流 Iy = 0 A', '自編，依課本 p.135　問答第 7 題'],
+
+    ['3-8', '電壓錶滿刻度 10 V、內阻 1 kΩ，欲擴大至 100 V 應如何處理？', '串聯 9 kΩ 倍增器', 'm = 100 ÷ 10 = 10；Rm = RV × (m − 1) = 1 kΩ × 9 = 9 kΩ', '課本 p.121　例題 3-31'],
+    ['3-8', '安培錶內阻 1 Ω，欲將量測範圍擴大 100 倍，應如何處理？', '並聯約 0.01 Ω 分流器', 'Rs = RA ÷ (n − 1) = 1 ÷ (100 − 1) = 1/99 ≈ 0.0101 Ω', '課本 p.122　練習 41'],
+    ['3-8', '兩個 110 V / 100 W 燈泡分別以「串聯」與「並聯」接於 110 V，每個燈泡功率各為何？', '串聯 25 W；並聯 100 W', '串聯各分 55 V（一半電壓 ⇒ 1/4 功率 = 25 W）；並聯各得 110 V = 100 W', '課本 p.123　例題 3-33'],
+    ['3-8', '將 110 V / 25 W 與 110 V / 100 W 兩燈泡串聯接於 220 V，哪一顆較亮？', '25 W 較亮（且過壓）', '25 W 內阻 484 Ω、100 W 內阻 121 Ω；串聯時 25 W 分得 176 V、功率 64 W > 16 W', '課本 p.123　練習 43'],
+    ['3-8', '有一個 3 V / 6 W 燈泡要接在 12 V 電源上正常發亮，應串聯多少歐姆的電阻？', '串聯 4.5 Ω', '額定電流 I = 6 ÷ 3 = 2 A；需分擔電壓 12 − 3 = 9 V ⇒ R = 9 ÷ 2 = 4.5 Ω', '課本 p.123　練習 44'],
+  ];
+
+  const SECS = [...new Set(QZ.map(q => q[0]))];
+  const qCards = QZ.map(([sec, q, a, how, src], i) => {
+    const d = document.createElement('div'); d.className = 'q'; d.dataset.sec = sec;
+    d.innerHTML = `<p><span class="qn">${i + 1}</span><span class="qs">${sec}</span>${q}</p><p class="src">${src}</p><button type="button" class="btn" aria-expanded="false" aria-controls="qa${i}">顯示答案</button><div class="ans" id="qa${i}" hidden><b>${a}</b><span class="how">${how}</span></div>`;
+    const b = d.querySelector('button'), ans = d.querySelector('.ans');
+    b.onclick = () => setQ(b, ans, ans.hidden);
+    $('quizList').appendChild(d); return { d, b, ans };
+  });
+  function setQ(b, ans, show) { ans.hidden = !show; b.setAttribute('aria-expanded', show); b.textContent = show ? '隱藏答案' : '顯示答案'; }
+  const visibleQ = () => qCards.filter(c => !c.d.hidden);
+  $('qzAll').onclick = () => visibleQ().forEach(c => setQ(c.b, c.ans, true));
+  $('qzNone').onclick = () => visibleQ().forEach(c => setQ(c.b, c.ans, false));
+  const qf = $('qzFilter');
+  ['全部', ...SECS].forEach((s, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.s = i ? s : '';
+    b.textContent = i ? `${s}（${QZ.filter(q => q[0] === s).length}）` : `全部（${QZ.length}）`;
+    b.setAttribute('aria-pressed', i === 0);
+    b.onclick = () => {
+      [...qf.children].forEach(x => x.setAttribute('aria-pressed', x === b));
+      qCards.forEach(c => { c.d.hidden = !!b.dataset.s && c.d.dataset.sec !== b.dataset.s; });
+    };
+    qf.appendChild(b);
+  });
+
+  // ---------- nav, resize, theme ----------
+  const links = [...document.querySelectorAll('.chapnav a')];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-40% 0px -55% 0px' });
+  document.querySelectorAll('main section').forEach(s => io.observe(s));
+  function redrawStatic() { renderKvl(); renderKcl(); renderSrc(); renderYD(); renderBridge(); renderBulbs(); if (reduce) loop(0); }
+  function refit() {
+    heroC = fit(hero, (hero.clientWidth || 420) * 10 / 16);
+    serC = fit(serCv, 200); kvlC = fit(kvlCv, 200); parC = fit(parCv, 220); kclC = fit(kclCv, 190); brC = fit(brCv, 240);
+    redrawStatic();
+  }
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(refit, 120); });
+  new MutationObserver(redrawStatic).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawStatic);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
