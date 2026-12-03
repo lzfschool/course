@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>電感及電磁互動教室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@400..700&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #F5F3EC; --surface: #FFFDF8; --sunk: #ECE8DC; --line: #DAD2BF; --fg: #1B2540; --muted: #566176;
+  --accent: #A55F00; --amber: #F2A541; --blue: #2F6FDB; --hero: #14213D; --hero-fg: #F5F3EC; --hero-muted: #B9C4D8;
+  --ok: #1F7A4D; --bad: #B3261E;
+  --font-body: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-num: 'Space Grotesk', 'Noto Sans TC', ui-monospace, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1629; --surface: #17223C; --sunk: #111B31; --line: #2B3A5C; --fg: #E7EBF3; --muted: #A7B2C6;
+    --accent: #F2A541; --amber: #F2A541; --blue: #7FAEFF; --hero: #0A1122; --hero-fg: #E7EBF3; --hero-muted: #A7B2C6; --ok: #5FD39A; --bad: #FF8A80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1629; --surface: #17223C; --sunk: #111B31; --line: #2B3A5C; --fg: #E7EBF3; --muted: #A7B2C6;
+  --accent: #F2A541; --amber: #F2A541; --blue: #7FAEFF; --hero: #0A1122; --hero-fg: #E7EBF3; --hero-muted: #A7B2C6; --ok: #5FD39A; --bad: #FF8A80;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.7; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1120px; margin: 0 auto; }
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.25; }
+p { margin: 0; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+.hero { background: var(--hero); color: var(--hero-fg); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px; align-items: center; padding-block: 56px 48px; }
+.eyebrow { font-family: var(--font-num); font-size: 13px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+.hero .eyebrow { color: var(--amber); }
+.hero h1 { font-size: clamp(38px, 6.5vw, 68px); font-weight: 900; margin-top: 12px; letter-spacing: 0.02em; }
+.hero .lede { color: var(--hero-muted); font-size: 18px; margin-top: 16px; max-width: 34em; }
+.hero-stats { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 28px; }
+.hero-stats div { display: flex; flex-direction: column; }
+.hero-stats b { font-family: var(--font-num); font-size: 30px; color: var(--amber); line-height: 1.1; }
+.hero-stats span { font-size: 14px; color: var(--hero-muted); }
+#heroCv { width: 100%; max-width: 440px; aspect-ratio: 16 / 10; justify-self: center; display: block; }
+
+.chapnav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.chapnav .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 8px; scrollbar-width: thin; }
+.chapnav a { flex: none; text-decoration: none; color: var(--muted); font-size: 15px; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+.chapnav a b { font-family: var(--font-num); color: var(--accent); margin-right: 6px; font-weight: 700; }
+.chapnav a:hover, .chapnav a.on { background: var(--sunk); color: var(--fg); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.band { padding-block: 64px; border-bottom: 1px solid var(--line); scroll-margin-top: 56px; }
+.band:nth-of-type(even) { background: var(--sunk); }
+.band .wrap { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; align-items: start; }
+.band h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 900; margin-top: 8px; }
+.copy { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.copy > p { color: var(--muted); max-width: 34em; }
+.copy ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.copy strong { color: var(--fg); }
+.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; overflow-x: auto; white-space: nowrap; }
+
+.lab { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lab-title h3 { font-size: 19px; font-weight: 700; }
+.lab-title span { font-size: 13px; color: var(--muted); }
+.lab canvas { width: 100%; display: block; border-radius: 10px; background: var(--sunk); }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label { font-size: 14px; color: var(--muted); }
+.field output { font-family: var(--font-num); font-weight: 700; color: var(--fg); }
+input[type="number"], input[type="text"], select {
+  font: inherit; font-family: var(--font-num); color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0;
+}
+input[type="range"] { width: 100%; accent-color: var(--blue); }
+.readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.stat { background: var(--sunk); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; min-width: 0; }
+.stat span { font-size: 13px; color: var(--muted); }
+.stat b { font-family: var(--font-num); font-size: 20px; line-height: 1.3; overflow-wrap: anywhere; }
+.stat.hl b { color: var(--accent); }
+.stat.ok b { color: var(--ok); }
+.stat.bad b { color: var(--bad); }
+.note { font-size: 15px; color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg button, .btn { font: inherit; font-size: 15px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 6px 14px; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #FFFDF8; }
+.btn:hover, .seg button:hover { border-color: var(--fg); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+.symwrap { overflow-x: auto; position: relative; }
+table.sym { border-collapse: collapse; width: 100%; min-width: 0; font-size: 15px; }
+table.sym th { text-align: left; font-weight: 700; color: var(--muted); font-size: 13px; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.sym td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.sym td.s { font-family: var(--font-num); font-size: 19px; font-weight: 700; color: var(--blue); white-space: nowrap; }
+.say { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+.say:hover { border-color: var(--blue); color: var(--blue); }
+
+.quiz { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.q p { font-size: 16px; }
+.q .qn { font-family: var(--font-num); font-weight: 700; color: var(--accent); margin-right: 6px; }
+.q .qs { font-family: var(--font-num); font-size: 12px; background: var(--sunk); color: var(--muted); border-radius: 999px; padding: 1px 8px; margin-right: 6px; }
+.q .src { margin: -4px 0 6px; font-size: 13px; color: var(--muted); }
+.q .ans { background: var(--sunk); border-radius: 8px; padding: 8px 12px; font-size: 15px; }
+.q .ans .how { display: block; margin-top: 4px; color: var(--muted); overflow-wrap: anywhere; }
+.q .ans b { color: var(--ok); font-family: var(--font-num); }
+.q .btn { align-self: flex-start; font-size: 14px; padding: 4px 12px; }
+.exam .opts { list-style: none; padding: 0; margin: 4px 0 10px; display: grid; gap: 4px; }
+.exam .opts li { padding: 4px 10px; border-radius: 8px; font-size: 15px; }
+.exam .opts li.ok { background: var(--sunk); font-weight: 700; color: var(--ok); }
+.exam .yr { font-family: var(--font-num); font-size: 12px; background: var(--amber); color: #14213D; border-radius: 999px; padding: 1px 8px; margin-right: 6px; font-weight: 700; }
+.exam .fig { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 8px; padding: 8px; margin: 2px 0 4px; }
+
+.fullband .wrap { display: block; }
+.fullband .head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.sumgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.sum { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.sum b { font-family: var(--font-num); font-size: 19px; display: block; }
+.sum span { font-size: 14px; color: var(--muted); }
+.pitfalls { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 24px; padding: 0; list-style: none; }
+.pitfalls li { padding-left: 18px; position: relative; color: var(--muted); }
+.pitfalls li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 860px) {
+  .hero .wrap, .band .wrap { grid-template-columns: minmax(0, 1fr); }
+  #heroCv { max-width: 340px; }
+  .band { padding-block: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="hero gutter">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">基本電學（上）· Chapter 6</p>
+      <h1>電感及電磁</h1>
+      <p class="lede">電容把能量存在電場，電感則把能量存在磁場。從線圈自感與互感串並聯、磁路歐姆定律、載流導線相吸相斥，一路學到法拉第與楞次電磁感應定律。</p>
+      <div class="hero-stats">
+        <div><b>5</b><span>節課本內容</span></div>
+        <div><b>6</b><span>個互動實驗</span></div>
+        <div><b>25</b><span>題課堂練習</span></div>
+        <div><b>12</b><span>題歷屆統測</span></div>
+      </div>
+    </div>
+    <canvas id="heroCv" aria-label="螺管線圈通電產生磁力線動畫" role="img"></canvas>
+  </div>
+</header>
+
+<nav class="chapnav gutter" aria-label="章節導覽">
+  <div class="wrap">
+    <a href="#self"><b>6-1</b>電感與自感</a>
+    <a href="#mutual"><b>6-2</b>互感與串並聯</a>
+    <a href="#indE"><b>6-2</b>電感儲能</a>
+    <a href="#mag"><b>6-3</b>磁場與磁路</a>
+    <a href="#force"><b>6-4</b>電磁效應受力</a>
+    <a href="#faraday"><b>6-5</b>電磁感應</a>
+    <a href="#quiz"><b>練習</b>25 題</a>
+    <a href="#exam"><b>統測</b>12 題</a>
+    <a href="#summary"><b>總結</b>公式</a>
+  </div>
+</nav>
+
+<main>
+<!-- 6-1 & 6-2 self -->
+<section class="band gutter" id="self">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">6-1 電感器 &amp; 6-2.1 自感量</p>
+      <h2>線圈匝數加倍，電感量變為 4 倍</h2>
+      <p>電感器能<strong>抑制電流突變</strong>、濾波與抗電磁干擾，將能量儲存在磁場中，單位為<strong>亨利（H）</strong>。</p>
+      <p class="formula">L = N × Φ ÷ I = μ × N² × A ÷ ℓ（亨利 H）</p>
+      <ul>
+        <li>同一磁路結構下，電感量 <strong>L 與匝數 N 的平方成正比</strong>（L ∝ N²）。</li>
+        <li>1 韋伯（Wb）= <strong>10⁸ 磁力線（Maxwell）</strong>。</li>
+      </ul>
+      <h3 style="font-size:18px">本章符號怎麼唸</h3>
+      <p class="note">按喇叭可聽英文發音（需要瀏覽器支援語音）。</p>
+      <div class="symwrap" id="symTbl"></div>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>線圈自感量計算器</h3><span>預設課本問答第 1 題（p.274）：1000 匝、5 A、5 mWb</span></div>
+      <div class="controls">
+        <div class="field"><label for="slN">線圈匝數 N（匝）</label><input type="number" id="slN" value="1000" min="1" step="50"></div>
+        <div class="field"><label for="slI">電流 I（A）</label><input type="number" id="slI" value="5" min="0.1" step="0.5"></div>
+        <div class="field"><label for="slPhi">磁通量 Φ（mWb）</label><input type="number" id="slPhi" value="5" min="0.01" step="0.5"></div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="slDouble">匝數加倍（L × 4）</button>
+        <button type="button" class="btn" id="slReset">回到課本例題</button>
+      </div>
+      <div class="readout">
+        <div class="stat hl"><span>自感量 L</span><b id="slL">1 H</b></div>
+        <div class="stat"><span>總磁交鏈 NΦ</span><b id="slLam">5 Wb·匝</b></div>
+        <div class="stat ok"><span>磁力線數</span><b id="slMax">5 × 10⁵ 線</b></div>
+      </div>
+      <p class="note" id="slHow"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 6-2 mutual -->
+<section class="band gutter" id="mutual">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">6-2 互感與串並聯等效電感</p>
+      <h2>串聯加減 2M，並聯分母減加 2M</h2>
+      <p class="formula">M = K × √(L₁ × L₂)（0 ≤ K ≤ 1）</p>
+      <p class="formula">串聯：LT = L₁ + L₂ ± 2M（互助 +，互消 −）</p>
+      <p class="formula">並聯：LT = (L₁L₂ − M²) ÷ (L₁ + L₂ ∓ 2M)</p>
+      <ul>
+        <li>無互感（M = 0）時，電感串並聯公式與<strong>電阻完全相同</strong>。</li>
+        <li>互感最大值出現在完全耦合（K = 1）時：<strong>Mmax = √(L₁L₂)</strong>（105 統測第 37 題必考範圍！）。</li>
+      </ul>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>互感串並聯計算器</h3><span>預設課本選擇第 4 題（p.271）：L₁ = 5 H、L₂ = 2 H、M = 3 H</span></div>
+      <div class="seg" id="muMode" role="group" aria-label="連接與耦合方式">
+        <button type="button" data-m="sa" aria-pressed="true">串聯互助（+2M）</button>
+        <button type="button" data-m="so" aria-pressed="false">串聯互消（−2M）</button>
+        <button type="button" data-m="pa" aria-pressed="false">並聯互助（−2M）</button>
+        <button type="button" data-m="po" aria-pressed="false">並聯互消（+2M）</button>
+      </div>
+      <div class="controls">
+        <div class="field"><label for="muL1">L₁（H）</label><input type="number" id="muL1" value="5" min="0.1" step="0.5"></div>
+        <div class="field"><label for="muL2">L₂（H）</label><input type="number" id="muL2" value="2" min="0.1" step="0.5"></div>
+        <div class="field"><label for="muK">耦合係數 K <output id="muKo" class="num">0.95</output></label><input type="range" id="muK" min="0" max="1" step="0.01" value="0.95"></div>
+      </div>
+      <div class="readout">
+        <div class="stat"><span>互感量 M</span><b id="muM">3 H</b></div>
+        <div class="stat hl"><span>總電感 LT</span><b id="muLT">13 H</b></div>
+        <div class="stat"><span>最大可能 Mmax</span><b id="muMax">3.162 H</b></div>
+      </div>
+      <p class="note" id="muHow"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 6-2 energy -->
+<section class="band gutter" id="indE">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">6-2.5 電感器儲能</p>
+      <h2>電流加倍，磁場儲能變 4 倍</h2>
+      <p class="formula">W = ½ L I²（焦耳 J）</p>
+      <ul>
+        <li>與電容儲能 ½CV² 對偶：電感儲能與<strong>電流平方</strong>成正比。</li>
+        <li>若線圈匝數增為 2 倍（L 變 4 倍），同電流下儲能也變為 <strong>4 倍</strong>（課本選擇第 6 題）。</li>
+      </ul>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>電感儲能計算器</h3><span>預設 112 統測第 9 題：12 mH + 8 mH 串聯通 20 A</span></div>
+      <div class="controls">
+        <div class="field"><label for="ieL">總電感 L（mH）</label><input type="number" id="ieL" value="20" min="0.1" step="1"></div>
+        <div class="field"><label for="ieI">直流電流 I <output id="ieIo" class="num">20 A</output></label><input type="range" id="ieI" min="0" max="40" step="1" value="20"></div>
+      </div>
+      <div class="readout">
+        <div class="stat hl"><span>儲存能量 W = ½LI²</span><b id="ieW">4 J</b></div>
+        <div class="stat"><span>電流加倍時儲能</span><b id="ieW2">16 J</b></div>
+      </div>
+      <p class="note" id="ieHow"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 6-3 magnetic circuit -->
+<section class="band gutter" id="mag">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">6-3 磁的基本概念與磁路</p>
+      <h2>磁路也有歐姆定律：磁通 = 磁動勢 ÷ 磁阻</h2>
+      <p class="formula">ℱ = N × I（安匝 AT）　　H = N × I ÷ ℓ（AT/m）</p>
+      <p class="formula">B = Φ ÷ A = μ × H（Wb/m² 或 T）</p>
+      <p class="formula">ℜ = ℓ ÷ (μ × A)　　Φ = ℱ ÷ ℜ（Wb）</p>
+      <ul>
+        <li>真空導磁係數 <strong>μ₀ = 4π × 10⁻⁷ H/m</strong>；鐵磁性物質（鐵、鎳、鈷）μr ≫ 1。</li>
+        <li>注意 <strong>B = μH</strong>（不是 H = μB！課本選擇第 8 題常考陷阱）。</li>
+      </ul>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>磁路計算台</h3><span>預設課本選擇第 11 題（p.272）：μ = 5×10⁻³、A = 0.08 m²、ℓ = 1 m</span></div>
+      <div class="controls">
+        <div class="field"><label for="mgN">匝數 N（匝）</label><input type="number" id="mgN" value="500" min="1" step="50"></div>
+        <div class="field"><label for="mgI">電流 I（A）</label><input type="number" id="mgI" value="2" min="0.1" step="0.5"></div>
+        <div class="field"><label for="mgL">磁路長 ℓ（m）</label><input type="number" id="mgL" value="1" min="0.05" step="0.1"></div>
+        <div class="field"><label for="mgA">截面積 A（m²）</label><input type="number" id="mgA" value="0.08" min="0.001" step="0.01"></div>
+        <div class="field"><label for="mgMu">導磁係數 μ（mH/m）</label><input type="number" id="mgMu" value="5" min="0.001" step="0.5"></div>
+      </div>
+      <div class="readout">
+        <div class="stat hl"><span>磁阻 ℜ</span><b id="mgRel">2 500 AT/Wb</b></div>
+        <div class="stat"><span>磁場強度 H</span><b id="mgH">1 000 AT/m</b></div>
+        <div class="stat ok"><span>磁通密度 B</span><b id="mgB">5 T</b></div>
+        <div class="stat"><span>磁通量 Φ</span><b id="mgPhi">0.4 Wb</b></div>
+      </div>
+      <p class="note" id="mgHow"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 6-4 force -->
+<section class="band gutter" id="force">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">6-4 電磁效應（電生磁）</p>
+      <h2>同向電流相吸，反向電流相斥</h2>
+      <p class="formula">單導線受力：F = B × I × ℓ × sinθ（牛頓 N）</p>
+      <p class="formula">平行雙導線：F = (μ₀ × I₁ × I₂ × ℓ) ÷ (2π × d)</p>
+      <ul>
+        <li><strong>安培右手定則</strong>：拇指指電流方向，四指彎曲方向即磁場方向。</li>
+        <li><strong>佛萊明左手定則（電動機）</strong>：食指磁場 B、中指電流 I、拇指受力 F。</li>
+        <li>平行導線：<strong>同方向電流相吸、反方向電流相斥</strong>（別和靜電荷同性相斥搞混！）。</li>
+      </ul>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>平行載流導線作用力實驗台</h3><span>預設 115 統測第 9 題：ℓ = 50 m、d = 20 cm、50 A 與 100 A 反向</span></div>
+      <div class="seg" id="fcDir" role="group" aria-label="電流方向關係">
+        <button type="button" data-d="opp" aria-pressed="true">電流反向（相斥）</button>
+        <button type="button" data-d="same" aria-pressed="false">電流同向（相吸）</button>
+      </div>
+      <canvas id="fcCv" height="145" aria-label="兩平行載流導線相吸或相斥動畫" role="img"></canvas>
+      <div class="controls">
+        <div class="field"><label for="fcI1">I₁（A）</label><input type="number" id="fcI1" value="50" min="0" step="10"></div>
+        <div class="field"><label for="fcI2">I₂（A）</label><input type="number" id="fcI2" value="100" min="0" step="10"></div>
+        <div class="field"><label for="fcL">導線長 ℓ（m）</label><input type="number" id="fcL" value="50" min="1" step="5"></div>
+        <div class="field"><label for="fcD">相距 d（cm）</label><input type="number" id="fcD" value="20" min="1" step="5"></div>
+      </div>
+      <div class="readout">
+        <div class="stat hl"><span>作用力大小 F</span><b id="fcF">0.25 N</b></div>
+        <div class="stat" id="fcStateBox"><span>受力方向</span><b id="fcState">互相排斥</b></div>
+      </div>
+      <p class="note" id="fcHow"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 6-5 Faraday -->
+<section class="band gutter" id="faraday">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">6-5 電磁感應（磁生電）</p>
+      <h2>磁通有變化才有感應電勢，方向永遠反抗變化</h2>
+      <p class="formula">法拉第定律：e = N × (ΔΦ ÷ Δt)　　自感：e = L × (Δi ÷ Δt)</p>
+      <p class="formula">導體切割磁力線：e = B × ℓ × v × sinθ（伏特 V）</p>
+      <ul>
+        <li><strong>楞次定律</strong>：感應電流產生的磁場，永遠<strong>反抗原本磁通的增加或減少</strong>。</li>
+        <li><strong>佛萊明右手定則（發電機）</strong>：拇指運動方向 v、食指磁場 B、中指感應電勢 e。</li>
+        <li>直流穩態時 Δi/Δt = 0，理想電感兩端感應電壓為 0 V（視為短路）。</li>
+      </ul>
+    </div>
+    <div class="lab">
+      <div class="lab-title"><h3>電磁感應計算台</h3><span>切換三種感應公式（預設課本選擇第 16、19 題）</span></div>
+      <div class="seg" id="faMode" role="group" aria-label="感應類型">
+        <button type="button" data-m="ind" aria-pressed="true">電感 e = L Δi/Δt</button>
+        <button type="button" data-m="flux" aria-pressed="false">線圈 e = N ΔΦ/Δt</button>
+        <button type="button" data-m="blv" aria-pressed="false">導線 e = Bℓv sinθ</button>
+      </div>
+      <div class="controls">
+        <div class="field"><label for="faA" id="faAL">電感 L（H）</label><input type="number" id="faA" value="1" step="any"></div>
+        <div class="field"><label for="faB" id="faBL">電流變化 Δi（A）</label><input type="number" id="faB" value="2" step="any"></div>
+        <div class="field"><label for="faC" id="faCL">時間 Δt（秒）</label><input type="number" id="faC" value="0.1" min="0.0001" step="any"></div>
+      </div>
+      <div class="readout">
+        <div class="stat hl"><span>感應電勢 e</span><b id="faOut">20 V</b></div>
+      </div>
+      <p class="note" id="faHow"></p>
+    </div>
+  </div>
+</section>
+
+<!-- quiz -->
+<section class="band gutter fullband" id="quiz">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">課堂練習</p><h2>動手算算看</h2><p class="note">共 25 題，可依小節篩選；每題先自己算，再按「顯示答案」。</p></div>
+      <div class="seg"><button type="button" class="btn" id="qzAll">顯示目前題目的答案</button><button type="button" class="btn" id="qzNone">全部隱藏</button></div>
+    </div>
+    <div class="seg" id="qzFilter" role="group" aria-label="依小節篩選" style="margin-bottom:16px"></div>
+    <div class="quiz" id="quizList"></div>
+  </div>
+</section>
+
+<!-- past exams -->
+<section class="band gutter fullband" id="exam">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">歷屆統測</p><h2>統測考過這些</h2><p class="note">105～115 學年度四技二專統一入學測驗，電機與電子群（電機類、資電類）專業科目（一）中與本章相關的 12 題，可依年度區間篩選；先自己作答，再按「顯示答案」。</p></div>
+      <div class="seg"><button type="button" class="btn" id="exAll">全部顯示答案</button><button type="button" class="btn" id="exNone">全部隱藏</button></div>
+    </div>
+    <div class="seg" id="exFilter" role="group" aria-label="依年度篩選統測題" style="margin-bottom:16px"></div>
+    <div class="quiz exam" id="examList"></div>
+  </div>
+</section>
+
+<!-- summary -->
+<section class="band gutter fullband" id="summary">
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow">本章總結</p><h2>十條核心公式，六個常考陷阱</h2></div></div>
+    <div class="sumgrid">
+      <div class="sum"><b>L = NΦ ÷ I = μN²A ÷ ℓ</b><span>線圈自感量（L ∝ N²）</span></div>
+      <div class="sum"><b>M = K√(L₁L₂)</b><span>互感量（0 ≤ K ≤ 1）</span></div>
+      <div class="sum"><b>串聯 LT = L₁ + L₂ ± 2M</b><span>互助 +2M、互消 −2M</span></div>
+      <div class="sum"><b>並聯 (L₁L₂−M²)/(L₁+L₂∓2M)</b><span>互助分母減 2M、互消加 2M</span></div>
+      <div class="sum"><b>W = ½ L I²</b><span>電感磁場儲能（J）</span></div>
+      <div class="sum"><b>B = μH = Φ ÷ A</b><span>磁通密度（T = Wb/m²）</span></div>
+      <div class="sum"><b>ℜ = ℓ ÷ (μA)，Φ = NI ÷ ℜ</b><span>磁路歐姆定律</span></div>
+      <div class="sum"><b>F = B I ℓ sinθ</b><span>載流導體在磁場受力（N）</span></div>
+      <div class="sum"><b>F = μ₀I₁I₂ℓ ÷ (2πd)</b><span>平行導線同向相吸、反向相斥</span></div>
+      <div class="sum"><b>e = N ΔΦ/Δt = L Δi/Δt = Bℓv</b><span>法拉第與動生感應電勢</span></div>
+    </div>
+    <ul class="pitfalls">
+      <li>電感量與線圈匝數的<strong>平方</strong>成正比（匝數變 2 倍，電感變 4 倍）。</li>
+      <li>平行載流導線是「<strong>同向相吸、反向相斥</strong>」，和靜電荷同性相斥完全相反！</li>
+      <li>電動機判受力用<strong>佛萊明左手</strong>，發電機判感應電勢用<strong>佛萊明右手</strong>。</li>
+      <li>磁通密度與磁場強度關係為 <strong>B = μH</strong>，不是 H = μB。</li>
+      <li>互感量 M 必不大於 √(L₁L₂)，且 1 韋伯 = 10⁸ 磁力線。</li>
+      <li>只有磁通或電流「隨時間變化」才會產生感應電勢；恆定直流（Δi/Δt = 0）下理想電感壓降為 0 V。</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="gutter"><div class="wrap">基本電學（上）第六章　電感及電磁・課後作業：課本 p.271–274，選擇題 1–20、問答與計算 1–7</div></footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tok = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const plain = (x, d = 3) => (!isFinite(x) ? '—' : Number(x.toFixed(d)).toLocaleString('zh-TW', { maximumFractionDigits: d }));
+  function fit(cv, h) {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 320, ht = h || cv.clientHeight || 200;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(ht * dpr);
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h: ht };
+  }
+  const loops = [];
+  function loop(t) { loops.forEach(f => f(t / 1000)); if (!reduce) requestAnimationFrame(loop); }
+
+  const canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+  const SPEAKER = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  function speak(word) { try { const u = new SpeechSynthesisUtterance(word); u.lang = 'en-US'; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+  function symTable(el, head, rows, wi) {
+    el.innerHTML = `<table class="sym"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}${canSpeak ? '<th><span class="sr">發音</span></th>' : ''}</tr></thead><tbody>${
+      rows.map(r => `<tr>${r.map((c, j) => `<td${j === 0 ? ' class="s"' : ''}${j === wi ? ' lang="en"' : ''}>${c}</td>`).join('')}${
+        canSpeak ? `<td><button type="button" class="say" data-w="${r[wi]}" aria-label="播放 ${r[wi]} 的英文發音">${SPEAKER}</button></td>` : ''}</tr>`).join('')
+    }</tbody></table>`;
+    el.querySelectorAll('.say').forEach(b => b.addEventListener('click', () => speak(b.dataset.w)));
+  }
+  symTable($('symTbl'), ['符號', '本章用途', '英文', '唸法'], [
+    ['L', '電感量（單位亨利 H）', 'inductance', '電感'],
+    ['M', '互感量（單位亨利 H）', 'mutual inductance', '互感'],
+    ['Φ', '磁通量（韋伯 Wb）', 'phi', '發伊'],
+    ['B', '磁通密度（特斯拉 T）', 'tesla', '特斯拉'],
+    ['H', '磁場強度（AT/m）', 'magnetic field', '磁場強度'],
+    ['μ₀', '真空導磁係數 4π×10⁻⁷', 'mu naught', '謬零'],
+    ['ℜ', '磁阻（AT/Wb）', 'reluctance', '磁阻'],
+  ], 2);
+
+  // ---------- hero canvas ----------
+  const hero = $('heroCv'); let heroC = fit(hero, (hero.clientWidth || 420) * 10 / 16);
+  loops.push(t => {
+    const { ctx, w, h } = heroC; ctx.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2, cw = w * 0.44, ch = h * 0.28;
+    // Magnetic flux loops
+    ctx.strokeStyle = 'rgba(127,174,255,0.45)'; ctx.lineWidth = 2;
+    [1.15, 1.55].forEach(s => {
+      ctx.beginPath(); ctx.ellipse(cx, cy, cw * 0.72 * s, ch * s, 0, 0, Math.PI * 2); ctx.stroke();
+    });
+    // Core
+    ctx.fillStyle = '#24355B'; ctx.beginPath(); ctx.roundRect(cx - cw / 2, cy - ch / 2, cw, ch, 8); ctx.fill();
+    // Coil windings
+    ctx.strokeStyle = '#F2A541'; ctx.lineWidth = 4;
+    for (let i = 0; i < 7; i++) {
+      const x = cx - cw * 0.42 + i * (cw * 0.84 / 6);
+      ctx.beginPath(); ctx.ellipse(x, cy, 8, ch * 0.56, 0, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+    }
+    // Animated flux dots along center
+    const p = reduce ? 0.5 : (t * 0.35) % 1;
+    ctx.fillStyle = '#5FD39A';
+    for (let k = 0; k < 4; k++) {
+      const x = cx - cw * 0.65 + (((p + k / 4) % 1) * cw * 1.3);
+      ctx.beginPath(); ctx.arc(x, cy, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#F5F3EC'; ctx.font = "700 13px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center';
+    ctx.fillText('N', cx + cw * 0.58, cy + 5); ctx.fillText('S', cx - cw * 0.58, cy + 5);
+  });
+
+  // ---------- 6-1/6-2 self ----------
+  function renderSelf() {
+    const N = Math.max(1, +$('slN').value || 1), I = Math.max(0.01, +$('slI').value || 0.01), phi = Math.max(0.001, +$('slPhi').value || 0.001) * 1e-3;
+    const L = N * phi / I;
+    $('slL').textContent = L >= 1 ? plain(L, 3) + ' H' : plain(L * 1e3, 2) + ' mH';
+    $('slLam').textContent = plain(N * phi, 3) + ' Wb·匝';
+    $('slMax').textContent = plain(phi * 1e8, 0) + ' 線';
+    $('slHow').textContent = `L = N × Φ ÷ I = ${N} × ${plain(phi * 1e3, 2)}×10⁻³ ÷ ${I} = ${plain(L, 4)} H。`;
+  }
+  ['slN', 'slI', 'slPhi'].forEach(id => $(id).addEventListener('input', renderSelf));
+  $('slDouble').onclick = () => { $('slN').value = (+$('slN').value || 1000) * 2; $('slPhi').value = (+$('slPhi').value || 5) * 2; renderSelf(); };
+  $('slReset').onclick = () => { $('slN').value = 1000; $('slI').value = 5; $('slPhi').value = 5; renderSelf(); };
+  renderSelf();
+
+  // ---------- 6-2 mutual ----------
+  let muMode = 'sa';
+  [...$('muMode').children].forEach(b => b.onclick = () => {
+    muMode = b.dataset.m; [...$('muMode').children].forEach(x => x.setAttribute('aria-pressed', x === b)); renderMutual();
+  });
+  function renderMutual() {
+    const L1 = Math.max(0.1, +$('muL1').value || 0.1), L2 = Math.max(0.1, +$('muL2').value || 0.1), K = +$('muK').value;
+    $('muKo').textContent = plain(K, 2);
+    const Mmax = Math.sqrt(L1 * L2), M = K * Mmax;
+    let LT, eq;
+    if (muMode === 'sa') { LT = L1 + L2 + 2 * M; eq = `串聯互助：LT = ${L1} + ${L2} + 2(${plain(M, 2)}) = ${plain(LT, 3)} H`; }
+    else if (muMode === 'so') { LT = L1 + L2 - 2 * M; eq = `串聯互消：LT = ${L1} + ${L2} − 2(${plain(M, 2)}) = ${plain(LT, 3)} H`; }
+    else if (muMode === 'pa') { const den = L1 + L2 - 2 * M; LT = den > 1e-6 ? (L1 * L2 - M * M) / den : 0; eq = `並聯互助：LT = (${plain(L1 * L2, 2)} − ${plain(M * M, 2)}) ÷ (${L1}+${L2} − 2×${plain(M, 2)}) = ${plain(LT, 3)} H`; }
+    else { const den = L1 + L2 + 2 * M; LT = (L1 * L2 - M * M) / den; eq = `並聯互消：LT = (${plain(L1 * L2, 2)} − ${plain(M * M, 2)}) ÷ (${L1}+${L2} + 2×${plain(M, 2)}) = ${plain(LT, 3)} H`; }
+    $('muM').textContent = plain(M, 3) + ' H'; $('muLT').textContent = plain(LT, 3) + ' H'; $('muMax').textContent = plain(Mmax, 3) + ' H';
+    $('muHow').textContent = eq;
+  }
+  ['muL1', 'muL2', 'muK'].forEach(id => $(id).addEventListener('input', renderMutual)); renderMutual();
+
+  // ---------- 6-2 energy ----------
+  function renderIndE() {
+    const L = Math.max(0.1, +$('ieL').value || 0.1) * 1e-3, I = +$('ieI').value;
+    $('ieIo').textContent = I + ' A';
+    const W = 0.5 * L * I * I;
+    $('ieW').textContent = plain(W, 3) + ' J'; $('ieW2').textContent = plain(W * 4, 3) + ' J';
+    $('ieHow').textContent = `W = ½ × ${plain(L * 1e3, 1)}×10⁻³ × ${I}² = ${plain(W, 3)} J。`;
+  }
+  ['ieL', 'ieI'].forEach(id => $(id).addEventListener('input', renderIndE)); renderIndE();
+
+  // ---------- 6-3 magnetic circuit ----------
+  function renderMag() {
+    const N = Math.max(1, +$('mgN').value || 1), I = Math.max(0.01, +$('mgI').value || 0.01);
+    const L = Math.max(0.01, +$('mgL').value || 0.01), A = Math.max(0.0001, +$('mgA').value || 0.0001), mu = Math.max(1e-6, (+$('mgMu').value || 5) * 1e-3);
+    const F = N * I, H = F / L, B = mu * H, Rel = L / (mu * A), Phi = F / Rel;
+    $('mgRel').textContent = plain(Rel, 1) + ' AT/Wb'; $('mgH').textContent = plain(H, 1) + ' AT/m';
+    $('mgB').textContent = plain(B, 3) + ' T'; $('mgPhi').textContent = plain(Phi, 4) + ' Wb';
+    $('mgHow').textContent = `磁動勢 ℱ = ${N} × ${I} = ${plain(F, 1)} AT；磁阻 ℜ = ${L} ÷ (${plain(mu * 1e3, 2)}×10⁻³ × ${A}) = ${plain(Rel, 1)} AT/Wb；磁通 Φ = ℱ ÷ ℜ = ${plain(Phi, 4)} Wb。`;
+  }
+  ['mgN', 'mgI', 'mgL', 'mgA', 'mgMu'].forEach(id => $(id).addEventListener('input', renderMag)); renderMag();
+
+  // ---------- 6-4 parallel wire force ----------
+  const fcCv = $('fcCv'); let fcC = fit(fcCv, 145);
+  let fcDir = 'opp';
+  [...$('fcDir').children].forEach(b => b.onclick = () => {
+    fcDir = b.dataset.d; [...$('fcDir').children].forEach(x => x.setAttribute('aria-pressed', x === b)); renderForce();
+  });
+  function renderForce() {
+    const I1 = Math.max(0, +$('fcI1').value || 0), I2 = Math.max(0, +$('fcI2').value || 0);
+    const L = Math.max(0.1, +$('fcL').value || 0.1), d = Math.max(0.1, +$('fcD').value || 0.1) / 100;
+    const F = 2e-7 * I1 * I2 * L / d;
+    const opp = fcDir === 'opp';
+    $('fcF').textContent = plain(F, 4) + ' N';
+    $('fcState').textContent = opp ? '互相排斥' : '互相吸引';
+    $('fcStateBox').className = 'stat ' + (opp ? 'bad' : 'ok');
+    $('fcHow').textContent = `F = (4π×10⁻⁷ × ${I1} × ${I2} × ${L}) ÷ (2π × ${plain(d, 3)}) = ${plain(F, 4)} N（電流${opp ? '方向相反 ⇒ 相斥' : '方向相同 ⇒ 相吸'}）。`;
+    const { ctx, w, h } = fcC; ctx.clearRect(0, 0, w, h);
+    const y1 = 42, y2 = h - 42;
+    ctx.strokeStyle = tok('--amber'); ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(40, y1); ctx.lineTo(w - 40, y1); ctx.stroke();
+    ctx.strokeStyle = tok('--blue'); ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(40, y2); ctx.lineTo(w - 40, y2); ctx.stroke();
+    ctx.fillStyle = tok('--fg'); ctx.font = "700 13px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center';
+    ctx.fillText(`I₁ = ${I1} A  →`, w / 2, y1 - 12);
+    ctx.fillText(opp ? `←  I₂ = ${I2} A` : `I₂ = ${I2} A  →`, w / 2, y2 + 22);
+    ctx.fillStyle = opp ? tok('--bad') : tok('--ok'); ctx.font = "700 15px 'Noto Sans TC', sans-serif";
+    ctx.fillText(opp ? '↑ 相斥 ↓' : '↓ 相吸 ↑', w / 2, h / 2 + 5);
+  }
+  ['fcI1', 'fcI2', 'fcL', 'fcD'].forEach(id => $(id).addEventListener('input', renderForce)); renderForce();
+
+  // ---------- 6-5 Faraday ----------
+  let faMode = 'ind';
+  [...$('faMode').children].forEach(b => b.onclick = () => {
+    faMode = b.dataset.m; [...$('faMode').children].forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (faMode === 'ind') { $('faAL').textContent = '電感 L（H）'; $('faBL').textContent = '電流變化 Δi（A）'; $('faCL').textContent = '時間 Δt（秒）'; $('faA').value = 1; $('faB').value = 2; $('faC').value = 0.1; }
+    else if (faMode === 'flux') { $('faAL').textContent = '匝數 N（匝）'; $('faBL').textContent = '磁通變化 ΔΦ（mWb）'; $('faCL').textContent = '時間 Δt（秒）'; $('faA').value = 1000; $('faB').value = 100; $('faC').value = 1; }
+    else { $('faAL').textContent = '磁通密度 B（T）'; $('faBL').textContent = '導體長度 ℓ（m）'; $('faCL').textContent = '垂直速度 v（m/s）'; $('faA').value = 0.1; $('faB').value = 0.5; $('faC').value = 10; }
+    renderFa();
+  });
+  function renderFa() {
+    const a = +$('faA').value || 0, b = +$('faB').value || 0, c = +$('faC').value || 1;
+    let e, how;
+    if (faMode === 'ind') { e = a * b / c; how = `e = L × (Δi ÷ Δt) = ${a} × (${b} ÷ ${c}) = ${plain(e, 3)} V。`; }
+    else if (faMode === 'flux') { e = a * (b * 1e-3) / c; how = `e = N × (ΔΦ ÷ Δt) = ${a} × (${b}×10⁻³ ÷ ${c}) = ${plain(e, 3)} V。`; }
+    else { e = a * b * c; how = `e = B × ℓ × v = ${a} × ${b} × ${c} = ${plain(e, 3)} V（垂直切割 sin90° = 1）。`; }
+    $('faOut').textContent = plain(e, 3) + ' V'; $('faHow').textContent = how;
+  }
+  ['faA', 'faB', 'faC'].forEach(id => $(id).addEventListener('input', renderFa)); renderFa();
+
+  // ---------- quiz (25 questions, 5 per section, eAC10122 pages p.226-274) ----------
+  const QZ = [
+    ['6-1', '下列何者「不」屬於電感器的功能？(A) 穩定電流 (B) 防止電磁干擾 (C) 儲存電能 (D) 抗流線圈', '(C) 儲存電能（電感是儲存磁能）', '電容儲存電能於電場，電感則是儲存磁能於磁場', '課本 p.271　章末選擇第 1 題'],
+    ['6-1', '螺管線圈的電感量與下列何者成正比？', '線圈匝數的平方（N²）', 'L = μN²A ÷ ℓ，與匝數平方成正比，與電流或外加電壓無關', '課本 p.271　章末選擇第 2 題'],
+    ['6-1', '有一 200 匝線圈通過 1 A 電流時產生 4×10⁻⁴ Wb 磁通，自感 L 為何？', '0.08 H', 'L = NΦ ÷ I = 200 × 4×10⁻⁴ ÷ 1 = 0.08 H', '課本 p.271　章末選擇第 3 題'],
+    ['6-1', '空氣心線圈 22 匝時電感量 120 μH，欲繞製 480 μH 應改為幾匝？', '44 匝', 'L ∝ N²，電感量變 4 倍 ⇒ 匝數變 √4 = 2 倍 = 44 匝', '課本 p.271　章末選擇第 5 題'],
+    ['6-1', '1000 匝線圈通 5 A 產生 5 mWb 磁通，自感 L 為何？若減至 500 匝呢？', '1 H；0.25 H', 'L = 1000×5×10⁻³÷5 = 1 H；匝數減半則 L 變為 1/4 = 0.25 H', '課本 p.274　問答第 1 題'],
+
+    ['6-2', 'L₁ = 5 H、L₂ = 2 H 串聯互助，互感 M = 3 H，總電感 LAB 為何？', '13 H', '串聯互助：LAB = L₁ + L₂ + 2M = 5 + 2 + 2(3) = 13 H', '課本 p.271　章末選擇第 4 題'],
+    ['6-2', '2 H 電感器若匝數增為原來的 2 倍，通過 2 A 電流時儲存的能量為何？', '16 J', '匝數變 2 倍 ⇒ L′ = 2×2² = 8 H；W = ½L′I² = ½ × 8 × 2² = 16 J', '課本 p.271　章末選擇第 6 題'],
+    ['6-2', '並聯互消的 L₁ 與 L₂ 兩線圈，將耦合係數 K 逐漸升高時，總電感量會如何變化？', '減少', '並聯互消 LT = (L₁L₂−M²)/(L₁+L₂+2M)，K 越大 M 越大，分子變小分母變大，故 LT 減少', '課本 p.271　章末選擇第 7 題'],
+    ['6-2', '兩線圈 L₁ = 16 mH、L₂ = 9 mH，最大可能互感量 Mmax 為多少？', '12 mH', '完全耦合 K = 1 時 Mmax = √(16×9) = 12 mH', '改編自課本 p.232　公式 6-6'],
+    ['6-2', '線圈 1（100 匝）通 5 A 生 5 mWb 磁通，其中 4 mWb 與線圈 2（200 匝）交鏈，求耦合係數 K 與互感 M。', 'K = 0.8；M = 0.16 H', 'K = 4 ÷ 5 = 0.8；M = N₂Φ₁₂ ÷ I₁ = 200 × 4×10⁻³ ÷ 5 = 0.16 H', '課本 p.274　問答第 3 題'],
+
+    ['6-3', '下列磁學公式何者錯誤？(A) F = KM₁M₂/d² (B) H = μB (C) μr = μ/μ₀ (D) ℜ = ℓ/(μA)', '(B) H = μB（應為 B = μH）', '磁通密度 B = μH，B 與 H 同向且比例常數為 μ', '課本 p.271　章末選擇第 8 題'],
+    ['6-3', '兩磁極在真空中作用力 4 N，改置於介質 A 中作用力變為 2 N，求介質 A 的相對導磁係數 μr。', '2', '磁力與 μr 成反比（F ∝ 1/μr），力變 1/2 ⇒ μr = 2', '課本 p.272　章末選擇第 10 題'],
+    ['6-3', '磁路導磁係數 μ = 5×10⁻³ H/m、截面積 0.08 m²、長度 1 m，求磁阻 ℜ。', '2500 AT/Wb', 'ℜ = ℓ ÷ (μA) = 1 ÷ (5×10⁻³ × 0.08) = 1 ÷ 0.0004 = 2500 AT/Wb', '課本 p.272　章末選擇第 11 題'],
+    ['6-3', '單位面積內垂直通過的磁力線總數稱為？', '磁通密度 B（Wb/m² 或 T）', 'B = Φ ÷ A，單位韋伯/平方公尺（特斯拉 T）', '課本 p.272　章末選擇第 9 題'],
+    ['6-3', '磁場強度 H 是否具有方向性？', '有（H 為向量）', '磁場強度 H 與磁通密度 B 皆為向量，具有大小與方向', '課本 p.272　章末選擇第 9 題'],
+
+    ['6-4', '安培右手定則中，拇指代表導線電流方向，其餘四指彎曲方向代表什麼？', '電流所產生的磁場方向', '右手握住導線，拇指指電流 I，四指環繞方向即磁力線方向', '課本 p.272　章末選擇第 13 題'],
+    ['6-4', '數條平行導線通過「同方向」電流時，導線間會產生何種作用力？', '互相吸引', '平行載流導線：同向電流相吸、反向電流相斥', '課本 p.272　章末選擇第 14 題'],
+    ['6-4', '磁通密度 5 T 垂直穿入紙面，長 1 m 導線通 10 A 向上電流，受力大小與方向為何？', '50 N，向左', 'F = BIℓ = 5 × 10 × 1 = 50 N；依佛萊明左手定則拇指指向左方', '課本 p.272　章末選擇第 15 題'],
+    ['6-4', '長 50 cm 導體通 2 A 電流置於 5 T 均勻磁場，導體與磁場夾角 30°，求導體受力。', '2.5 N', 'F = BIℓ sin30° = 5 × 2 × 0.5 × 0.5 = 2.5 N', '課本 p.274　問答第 5 題'],
+    ['6-4', '電動機（載流導線受力）與發電機（導體切割磁力線）分別使用哪一隻手的佛萊明定則？', '電動機用左手；發電機用右手', '口訣：左電（電動機受力）、右發（發電機生電）', '課本 p.256、266'],
+
+    ['6-5', '1 H 線圈電流在 0.1 秒內由 0 A 線性升至 2 A，線圈兩端感應電壓為何？', '20 V', 'e = L × (Δi ÷ Δt) = 1 × (2 ÷ 0.1) = 20 V', '課本 p.273　章末選擇第 16 題'],
+    ['6-5', '根據楞次定律，當通過線圈的磁通量增加時，感應電流產生的磁場方向為何？', '反方向，以反抗磁通增加', '楞次定律核心：感應磁場永遠反抗原磁通的變化', '課本 p.273　章末選擇第 17 題'],
+    ['6-5', '法拉第定律中，感應電勢大小與下列何者成正比？', '匝數 N 與單位時間磁通變化量（ΔΦ/Δt）', 'e = N × (ΔΦ ÷ Δt)，必須有磁通變化才會產生感應電勢', '課本 p.273　章末選擇第 18 題'],
+    ['6-5', '磁通密度 0.1 T 磁場中，長 50 cm 導線以 10 m/s 垂直切割磁力線，感應電勢為何？', '0.5 V', 'e = Bℓv = 0.1 × 0.5 × 10 = 0.5 V', '課本 p.273　章末選擇第 19 題'],
+    ['6-5', '1 mH 電感電流在 0～4 s 由 0 線性升至 5 A，4～8 s 維持 5 A，則 t = 6 s 時電感兩端電壓為何？', '0 mV', '4～8 s 電流恆定（Δi/Δt = 0），故 e = L Δi/Δt = 0 V', '課本 p.273　章末選擇第 20 題'],
+  ];
+
+  const SECS = [...new Set(QZ.map(q => q[0]))];
+  const qCards = QZ.map(([sec, q, a, how, src], i) => {
+    const d = document.createElement('div'); d.className = 'q'; d.dataset.sec = sec;
+    d.innerHTML = `<p><span class="qn">${i + 1}</span><span class="qs">${sec}</span>${q}</p><p class="src">${src}</p><button type="button" class="btn" aria-expanded="false" aria-controls="qa${i}">顯示答案</button><div class="ans" id="qa${i}" hidden><b>${a}</b><span class="how">${how}</span></div>`;
+    const b = d.querySelector('button'), ans = d.querySelector('.ans');
+    b.onclick = () => setQ(b, ans, ans.hidden);
+    $('quizList').appendChild(d); return { d, b, ans };
+  });
+  function setQ(b, ans, show) { ans.hidden = !show; b.setAttribute('aria-expanded', show); b.textContent = show ? '隱藏答案' : '顯示答案'; }
+  const visibleQ = () => qCards.filter(c => !c.d.hidden);
+  $('qzAll').onclick = () => visibleQ().forEach(c => setQ(c.b, c.ans, true));
+  $('qzNone').onclick = () => visibleQ().forEach(c => setQ(c.b, c.ans, false));
+  const qf = $('qzFilter');
+  ['全部', ...SECS].forEach((s, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.s = i ? s : '';
+    b.textContent = i ? `${s}（${QZ.filter(q => q[0] === s).length}）` : `全部（${QZ.length}）`;
+    b.setAttribute('aria-pressed', i === 0);
+    b.onclick = () => { [...qf.children].forEach(x => x.setAttribute('aria-pressed', x === b)); qCards.forEach(c => { c.d.hidden = !!b.dataset.s && c.d.dataset.sec !== b.dataset.s; }); };
+    qf.appendChild(b);
+  });
+
+  // ---------- past exams (12 real TCTE 105-115 questions) ----------
+  const EX = [["115-7", "6-2", "兩線圈 A 和 B 繞於同一導磁材料上，N_A = 800 匝、N_B = 300 匝，互感為 6 mH，若 A 線圈通以 0.5 A 電流，則 A 線圈有多少磁通與 B 線圈相交鏈？", ["1 × 10⁻⁶ 韋伯", "1 × 10⁻⁵ 韋伯", "2 × 10⁻⁵ 韋伯", "4 × 10⁻⁵ 韋伯"], "B", "由互感定義 M = N_B × Φ_AB ÷ I_A ⇒ 6×10⁻³ = 300 × Φ_AB ÷ 0.5 ⇒ Φ_AB = 3×10⁻³ ÷ 300 = 1 × 10⁻⁵ Wb。", null], ["115-9", "6-4", "空氣中長度皆為 50 公尺之兩平行載流導體，相距 20 公分，電流方向相反分別為 50 A 及 100 A（μ₀ = 4π×10⁻⁷ H/m），則兩導體間作用力為何？", ["0.25 牛頓、相斥", "0.5 牛頓、相斥", "0.25 牛頓、相吸", "0.5 牛頓、相吸"], "A", "F = μ₀ I₁ I₂ ℓ ÷ (2πd) = 2×10⁻⁷ × 50 × 100 × 50 ÷ 0.2 = 0.25 N；兩電流方向相反，故互相排斥。", null], ["113-9", "6-2", "如圖所示電路，a、b 兩端電感所儲存之總能量為何？", ["20 J", "30 J", "40 J", "50 J"], "A", "判斷點標記：L₁–L₂ 互消（−2M₁₂ = −6）、L₂–L₃ 互消（−2M₂₃ = −10）、L₁–L₃ 互助（+2M₃₁ = +8）。總電感 L_T = 4 + 6 + 8 − 6 − 10 + 8 = 10 H；儲能 W = ½ L_T I² = ½ × 10 × 2² = 20 J。", ["data:image/png;base64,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", 275]], ["112-9", "6-2", "兩個電感 L₁ = 12 mH、L₂ = 8 mH 串聯且無互感，若流過直流電流為 20 A，則總儲存能量為多少焦耳？", ["2", "3", "4", "5"], "C", "無互感串聯 L_T = 12 + 8 = 20 mH = 0.02 H；W = ½ L_T I² = ½ × 0.02 × 20² = 4 J。", null], ["110-36", "6-2", "某電感器線圈匝數為 50 匝，電感值為 5 mH，磁路結構與材質固定且不考慮磁飽和，若匝數更新為 100 匝，則更新後的電感值為何？", ["20 mH", "10 mH", "2.5 mH", "1.25 mH"], "A", "L ∝ N²，匝數增為 2 倍，電感值增為 2² = 4 倍：5 × 4 = 20 mH。", null], ["108-28", "6-5", "A、B 兩線圈相鄰放置，N_A = 800 匝、N_B = 1000 匝。控制 A 之電流在 1 秒內線性增加 10 A，使 B 之磁通量由 0.8 Wb 增至 0.9 Wb，則線圈 B 之互感應電勢為何？", ["1000 V", "800 V", "100 V", "10 V"], "C", "法拉第定律：e_B = N_B × (ΔΦ_B ÷ Δt) = 1000 × (0.9 − 0.8) ÷ 1 = 100 V。", null], ["108-29", "6-5", "若流經理想電感器的電流為一脈動直流電流，則下列敘述何者正確？", ["電感器沒有儲存能量", "電感器兩端之感應電壓恆為零", "電感器兩端之感應電壓恆為正", "電感器兩端之感應電壓可能為正或負"], "D", "脈動直流電流大小會隨時間上升與下降（di/dt 有正有負），故 e = L(di/dt) 可能為正或負。", null], ["107-37", "6-2", "有一 100 匝的線圈通以 10 安培電流，於未飽和情況下產生磁力線數為 2 × 10⁶ 線，則此線圈電感量為多少亨利？", ["20", "2", "0.2", "0.02"], "C", "1 Wb = 10⁸ 線 ⇒ Φ = 2×10⁶ ÷ 10⁸ = 0.02 Wb；L = NΦ ÷ I = 100 × 0.02 ÷ 10 = 0.2 H。", null], ["107-38", "6-4", "空氣中兩平行直導線長皆為 8 公尺、相距 2 公分，通以電流 I₁ 與 I₂，作用力為 0.016 牛頓，若 I₁ = 2 I₂，則 I₁ 及 I₂ 分別為多少安培？", ["40，20", "30，15", "24，12", "20，10"], "D", "0.016 = 2×10⁻⁷ × (2I₂²) × 8 ÷ 0.02 = 1.6×10⁻⁴ I₂² ⇒ I₂² = 100 ⇒ I₂ = 10 A，I₁ = 20 A。", null], ["106-37", "6-2", "如圖所示，各電感之間無互感存在，則 a、b 兩端之總電感值為多少？", ["15 mH", "11 mH", "8 mH", "4.5 mH"], "B", "左側三顆 6 mH 兩兩跨接導線形成並聯（6 // 6 // 6 = 2 mH），再與右側 9 mH 串聯得 2 + 9 = 11 mH。", ["data:image/png;base64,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", 195]], ["106-38", "6-2", "A、B 兩線圈緊鄰放置，N_A = 200 匝、N_B = 300 匝，若 A 電流在 1 秒內增加 5 A，使交鏈至 B 之磁通由 0.2 Wb 增至 0.3 Wb，則 A、B 間互感為多少？", ["6 H", "5 H", "4 H", "2 H"], "A", "M = N_B × (ΔΦ_B ÷ ΔI_A) = 300 × (0.3 − 0.2) ÷ 5 = 30 ÷ 5 = 6 H。", null], ["105-37", "6-2", "有兩電感器 L₁ = 16 mH 及 L₂ = 9 mH，且考慮兩電感間的互感，則下列敘述何者可能正確？", ["互感 M₁₂ = 15 mH", "串聯後等效電感為 L_eq = 60 mH", "並聯後等效電感為 L_eq = 9 mH", "並聯後等效電感為 L_eq = 16 mH"], "C", "M_max = √(16×9) = 12 mH，故 (A) 15 mH 不可能、(B) 串聯最大 16+9+24 = 49 mH < 60 mH 不可能；並聯互助當 K = 1（M = 12）時 L_eq = 0，當 M = 9 mH 時 L_eq = (144−81)/(25−18) = 63/7 = 9 mH，故 (C) 可能正確！", null]];
+  const exBox = $('examList'), L = 'ABCD', exCards = [];
+  EX.forEach(([src, sec, q, opts, ans, how, fig], i) => {
+    const yr = +src.split('-')[0];
+    const d = document.createElement('div'); d.className = 'q'; d.dataset.era = yr >= 111 ? 'new' : 'old';
+    d.innerHTML = `<p><span class="yr">${yr} 統測</span><span class="qs">${sec}</span>${q}</p>` +
+      (fig ? `<img class="fig" src="${fig[0]}" width="${fig[1]}" alt="${yr} 統測第 ${src.split('-')[1]} 題電路圖">` : '') +
+      `<ol class="opts">${opts.map((o, k) => `<li data-k="${L[k]}">(${L[k]}) ${o}</li>`).join('')}</ol>` +
+      `<p class="src">${yr} 學年度 專業科目（一）第 ${src.split('-')[1]} 題</p>` +
+      `<button type="button" class="btn" aria-expanded="false" aria-controls="ex${i}">顯示答案</button>` +
+      `<div class="ans" id="ex${i}" hidden><b>答案 (${ans})</b><span class="how">${how}</span></div>`;
+    const b = d.querySelector('button'), a = d.querySelector('.ans'), ok = d.querySelector(`li[data-k="${ans}"]`);
+    const set = s => { a.hidden = !s; ok.classList.toggle('ok', s); b.setAttribute('aria-expanded', s); b.textContent = s ? '隱藏答案' : '顯示答案'; };
+    b.onclick = () => set(a.hidden); exCards.push({ d, set }); exBox.appendChild(d);
+  });
+  $('exAll').onclick = () => exCards.filter(c => !c.d.hidden).forEach(c => c.set(true));
+  $('exNone').onclick = () => exCards.filter(c => !c.d.hidden).forEach(c => c.set(false));
+  const ef = $('exFilter');
+  [['', `全部（${EX.length}）`], ['new', `111–115 學年度（${EX.filter(e => +e[0].split('-')[0] >= 111).length}）`], ['old', `105–110 學年度（${EX.filter(e => +e[0].split('-')[0] <= 110).length}）`]].forEach(([era, label], i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', i === 0);
+    b.onclick = () => { [...ef.children].forEach(x => x.setAttribute('aria-pressed', x === b)); exCards.forEach(c => { c.d.hidden = !!era && c.d.dataset.era !== era; }); };
+    ef.appendChild(b);
+  });
+
+  // ---------- nav, resize, theme ----------
+  const links = [...document.querySelectorAll('.chapnav a')];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-40% 0px -55% 0px' });
+  document.querySelectorAll('main section').forEach(s => io.observe(s));
+  function redrawStatic() { renderForce(); if (reduce) loop(0); }
+  function refit() { heroC = fit(hero, (hero.clientWidth || 420) * 10 / 16); fcC = fit(fcCv, 145); redrawStatic(); }
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(refit, 120); });
+  new MutationObserver(redrawStatic).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawStatic);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
