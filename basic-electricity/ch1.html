@@ -245,6 +245,7 @@ html { scroll-behavior: smooth; }
     <a href="#current"><b>1-6</b>電流</a>
     <a href="#power"><b>1-7</b>電功率</a>
     <a href="#quiz"><b>練習</b>38 題</a>
+    <a href="#exam"><b>統測</b>4 題</a>
     <a href="#summary"><b>總結</b>公式</a>
   </div>
 </nav>
@@ -508,6 +509,42 @@ html { scroll-behavior: smooth; }
     <div class="quiz" id="quizList"></div>
   </div>
 </section>
+
+<!-- past exams -->
+<section class="band gutter fullband" id="exam">
+  <style>
+.exam .opts { list-style: none; padding: 0; margin: 4px 0 10px; display: grid; gap: 4px; }
+.exam .opts li { padding: 4px 10px; border-radius: 8px; font-size: 15px; }
+.exam .opts li.ok { background: var(--sunk); font-weight: 700; color: var(--ok); }
+.exam .yr { font-family: var(--font-num); font-size: 12px; background: var(--amber); color: #14213D; border-radius: 999px; padding: 1px 8px; margin-right: 6px; font-weight: 700; }
+</style>
+  <div class="wrap">
+    <div class="head">
+      <div><p class="eyebrow">歷屆統測</p><h2>統測考過這些</h2><p class="note">111～115 學年度四技二專統一入學測驗，電機與電子群（電機類、資電類）專業科目（一）中與本章相關的 4 題。先自己作答，再按「顯示答案」。</p></div>
+      <div class="seg"><button type="button" class="btn" id="exAll">全部顯示答案</button><button type="button" class="btn" id="exNone">全部隱藏</button></div>
+    </div>
+    <div class="quiz exam" id="examList"></div>
+  </div>
+</section>
+<script>
+(() => {
+  const EX = [["115-1", "1-1", "有關原子結構，下列敘述何者正確？", ["一個原子中的電子數目為質子數目與中子數目之和", "原子最外層軌道上的電子稱為價電子", "失去電子的原子稱為負離子", "原子核中有質子故原子呈正電性"], "B", "電子數 = 質子數；失去電子為正離子；原子整體呈電中性。"], ["112-1", "1-5", "將 2 × 10⁻³ 庫倫的正電荷由 b 點移向 a 點需作功 0.1 焦耳，若 a 點的電位為 60 V，則 b 點的電位為何？", ["20 V", "10 V", "−10 V", "−20 V"], "B", "V_ab = W ÷ Q = 0.1 ÷ (2×10⁻³) = 50 V；V_b = V_a − V_ab = 60 − 50 = 10 V"], ["113-1", "1-5", "電場中，將電量為 Q 庫倫的電荷由 a 點移到 b 點需作功 64 焦耳；而將 Q 庫倫的電荷由 c 點移到 b 點需作功 −20 焦耳，若 b 點電位為 10 V，c 點電位為 20 V，則 c 點對 a 點之電位差 V_ca 為何？", ["64 V", "42 V", "−20 V", "−30 V"], "B", "V_bc = W ÷ Q：10 − 20 = −20 ÷ Q → Q = 2 C；V_ba = 64 ÷ 2 = 32 V → V_a = 10 − 32 = −22 V；V_ca = 20 − (−22) = 42 V"], ["114-1", "1-7", "有一個 1200 W 電鍋每日使用 4 小時及四個 100 W 燈泡每日使用 10 小時，若電費每度 3 元，則 30 日共需付電費為何？", ["987 元", "792 元", "678 元", "543 元"], "B", "W = P × t = (1.2 kW × 4 h + 0.4 kW × 10 h) × 30 = 8.8 × 30 = 264 度；電費 = 264 × 3 = 792 元"]];
+  const box = document.getElementById('examList'), L = 'ABCD', cards = [];
+  EX.forEach(([src, sec, q, opts, ans, how], i) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<p><span class="yr">${src.split('-')[0]} 統測</span><span class="qs">${sec}</span>${q}</p>` +
+      `<ol class="opts">${opts.map((o, k) => `<li data-k="${L[k]}">(${L[k]}) ${o}</li>`).join('')}</ol>` +
+      `<p class="src">${src.split('-')[0]} 學年度 專業科目（一）第 ${src.split('-')[1]} 題</p>` +
+      `<button type="button" class="btn" aria-expanded="false" aria-controls="ex${i}">顯示答案</button>` +
+      `<div class="ans" id="ex${i}" hidden><b>答案 (${ans})</b><span class="how">${how}</span></div>`;
+    const b = d.querySelector('button'), a = d.querySelector('.ans'), ok = d.querySelector(`li[data-k="${ans}"]`);
+    const set = s => { a.hidden = !s; ok.classList.toggle('ok', s); b.setAttribute('aria-expanded', s); b.textContent = s ? '隱藏答案' : '顯示答案'; };
+    b.onclick = () => set(a.hidden); cards.push(set); box.appendChild(d);
+  });
+  document.getElementById('exAll').onclick = () => cards.forEach(s => s(true));
+  document.getElementById('exNone').onclick = () => cards.forEach(s => s(false));
+})();
+</script>
 
 <!-- summary -->
 <section class="band gutter fullband" id="summary">
