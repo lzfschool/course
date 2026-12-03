@@ -558,13 +558,13 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     el.querySelectorAll('.say').forEach(b => b.addEventListener('click', () => speak(b.dataset.w)));
   }
   symTable($('symTbl'), ['符號', '本章用途', '英文', '唸法'], [
-    ['ETh', '戴維寧等效電壓', 'Thevenin voltage', '戴維寧電壓'],
-    ['RTh', '戴維寧等效電阻', 'Thevenin resistance', '戴維寧電阻'],
-    ['IN', '諾頓等效電流', 'Norton current', '諾頓電流'],
-    ['RN', '諾頓等效電阻', 'Norton resistance', '諾頓電阻'],
-    ['Voc', '開路電壓（即 ETh）', 'open circuit voltage', '開路電壓'],
-    ['Isc', '短路電流（即 IN）', 'short circuit current', '短路電流'],
-    ['Pmax', '最大輸出功率', 'maximum power', '最大功率'],
+    ['ETh', '戴維寧等效電壓', 'Thevenin voltage', 'E-T-H（伊 替 欸曲）'],
+    ['RTh', '戴維寧等效電阻', 'Thevenin resistance', 'R-T-H（阿爾 替 欸曲）'],
+    ['IN', '諾頓等效電流', 'Norton current', 'I-N（艾 恩）'],
+    ['RN', '諾頓等效電阻', 'Norton resistance', 'R-N（阿爾 恩）'],
+    ['Voc', '開路電壓（即 ETh）', 'open circuit voltage', 'V-O-C（威 歐 西）'],
+    ['Isc', '短路電流（即 IN）', 'short circuit current', 'I-S-C（艾 艾斯 西）'],
+    ['Pmax', '最大輸出功率', 'maximum power', 'P-max（批 麥克斯）'],
     ['η', '傳輸效率（最大功率時 50%）', 'eta', '伊塔'],
   ], 2);
 

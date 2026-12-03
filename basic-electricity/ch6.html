@@ -464,13 +464,13 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     el.querySelectorAll('.say').forEach(b => b.addEventListener('click', () => speak(b.dataset.w)));
   }
   symTable($('symTbl'), ['符號', '本章用途', '英文', '唸法'], [
-    ['L', '電感量（單位亨利 H）', 'inductance', '電感'],
-    ['M', '互感量（單位亨利 H）', 'mutual inductance', '互感'],
+    ['L', '電感量（單位亨利 H）', 'inductance', '艾歐'],
+    ['M', '互感量（單位亨利 H）', 'mutual inductance', '艾姆'],
     ['Φ', '磁通量（韋伯 Wb）', 'phi', '發伊'],
-    ['B', '磁通密度（特斯拉 T）', 'tesla', '特斯拉'],
-    ['H', '磁場強度（AT/m）', 'magnetic field', '磁場強度'],
+    ['B', '磁通密度（特斯拉 T）', 'magnetic flux density', '逼'],
+    ['H', '磁場強度（AT/m）', 'magnetic field', '欸曲'],
     ['μ₀', '真空導磁係數 4π×10⁻⁷', 'mu naught', '謬零'],
-    ['ℜ', '磁阻（AT/Wb）', 'reluctance', '磁阻'],
+    ['ℜ', '磁阻（AT/Wb）', 'reluctance', '阿爾（花體 R）'],
   ], 2);
 
   // ---------- hero canvas ----------
