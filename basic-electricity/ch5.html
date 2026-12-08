@@ -75,6 +75,25 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .lab-title h3 { font-size: 19px; font-weight: 700; }
 .lab-title span { font-size: 13px; color: var(--muted); }
+.cdiag svg { width: 100%; height: auto; display: block; background: var(--sunk); border-radius: 10px; }
+.cdiag .w { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cdiag .wt { fill: none; stroke: var(--fg); stroke-width: 3.5; stroke-linecap: round; }
+.cdiag .cf { fill: none; stroke: var(--amber); stroke-width: 3; stroke-linecap: round; }
+.cdiag .cb { fill: none; stroke: var(--amber); stroke-width: 1.5; opacity: .45; }
+.cdiag .core { fill: var(--line); }
+.cdiag .hole { fill: var(--sunk); }
+.cdiag .fx { fill: none; stroke: var(--blue); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.cdiag .fx2 { fill: none; stroke: var(--bad); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.cdiag .dim { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.cdiag text { font-family: var(--font-num); font-size: 13px; font-weight: 600; fill: var(--fg); }
+.cdiag text.s { font-family: var(--font-body); font-size: 12px; font-weight: 500; fill: var(--muted); }
+.cdiag text.b { fill: var(--blue); } .cdiag text.r { fill: var(--bad); } .cdiag text.o { fill: var(--accent); }
+.cdiag text.pm { font-size: 15px; font-weight: 700; }
+.cdiag .ah { fill: var(--fg); } .cdiag .ahb { fill: var(--blue); } .cdiag .ahr { fill: var(--bad); } .cdiag .ahm { fill: var(--muted); }
+.cdiag .dot { fill: var(--fg); }
+.cdiag .plate1 { stroke: var(--amber); stroke-width: 5; stroke-linecap: round; }
+.cdiag .plate2 { stroke: var(--blue); stroke-width: 5; stroke-linecap: round; }
+.cdiag text.ok { fill: var(--ok); }
 .lab canvas { width: 100%; display: block; border-radius: 10px; background: var(--sunk); }
 .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -202,6 +221,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     </div>
     <div class="lab">
       <div class="lab-title"><h3>電容代碼判讀器</h3><span>輸入 3 碼 + 字母（預設課本例題 5-1：104K）</span></div>
+      <div class="cdiag" id="ccSvg" role="img" aria-label="陶瓷電容外觀與三位數代碼拆解"></div>
       <div class="controls">
         <div class="field"><label for="ccCode">電容代碼</label><input type="text" id="ccCode" value="104K" maxlength="5"></div>
         <div class="field"><label for="ccPreset">常見範例</label>
@@ -238,6 +258,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     </div>
     <div class="lab">
       <div class="lab-title"><h3>平行板電容實驗台</h3><span>調整面積 A、距離 d 與介質，觀察電容變化</span></div>
+      <div class="cdiag" id="plSvg" role="img" aria-label="電池對平行板電容充電，標示電荷、極性、電場方向與充電電流"></div>
       <canvas id="plCv" height="175" aria-label="平行板電容器極板面積與距離示意圖" role="img"></canvas>
       <div class="controls">
         <div class="field"><label for="plA">極板面積 A <output id="plAo" class="num">100 cm²</output></label><input type="range" id="plA" min="10" max="400" step="10" value="100"></div>
@@ -277,6 +298,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     </div>
     <div class="lab">
       <div class="lab-title"><h3>電容串並聯與耐壓模擬器</h3><span>預設課本例題 5-8／5-9 類型：4 μF/100 V 與 6 μF/50 V</span></div>
+      <div class="cdiag" id="cpSvg" role="img" aria-label="兩電容串聯或並聯接電源，標示各電容電壓極性與電荷"></div>
       <div class="seg" id="cpMode" role="group" aria-label="電容接法">
         <button type="button" data-m="ser" aria-pressed="true">串聯連接</button>
         <button type="button" data-m="par" aria-pressed="false">並聯連接</button>
@@ -316,6 +338,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     </div>
     <div class="lab">
       <div class="lab-title"><h3>電容儲能計算器</h3><span>預設課本例題 5-12 類型：100 μF 接 100 V</span></div>
+      <div class="cdiag" id="enSvg" role="img" aria-label="電容充電電路與 Q–V 圖，三角形面積即儲能"></div>
       <div class="controls">
         <div class="field"><label for="enC">電容量 C（μF）</label><input type="number" id="enC" value="100" min="0.1" step="any"></div>
         <div class="field"><label for="enV">充電電壓 V <output id="enVo" class="num">100 V</output></label><input type="range" id="enV" min="0" max="400" step="10" value="100"></div>
@@ -508,18 +531,53 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     }
   });
 
+
+  // ---------- circuit-diagram helpers (SVG) ----------
+  const T = (x, y, t, c = '', a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}"${c ? ` class="${c}"` : ''}>${t}</text>`;
+  const AR = (x, y, dx, dy, c = 'ah') => `<polygon class="${c}" points="${x + dx * 7},${y + dy * 7} ${x - dx * 6 - dy * 6},${y - dy * 6 + dx * 6} ${x - dx * 6 + dy * 6},${y - dy * 6 - dx * 6}"/>`;
+  const PL = (pts, c = 'w') => `<polyline class="${c}" points="${pts}"/>`;
+  const PM = (x, y, plus, c = 'r') => T(x, y + 5, plus ? '+' : '−', c + ' pm');
+  const humpH = (x, y, n, len) => { const r = len / (2 * n); let d = `M${x} ${y}`; for (let k = 0; k < n; k++) d += ` a${r} ${r} 0 0 1 ${2 * r} 0`; return `<path class="w" d="${d}"/>`; };
+  const humpV = (x, y, n, len) => { const r = len / (2 * n); let d = `M${x} ${y}`; for (let k = 0; k < n; k++) d += ` a${r} ${r} 0 0 1 0 ${2 * r}`; return `<path class="w" d="${d}"/>`; };
+  const helix = (x0, y, len, r, n) => { const dx = len / n; let f = '', b = ''; for (let k = 0; k < n; k++) { const x = x0 + k * dx; f += `M${x} ${y + r}L${x + dx / 2} ${y - r}`; b += `M${x + dx / 2} ${y - r}L${x + dx} ${y + r}`; } return `<path class="cb" d="${b}"/><path class="cf" d="${f}"/>`; };
+  const batV = (x, y) => `<line class="w" x1="${x - 15}" y1="${y - 5}" x2="${x + 15}" y2="${y - 5}"/><line class="wt" x1="${x - 8}" y1="${y + 5}" x2="${x + 8}" y2="${y + 5}"/>`;
+  const batH = (x, y) => `<line class="w" x1="${x - 5}" y1="${y - 15}" x2="${x - 5}" y2="${y + 15}"/><line class="wt" x1="${x + 5}" y1="${y - 8}" x2="${x + 5}" y2="${y + 8}"/>`;
+  const zigV = (x, y, len) => { const s = len / 6; let d = `M${x} ${y}`; for (let k = 0; k < 6; k++) d += ` L${x + (k % 2 ? -8 : 8)} ${y + s * (k + .5)}`; return `<path class="w" d="${d} L${x} ${y + len}"/>`; };
+  const zigH = (x, y, len) => { const s = len / 6; let d = `M${x} ${y}`; for (let k = 0; k < 6; k++) d += ` L${x + s * (k + .5)} ${y + (k % 2 ? 8 : -8)}`; return `<path class="w" d="${d} L${x + len} ${y}"/>`; };
+  const svgWrap = (h, body, w = 360) => `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+  const unitH = v => v >= 1 ? plain(v, 3) + ' H' : plain(v * 1e3, 2) + ' mH';
+
+
+  const capH = (x, y, h = 30) => `<line class="plate1" x1="${x - 6}" y1="${y - h / 2}" x2="${x - 6}" y2="${y + h / 2}"/><line class="plate2" x1="${x + 6}" y1="${y - h / 2}" x2="${x + 6}" y2="${y + h / 2}"/>`;
+  const capV = (x, y, w = 30) => `<line class="plate1" x1="${x - w / 2}" y1="${y - 6}" x2="${x + w / 2}" y2="${y - 6}"/><line class="plate2" x1="${x - w / 2}" y1="${y + 6}" x2="${x + w / 2}" y2="${y + 6}"/>`;
+
   // ---------- 5-1 cap code ----------
   const TOLS = { F: 1, G: 2, J: 5, K: 10, M: 20 };
+
+  function drawCode(raw, m, pf, tol) {
+    let g = '';
+    g += PL('58,96 58,138') + PL('82,96 82,138');
+    g += `<ellipse cx="70" cy="62" rx="44" ry="40" fill="var(--amber)" opacity=".85"/>` + T(70, 68, (raw || '—').slice(0, 5), '');
+    g += T(70, 156, '陶瓷電容（無極性）', 's');
+    if (!m) { g += T(250, 80, '格式錯誤：請輸入 3 位數字 + 誤差字母', 'r'); $('ccSvg').innerHTML = svgWrap(166, g); return; }
+    const box = (x, t, c = '') => `<rect x="${x}" y="28" width="34" height="34" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>` + T(x + 17, 51, t, c);
+    g += box(160, m[1][0]) + box(198, m[1][1]) + box(250, m[2], 'o') + box(304, m[3] || '—', 'r');
+    g += T(197, 80, '有效數字', 's') + T(267, 80, `×10${'⁰¹²³⁴⁵⁶⁷⁸⁹'[+m[2]]}`, 'o') + T(321, 80, `±${tol}%`, 'r');
+    g += T(255, 112, `${m[1]} × 10${'⁰¹²³⁴⁵⁶⁷⁸⁹'[+m[2]]} pF = ${plain(pf, 0)} pF`);
+    g += T(255, 136, `= ${fmtCap(pf)}　允許 ${fmtCap(pf * (1 - tol / 100))}～${fmtCap(pf * (1 + tol / 100))}`, 's');
+    $('ccSvg').innerHTML = svgWrap(166, g);
+  }
   function renderCode() {
     const raw = $('ccCode').value.trim().toUpperCase();
     const m = raw.match(/^(\d{2})(\d)([FGJKM]?)$/);
-    if (!m) { $('ccVal').textContent = '格式錯誤'; $('ccAlt').textContent = '請輸入如 104K、203K'; $('ccRng').textContent = '—'; $('ccHow').textContent = ''; return; }
+    if (!m) { $('ccVal').textContent = '格式錯誤'; $('ccAlt').textContent = '請輸入如 104K、203K'; $('ccRng').textContent = '—'; $('ccHow').textContent = ''; drawCode(raw, null); return; }
     const pf = Number(m[1]) * (10 ** Number(m[2]));
     const tol = TOLS[m[3]] ?? 20;
     $('ccVal').textContent = fmtCap(pf) + (m[3] ? ` ±${tol}%` : '（未標誤差 ±20%）');
     $('ccAlt').textContent = `${plain(pf / 1e3, 3)} nF / ${plain(pf, 0)} pF`;
     $('ccRng').textContent = `${fmtCap(pf * (1 - tol / 100))} ～ ${fmtCap(pf * (1 + tol / 100))}`;
     $('ccHow').textContent = `${m[1]} × 10^${m[2]} pF = ${plain(pf, 0)} pF = ${fmtCap(pf)}，誤差 ±${tol}%。`;
+    drawCode(raw, m, pf, tol);
   }
   $('ccCode').addEventListener('input', renderCode);
   $('ccPreset').addEventListener('change', () => { $('ccCode').value = $('ccPreset').value; renderCode(); });
@@ -536,6 +594,23 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     $('plQ').textContent = Q >= 1e-6 ? plain(Q * 1e6, 3) + ' μC' : plain(Q * 1e9, 3) + ' nC';
     $('plE').textContent = plain(E / 1e3, 2) + ' kV/m';
     $('plHow').textContent = `C = 8.85×10⁻¹² × ${er} × ${Acm}×10⁻⁴ ÷ (${dmm}×10⁻³) = ${fmtCap(C * 1e12)}。`;
+
+    { let g = '';
+      if (er > 1) g += `<rect x="164" y="55" width="52" height="80" fill="var(--amber)" opacity=".2"/>`;
+      g += PL('50,90 50,40 130,40 130,95 157,95') + PL('223,95 250,95 250,165 50,165 50,100') + batV(50, 95);
+      g += PM(36, 84, true, 'o') + PM(36, 108, false, 'o') + T(64, 100, `V = ${V} V`, '', 'start');
+      g += `<line class="plate1" x1="160" y1="55" x2="160" y2="135"/><line class="plate2" x1="220" y1="55" x2="220" y2="135"/>`;
+      if (V > 0) {
+        [70, 95, 120].forEach(y => { g += PM(172, y, true) + PM(208, y, false, 'b'); });
+        [82, 108].forEach(y => { g += `<line class="w" style="stroke:var(--blue);stroke-width:1.4" x1="178" y1="${y}" x2="198" y2="${y}"/>` + AR(200, y, 1, 0, 'ahb'); });
+        g += AR(90, 40, 1, 0) + T(90, 30, '充電電流 I') + AR(150, 165, -1, 0);
+      }
+      g += T(160, 48, '+Q', 'r') + T(220, 48, '−Q', 'b');
+      g += `<line class="dim" x1="160" y1="146" x2="220" y2="146"/>` + T(190, 158, `d = ${dmm} mm`, 's');
+      g += T(262, 66, `Q = CV`, '', 'start') + T(262, 84, $('plQ').textContent, 'r', 'start');
+      g += T(262, 108, `C = ${fmtCap(C * 1e12)}`, 'o', 'start') + T(262, 130, `E = V/d`, 'b', 'start') + T(262, 148, `${plain(E / 1e3, 2)} kV/m`, 'b', 'start');
+      g += T(180, 188, `A = ${Acm} cm²，εr = ${er}${er > 1 ? '（介質填滿兩板間）' : '（空氣）'}`, 's');
+      $('plSvg').innerHTML = svgWrap(198, g); }
     const { ctx, w, h } = plC; ctx.clearRect(0, 0, w, h);
     const ph = Math.max(36, Math.min(130, 30 + Acm * 0.25)), gap = Math.max(24, Math.min(w * 0.55, 16 + dmm * 18));
     const cx = w / 2, x1 = cx - gap / 2, x2 = cx + gap / 2, y0 = (h - ph) / 2;
@@ -565,6 +640,17 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       $('cpCT').textContent = plain(CT, 3) + ' μF'; $('cpVmax').textContent = plain(Vmax, 2) + ' V'; $('cpQT').textContent = plain(QT, 2) + ' μC';
       $('cpB1').style.flexGrow = C2; $('cpB2').style.flexGrow = C1;
       $('cpB1').textContent = `V₁ ${plain(V1, 1)} V`; $('cpB2').textContent = `V₂ ${plain(V2, 1)} V`;
+
+      { let g = ''; const b1 = V1 > V1m + 1e-6, b2 = V2 > V2m + 1e-6;
+        g += PL('40,90 40,40 144,40') + PL('156,40 254,40') + PL('266,40 330,40 330,150 40,150 40,100') + batV(40, 95);
+        g += capH(150, 40) + capH(260, 40);
+        g += PM(24, 84, true, 'o') + PM(24, 108, false, 'o') + T(56, 92, 'E', '', 'start') + T(56, 110, `${plain(E, 1)} V`, '', 'start');
+        if (E > 0) g += PM(132, 18, true) + PM(168, 18, false) + PM(242, 18, true) + PM(278, 18, false) + AR(90, 40, 1, 0) + AR(180, 150, -1, 0);
+        g += T(150, 74, `C₁ = ${C1} μF`) + T(150, 94, `V₁ = ${plain(V1, 1)} V`, b1 ? 'r' : 'ok') + T(150, 112, `耐壓 ${V1m} V${b1 ? ' ✗' : ''}`, 's');
+        g += T(260, 74, `C₂ = ${C2} μF`) + T(260, 94, `V₂ = ${plain(V2, 1)} V`, b2 ? 'r' : 'ok') + T(260, 112, `耐壓 ${V2m} V${b2 ? ' ✗' : ''}`, 's');
+        g += T(205, 136, `Q₁ = Q₂ = QT = ${plain(QT, 1)} μC`, 'o');
+        g += T(180, 176, '串聯：電荷相同，電壓與電容成反比（C 小分壓大）', 's');
+        $('cpSvg').innerHTML = svgWrap(188, g); }
       const ok = E <= Vmax + 1e-6;
       $('cpSafeBox').className = 'stat ' + (ok ? 'ok' : 'bad');
       $('cpHow').textContent = `串聯反比分壓：V₁ = ${plain(V1, 2)} V（耐壓 ${V1m} V），V₂ = ${plain(V2, 2)} V（耐壓 ${V2m} V）。最大安全電荷 Qmin = min(${plain(C1 * V1m, 0)}, ${plain(C2 * V2m, 0)}) = ${plain(Qmax, 0)} μC ⇒ 總耐壓 ${plain(Vmax, 2)} V` + (ok ? '（安全）。' : '（⚠️ 超過耐壓會擊穿！）。');
@@ -573,6 +659,16 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       $('cpCT').textContent = plain(CT, 3) + ' μF'; $('cpVmax').textContent = plain(Vmax, 2) + ' V'; $('cpQT').textContent = plain(Q1 + Q2, 2) + ' μC';
       $('cpB1').style.flexGrow = C1; $('cpB2').style.flexGrow = C2;
       $('cpB1').textContent = `Q₁ ${plain(Q1, 1)} μC`; $('cpB2').textContent = `Q₂ ${plain(Q2, 1)} μC`;
+
+      { let g = ''; const bad = E > Vmax + 1e-6;
+        g += PL('40,90 40,40 240,40') + PL('40,100 40,150 240,150') + batV(40, 95);
+        g += PL('125,40 125,89') + capV(125, 95) + PL('125,101 125,150') + PL('240,40 240,89') + capV(240, 95) + PL('240,101 240,150');
+        g += PM(24, 84, true, 'o') + PM(24, 108, false, 'o') + T(52, 92, 'E', '', 'start') + T(52, 110, `${plain(E, 1)} V`, '', 'start');
+        if (E > 0) g += PM(102, 82, true) + PM(102, 110, false) + PM(217, 82, true) + PM(217, 110, false) + AR(80, 40, 1, 0) + AR(125, 62, 0, 1) + AR(240, 62, 0, 1) + T(80, 30, '充電電流');
+        g += T(146, 82, `C₁ = ${C1} μF`, '', 'start') + T(146, 100, `Q₁ = ${plain(Q1, 1)} μC`, 'o', 'start') + T(146, 118, `耐壓 ${V1m} V${E > V1m + 1e-6 ? ' ✗' : ''}`, 's', 'start');
+        g += T(261, 82, `C₂ = ${C2} μF`, '', 'start') + T(261, 100, `Q₂ = ${plain(Q2, 1)} μC`, 'o', 'start') + T(261, 118, `耐壓 ${V2m} V${E > V2m + 1e-6 ? ' ✗' : ''}`, 's', 'start');
+        g += T(180, 176, bad ? '並聯電壓相同：E 超過較小的耐壓，會擊穿！' : '並聯：電壓相同（V₁ = V₂ = E），電荷與電容成正比', bad ? 'r' : 's');
+        $('cpSvg').innerHTML = svgWrap(188, g); }
       const ok = E <= Vmax + 1e-6;
       $('cpSafeBox').className = 'stat ' + (ok ? 'ok' : 'bad');
       $('cpHow').textContent = `並聯兩端皆為 ${plain(E, 1)} V，總電容相加 CT = ${plain(CT, 2)} μF，總耐壓取較小者 ${plain(Vmax, 1)} V` + (ok ? '（安全）。' : '（⚠️ 超過耐壓會擊穿！）。');
@@ -587,6 +683,22 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     const Q = C * V, W = 0.5 * C * V * V;
     $('enQ').textContent = Q >= 1e-3 ? plain(Q * 1e3, 3) + ' mC' : plain(Q * 1e6, 2) + ' μC';
     $('enW').textContent = W >= 1 ? plain(W, 3) + ' J' : plain(W * 1e3, 2) + ' mJ';
+
+    { let g = ''; const k = V / 400, ox = 196, oy = 150, qx = ox + 136 * k, vy = oy - 112 * k;
+      g += PL('30,90 30,40 110,40 110,83') + capV(110, 89) + PL('110,95 110,140 30,140 30,100') + batV(30, 95);
+      g += PM(16, 84, true, 'o') + PM(16, 108, false, 'o') + T(50, 100, `${V} V`, '', 'start');
+      if (V > 0) g += T(132, 84, '+Q', 'r', 'start') + T(132, 104, '−Q', 'b', 'start') + AR(70, 40, 1, 0);
+      g += T(70, 164, `C = ${plain(C * 1e6, 2)} μF`, 's');
+      g += `<line class="w" x1="${ox}" y1="${oy}" x2="350" y2="${oy}"/>` + AR(350, oy, 1, 0) + T(352, oy + 18, 'Q', '', 'end');
+      g += `<line class="w" x1="${ox}" y1="${oy}" x2="${ox}" y2="22"/>` + AR(ox, 22, 0, -1) + T(ox + 10, 24, 'V', '', 'start');
+      g += `<line class="dim" x1="${ox}" y1="${oy}" x2="${ox + 136}" y2="${oy - 112}" stroke-dasharray="3 4"/>`;
+      if (V > 0) {
+        g += `<polygon points="${ox},${oy} ${qx},${oy} ${qx},${vy}" fill="var(--amber)" opacity=".45"/><line class="w" x1="${ox}" y1="${oy}" x2="${qx}" y2="${vy}" style="stroke:var(--accent)"/>`;
+        g += `<line class="dim" x1="${ox}" y1="${vy}" x2="${qx}" y2="${vy}" stroke-dasharray="3 3"/>` + T(ox - 6, vy + 4, `${V} V`, 's', 'end');
+        g += T(qx, oy + 18, $('enQ').textContent, 's');
+      }
+      g += T(255, 186, `W = ½QV = 三角形面積 = ${$('enW').textContent}`, 'o');
+      $('enSvg').innerHTML = svgWrap(196, g); }
     $('enHow').textContent = `W = ½ × ${plain(C * 1e6, 2)}×10⁻⁶ × ${V}² = ${plain(W, 4)} J。若電壓加倍為 ${V * 2} V，儲能將變為 4 倍（${plain(W * 4, 4)} J）。`;
   }
   ['enC', 'enV'].forEach(id => $(id).addEventListener('input', renderEn)); renderEn();
