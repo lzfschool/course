@@ -1058,11 +1058,14 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         ctx.fillStyle = [tok('--blue'), tok('--amber'), tok('--ok')][i];
         const nDots = Math.max(1, Math.min(5, Math.ceil(b.I / 2.5)));
         for (let k = 0; k < nDots; k++) {
-          const py = T + ((parPos[i] + k / nDots) % 1) * (B - T);
+          const py = T + ((parPos[i] + 0.12 + k / nDots) % 1) * (B - T), yc = (T + B) / 2 + 8;
+          if ((py > (T + 34 + yc - 18) / 2 - 14 && py < yc + 46) || py < T + 9 || py > B - 9) continue;
           ctx.beginPath(); ctx.arc(x, py, 4, 0, Math.PI * 2); ctx.fill();
         }
       }
     });
+    ctx.fillStyle = tok('--fg');
+    [xs[0], xs[1]].forEach(x => [T, B].forEach(y => { ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill(); }));
   }
   ['pE', 'pR1', 'pR2', 'pR3', 'pS1', 'pS2', 'pS3'].forEach(id => $(id).addEventListener('input', renderPar));
   $('pEx14').onclick = () => { $('pE').value = 24; $('pR1').value = 4; $('pR2').value = 8; $('pR3').value = 12; $('pS1').checked = $('pS2').checked = $('pS3').checked = true; renderPar(); };
