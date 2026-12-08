@@ -224,7 +224,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <div class="cdiag" id="ccSvg" role="img" aria-label="陶瓷電容外觀與三位數代碼拆解"></div>
       <div class="controls">
         <div class="field"><label for="ccCode">電容代碼</label><input type="text" id="ccCode" value="104K" maxlength="5"></div>
-        <div class="field"><label for="ccPreset">常見範例</label>
+        <div class="field" style="grid-column: 1 / -1"><label for="ccPreset">常見範例</label>
           <select id="ccPreset">
             <option value="104K" selected>104K（0.1 μF ±10%）</option>
             <option value="203K">203K（20 nF ±10%，111 統測）</option>
@@ -263,7 +263,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <div class="controls">
         <div class="field"><label for="plA">極板面積 A <output id="plAo" class="num">100 cm²</output></label><input type="range" id="plA" min="10" max="400" step="10" value="100"></div>
         <div class="field"><label for="plD">極板間距 d <output id="plDo" class="num">2 mm</output></label><input type="range" id="plD" min="0.5" max="10" step="0.5" value="2"></div>
-        <div class="field"><label for="plEr">介質（εr）</label>
+        <div class="field" style="grid-column: 1 / -1"><label for="plEr">介質（εr）</label>
           <select id="plEr">
             <option value="1" selected>空氣／真空（εr = 1）</option>
             <option value="3.5">絕緣紙（εr = 3.5）</option>

@@ -138,7 +138,7 @@ input[type="range"] { width: 100%; accent-color: var(--blue); }
 
 /* color code */
 #resSvg { width: 100%; height: auto; display: block; background: var(--sunk); border-radius: 10px; }
-.bands { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+.bands { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 10px; }
 .swatch-sel { display: flex; align-items: center; gap: 8px; }
 .swatch-sel i { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--line); flex: none; }
 .chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
@@ -249,7 +249,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <div class="lab-title"><h3>導線電阻計算器</h3><span>預設為課本例題 2-1：鋁線 2 km、14 mm²</span></div>
       <canvas id="wireCv" height="150" aria-label="導線粗細與長度示意動畫" role="img"></canvas>
       <div class="controls">
-        <div class="field"><label for="wMat">材料</label><select id="wMat"></select></div>
+        <div class="field" style="grid-column: 1 / -1"><label for="wMat">材料</label><select id="wMat"></select></div>
         <div class="field"><label for="wLen">長度 ℓ（m）</label><input type="number" id="wLen" value="2000" min="0" step="any"></div>
         <div class="field"><label for="wArea">截面積 A（mm²）</label><input type="number" id="wArea" value="14" min="0.000001" step="any"></div>
       </div>
@@ -390,7 +390,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </div>
       <canvas id="tempCv" height="230" aria-label="電阻與溫度關係圖" role="img"></canvas>
       <div class="controls">
-        <div class="field" id="tMatF"><label for="tMat">材料（T₀）</label><select id="tMat"></select></div>
+        <div class="field" id="tMatF" style="grid-column: 1 / -1"><label for="tMat">材料（T₀）</label><select id="tMat"></select></div>
         <div class="field" id="tAlphaF" hidden><label for="tAlpha">α₁（°C⁻¹）</label><input type="number" id="tAlpha" value="0.005" step="0.0001"></div>
         <div class="field" id="tR2F" hidden><label for="tR2in">量得 R₂（Ω）</label><input type="number" id="tR2in" value="15" step="any"></div>
         <div class="field"><label for="tR1">R₁（Ω）</label><input type="number" id="tR1" value="10" min="0" step="any"></div>
