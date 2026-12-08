@@ -297,6 +297,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <button type="button" data-p="1" aria-pressed="false">E₂ 順向（電壓升）</button>
       </div>
       <canvas id="kvlCv" height="200" aria-label="KVL 雙電源封閉迴路圖" role="img"></canvas>
+      <p class="note" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:6px"><button type="button" class="btn" id="kAnim" aria-pressed="false">▶ 播放電流動畫</button><span>按播放才會顯示電流圓點：圓點沿封閉迴路流動，I 為正時順時針、為負時逆時針；圓點越密，電流越大。E₂ 反向時兩電源互相抵消，電流變小；E₂ 順向時相加，電流變大。</span></p>
       <div class="controls">
         <div class="field"><label for="kE1">E₁（V）</label><input type="number" id="kE1" value="50" min="0" step="any"></div>
         <div class="field"><label for="kE2">E₂（V）</label><input type="number" id="kE2" value="10" min="0" step="any"></div>
@@ -960,6 +961,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
 
   // ---------- 3-2 KVL & voltage divider ----------
   const kvlCv = $('kvlCv'); let kvlC = fit(kvlCv, 200);
+  let kvlArgs = [0, 0, 1, 1, 0], kvlPlay = false, kvlRaf = 0, kvlLast = 0, kvlPos = 0;
   let kPol = -1;
   [...$('kvlPol').children].forEach(b => b.onclick = () => {
     kPol = +b.dataset.p;
@@ -978,9 +980,11 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     $('kEq').textContent = kPol < 0
       ? `KVL（順時針）：${plain(E1, 1)} = ${plain(E2, 1)} + I × (${plain(R1, 1)} + ${plain(R2, 1)}) ⇒ I = ${amps(I)}` + (I < 0 ? '，負號代表實際電流為逆時針。' : '。')
       : `KVL（順時針）：${plain(E1, 1)} + ${plain(E2, 1)} = I × (${plain(R1, 1)} + ${plain(R2, 1)}) ⇒ I = ${amps(I)}。`;
-    drawKvl(E1, E2, R1, R2, I);
+    kvlArgs = [E1, E2, R1, R2, I]; drawKvl(kvlLast);
   }
-  function drawKvl(E1, E2, R1, R2, I) {
+  function drawKvl(t) {
+    const [E1, E2, R1, R2, I] = kvlArgs;
+    const dt = kvlPlay ? Math.min(0.05, Math.max(0, t - kvlLast)) : 0; kvlLast = t;
     const { ctx, w, h } = kvlC; ctx.clearRect(0, 0, w, h);
     const L = 76, R = w - 76, T = 40, B = h - 38;
     ctx.strokeStyle = tok('--muted'); ctx.lineWidth = 3;
@@ -997,6 +1001,21 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       if (sg > 0) { cvDrop(ctx, xr - 50, T + 16, xr + 50, T + 16); cvDrop(ctx, xr + 50, B - 16, xr - 50, B - 16); }
       else { cvDrop(ctx, xr + 50, T + 16, xr - 50, T + 16); cvDrop(ctx, xr - 50, B - 16, xr + 50, B - 16); }
     }
+    // current dots around the loop (clockwise when I > 0); denser = larger current
+    if (kvlPlay && Math.abs(I) > 1e-9) {
+      const ym = (T + B) / 2, xr = (L + R) / 2, ax = (L + xr - 38) / 2, bx = (R + xr + 38) / 2;
+      const pts = I > 0 ? [[L, B], [L, T], [R, T], [R, B], [L, B]] : [[L, B], [R, B], [R, T], [L, T], [L, B]];
+      const len = 2 * (R - L) + 2 * (B - T), gap = Math.max(20, Math.min(110, 120 / Math.abs(I)));
+      kvlPos = (kvlPos + dt * 70) % gap;
+      ctx.fillStyle = tok('--blue');
+      for (let d = kvlPos; d < len; d += gap) {
+        const [px, py] = pointOnPoly(pts, d / len);
+        if ((Math.abs(px - L) < 1 || Math.abs(px - R) < 1) && Math.abs(py - ym) < 26) continue;
+        if ((Math.abs(py - T) < 1 || Math.abs(py - B) < 1) && Math.abs(px - xr) < 46) continue;
+        if (Math.hypot(px - ax, py - T) < 13 || Math.hypot(px - bx, py - B) < 13) continue;
+        ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
     // loop direction arrow in center
     const cx = (L + R) / 2, cy = (T + B) / 2 + 4;
     ctx.strokeStyle = I >= 0 ? tok('--blue') : tok('--bad'); ctx.lineWidth = 2.5;
@@ -1006,6 +1025,10 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     ctx.fillText(I >= 0 ? 'I ↻' : 'I ↺', cx, cy + 5);
   }
   ['kE1', 'kE2', 'kR1', 'kR2'].forEach(id => $(id).addEventListener('input', renderKvl)); renderKvl();
+  function kvlTick(ts) { drawKvl(ts / 1000); kvlRaf = kvlPlay && reduce ? requestAnimationFrame(kvlTick) : 0; }
+  function kvlBtnSync() { $('kAnim').textContent = kvlPlay ? '⏸ 暫停電流動畫' : '▶ 播放電流動畫'; $('kAnim').setAttribute('aria-pressed', kvlPlay); }
+  $('kAnim').onclick = () => { kvlPlay = !kvlPlay; kvlBtnSync(); if (kvlPlay) { kvlLast = performance.now() / 1000; if (reduce && !kvlRaf) kvlRaf = requestAnimationFrame(kvlTick); } else drawKvl(kvlLast); };
+  kvlBtnSync(); loops.push(t => { if (kvlPlay) drawKvl(t); });
 
   function renderVdiv() {
     const E = Math.max(0, +$('dE').value || 0), R1 = +$('dR1').value, R2 = +$('dR2').value, R3 = +$('dR3').value;
