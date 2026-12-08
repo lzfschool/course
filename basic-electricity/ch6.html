@@ -75,6 +75,22 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .lab-title h3 { font-size: 19px; font-weight: 700; }
 .lab-title span { font-size: 13px; color: var(--muted); }
+.cdiag svg { width: 100%; height: auto; display: block; background: var(--sunk); border-radius: 10px; }
+.cdiag .w { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cdiag .wt { fill: none; stroke: var(--fg); stroke-width: 3.5; stroke-linecap: round; }
+.cdiag .cf { fill: none; stroke: var(--amber); stroke-width: 3; stroke-linecap: round; }
+.cdiag .cb { fill: none; stroke: var(--amber); stroke-width: 1.5; opacity: .45; }
+.cdiag .core { fill: var(--line); }
+.cdiag .hole { fill: var(--sunk); }
+.cdiag .fx { fill: none; stroke: var(--blue); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.cdiag .fx2 { fill: none; stroke: var(--bad); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.cdiag .dim { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.cdiag text { font-family: var(--font-num); font-size: 13px; font-weight: 600; fill: var(--fg); }
+.cdiag text.s { font-family: var(--font-body); font-size: 12px; font-weight: 500; fill: var(--muted); }
+.cdiag text.b { fill: var(--blue); } .cdiag text.r { fill: var(--bad); } .cdiag text.o { fill: var(--accent); }
+.cdiag text.pm { font-size: 15px; font-weight: 700; }
+.cdiag .ah { fill: var(--fg); } .cdiag .ahb { fill: var(--blue); } .cdiag .ahr { fill: var(--bad); } .cdiag .ahm { fill: var(--muted); }
+.cdiag .dot { fill: var(--fg); }
 .lab canvas { width: 100%; display: block; border-radius: 10px; background: var(--sunk); }
 .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -197,6 +213,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     </div>
     <div class="lab">
       <div class="lab-title"><h3>線圈自感量計算器</h3><span>預設課本問答第 1 題（p.274）：1000 匝、5 A、5 mWb</span></div>
+      <div class="cdiag" id="slSvg" role="img" aria-label="螺管線圈接直流電源，標示電流方向、匝數、磁通與磁路長度"></div>
       <div class="controls">
         <div class="field"><label for="slN">線圈匝數 N（匝）</label><input type="number" id="slN" value="1000" min="1" step="50"></div>
         <div class="field"><label for="slI">電流 I（A）</label><input type="number" id="slI" value="5" min="0.1" step="0.5"></div>
@@ -232,6 +249,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     </div>
     <div class="lab">
       <div class="lab-title"><h3>互感串並聯計算器</h3><span>預設課本選擇第 4 題（p.271）：L₁ = 5 H、L₂ = 2 H、M = 3 H</span></div>
+      <div class="cdiag" id="muSvg" role="img" aria-label="兩線圈串聯或並聯的打點接線圖與互感 M"></div>
       <div class="seg" id="muMode" role="group" aria-label="連接與耦合方式">
         <button type="button" data-m="sa" aria-pressed="true">串聯互助（+2M）</button>
         <button type="button" data-m="so" aria-pressed="false">串聯互消（−2M）</button>
@@ -267,6 +285,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     </div>
     <div class="lab">
       <div class="lab-title"><h3>電感儲能計算器</h3><span>預設 112 統測第 9 題：12 mH + 8 mH 串聯通 20 A</span></div>
+      <div class="cdiag" id="ieSvg" role="img" aria-label="直流電流源供電給電感，磁場儲能長條圖"></div>
       <div class="controls">
         <div class="field"><label for="ieL">總電感 L（mH）</label><input type="number" id="ieL" value="20" min="0.1" step="1"></div>
         <div class="field"><label for="ieI">直流電流 I <output id="ieIo" class="num">20 A</output></label><input type="range" id="ieI" min="0" max="40" step="1" value="20"></div>
@@ -296,6 +315,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     </div>
     <div class="lab">
       <div class="lab-title"><h3>磁路計算台</h3><span>預設課本選擇第 11 題（p.272）：μ = 5×10⁻³、A = 0.08 m²、ℓ = 1 m</span></div>
+      <div class="cdiag" id="mgSvg" role="img" aria-label="鐵心線圈磁路與等效磁路（類比歐姆定律）"></div>
       <div class="controls">
         <div class="field"><label for="mgN">匝數 N（匝）</label><input type="number" id="mgN" value="500" min="1" step="50"></div>
         <div class="field"><label for="mgI">電流 I（A）</label><input type="number" id="mgI" value="2" min="0.1" step="0.5"></div>
@@ -366,6 +386,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     </div>
     <div class="lab">
       <div class="lab-title"><h3>電磁感應計算台</h3><span>切換三種感應公式（預設課本選擇第 16、19 題）</span></div>
+      <div class="cdiag" id="faSvg" role="img" aria-label="電磁感應示意圖，標示感應電勢極性與電流方向"></div>
       <div class="seg" id="faMode" role="group" aria-label="感應類型">
         <button type="button" data-m="ind" aria-pressed="true">電感 e = L Δi/Δt</button>
         <button type="button" data-m="flux" aria-pressed="false">線圈 e = N ΔΦ/Δt</button>
@@ -502,6 +523,22 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     ctx.fillText('N', cx + cw * 0.58, cy + 5); ctx.fillText('S', cx - cw * 0.58, cy + 5);
   });
 
+
+  // ---------- circuit-diagram helpers (SVG) ----------
+  const T = (x, y, t, c = '', a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}"${c ? ` class="${c}"` : ''}>${t}</text>`;
+  const AR = (x, y, dx, dy, c = 'ah') => `<polygon class="${c}" points="${x + dx * 7},${y + dy * 7} ${x - dx * 6 - dy * 6},${y - dy * 6 + dx * 6} ${x - dx * 6 + dy * 6},${y - dy * 6 - dx * 6}"/>`;
+  const PL = (pts, c = 'w') => `<polyline class="${c}" points="${pts}"/>`;
+  const PM = (x, y, plus, c = 'r') => T(x, y + 5, plus ? '+' : '−', c + ' pm');
+  const humpH = (x, y, n, len) => { const r = len / (2 * n); let d = `M${x} ${y}`; for (let k = 0; k < n; k++) d += ` a${r} ${r} 0 0 1 ${2 * r} 0`; return `<path class="w" d="${d}"/>`; };
+  const humpV = (x, y, n, len) => { const r = len / (2 * n); let d = `M${x} ${y}`; for (let k = 0; k < n; k++) d += ` a${r} ${r} 0 0 1 0 ${2 * r}`; return `<path class="w" d="${d}"/>`; };
+  const helix = (x0, y, len, r, n) => { const dx = len / n; let f = '', b = ''; for (let k = 0; k < n; k++) { const x = x0 + k * dx; f += `M${x} ${y + r}L${x + dx / 2} ${y - r}`; b += `M${x + dx / 2} ${y - r}L${x + dx} ${y + r}`; } return `<path class="cb" d="${b}"/><path class="cf" d="${f}"/>`; };
+  const batV = (x, y) => `<line class="w" x1="${x - 15}" y1="${y - 5}" x2="${x + 15}" y2="${y - 5}"/><line class="wt" x1="${x - 8}" y1="${y + 5}" x2="${x + 8}" y2="${y + 5}"/>`;
+  const batH = (x, y) => `<line class="w" x1="${x - 5}" y1="${y - 15}" x2="${x - 5}" y2="${y + 15}"/><line class="wt" x1="${x + 5}" y1="${y - 8}" x2="${x + 5}" y2="${y + 8}"/>`;
+  const zigV = (x, y, len) => { const s = len / 6; let d = `M${x} ${y}`; for (let k = 0; k < 6; k++) d += ` L${x + (k % 2 ? -8 : 8)} ${y + s * (k + .5)}`; return `<path class="w" d="${d} L${x} ${y + len}"/>`; };
+  const zigH = (x, y, len) => { const s = len / 6; let d = `M${x} ${y}`; for (let k = 0; k < 6; k++) d += ` L${x + s * (k + .5)} ${y + (k % 2 ? 8 : -8)}`; return `<path class="w" d="${d} L${x + len} ${y}"/>`; };
+  const svgWrap = (h, body, w = 360) => `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+  const unitH = v => v >= 1 ? plain(v, 3) + ' H' : plain(v * 1e3, 2) + ' mH';
+
   // ---------- 6-1/6-2 self ----------
   function renderSelf() {
     const N = Math.max(1, +$('slN').value || 1), I = Math.max(0.01, +$('slI').value || 0.01), phi = Math.max(0.001, +$('slPhi').value || 0.001) * 1e-3;
@@ -510,6 +547,21 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     $('slLam').textContent = plain(N * phi, 3) + ' Wb·匝';
     $('slMax').textContent = plain(phi * 1e8, 0) + ' 線';
     $('slHow').textContent = `L = N × Φ ÷ I = ${N} × ${plain(phi * 1e3, 2)}×10⁻³ ÷ ${I} = ${plain(L, 4)} H。`;
+
+    { const n = Math.max(4, Math.min(12, Math.round(N / 125)));
+      let g = '';
+      g += `<rect class="core" x="96" y="61" width="168" height="28" rx="3"/>`;
+      g += `<path class="fx" d="M300 75 C330 5 40 5 70 75"/>` + AR(185, 22.5, -1, 0, 'ahb');
+      g += `<line class="fx" x1="70" y1="75" x2="300" y2="75"/>` + AR(300, 75, 1, 0, 'ahb');
+      g += helix(100, 75, 160, 20, n);
+      g += `<ellipse cx="264" cy="75" rx="5" ry="14" fill="none" stroke="var(--muted)" stroke-width="1.2"/>` + T(284, 100, 'A', 's', 'start');
+      g += T(185, 14, `Φ = ${plain(phi * 1e3, 2)} mWb`, 'b') + T(180, 49, `N = ${N} 匝`);
+      g += `<line class="dim" x1="100" y1="114" x2="260" y2="114"/>` + AR(103, 114, -1, 0, 'ahm') + AR(257, 114, 1, 0, 'ahm') + T(180, 130, 'ℓ（線圈長度）', 's');
+      g += PL('100,95 100,170 175,170') + PL('185,170 260,170 260,95');
+      g += batH(180, 170) + PM(168, 150, true, 'o') + PM(192, 150, false, 'o') + T(180, 196, '直流電源', 's');
+      g += AR(100, 135, 0, -1) + T(92, 140, `I = ${plain(I, 2)} A`, '', 'end') + AR(260, 140, 0, 1);
+      g += T(272, 162, `L = ${unitH(L)}`, 'o', 'start');
+      $('slSvg').innerHTML = svgWrap(205, g); }
   }
   ['slN', 'slI', 'slPhi'].forEach(id => $(id).addEventListener('input', renderSelf));
   $('slDouble').onclick = () => { $('slN').value = (+$('slN').value || 1000) * 2; $('slPhi').value = (+$('slPhi').value || 5) * 2; renderSelf(); };
@@ -532,6 +584,33 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     else { const den = L1 + L2 + 2 * M; LT = (L1 * L2 - M * M) / den; eq = `並聯互消：LT = (${plain(L1 * L2, 2)} − ${plain(M * M, 2)}) ÷ (${L1}+${L2} + 2×${plain(M, 2)}) = ${plain(LT, 3)} H`; }
     $('muM').textContent = plain(M, 3) + ' H'; $('muLT').textContent = plain(LT, 3) + ' H'; $('muMax').textContent = plain(Mmax, 3) + ' H';
     $('muHow').textContent = eq;
+
+    { let g = ''; const aid = muMode === 'sa' || muMode === 'pa';
+      const mArc = (x1, y1, x2, y2, qx, qy) => { const a1x = qx - x1, a1y = qy - y1, l1 = Math.hypot(a1x, a1y), a2x = qx - x2, a2y = qy - y2, l2 = Math.hypot(a2x, a2y);
+        return `<path class="w" style="stroke:var(--muted);stroke-width:1.4" d="M${x1} ${y1} Q${qx} ${qy} ${x2} ${y2}"/>` + AR(x1, y1, -a1x / l1, -a1y / l1, 'ahm') + AR(x2, y2, -a2x / l2, -a2y / l2, 'ahm'); };
+      if (muMode[0] === 's') {
+        g += `<circle cx="28" cy="100" r="4" class="dot"/>` + T(28, 124, 'A') + `<circle cx="332" cy="100" r="4" class="dot"/>` + T(332, 124, 'B');
+        g += PL('28,100 70,100') + humpH(70, 100, 4, 80) + PL('150,100 210,100') + humpH(210, 100, 4, 80) + PL('290,100 332,100');
+        g += `<circle cx="70" cy="80" r="4.5" class="dot"/>` + `<circle cx="${aid ? 210 : 290}" cy="80" r="4.5" class="dot"/>`;
+        g += mArc(112, 74, 248, 74, 180, 30) + T(180, 40, `M = ${plain(M, 2)} H（K = ${plain(K, 2)}）`, 's');
+        g += AR(48, 100, 1, 0) + T(48, 90, 'I') + AR(180, 100, 1, 0);
+        g += T(110, 124, `L₁ = ${L1} H`) + T(250, 124, `L₂ = ${L2} H`);
+        g += T(180, 156, aid ? '電流都由打點端流入 → 磁通互助 → +2M' : '電流一個由打點端、一個由非打點端流入 → 互消 → −2M', 's');
+        g += T(180, 180, `LT = L₁ + L₂ ${aid ? '+' : '−'} 2M = ${plain(LT, 3)} H`, 'o');
+        $('muSvg').innerHTML = svgWrap(196, g);
+      } else {
+        g += `<circle cx="28" cy="40" r="4" class="dot"/>` + T(16, 45, 'A', '', 'end') + `<circle cx="28" cy="160" r="4" class="dot"/>` + T(16, 165, 'B', '', 'end');
+        g += PL('28,40 240,40') + PL('28,160 240,160');
+        g += PL('130,40 130,65') + humpV(130, 65, 4, 70) + PL('130,135 130,160');
+        g += PL('240,40 240,65') + humpV(240, 65, 4, 70) + PL('240,135 240,160');
+        g += `<circle cx="118" cy="66" r="4.5" class="dot"/>` + `<circle cx="228" cy="${aid ? 66 : 134}" r="4.5" class="dot"/>`;
+        g += mArc(156, 100, 214, 100, 185, 78) + T(185, 76, 'M', 's');
+        g += T(106, 104, 'L₁', '', 'end') + T(106, 120, `${L1} H`, 's', 'end') + T(256, 104, 'L₂', '', 'start') + T(256, 120, `${L2} H`, 's', 'start');
+        g += AR(64, 40, 1, 0) + T(64, 30, 'I') + AR(130, 52, 0, 1) + T(140, 56, 'I₁', '', 'start') + AR(240, 52, 0, 1) + T(250, 56, 'I₂', '', 'start');
+        g += T(180, 184, aid ? '同為打點端接 A → 並聯互助：分母 −2M' : '打點端一上一下 → 並聯互消：分母 +2M', 's');
+        g += T(180, 206, `LT = (L₁L₂ − M²) ÷ (L₁ + L₂ ${aid ? '−' : '+'} 2M) = ${plain(LT, 3)} H`, 'o');
+        $('muSvg').innerHTML = svgWrap(220, g);
+      } }
   }
   ['muL1', 'muL2', 'muK'].forEach(id => $(id).addEventListener('input', renderMutual)); renderMutual();
 
@@ -542,6 +621,19 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     const W = 0.5 * L * I * I;
     $('ieW').textContent = plain(W, 3) + ' J'; $('ieW2').textContent = plain(W * 4, 3) + ' J';
     $('ieHow').textContent = `W = ½ × ${plain(L * 1e3, 1)}×10⁻³ × ${I}² = ${plain(W, 3)} J。`;
+
+    { const Wmax = 0.5 * L * 40 * 40, fr = Wmax > 0 ? W / Wmax : 0; let g = '';
+      g += PL('50,72 50,30 290,30 290,55') + humpV(290, 55, 4, 70) + PL('290,125 290,150 50,150 50,108');
+      g += `<circle cx="50" cy="90" r="18" class="w"/><line class="w" x1="50" y1="100" x2="50" y2="82"/>` + AR(50, 80, 0, -1);
+      g += T(50, 176, '直流電流源', 's');
+      g += `<ellipse class="fx" cx="290" cy="90" rx="26" ry="52"/>` + AR(316, 92, 0, 1, 'ahb') + AR(264, 88, 0, -1, 'ahb') + T(328, 50, '磁場', 'b', 'start');
+      g += T(256, 86, 'L', 'o', 'end') + T(256, 102, `${plain(L * 1e3, 1)} mH`, 's', 'end');
+      if (I > 0) g += AR(160, 30, 1, 0) + AR(160, 150, -1, 0);
+      g += T(160, 22, `I = ${I} A`);
+      g += `<rect x="86" y="96" width="130" height="16" rx="4" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="86" y="96" width="${(130 * fr).toFixed(1)}" height="16" rx="4" fill="var(--amber)"/>`;
+      g += T(151, 84, `W = ½LI² = ${plain(W, 3)} J`, 'o') + T(86, 128, '0', 's', 'start') + T(216, 128, `40 A：${plain(Wmax, 2)} J`, 's', 'end');
+      g += T(180, 196, '直流穩態：電感兩端電壓 0 V（視為短路），能量存在磁場中', 's');
+      $('ieSvg').innerHTML = svgWrap(206, g); }
   }
   ['ieL', 'ieI'].forEach(id => $(id).addEventListener('input', renderIndE)); renderIndE();
 
@@ -552,6 +644,25 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     const F = N * I, H = F / L, B = mu * H, Rel = L / (mu * A), Phi = F / Rel;
     $('mgRel').textContent = plain(Rel, 1) + ' AT/Wb'; $('mgH').textContent = plain(H, 1) + ' AT/m';
     $('mgB').textContent = plain(B, 3) + ' T'; $('mgPhi').textContent = plain(Phi, 4) + ' Wb';
+
+    { let g = ''; const n = Math.max(4, Math.min(8, Math.round(N / 100)));
+      g += `<rect class="core" x="60" y="30" width="140" height="140" rx="4"/><rect class="hole" x="90" y="60" width="80" height="80"/>`;
+      g += `<rect x="60" y="30" width="140" height="140" rx="4" fill="none" stroke="var(--muted)" stroke-width="1"/><rect x="90" y="60" width="80" height="80" fill="none" stroke="var(--muted)" stroke-width="1"/>`;
+      g += `<rect class="fx" x="75" y="45" width="110" height="110"/>` + AR(130, 45, 1, 0, 'ahb') + AR(185, 128, 0, 1, 'ahb') + AR(130, 155, -1, 0, 'ahb') + AR(75, 52, 0, -1, 'ahb');
+      { const dy = 60 / n; let f = '', b = ''; for (let k = 0; k < n; k++) { const y = 72 + k * dy; f += `M55 ${y + dy * .8}L95 ${y}`; b += `M95 ${y}L55 ${y - dy * .2}`; } g += `<path class="cb" d="${b}"/><path class="cf" d="${f}"/>`; }
+      g += `<rect x="170" y="90" width="30" height="20" fill="var(--blue)" opacity=".25"/>` + T(206, 105, 'A', 's', 'start');
+      g += PL('55,71 24,71 24,95') + PL('24,105 24,131 55,131') + batV(24, 100) + PM(10, 90, true, 'o');
+      g += AR(40, 71, 1, 0) + T(40, 62, `I = ${plain(I, 2)} A`, '', 'middle') + AR(40, 131, -1, 0);
+      g += T(130, 18, `Φ = ${plain(Phi, 4)} Wb`, 'b');
+      g += T(130, 90, `N = ${N} 匝`, 's') + T(130, 108, `ℓ = ${L} m`, 's') + T(130, 126, `μ = ${plain(mu * 1e3, 2)} mH/m`, 's');
+      g += `<line x1="228" y1="10" x2="228" y2="186" stroke="var(--line)" stroke-dasharray="3 4"/>`;
+      g += T(310, 18, '等效磁路', 's');
+      g += PL('255,95 255,50 285,50') + zigH(285, 50, 50) + PL('335,50 365,50 365,150 255,150 255,105') + batV(255, 100) + PM(241, 90, true, 'o');
+      g += T(268, 98, 'ℱ = NI', 'o', 'start') + T(268, 116, `${plain(F, 1)} AT`, 's', 'start');
+      g += T(310, 34, `ℜ = ${plain(Rel, 1)} AT/Wb`, 'r');
+      g += AR(365, 100, 0, 1, 'ahb') + T(356, 128, 'Φ', 'b', 'end');
+      g += T(310, 174, `Φ = ℱ ÷ ℜ`, 'b');
+      $('mgSvg').innerHTML = svgWrap(192, g, 380); }
     $('mgHow').textContent = `磁動勢 ℱ = ${N} × ${I} = ${plain(F, 1)} AT；磁阻 ℜ = ${L} ÷ (${plain(mu * 1e3, 2)}×10⁻³ × ${A}) = ${plain(Rel, 1)} AT/Wb；磁通 Φ = ℱ ÷ ℜ = ${plain(Phi, 4)} Wb。`;
   }
   ['mgN', 'mgI', 'mgL', 'mgA', 'mgMu'].forEach(id => $(id).addEventListener('input', renderMag)); renderMag();
@@ -599,6 +710,38 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     else if (faMode === 'flux') { e = a * (b * 1e-3) / c; how = `e = N × (ΔΦ ÷ Δt) = ${a} × (${b}×10⁻³ ÷ ${c}) = ${plain(e, 3)} V。`; }
     else { e = a * b * c; how = `e = B × ℓ × v = ${a} × ${b} × ${c} = ${plain(e, 3)} V（垂直切割 sin90° = 1）。`; }
     $('faOut').textContent = plain(e, 3) + ' V'; $('faHow').textContent = how;
+
+    { let g = '', h = 200; const sg = Math.sign(faMode === 'blv' ? (a * b * c) : b);
+      if (faMode === 'ind') {
+        g += PL('50,72 50,40 250,40 250,65') + humpV(250, 65, 4, 70) + PL('250,135 250,160 50,160 50,108');
+        g += `<circle cx="50" cy="90" r="18" class="w"/>` + T(50, 95, 'i(t)', 's');
+        g += AR(150, 40, 1, 0) + T(150, 30, `Δi = ${b} A（${c} 秒內）`) + AR(150, 160, -1, 0);
+        if (sg !== 0) { const up = sg > 0; g += PM(232, 66, up) + PM(232, 132, !up); }
+        g += T(266, 96, `e = ${plain(Math.abs(e), 3)} V`, 'r', 'start') + T(266, 114, `L = ${a} H`, 's', 'start');
+        g += T(180, 186, sg > 0 ? '電流增加 → 感應電勢反抗增加：電流流入端為 +' : sg < 0 ? '電流減少 → 感應電勢反抗減少：電流流入端為 −' : '電流不變（Δi = 0）→ 感應電勢 e = 0', 's');
+      } else if (faMode === 'flux') {
+        const inc = sg >= 0;
+        g += `<rect x="18" y="68" width="30" height="24" fill="var(--blue)" opacity=".35"/><rect x="48" y="68" width="30" height="24" fill="var(--bad)" opacity=".45"/>` + T(33, 85, 'S') + T(63, 85, 'N');
+        g += inc ? `<line class="dim" x1="30" y1="54" x2="70" y2="54"/>` + AR(72, 54, 1, 0, 'ahm') + T(50, 46, '磁鐵靠近', 's') : `<line class="dim" x1="70" y1="54" x2="30" y2="54"/>` + AR(28, 54, -1, 0, 'ahm') + T(50, 46, '磁鐵遠離', 's');
+        g += helix(120, 80, 120, 22, Math.max(4, Math.min(10, Math.round(a / 125))));
+        g += `<line class="fx" x1="86" y1="74" x2="268" y2="74"/>` + AR(270, 74, 1, 0, 'ahb') + T(282, 78, 'Φ', 'b', 'start');
+        if (sg !== 0) g += inc ? `<line class="fx2" x1="268" y1="88" x2="96" y2="88"/>` + AR(94, 88, -1, 0, 'ahr') + T(282, 96, 'Φ′（感應）', 'r', 'start')
+                                : `<line class="fx2" x1="96" y1="88" x2="266" y2="88"/>` + AR(268, 88, 1, 0, 'ahr') + T(282, 96, 'Φ′（感應）', 'r', 'start');
+        g += T(180, 22, `N = ${a} 匝，ΔΦ = ${b} mWb（${c} 秒內）`);
+        g += PL('120,102 120,150 162,150') + PL('240,102 240,150 198,150') + `<circle cx="180" cy="150" r="18" class="w"/>` + T(180, 155, 'V');
+        g += T(206, 140, `e = ${plain(Math.abs(e), 3)} V`, 'r', 'start');
+        g += T(180, 190, sg > 0 ? '楞次定律：Φ 增加 → 感應磁通 Φ′ 與 Φ 反向' : sg < 0 ? '楞次定律：Φ 減少 → 感應磁通 Φ′ 與 Φ 同向（補充減少）' : '磁通不變 → 沒有感應電勢', 's');
+      } else {
+        g += PL('40,45 330,45') + PL('40,145 330,145') + PL('40,45 40,70') + zigV(40, 70, 50) + PL('40,120 40,145') + T(26, 100, 'R', '', 'end');
+        [80, 120, 160, 300].forEach(x => [72, 97, 122].forEach(y => { g += T(x, y + 5, '×', 'b'); }));
+        g += `<line x1="220" y1="36" x2="220" y2="154" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>`;
+        g += c >= 0 ? `<line class="w" x1="232" y1="95" x2="266" y2="95"/>` + AR(268, 95, 1, 0) : `<line class="w" x1="266" y1="95" x2="234" y2="95"/>` + AR(232, 95, -1, 0); g += T(254, 84, `v = ${Math.abs(c)} m/s`);
+        g += T(180, 26, `B = ${a} T（× 垂直穿入紙面）`, 'b') + T(220, 172, `ℓ = ${b} m`);
+        if (sg !== 0) { const u = sg > 0 ? 1 : -1; g += AR(210, 100, 0, -u) + PM(206, 58, u > 0) + PM(206, 134, u < 0) + AR(130, 45, -u, 0) + AR(130, 145, u, 0) + AR(26, 72, 0, u) + T(130, 168, 'I', '', 'middle'); }
+        g += T(232, 128, `e = ${plain(Math.abs(e), 3)} V`, 'r', 'start');
+        g += T(180, 194, `佛萊明右手定則：拇指 v 向${c >= 0 ? '右' : '左'}、食指 B 入紙 → 中指 e 向${sg >= 0 ? '上' : '下'}`, 's');
+      }
+      $('faSvg').innerHTML = svgWrap(h, g); }
   }
   ['faA', 'faB', 'faC'].forEach(id => $(id).addEventListener('input', renderFa)); renderFa();
 
