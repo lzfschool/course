@@ -395,6 +395,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     <div class="lab">
       <div class="lab-title"><h3>KCL 節點天平</h3><span>調整 3 條支路的大小與方向，自動解出未知電流 Ix</span></div>
       <canvas id="kclCv" height="190" aria-label="KCL 節點電流流入與流出示意圖" role="img"></canvas>
+      <p class="note" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:6px"><button type="button" class="btn" id="cAnim" aria-pressed="false">▶ 播放電流動畫</button><span>按播放才會顯示電流圓點：藍色流入節點 A、綠色流出節點 A，Ix 依計算結果決定方向；圓點越密，電流越大。流入節點的總量等於流出的總量。</span></p>
       <div class="controls">
         <div class="field"><label for="cI1">I₁（A）</label><input type="number" id="cI1" value="8" min="0" step="0.5"></div>
         <div class="field"><label for="cD1">I₁ 方向</label><select id="cD1"><option value="1" selected>流入節點</option><option value="-1">流出節點</option></select></div>
@@ -1104,6 +1105,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
 
   // ---------- 3-4 KCL & current divider ----------
   const kclCv = $('kclCv'); let kclC = fit(kclCv, 190);
+  let kclData = [], kclPlay = false, kclRaf = 0, kclLast = 0, kclPos = [0, 0, 0, 0];
   function renderKcl() {
     const I1 = +$('cI1').value || 0, D1 = +$('cD1').value;
     const I2 = +$('cI2').value || 0, D2 = +$('cD2').value;
@@ -1116,9 +1118,12 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     [[I1, D1, 'I₁'], [I2, D2, 'I₂'], [I3, D3, 'I₃']].forEach(([v, d, n]) => (d > 0 ? ins : outs).push(`${n}(${plain(v, 1)})`));
     outs.push(`Ix(${plain(Ix, 1)})`);
     $('cEq').textContent = `∑Iin = ∑Iout：${ins.length ? ins.join(' + ') : '0'} = ${outs.join(' + ')} ⇒ Ix = ${plain(Ix, 2)} A`;
-    drawKcl([[I1, D1, 'I₁'], [I2, D2, 'I₂'], [I3, D3, 'I₃'], [Math.abs(Ix), Ix >= 0 ? -1 : 1, `Ix ${plain(Ix, 1)}A`]]);
+    kclData = [[I1, D1, 'I₁'], [I2, D2, 'I₂'], [I3, D3, 'I₃'], [Math.abs(Ix), Ix >= 0 ? -1 : 1, `Ix ${plain(Ix, 1)}A`]];
+    drawKcl(kclLast);
   }
-  function drawKcl(branches) {
+  function drawKcl(t) {
+    const branches = kclData;
+    const dt = kclPlay ? Math.min(0.05, Math.max(0, t - kclLast)) : 0; kclLast = t;
     const { ctx, w, h } = kclC; ctx.clearRect(0, 0, w, h);
     const cx = w / 2, cy = h / 2, r = Math.min(w * 0.36, h * 0.42);
     const angs = [-Math.PI * 0.78, -Math.PI * 0.22, Math.PI * 0.78, Math.PI * 0.22];
@@ -1137,6 +1142,16 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       ctx.lineTo(mx + Math.cos(ha + 2.5) * 8, my + Math.sin(ha + 2.5) * 8);
       ctx.lineTo(mx + Math.cos(ha - 2.5) * 8, my + Math.sin(ha - 2.5) * 8);
       ctx.fill();
+      // current dots: inflow runs from the line end toward node A, outflow runs from A outward; denser = larger current
+      if (kclPlay && val > 0) {
+        const gap = Math.max(14, Math.min(80, 60 / val));
+        kclPos[i] = (kclPos[i] + dt * 40) % gap;
+        for (let d = kclPos[i]; d < r; d += gap) {
+          const q = isIn ? r - d : d;
+          if (q < 15 || q > r - 4 || Math.abs(q - r / 2) < 11) continue;
+          ctx.beginPath(); ctx.arc(cx + Math.cos(a) * q, cy + Math.sin(a) * q, 3.8, 0, Math.PI * 2); ctx.fill();
+        }
+      }
       ctx.fillStyle = tok('--fg'); ctx.font = "700 13px 'Space Grotesk', sans-serif";
       ctx.textAlign = Math.cos(a) > 0 ? 'left' : 'right';
       ctx.fillText(i === 3 ? lab : `${lab} = ${plain(val, 1)} A`, ex + (Math.cos(a) > 0 ? 8 : -8), ey + 4);
@@ -1145,6 +1160,10 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     ctx.fillStyle = '#14213D'; ctx.font = "700 12px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center'; ctx.fillText('A', cx, cy + 4);
   }
   ['cI1', 'cD1', 'cI2', 'cD2', 'cI3', 'cD3'].forEach(id => $(id).addEventListener('input', renderKcl)); renderKcl();
+  function kclTick(ts) { drawKcl(ts / 1000); kclRaf = kclPlay && reduce ? requestAnimationFrame(kclTick) : 0; }
+  function kclBtnSync() { $('cAnim').textContent = kclPlay ? '⏸ 暫停電流動畫' : '▶ 播放電流動畫'; $('cAnim').setAttribute('aria-pressed', kclPlay); }
+  $('cAnim').onclick = () => { kclPlay = !kclPlay; kclBtnSync(); if (kclPlay) { kclLast = performance.now() / 1000; if (reduce && !kclRaf) kclRaf = requestAnimationFrame(kclTick); } else drawKcl(kclLast); };
+  kclBtnSync(); loops.push(t => { if (kclPlay) drawKcl(t); });
 
   function renderCdiv() {
     const I = Math.max(0, +$('cdI').value || 0), R1 = +$('cdR1').value, R2 = +$('cdR2').value;
