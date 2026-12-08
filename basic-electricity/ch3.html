@@ -531,6 +531,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     <div class="lab">
       <div class="lab-title"><h3>惠斯登電橋調平衡實驗</h3><span>調整 Rs 讓檢流計指針歸零（預設課本例題 3-29）</span></div>
       <canvas id="brCv" height="240" aria-label="惠斯登電橋與檢流計指針動畫" role="img"></canvas>
+      <p class="note" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:6px"><button type="button" class="btn" id="brAnim" aria-pressed="false">▶ 播放電流動畫</button><span>按播放才會顯示電流圓點：藍色圓點從 a 端經四個橋臂流到 b 端，圓點越密，電流越大。未平衡時，中間檢流計 G 有紅色圓點（IG）流過；調到平衡後，紅色圓點消失，代表 IG = 0。</span></p>
       <div class="controls">
         <div class="field"><label for="brR1">R₁（左上，Ω）</label><input type="number" id="brR1" value="12" min="1" step="any"></div>
         <div class="field"><label for="brR2">R₂（右上，Ω）</label><input type="number" id="brR2" value="4" min="1" step="any"></div>
@@ -1327,6 +1328,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
 
   // ---------- 3-7 Wheatstone bridge ----------
   const brCv = $('brCv'); let brC = fit(brCv, 240);
+  let brArgs = null, brPlay = false, brRaf = 0, brLast = 0, brPos = [0, 0, 0, 0, 0];
   let brHidden = false, brSecretRx = 3;
   function solveBridge(E, R1, R2, Rs, Rx, Rg = 10) {
     // Exact Thevenin across a (between R1, Rs) and b (between R2, Rx)
@@ -1360,9 +1362,12 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       : bal
         ? `R₁ × Rx = ${plain(R1 * Rx, 1)}，R₂ × Rs = ${plain(R2 * Rs, 1)}，兩對邊乘積相等！中間檢流計可視為開路，Rab = (${R1}+${plain(Rs, 1)}) // (${R2}+${plain(Rx, 1)}) = ${ohms(Rab)}。`
         : `目前 R₁ × Rx = ${plain(R1 * Rx, 1)}，R₂ × Rs = ${plain(R2 * Rs, 1)}，試著將 Rs 調到 ${plain(R1 * Rx / R2, 2)} Ω 讓檢流計歸零。`;
-    drawBridge(R1, R2, Rs, Rx, IG, bal, Va, Vb);
+    brArgs = [R1, R2, Rs, Rx, IG, bal, Va, Vb]; drawBridge(brLast);
   }
-  function drawBridge(R1, R2, Rs, Rx, IG, bal, Va, Vb) {
+  function drawBridge(t) {
+    if (!brArgs) return;
+    const [R1, R2, Rs, Rx, IG, bal, Va, Vb] = brArgs;
+    const dt = brPlay ? Math.min(0.05, Math.max(0, t - brLast)) : 0; brLast = t;
     const { ctx, w, h } = brC; ctx.clearRect(0, 0, w, h);
     const cx = w / 2, top = 28, bot = h - 28, mid = h / 2, span = Math.min(130, w * 0.34);
     const L = cx - span, R = cx + span;
@@ -1403,7 +1408,42 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       ctx.fillStyle = tok('--ok'); ctx.font = "700 11px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center';
       ctx.fillText('IG = 0', (L + cx - 24) / 2, mid - 10);
     }
+    // current dots: each arm carries its own current from a down to b; G branch shows IG (red) only when unbalanced
+    if (brPlay) {
+      const E = 12, arms = [
+        [cx, top, L, mid, (E - Va) / R1, (cx + L) / 2, (top + mid) / 2],
+        [cx, top, R, mid, (E - Vb) / R2, (cx + R) / 2, (top + mid) / 2],
+        [L, mid, cx, bot, Va / Rs, (cx + L) / 2, (bot + mid) / 2],
+        [R, mid, cx, bot, Vb / Rx, (cx + R) / 2, (bot + mid) / 2]];
+      const gx = (L + cx - 24) / 2;
+      ctx.fillStyle = tok('--blue');
+      arms.forEach(([x1, y1, x2, y2, I, bx, by], i) => {
+        if (!(I > 1e-6)) return;
+        const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), gap = Math.max(15, Math.min(60, 30 / I));
+        brPos[i] = (brPos[i] + dt * 55) % gap;
+        for (let d = brPos[i]; d < len; d += gap) {
+          const f = d / len, px = x1 + dx * f, py = y1 + dy * f;
+          if (Math.abs(px - bx) < 35 && Math.abs(py - by) < 17) continue;
+          if (Math.abs(f - 0.14) < 0.07 || Math.abs(f - 0.86) < 0.07 || f < 0.03 || f > 0.97) continue;
+          ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+      if (!bal && Math.abs(Va - Vb) > 1e-6) {
+        const x1 = Va > Vb ? L : R, sg = Va > Vb ? 1 : -1, len = R - L, gap = 34;
+        brPos[4] = (brPos[4] + dt * 40) % gap;
+        ctx.fillStyle = tok('--bad');
+        for (let d = brPos[4]; d < len; d += gap) {
+          const px = x1 + sg * d;
+          if (Math.abs(px - cx) < 30 || Math.abs(px - gx) < 12 || Math.abs(px - L) < 6 || Math.abs(px - R) < 6) continue;
+          ctx.beginPath(); ctx.arc(px, mid, 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
   }
+  function brTick(ts) { drawBridge(ts / 1000); brRaf = brPlay && reduce ? requestAnimationFrame(brTick) : 0; }
+  function brBtnSync() { $('brAnim').textContent = brPlay ? '⏸ 暫停電流動畫' : '▶ 播放電流動畫'; $('brAnim').setAttribute('aria-pressed', brPlay); }
+  $('brAnim').onclick = () => { brPlay = !brPlay; brBtnSync(); if (brPlay) { brLast = performance.now() / 1000; if (reduce && !brRaf) brRaf = requestAnimationFrame(brTick); } else drawBridge(brLast); };
+  brBtnSync(); loops.push(t => { if (brPlay) drawBridge(t); });
   ['brR1', 'brR2', 'brRx', 'brRs'].forEach(id => $(id).addEventListener('input', renderBridge));
   $('brQuiz').onclick = () => {
     const pairs = [[10, 5, 6], [12, 4, 8], [8, 4, 5], [15, 5, 4], [10, 2, 3]];
