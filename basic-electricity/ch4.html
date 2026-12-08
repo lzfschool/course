@@ -258,7 +258,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </ul>
     </div>
     <div class="lab">
-      <div class="lab-title"><h3>雙迴路聯立求解器</h3><span>預設為課本例題 4-5（p.149）：兩順時針迴路</span></div>
+      <div class="lab-title"><h3>雙迴路聯立求解器</h3><span>預設為課本例題 4-5（p.149）：兩順時針迴路；黑色箭頭為各支路實際電流方向，紅色 +／− 為電阻壓降極性</span></div>
       <canvas id="msCv" height="205" aria-label="雙迴路電流法電路圖" role="img"></canvas>
       <div class="controls">
         <div class="field"><label for="msE1">左電源 E₁（V）</label><input type="number" id="msE1" value="13" step="any"></div>
@@ -704,11 +704,43 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     };
     src(L, (T + B) / 2, E1);
     src(M, B - 36, Em);
-    // Loop arrows
-    [[(L + M) / 2, (T + B) / 2 + 8, `Ia ${plain(Ia, 2)}A`, tok('--blue')], [(M + R) / 2, (T + B) / 2 + 8, `Ib ${plain(Ib, 2)}A`, tok('--ok')]].forEach(([cx, cy, lab, col]) => {
+    // polarity marks (+ / −)
+    const sign = (x, y, t, col) => {
+      ctx.fillStyle = col; ctx.font = "700 14px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(t, x, y); ctx.textBaseline = 'alphabetic';
+    };
+    const amb = tok('--amber'), red = tok('--bad');
+    // sources: E1 and Em both have + on top (Ia clockwise rises through E1, drops through Em)
+    sign(L - 14, (T + B) / 2 - 26, '+', amb); sign(L - 14, (T + B) / 2 + 26, '−', amb);
+    sign(M + 26, B - 36 - 16, '+', amb); sign(M + 26, B - 36 + 16, '−', amb);
+    // resistor drops: current enters the + end
+    const rx1 = (L + M) / 2, rx2 = (M + R) / 2;
+    sign(Ia >= 0 ? rx1 - 38 : rx1 + 38, T + 16, '+', red); sign(Ia >= 0 ? rx1 + 38 : rx1 - 38, T + 16, '−', red);
+    sign(Ib >= 0 ? rx2 - 38 : rx2 + 38, T + 16, '+', red); sign(Ib >= 0 ? rx2 + 38 : rx2 - 38, T + 16, '−', red);
+    sign(M + 38, Im >= 0 ? T + 37 : T + 51, '+', red); sign(M + 38, Im >= 0 ? T + 51 : T + 37, '−', red);
+    // branch current arrows (actual direction)
+    const arrow = (x, y, dx, dy, col, lab, lx, ly) => {
+      ctx.fillStyle = col; ctx.beginPath();
+      ctx.moveTo(x + dx * 7, y + dy * 7); ctx.lineTo(x - dx * 6 - dy * 6, y - dy * 6 - dx * 6); ctx.lineTo(x - dx * 6 + dy * 6, y - dy * 6 + dx * 6);
+      ctx.closePath(); ctx.fill();
+      ctx.font = "700 11px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center'; ctx.fillText(lab, lx, ly);
+    };
+    const ink = tok('--fg');
+    const ax1 = (L + rx1 - 30) / 2, ax2 = (rx2 + 30 + R) / 2;
+    arrow(ax1, T, Ia >= 0 ? 1 : -1, 0, ink, `${plain(Math.abs(Ia), 2)}A`, ax1, T - 10);
+    arrow(ax2, T, Ib >= 0 ? 1 : -1, 0, ink, `${plain(Math.abs(Ib), 2)}A`, ax2, T - 10);
+    if (Math.abs(Im) > 1e-9) arrow(M, (T + 56 + B - 54) / 2, 0, Im >= 0 ? 1 : -1, ink, `${plain(Math.abs(Im), 2)}A`, M - 26, (T + 56 + B - 54) / 2 + 4);
+    // loop arrows (assumed clockwise)
+    const nar = w < 420, rr = nar ? 20 : 24, off = nar ? 7 : 0;
+    [[(L + M) / 2 - off, (T + B) / 2 + 16, `Ia ${plain(Ia, 2)}A`, tok('--blue')], [(M + R) / 2 + off, (T + B) / 2 + 16, `Ib ${plain(Ib, 2)}A`, tok('--ok')]].forEach(([cx, cy, lab, col]) => {
       ctx.strokeStyle = col; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(cx, cy, 24, -Math.PI * 0.7, Math.PI * 0.7); ctx.stroke();
-      ctx.fillStyle = col; ctx.font = "700 12px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center';
+      ctx.beginPath(); ctx.arc(cx, cy, rr, -Math.PI * 0.7, Math.PI * 0.7); ctx.stroke();
+      const ea = Math.PI * 0.7, ex = cx + rr * Math.cos(ea), ey = cy + rr * Math.sin(ea);
+      const tx = -Math.sin(ea), ty = Math.cos(ea); // clockwise tangent
+      ctx.fillStyle = col; ctx.beginPath();
+      ctx.moveTo(ex + tx * 7, ey + ty * 7); ctx.lineTo(ex - tx * 5 - ty * 5, ey - ty * 5 + tx * 5); ctx.lineTo(ex - tx * 5 + ty * 5, ey - ty * 5 - tx * 5);
+      ctx.closePath(); ctx.fill();
+      ctx.font = "700 12px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center';
       ctx.fillText(lab, cx, cy + 4);
     });
   }
