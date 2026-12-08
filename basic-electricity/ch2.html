@@ -86,6 +86,24 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .lab-title h3 { font-size: 19px; font-weight: 700; }
 .lab-title span { font-size: 13px; color: var(--muted); }
+.cdiag svg { width: 100%; height: auto; display: block; background: var(--sunk); border-radius: 10px; }
+.cdiag .w { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cdiag .wt { fill: none; stroke: var(--fg); stroke-width: 3.5; stroke-linecap: round; }
+.cdiag .cf { fill: none; stroke: var(--amber); stroke-width: 3; stroke-linecap: round; }
+.cdiag .cb { fill: none; stroke: var(--amber); stroke-width: 1.5; opacity: .45; }
+.cdiag .core { fill: var(--line); }
+.cdiag .hole { fill: var(--sunk); }
+.cdiag .fx { fill: none; stroke: var(--blue); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.cdiag .fx2 { fill: none; stroke: var(--bad, #D2443A); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.cdiag .dim { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.cdiag text { font-family: var(--font-num); font-size: 13px; font-weight: 600; fill: var(--fg); }
+.cdiag text.s { font-family: var(--font-body); font-size: 12px; font-weight: 500; fill: var(--muted); }
+.cdiag text.b { fill: var(--blue); } .cdiag text.r { fill: var(--bad, #D2443A); } .cdiag text.o { fill: var(--accent); }
+.cdiag text.pm { font-size: 15px; font-weight: 700; }
+.cdiag .ah { fill: var(--fg); } .cdiag .ahb { fill: var(--blue); } .cdiag .ahr { fill: var(--bad, #D2443A); } .cdiag .ahm { fill: var(--muted); }
+.cdiag .dot { fill: var(--fg); }
+.cdiag text.ok { fill: var(--ok); } .cdiag text.a { fill: var(--accent); }
+.cdiag .aha { fill: var(--amber); }
 .lab canvas { width: 100%; display: block; border-radius: 10px; background: var(--sunk); }
 .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -304,6 +322,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     </div>
     <div class="lab">
       <div class="lab-title"><h3>V–I 實驗台</h3><span>灰線是 3 Ω、6 Ω、12 Ω 的參考線</span></div>
+      <div class="cdiag" id="ohmSvg" role="img" aria-label="電池接電阻，安培計串聯、伏特計並聯，標示電流方向與極性"></div>
       <canvas id="ohmCv" height="260" aria-label="V–I 圖與目前工作點" role="img"></canvas>
       <div class="controls">
         <div class="field"><label for="oV">電壓 V <output id="oVo" class="num">12 V</output></label><input type="range" id="oV" min="0" max="24" step="0.5" value="12"></div>
@@ -315,6 +334,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </div>
 
       <div class="lab-title" style="margin-top:8px"><h3>燈泡接錯電壓會怎樣？</h3><span>課本例題 2-11</span></div>
+      <div class="cdiag" id="bSvg" role="img" aria-label="同一燈泡接額定電壓與實際電壓的亮度比較"></div>
       <div class="controls">
         <div class="field"><label for="bV">額定電壓（V）</label><input type="number" id="bV" value="220" min="1"></div>
         <div class="field"><label for="bP">額定功率（W）</label><input type="number" id="bP" value="100" min="0.1"></div>
@@ -404,6 +424,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     </div>
     <div class="lab">
       <div class="lab-title"><h3>電熱器發熱</h3><span>課本例題 2-17：10 Ω 接 220 V，1 分鐘</span></div>
+      <div class="cdiag" id="hSvg" role="img" aria-label="電源接電熱器，標示電流方向、極性與發熱"></div>
       <div class="controls">
         <div class="field"><label for="hV">電壓 V</label><input type="number" id="hV" value="220" min="0"></div>
         <div class="field"><label for="hR">電阻 R（Ω）</label><input type="number" id="hR" value="10" min="0.001" step="any"></div>
@@ -731,12 +752,41 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   };
   $('rqAns').addEventListener('keydown', e => { if (e.key === 'Enter') $('rqCheck').click(); });
 
+
+  // ---------- circuit-diagram helpers (SVG) ----------
+  const T = (x, y, t, c = '', a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}"${c ? ` class="${c}"` : ''}>${t}</text>`;
+  const AR = (x, y, dx, dy, c = 'ah') => `<polygon class="${c}" points="${x + dx * 7},${y + dy * 7} ${x - dx * 6 - dy * 6},${y - dy * 6 + dx * 6} ${x - dx * 6 + dy * 6},${y - dy * 6 - dx * 6}"/>`;
+  const PL = (pts, c = 'w') => `<polyline class="${c}" points="${pts}"/>`;
+  const PM = (x, y, plus, c = 'r') => T(x, y + 5, plus ? '+' : '−', c + ' pm');
+  const humpH = (x, y, n, len) => { const r = len / (2 * n); let d = `M${x} ${y}`; for (let k = 0; k < n; k++) d += ` a${r} ${r} 0 0 1 ${2 * r} 0`; return `<path class="w" d="${d}"/>`; };
+  const humpV = (x, y, n, len) => { const r = len / (2 * n); let d = `M${x} ${y}`; for (let k = 0; k < n; k++) d += ` a${r} ${r} 0 0 1 0 ${2 * r}`; return `<path class="w" d="${d}"/>`; };
+  const helix = (x0, y, len, r, n) => { const dx = len / n; let f = '', b = ''; for (let k = 0; k < n; k++) { const x = x0 + k * dx; f += `M${x} ${y + r}L${x + dx / 2} ${y - r}`; b += `M${x + dx / 2} ${y - r}L${x + dx} ${y + r}`; } return `<path class="cb" d="${b}"/><path class="cf" d="${f}"/>`; };
+  const batV = (x, y) => `<line class="w" x1="${x - 15}" y1="${y - 5}" x2="${x + 15}" y2="${y - 5}"/><line class="wt" x1="${x - 8}" y1="${y + 5}" x2="${x + 8}" y2="${y + 5}"/>`;
+  const batH = (x, y) => `<line class="w" x1="${x - 5}" y1="${y - 15}" x2="${x - 5}" y2="${y + 15}"/><line class="wt" x1="${x + 5}" y1="${y - 8}" x2="${x + 5}" y2="${y + 8}"/>`;
+  const zigV = (x, y, len) => { const s = len / 6; let d = `M${x} ${y}`; for (let k = 0; k < 6; k++) d += ` L${x + (k % 2 ? -8 : 8)} ${y + s * (k + .5)}`; return `<path class="w" d="${d} L${x} ${y + len}"/>`; };
+  const zigH = (x, y, len) => { const s = len / 6; let d = `M${x} ${y}`; for (let k = 0; k < 6; k++) d += ` L${x + s * (k + .5)} ${y + (k % 2 ? 8 : -8)}`; return `<path class="w" d="${d} L${x + len} ${y}"/>`; };
+  const svgWrap = (h, body, w = 360) => `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+  const unitH = v => v >= 1 ? plain(v, 3) + ' H' : plain(v * 1e3, 2) + ' mH';
+
+  const lampSym = (x, y, r, glow) => `<circle cx="${x}" cy="${y}" r="${r + 12}" fill="var(--amber)" opacity="${Math.min(.75, glow).toFixed(2)}"/><circle cx="${x}" cy="${y}" r="${r}" fill="var(--sunk)" stroke="var(--fg)" stroke-width="2"/><path class="w" d="M${x - r * .7} ${y - r * .7}L${x + r * .7} ${y + r * .7}M${x - r * .7} ${y + r * .7}L${x + r * .7} ${y - r * .7}"/>`;
+
   // ---------- 2-3 ohm ----------
   const ohmCv = $('ohmCv'); let ohmC = fit(ohmCv, 260);
   function renderOhm() {
     const V = +$('oV').value, R = +$('oR').value, I = V / R;
     $('oVo').textContent = V + ' V'; $('oRo').textContent = R + ' Ω';
     $('oI').textContent = plain(I, 3) + ' A'; $('oP').textContent = plain(V * I, 2) + ' W';
+
+    { let g = '';
+      g += PL('40,90 40,35 165,35') + PL('195,35 280,35 280,65') + zigV(280, 65, 60) + PL('280,125 280,155 40,155 40,100') + batV(40, 95);
+      g += `<circle cx="180" cy="35" r="15" class="w"/>` + T(180, 40, 'A') + T(180, 18, `I = ${plain(I, 3)} A`, 'a');
+      g += PM(24, 84, true, 'o') + PM(24, 108, false, 'o') + T(62, 92, 'V', '', 'start') + T(62, 110, `${V} V`, '', 'start');
+      g += T(262, 92, 'R', '', 'end') + T(262, 110, `${R} Ω`, 's', 'end');
+      g += PL('280,50 335,50 335,79') + `<circle cx="335" cy="95" r="15" class="w"/>` + T(335, 100, 'V') + PL('335,111 335,140 280,140');
+      if (V > 0) g += PM(296, 70, true) + PM(296, 122, false) + AR(110, 35, 1, 0) + AR(230, 35, 1, 0) + AR(160, 155, -1, 0);
+      g += T(168, 82, `I = V ÷ R = ${V} ÷ ${R}`, '') + T(168, 102, `= ${plain(I, 3)} A`, 'a') + T(168, 126, `P = VI = ${plain(V * I, 2)} W`, 'r');
+      g += T(180, 180, '安培計串聯、伏特計並聯；電流由電阻 + 端流入', 's');
+      $('ohmSvg').innerHTML = svgWrap(190, g); }
     drawOhm(V, R);
   }
   function drawOhm(V, R) {
@@ -761,6 +811,19 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     if (!(v > 0 && p > 0)) return;
     const R = v * v / p, I = a / R, P = a * a / R;
     $('bR').textContent = ohms(R); $('bI').textContent = plain(I, 3) + ' A'; $('bPo').textContent = plain(P, 2) + ' W';
+
+    { let g = ''; const k = a / v, over = a > v;
+      const one = (ox, Vs, Pw, I0, title, cls) => {
+        let q = PL(`${ox + 30},80 ${ox + 30},40 ${ox + 120},40 ${ox + 120},70`) + PL(`${ox + 120},110 ${ox + 120},140 ${ox + 30},140 ${ox + 30},90`) + batV(ox + 30, 85);
+        q += lampSym(ox + 120, 90, 16, Pw / p * .55) + PM(ox + 14, 74, true, 'o') + PM(ox + 14, 98, false, 'o');
+        q += T(ox + 75, 22, title, 's') + T(ox + 64, 104, `${plain(Vs, 1)} V`, '', 'middle');
+        if (Vs > 0) q += AR(ox + 75, 40, 1, 0);
+        q += T(ox + 75, 162, `P = ${plain(Pw, 2)} W`, cls) + T(ox + 75, 180, `I = ${plain(I0, 3)} A`, 's');
+        return q; };
+      g += one(0, v, p, p / v, '額定（標示值）', 'a') + one(180, a, P, I, over ? '實際（超過額定！）' : '實際', over ? 'r' : 'a');
+      g += `<line x1="178" y1="14" x2="178" y2="186" stroke="var(--line)" stroke-dasharray="3 4"/>`;
+      g += T(180, 204, `燈泡內阻不變 R = V² ÷ P = ${ohms(R)}；P ∝ V²：${plain(k, 3)}² = ${plain(k * k, 4)} 倍`, 's');
+      $('bSvg').innerHTML = svgWrap(214, g); }
     const k = a / v;
     $('bHow').textContent = `電壓變為額定的 ${plain(k, 3)} 倍，功率變為 ${plain(k * k, 4)} 倍（P 與 V² 成正比）。` + (a > v ? '超過額定電壓，燈泡可能燒毀。' : '');
   }
@@ -833,6 +896,17 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     const I = V / R, P = V * I, H = P * t;
     $('hI').textContent = plain(I, 3) + ' A'; $('hP').textContent = plain(P, 2) + ' W';
     $('hJ').textContent = plain(H, 1) + ' J'; $('hC').textContent = plain(H * 0.24, 1) + ' cal';
+
+    { let g = '';
+      g += PL('40,90 40,35 300,35 300,60') + zigV(300, 60, 70) + PL('300,130 300,155 40,155 40,100') + batV(40, 95);
+      g += PM(24, 84, true, 'o') + PM(24, 108, false, 'o') + T(62, 92, 'V', '', 'start') + T(62, 110, `${V} V`, '', 'start');
+      [0, 1, 2].forEach(k => { const y = 70 + k * 22; g += `<path d="M332 ${y + 8} q6 -6 0 -12 t0 -12" fill="none" stroke="var(--bad, #D2443A)" stroke-width="2" stroke-linecap="round" transform="translate(${k * 12} 0)"/>`; });
+      g += T(370, 150, '熱', 'r', 'middle');
+      g += T(284, 92, 'R', '', 'end') + T(284, 110, `${plain(R, 3)} Ω`, 's', 'end');
+      if (V > 0) g += PM(316, 52, true) + PM(316, 140, false) + AR(170, 35, 1, 0) + AR(170, 155, -1, 0) + T(170, 25, `I = ${plain(I, 3)} A`, 'a');
+      g += T(190, 80, `P = V²÷R = ${plain(P, 2)} W`) + T(190, 104, `H = Pt = ${plain(H, 1)} J`, 'r') + T(190, 126, `× 0.24 = ${plain(H * 0.24, 1)} cal`, 's');
+      g += T(200, 180, '電能全部變成熱能：H = I²Rt = Pt = V²t ÷ R', 's');
+      $('hSvg').innerHTML = svgWrap(190, g, 400); }
   }
   ['hV', 'hR', 'hT'].forEach(id => $(id).addEventListener('input', renderHeat)); renderHeat();
   let kTimer = null, kTemp = 20;
