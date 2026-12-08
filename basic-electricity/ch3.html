@@ -252,7 +252,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <button type="button" data-f="short" aria-pressed="false">R₂ 短路</button>
       </div>
       <canvas id="serCv" height="200" aria-label="串聯電路電流流動動畫" role="img"></canvas>
-      <p class="note" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:6px"><button type="button" class="btn" id="sAnim" aria-pressed="true">⏸ 暫停電流動畫</button><span>藍色圓點代表電流：從電源正極流出，依序通過 R₁、R₂、R₃ 再流回負極；串聯只有一條路徑，各處電流相同。圓點越密，電流越大；R₂ 斷路時電流停止。按暫停可隱藏圓點。</span></p>
+      <p class="note" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:6px"><button type="button" class="btn" id="sAnim" aria-pressed="false">▶ 播放電流動畫</button><span>藍色圓點代表電流：從電源正極流出，依序通過 R₁、R₂、R₃ 再流回負極；串聯只有一條路徑，各處電流相同。圓點越密，電流越大；R₂ 斷路時電流停止。按播放才會顯示電流圓點。</span></p>
       <div class="controls">
         <div class="field"><label for="sE">電源 E（V）</label><input type="number" id="sE" value="36" min="0" step="any"></div>
         <div class="field"><label for="sR1">R₁（Ω）</label><input type="number" id="sR1" value="3" min="0.1" step="any"></div>
@@ -358,7 +358,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <label class="switch"><input type="checkbox" id="pS3" checked>支路 3（R₃）</label>
       </div>
       <canvas id="parCv" height="220" aria-label="三支路並聯電路動畫" role="img"></canvas>
-      <p class="note" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:6px"><button type="button" class="btn" id="pAnim" aria-pressed="true">⏸ 暫停電流動畫</button><span>彩色圓點代表各支路電流：從電源正極流出，在節點分流到各支路，再匯合流回負極；圓點越密，電流越大。按暫停可隱藏圓點。</span></p>
+      <p class="note" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:6px"><button type="button" class="btn" id="pAnim" aria-pressed="false">▶ 播放電流動畫</button><span>彩色圓點代表各支路電流：從電源正極流出，在節點分流到各支路，再匯合流回負極；圓點越密，電流越大。按播放才會顯示電流圓點。</span></p>
       <div class="controls">
         <div class="field"><label for="pE">電源 E（V）</label><input type="number" id="pE" value="24" min="0" step="any"></div>
         <div class="field"><label for="pR1">R₁（Ω）</label><input type="number" id="pR1" value="4" min="0.1" step="any"></div>
@@ -870,7 +870,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
 
   // ---------- 3-1 series ----------
   const serCv = $('serCv'); let serC = fit(serCv, 200);
-  let serFault = 'ok', serI = 2, serPos = 0, serLast = 0, serPlay = true, serRaf = 0;
+  let serFault = 'ok', serI = 2, serPos = 0, serLast = 0, serPlay = false, serRaf = 0;
   [...$('serFault').children].forEach(b => b.onclick = () => {
     serFault = b.dataset.f;
     [...$('serFault').children].forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -954,7 +954,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   function serTick(ts) { drawSeries(ts / 1000); serRaf = serPlay && reduce ? requestAnimationFrame(serTick) : 0; }
   function serBtnSync() { $('sAnim').textContent = serPlay ? '⏸ 暫停電流動畫' : '▶ 播放電流動畫'; $('sAnim').setAttribute('aria-pressed', serPlay); }
   $('sAnim').onclick = () => { serPlay = !serPlay; serBtnSync(); if (serPlay) { serLast = performance.now() / 1000; if (reduce && !serRaf) serRaf = requestAnimationFrame(serTick); } else if (reduce) drawSeries(0); };
-  serBtnSync(); if (reduce) serRaf = requestAnimationFrame(serTick);
+  serBtnSync();
   loops.push(drawSeries); renderSeries();
 
   // ---------- 3-2 KVL & voltage divider ----------
@@ -1019,7 +1019,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
 
   // ---------- 3-3 parallel ----------
   const parCv = $('parCv'); let parC = fit(parCv, 220);
-  let parData = { E: 24, branches: [] }, parLast = 0, parPos = [0, 0, 0], parPlay = true, parRaf = 0;
+  let parData = { E: 24, branches: [] }, parLast = 0, parPos = [0, 0, 0], parPlay = false, parRaf = 0;
   function renderPar() {
     const E = Math.max(0, +$('pE').value || 0);
     const rs = [Math.max(0.1, +$('pR1').value || 0.1), Math.max(0.1, +$('pR2').value || 0.1), Math.max(0.1, +$('pR3').value || 0.1)];
@@ -1099,7 +1099,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   function parTick(ts) { drawPar(ts / 1000); parRaf = parPlay && reduce ? requestAnimationFrame(parTick) : 0; }
   function parBtnSync() { $('pAnim').textContent = parPlay ? '⏸ 暫停電流動畫' : '▶ 播放電流動畫'; $('pAnim').setAttribute('aria-pressed', parPlay); }
   $('pAnim').onclick = () => { parPlay = !parPlay; parBtnSync(); if (parPlay) { parLast = performance.now() / 1000; if (reduce && !parRaf) parRaf = requestAnimationFrame(parTick); } else if (reduce) drawPar(0); };
-  parBtnSync(); if (reduce) parRaf = requestAnimationFrame(parTick);
+  parBtnSync();
   loops.push(drawPar); renderPar();
 
   // ---------- 3-4 KCL & current divider ----------
