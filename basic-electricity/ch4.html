@@ -600,6 +600,12 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     ctx.fillStyle = '#1E2F54'; ctx.strokeStyle = '#5FD39A'; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.roundRect(R - 18, midY - 22, 36, 44, 6); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#5FD39A'; ctx.fillText('RL', R, midY + 4);
+    // polarity and current direction
+    cvSign(ctx, L + 28, midY - 14, '+', '#F2A541'); cvSign(ctx, L + 28, midY + 14, '−', '#F2A541');
+    cvSign(ctx, R - 28, midY - 14, '+', '#FF8A80'); cvSign(ctx, R - 28, midY + 14, '−', '#FF8A80');
+    cvArrow(ctx, L, (T + midY - 18) / 2, 0, -1, '#F5F3EC');
+    cvArrow(ctx, ((L + R) / 2 + 24 + R) / 2, T, 1, 0, '#F5F3EC');
+    cvArrow(ctx, R, (midY + 22 + B) / 2, 0, 1, '#F5F3EC');
     // Animated current dots
     const pts = [[L, B], [L, T], [R, T], [R, B], [L, B]];
     const perim = 2 * ((R - L) + (B - T));
@@ -621,6 +627,23 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     }
   });
 
+  function cvSign(ctx, x, y, t, col) {
+    ctx.fillStyle = col; ctx.font = "700 14px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(t, x, y); ctx.textBaseline = 'alphabetic';
+  }
+  function cvArrow(ctx, x, y, dx, dy, col, lab, lx, ly) {
+    ctx.fillStyle = col; ctx.beginPath();
+    ctx.moveTo(x + dx * 7, y + dy * 7); ctx.lineTo(x - dx * 6 - dy * 6, y - dy * 6 + dx * 6); ctx.lineTo(x - dx * 6 + dy * 6, y - dy * 6 - dx * 6);
+    ctx.closePath(); ctx.fill();
+    if (lab) { ctx.font = "700 11px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center'; ctx.fillText(lab, lx, ly); }
+  }
+  const amp = v => `${plain(Math.abs(v), 2)}A`;
+  const svgSign = (x, y, t, col) => `<text x="${x}" y="${y + 5}" text-anchor="middle" fill="${col}" font-size="15" font-weight="700" font-family="Space Grotesk">${t}</text>`;
+  const svgArrow = (x, y, dx, dy, col, lab, lx, ly, anchor = 'middle') =>
+    `<polygon points="${x + dx * 7},${y + dy * 7} ${x - dx * 6 - dy * 6},${y - dy * 6 + dx * 6} ${x - dx * 6 + dy * 6},${y - dy * 6 - dx * 6}" fill="${col}"/>` +
+    (lab ? `<text x="${lx}" y="${ly}" text-anchor="${anchor}" fill="${col}" font-size="12" font-weight="700" font-family="Space Grotesk">${lab}</text>` : '');
+  // + / − pair for a two-terminal element: first point is the + end when v >= 0
+  const svgPM = (x1, y1, x2, y2, v, col) => v >= 0 ? svgSign(x1, y1, '+', col) + svgSign(x2, y2, '−', col) : svgSign(x1, y1, '−', col) + svgSign(x2, y2, '+', col);
   function drawBox(ctx, x, y, w, h, label, color) {
     ctx.fillStyle = tok('--surface'); ctx.strokeStyle = color || tok('--fg'); ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 6); ctx.fill(); ctx.stroke();
@@ -658,6 +681,21 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       ctx.fillStyle = tok('--muted'); ctx.fillText(lab, x, (T + B) / 2 + 34);
     };
     src(L, E1, 'E₁'); src(R, E2, 'E₂');
+    // source polarity (+ on top = node voltage E), branch currents, resistor drops
+    const amb = tok('--amber'), bad = tok('--bad'), ink = tok('--fg'), cy = (T + B) / 2;
+    cvSign(ctx, L - 32, cy - 14, '+', amb); cvSign(ctx, L - 32, cy + 14, '−', amb);
+    cvSign(ctx, R + 32, cy - 14, '+', amb); cvSign(ctx, R + 32, cy + 14, '−', amb);
+    const rx1 = (L + M) / 2, rx2 = (M + R) / 2, ax1 = (L + rx1 - 30) / 2, ax2 = (rx2 + 30 + R) / 2;
+    if (Math.abs(I1) > 1e-9) arrowPM(ax1, I1 > 0 ? -1 : 1, I1);
+    if (Math.abs(I2) > 1e-9) arrowPM(ax2, I2 > 0 ? 1 : -1, I2);
+    function arrowPM(x, d, i) { cvArrow(ctx, x, T, d, 0, ink, amp(i), x, T - 12); }
+    // R1: + at the end with higher potential (V1 on the right, E1 on the left)
+    if (Math.abs(I1) > 1e-9) { const p = V1 > E1; cvSign(ctx, rx1 + (p ? 38 : -38), T + 16, '+', bad); cvSign(ctx, rx1 + (p ? -38 : 38), T + 16, '−', bad); }
+    if (Math.abs(I2) > 1e-9) { const p = V1 > E2; cvSign(ctx, rx2 + (p ? -38 : 38), T + 16, '+', bad); cvSign(ctx, rx2 + (p ? 38 : -38), T + 16, '−', bad); }
+    if (Math.abs(I3) > 1e-9) {
+      cvArrow(ctx, M, (T + cy - 18) / 2 + 2, 0, I3 > 0 ? 1 : -1, ink, amp(I3), M + 26, (T + cy - 18) / 2 + 6);
+      cvSign(ctx, M - 38, I3 > 0 ? cy - 11 : cy + 11, '+', bad); cvSign(ctx, M - 38, I3 > 0 ? cy + 11 : cy - 11, '−', bad);
+    }
     // Node V1
     ctx.fillStyle = tok('--blue'); ctx.beginPath(); ctx.arc(M, T, 6, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = tok('--blue'); ctx.font = "700 13px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center';
@@ -779,6 +817,16 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <rect x="172" y="29" width="66" height="26" rx="6" fill="${surf}" stroke="${fg}" stroke-width="2.5"/><text x="205" y="46" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">R₁ ${plain(R1, 1)}Ω</text>
       <rect x="290" y="78" width="60" height="50" rx="6" fill="${surf}" stroke="${blue}" stroke-width="2.5"/><text x="320" y="107" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">R₂ ${plain(R2, 1)}Ω</text>
       ${iActive ? `<circle cx="490" cy="104" r="22" fill="${surf}" stroke="${blue}" stroke-width="2.5"/><text x="490" y="108" text-anchor="middle" fill="${fg}" font-size="13" font-weight="700">↑ ${plain(Is, 1)}A</text>` : `<text x="490" y="108" text-anchor="middle" fill="${bad}" font-size="13" font-weight="700">開路 (0 A)</text>`}
+      ${(() => {
+        const I2 = spStep === 'v' ? IV : spStep === 'i' ? IA : IT;
+        const Ir1 = spStep === 'v' ? IV : spStep === 'i' ? IA - Is : IT - Is; // rightward through R1
+        let o = '';
+        if (vActive) o += svgSign(60, 88, '+', amber) + svgSign(60, 120, '−', amber);
+        if (Math.abs(Ir1) > 1e-9) o += svgArrow(131, 42, Ir1 > 0 ? 1 : -1, 0, fg, amp(Ir1), 131, 32) + svgPM(180, 66, 230, 66, Ir1, bad);
+        if (Math.abs(I2) > 1e-9) o += svgArrow(320, 62, 0, I2 > 0 ? 1 : -1, fg, amp(I2), 312, 68, 'end') + svgPM(278, 90, 278, 118, I2, bad);
+        if (iActive && Math.abs(Is) > 1e-9) o += svgArrow(405, 42, Is > 0 ? -1 : 1, 0, fg, amp(Is), 405, 32);
+        return o;
+      })()}
       <text x="320" y="190" text-anchor="middle" fill="${blue}" font-size="14" font-weight="700">${spStep === 'v' ? `僅留電壓源：IV = ${plain(IV, 3)} A ↓` : spStep === 'i' ? `僅留電流源：IA = ${plain(IA, 3)} A ↓` : `重疊總電流：I = IV + IA = ${plain(IT, 3)} A ↓`}</text>`;
   }
   ['spE', 'spI', 'spR1', 'spR2'].forEach(id => $(id).addEventListener('input', renderSuper));
@@ -814,7 +862,14 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <rect x="425" y="30" width="66" height="24" rx="5" fill="${surf}" stroke="${blue}" stroke-width="2.5"/><text x="458" y="46" text-anchor="middle" fill="${fg}" font-size="11" font-weight="700">RTh ${plain(Rth, 2)}Ω</text>
       <rect x="528" y="78" width="54" height="48" rx="5" fill="${surf}" stroke="${ok}" stroke-width="2.5"/><text x="555" y="106" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">RL ${RL}Ω</text>
       <text x="150" y="190" text-anchor="middle" fill="${muted}" font-size="13" font-weight="700">原電路（移開 RL）</text>
-      <text x="460" y="190" text-anchor="middle" fill="${muted}" font-size="13" font-weight="700">戴維寧等效電路</text>`;
+      <text x="460" y="190" text-anchor="middle" fill="${muted}" font-size="13" font-weight="700">戴維寧等效電路</text>` + (() => {
+        const bad = tok('--bad'), I = E / (R1 + R2);
+        let o = svgPM(18, 88, 18, 118, 1, amber) + svgPM(338, 86, 338, 118, 1, amber);
+        if (Math.abs(I) > 1e-12) o += svgArrow(158, 42, I > 0 ? 1 : -1, 0, fg, amp(I), 158, 30) + svgPM(90, 68, 128, 68, I, bad) + svgPM(144, 90, 144, 116, I, bad);
+        o += svgPM(265, 62, 265, 144, Eth, blue);
+        if (Math.abs(IL) > 1e-12) o += svgArrow(402, 42, IL > 0 ? 1 : -1, 0, fg, amp(IL), 402, 30) + svgPM(434, 68, 482, 68, IL, bad) + svgPM(516, 90, 516, 116, IL, bad);
+        return o;
+      })();
   }
   ['thE', 'thR1', 'thR2', 'thR3', 'thRL'].forEach(id => $(id).addEventListener('input', renderTh));
   renderTh();
@@ -891,7 +946,14 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <circle cx="130" cy="100" r="24" fill="${surf}" stroke="${blue}" stroke-width="2.5"/><text x="130" y="104" text-anchor="middle" fill="${fg}" font-size="13" font-weight="700">↑ ${plain(IN, 2)}A</text>
         <rect x="268" y="76" width="64" height="48" rx="6" fill="${surf}" stroke="${amber}" stroke-width="2.5"/><text x="300" y="104" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">RN ${plain(RN, 2)}Ω</text>
         <rect x="438" y="76" width="64" height="48" rx="6" fill="${surf}" stroke="${ok}" stroke-width="2.5"/><text x="470" y="104" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">RL ${plain(RL, 1)}Ω</text>
-        <text x="300" y="188" text-anchor="middle" fill="${ok}" font-size="14" font-weight="700">諾頓等效分流：IL = ${plain(IL, 3)} A</text>`;
+        <text x="300" y="188" text-anchor="middle" fill="${ok}" font-size="14" font-weight="700">諾頓等效分流：IL = ${plain(IL, 3)} A</text>` + (() => {
+          const bad = tok('--bad'), IRN = IN - IL;
+          let o = '';
+          if (Math.abs(IN) > 1e-12) o += svgArrow(215, 38, IN > 0 ? 1 : -1, 0, fg, amp(IN), 215, 28);
+          if (Math.abs(IRN) > 1e-12) o += svgArrow(300, 60, 0, IRN > 0 ? 1 : -1, fg, amp(IRN), 292, 66, 'end') + svgPM(258, 88, 258, 114, IRN, bad);
+          if (Math.abs(IL) > 1e-12) o += svgArrow(470, 60, 0, IL > 0 ? 1 : -1, fg, amp(IL), 462, 66, 'end') + svgPM(428, 88, 428, 114, IL, bad);
+          return o;
+        })();
     } else if (ntStep === 'rn') {
       $('ntSvg').innerHTML = `
         <g stroke="${muted}" stroke-width="2.5" fill="none"><rect x="110" y="38" width="380" height="124"/><line x1="300" y1="38" x2="300" y2="74"/><line x1="300" y1="126" x2="300" y2="162"/></g>
@@ -910,7 +972,13 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <rect x="165" y="26" width="60" height="24" rx="5" fill="${surf}" stroke="${fg}" stroke-width="2"/><text x="195" y="42" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">R₁ ${plain(R1, 1)}Ω</text>
         <rect x="375" y="26" width="60" height="24" rx="5" fill="${surf}" stroke="${fg}" stroke-width="2"/><text x="405" y="42" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">R₂ ${plain(R2, 1)}Ω</text>
         <text x="300" y="104" text-anchor="middle" fill="${blue}" font-size="13" font-weight="700" dx="52">IN = ${plain(IN, 2)}A ↓</text>
-        <text x="300" y="188" text-anchor="middle" fill="${blue}" font-size="13" font-weight="700">將 a–b 兩端短路 ⇒ IN = E₁/R₁ + E₂/R₂ = ${plain(IN, 3)} A</text>`;
+        <text x="300" y="188" text-anchor="middle" fill="${blue}" font-size="13" font-weight="700">將 a–b 兩端短路 ⇒ IN = E₁/R₁ + E₂/R₂ = ${plain(IN, 3)} A</text>` + (() => {
+          const bad = tok('--bad');
+          let o = svgPM(82, 86, 82, 116, 1, amber) + svgPM(518, 86, 518, 116, 1, amber);
+          if (Math.abs(IN1) > 1e-12) o += svgArrow(258, 38, IN1 > 0 ? 1 : -1, 0, fg, amp(IN1), 258, 28) + svgPM(172, 62, 218, 62, IN1, bad);
+          if (Math.abs(IN2) > 1e-12) o += svgArrow(342, 38, IN2 > 0 ? -1 : 1, 0, fg, amp(IN2), 342, 28) + svgPM(428, 62, 382, 62, IN2, bad);
+          return o;
+        })();
     }
   }
   ['ntE1', 'ntR1', 'ntE2', 'ntR2', 'ntRL'].forEach(id => $(id).addEventListener('input', renderNorton));

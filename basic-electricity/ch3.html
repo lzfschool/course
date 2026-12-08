@@ -785,6 +785,22 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     ctx.fillText(topLong ? '+' : '−', x + 16, y - 4);
     ctx.fillText(topLong ? '−' : '+', x + 16, y + 12);
   }
+  function cvSign(ctx, x, y, t, col) {
+    ctx.fillStyle = col; ctx.font = "700 14px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(t, x, y); ctx.textBaseline = 'alphabetic';
+  }
+  function cvArrow(ctx, x, y, dx, dy, col, lab, lx, ly) {
+    ctx.fillStyle = col; ctx.beginPath();
+    ctx.moveTo(x + dx * 7, y + dy * 7); ctx.lineTo(x - dx * 6 - dy * 6, y - dy * 6 + dx * 6); ctx.lineTo(x - dx * 6 + dy * 6, y - dy * 6 - dx * 6);
+    ctx.closePath(); ctx.fill();
+    if (lab) { ctx.font = "700 11px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center'; ctx.fillText(lab, lx, ly); }
+  }
+  // resistor drop: + where the current enters, − where it leaves
+  function cvDrop(ctx, x1, y1, x2, y2) { const c = tok('--bad'); cvSign(ctx, x1, y1, '+', c); cvSign(ctx, x2, y2, '−', c); }
+  const svgSign = (x, y, t, col) => `<text x="${x}" y="${y + 5}" text-anchor="middle" fill="${col}" font-size="15" font-weight="700" font-family="Space Grotesk">${t}</text>`;
+  const svgArrow = (x, y, dx, dy, col, lab, lx, ly, anchor = 'middle') =>
+    `<polygon points="${x + dx * 7},${y + dy * 7} ${x - dx * 6 - dy * 6},${y - dy * 6 + dx * 6} ${x - dx * 6 + dy * 6},${y - dy * 6 - dx * 6}" fill="${col}"/>` +
+    (lab ? `<text x="${lx}" y="${ly}" text-anchor="${anchor}" fill="${col}" font-size="12" font-weight="700" font-family="Space Grotesk">${lab}</text>` : '');
   function pointOnPoly(pts, u) {
     let lens = [], total = 0;
     for (let i = 0; i < pts.length - 1; i++) {
@@ -816,6 +832,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     ctx.fillStyle = tok('--hero'); ctx.fillRect(L - 12, MY - 14, 24, 28);
     ctx.strokeStyle = '#F2A541'; ctx.lineWidth = 3.5;
     ctx.beginPath(); ctx.moveTo(L - 14, MY - 6); ctx.lineTo(L + 14, MY - 6); ctx.moveTo(L - 8, MY + 6); ctx.lineTo(L + 8, MY + 6); ctx.stroke();
+    cvSign(ctx, L + 24, MY - 12, '+', '#F2A541'); cvSign(ctx, L + 24, MY + 12, '−', '#F2A541');
     // resistors
     const box = (x, y, rw, rh, txt) => {
       ctx.fillStyle = '#1E2F54'; ctx.strokeStyle = '#F2A541'; ctx.lineWidth = 2.5;
@@ -826,6 +843,11 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     box((L + M) / 2, T, 52, 24, 'R₁');
     box(M, MY, 42, 46, 'R₂');
     box(R, MY, 42, 46, 'R₃');
+    // current direction arrows
+    cvArrow(ctx, L, (T + MY - 14) / 2, 0, -1, '#F5F3EC');
+    cvArrow(ctx, ((L + M) / 2 + 26 + M) / 2, T, 1, 0, '#F5F3EC');
+    cvArrow(ctx, M, (MY + 23 + B) / 2, 0, 1, '#F5F3EC');
+    cvArrow(ctx, R, (MY + 23 + B) / 2, 0, 1, '#F5F3EC');
     // nodes
     ctx.fillStyle = '#F2A541';
     [[M, T], [M, B]].forEach(([nx, ny]) => { ctx.beginPath(); ctx.arc(nx, ny, 4.5, 0, Math.PI * 2); ctx.fill(); });
@@ -900,6 +922,13 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       drawResistor(ctx, x2, T, 60, 26, `R₂ ${plain(+$('sR2').value || 0, 1)}Ω`);
     }
     drawResistor(ctx, x3, T, 60, 26, `R₃ ${plain(+$('sR3').value || 0, 1)}Ω`);
+    if (serI > 0) {
+      const ink = tok('--fg'), ax = (L + x1 - 30) / 2;
+      cvArrow(ctx, ax, T, 1, 0, ink, amps(serI), ax, T - 12);
+      cvArrow(ctx, R, (T + B) / 2, 0, 1, ink);
+      cvArrow(ctx, (L + R) / 2, B, -1, 0, ink);
+      [[x1, true], [x2, serFault === 'ok'], [x3, true]].forEach(([x, on]) => { if (on) cvDrop(ctx, x - 22, T + 24, x + 22, T + 24); });
+    }
     const dt = reduce ? 0 : Math.min(0.05, t - serLast); serLast = t;
     if (serI > 0) serPos = (serPos + dt * Math.min(0.45, 0.06 + serI * 0.04)) % 1;
     if (serI > 0) {
@@ -946,6 +975,14 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     drawBattery(ctx, R, (T + B) / 2, `E₂ ${plain(E2, 1)}V`, kPol > 0);
     drawResistor(ctx, (L + R) / 2, T, 76, 26, `R₁ ${plain(R1, 1)}Ω`, `V₁ = ${plain(I * R1, 1)}V`);
     drawResistor(ctx, (L + R) / 2, B, 76, 26, `R₂ ${plain(R2, 1)}Ω`, `V₂ = ${plain(I * R2, 1)}V`);
+    // actual current direction and resistor polarity
+    if (Math.abs(I) > 1e-9) {
+      const ink = tok('--fg'), sg = I >= 0 ? 1 : -1, xr = (L + R) / 2, ax = (L + xr - 38) / 2, bx = (R + xr + 38) / 2;
+      cvArrow(ctx, ax, T, sg, 0, ink, amps(Math.abs(I)), ax, T - 12);
+      cvArrow(ctx, bx, B, -sg, 0, ink);
+      if (sg > 0) { cvDrop(ctx, xr - 50, T + 16, xr + 50, T + 16); cvDrop(ctx, xr + 50, B - 16, xr - 50, B - 16); }
+      else { cvDrop(ctx, xr + 50, T + 16, xr - 50, T + 16); cvDrop(ctx, xr - 50, B - 16, xr + 50, B - 16); }
+    }
     // loop direction arrow in center
     const cx = (L + R) / 2, cy = (T + B) / 2 + 4;
     ctx.strokeStyle = I >= 0 ? tok('--blue') : tok('--bad'); ctx.lineWidth = 2.5;
@@ -998,6 +1035,8 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     ctx.strokeStyle = tok('--muted'); ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(L, B); ctx.lineTo(L, T); ctx.lineTo(xs[2], T); ctx.moveTo(L, B); ctx.lineTo(xs[2], B); ctx.stroke();
     drawBattery(ctx, L, (T + B) / 2, `${plain(parData.E, 1)}V`);
+    const IT = parData.branches.reduce((a, b) => a + (b.on ? b.I : 0), 0);
+    if (IT > 0) cvArrow(ctx, (L + xs[0]) / 2, T, 1, 0, tok('--fg'), `IT ${amps(IT)}`, (L + xs[0]) / 2, T - 10);
     const dt = reduce ? 0 : Math.min(0.05, t - parLast); parLast = t;
     parData.branches.forEach((b, i) => {
       const x = xs[i];
@@ -1009,6 +1048,11 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         ctx.beginPath(); ctx.moveTo(x, T + 12); ctx.lineTo(x + 12, T + 30); ctx.stroke();
       }
       drawResistor(ctx, x, (T + B) / 2 + 8, 56, 36, `R${i + 1}`, `${plain(b.r, 1)}Ω / ${amps(b.I)}`, b.on ? tok('--fg') : tok('--line'));
+      if (b.on && b.I > 0) {
+        const y0 = (T + B) / 2 + 8;
+        cvArrow(ctx, x, (T + 34 + y0 - 18) / 2, 0, 1, tok('--fg'));
+        cvDrop(ctx, x - 20, y0 - 9, x - 20, y0 + 10);
+      }
       if (b.on && b.I > 0) {
         parPos[i] = (parPos[i] + dt * Math.min(0.9, 0.1 + Math.log1p(b.I) * 0.25)) % 1;
         ctx.fillStyle = [tok('--blue'), tok('--amber'), tok('--ok')][i];
@@ -1126,7 +1170,14 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <text x="455" y="109" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700" font-family="Space Grotesk">r ${plain(r, 1)}Ω</text>
       <rect x="535" y="80" width="50" height="50" rx="6" fill="${surf}" stroke="${fg}" stroke-width="2.5"/>
       <text x="560" y="109" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700" font-family="Space Grotesk">RL ${plain(RL, 1)}Ω</text>
-      <text x="465" y="194" text-anchor="middle" fill="${muted}" font-size="13" font-weight="700">實際電流源</text>`;
+      <text x="465" y="194" text-anchor="middle" fill="${muted}" font-size="13" font-weight="700">實際電流源</text>` + (Math.abs(IL) > 1e-12 ? (() => {
+        const ink = fg, bad = tok('--bad'), sg = IL > 0 ? 1 : -1, p = sg > 0 ? ['+', '−'] : ['−', '+'], Ir = I - IL;
+        return svgArrow(72, 42, sg, 0, ink, `IL ${amps(Math.abs(IL))}`, 72, 32) + svgArrow(135, 168, -sg, 0, ink) +
+          svgSign(97, 66, p[0], bad) + svgSign(173, 66, p[1], bad) + svgSign(268, 90, p[0], bad) + svgSign(268, 122, p[1], bad) +
+          svgArrow(412, 42, sg, 0, ink, amps(Math.abs(I)), 412, 32) +
+          svgArrow(455, 64, 0, Math.sign(Ir) || 1, ink, amps(Math.abs(Ir)), 447, 70, 'end') + svgArrow(560, 64, 0, sg, ink, amps(Math.abs(IL)), 552, 70, 'end') +
+          svgSign(420, 90, Ir >= 0 ? '+' : '−', bad) + svgSign(420, 122, Ir >= 0 ? '−' : '+', bad) + svgSign(525, 90, p[0], bad) + svgSign(525, 122, p[1], bad);
+      })() : '');
   }
   ['srcE', 'srcI', 'srcR', 'srcRL'].forEach(id => $(id).addEventListener('input', renderSrc)); renderSrc();
 
@@ -1216,14 +1267,14 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     const Va = (E * G1 * a22 - a12 * E * G2) / det;
     const Vb = (a11 * E * G2 - a21 * E * G1) / det;
     const Itot = (E - Va) * G1 + (E - Vb) * G2;
-    return { IG, Vth, Rab: E / Itot };
+    return { IG, Vth, Rab: E / Itot, Va, Vb };
   }
   function renderBridge() {
     const R1 = Math.max(1, +$('brR1').value || 1), R2 = Math.max(1, +$('brR2').value || 1);
     const Rx = brHidden ? brSecretRx : Math.max(0.5, +$('brRx').value || 0.5);
     const Rs = +$('brRs').value;
     $('brRso').textContent = plain(Rs, 1) + ' Ω';
-    const { IG, Rab } = solveBridge(12, R1, R2, Rs, Rx, 10);
+    const { IG, Rab, Va, Vb } = solveBridge(12, R1, R2, Rs, Rx, 10);
     const bal = Math.abs(R1 * Rx - R2 * Rs) < 0.05;
     $('brState').textContent = bal ? '電橋平衡！' : '未平衡';
     $('brStStat').className = 'stat ' + (bal ? 'ok' : 'bad');
@@ -1235,9 +1286,9 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       : bal
         ? `R₁ × Rx = ${plain(R1 * Rx, 1)}，R₂ × Rs = ${plain(R2 * Rs, 1)}，兩對邊乘積相等！中間檢流計可視為開路，Rab = (${R1}+${plain(Rs, 1)}) // (${R2}+${plain(Rx, 1)}) = ${ohms(Rab)}。`
         : `目前 R₁ × Rx = ${plain(R1 * Rx, 1)}，R₂ × Rs = ${plain(R2 * Rs, 1)}，試著將 Rs 調到 ${plain(R1 * Rx / R2, 2)} Ω 讓檢流計歸零。`;
-    drawBridge(R1, R2, Rs, Rx, IG, bal);
+    drawBridge(R1, R2, Rs, Rx, IG, bal, Va, Vb);
   }
-  function drawBridge(R1, R2, Rs, Rx, IG, bal) {
+  function drawBridge(R1, R2, Rs, Rx, IG, bal, Va, Vb) {
     const { ctx, w, h } = brC; ctx.clearRect(0, 0, w, h);
     const cx = w / 2, top = 28, bot = h - 28, mid = h / 2, span = Math.min(130, w * 0.34);
     const L = cx - span, R = cx + span;
@@ -1258,7 +1309,26 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     ctx.beginPath(); ctx.moveTo(cx, mid + 8); ctx.lineTo(cx + Math.cos(ang) * 18, mid + 8 + Math.sin(ang) * 18); ctx.stroke();
     ctx.fillStyle = tok('--fg'); ctx.font = "700 11px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center';
     ctx.fillText('G', cx, mid + 19);
-    ctx.fillStyle = tok('--muted'); ctx.fillText('a', L - 12, mid + 4); ctx.fillText('b', R + 12, mid + 4);
+    // source terminals: a (+12 V) on top, b (0 V) at bottom; current flows down every arm
+    ctx.fillStyle = tok('--muted'); ctx.font = "700 12px 'Space Grotesk', 'Noto Sans TC', sans-serif"; ctx.textAlign = 'left';
+    ctx.fillText('a（接 12 V 正端）', cx + 12, top - 8); ctx.fillText('b（接負端）', cx + 12, bot + 18);
+    const ink = tok('--fg');
+    [[cx, top, L, mid, true], [cx, top, R, mid, true], [L, mid, cx, bot, false], [R, mid, cx, bot, false]].forEach(([x1, y1, x2, y2, upper]) => {
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+      let nx = -uy, ny = ux;
+      if (Math.sign(nx) !== Math.sign((x1 + x2) / 2 - cx)) { nx = -nx; ny = -ny; }
+      const at = f => [x1 + dx * f, y1 + dy * f];
+      const [px, py] = at(upper ? 0.14 : 0.86); cvArrow(ctx, px, py, ux, uy, ink);
+      const [sx, sy] = at(0.14), [ex, ey] = at(0.86);
+      cvDrop(ctx, sx + nx * 13, sy + ny * 13, ex + nx * 13, ey + ny * 13);
+    });
+    if (!bal && Math.abs(Va - Vb) > 1e-6) {
+      const gx = (L + cx - 24) / 2, d = Va > Vb ? 1 : -1;
+      cvArrow(ctx, gx, mid, d, 0, ink, `IG ${plain(Math.abs(IG) * 1e3, 1)} mA`, gx, mid - 10);
+    } else {
+      ctx.fillStyle = tok('--ok'); ctx.font = "700 11px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center';
+      ctx.fillText('IG = 0', (L + cx - 24) / 2, mid - 10);
+    }
   }
   ['brR1', 'brR2', 'brRx', 'brRs'].forEach(id => $(id).addEventListener('input', renderBridge));
   $('brQuiz').onclick = () => {
