@@ -357,6 +357,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <label class="switch"><input type="checkbox" id="pS3" checked>支路 3（R₃）</label>
       </div>
       <canvas id="parCv" height="220" aria-label="三支路並聯電路動畫" role="img"></canvas>
+      <p class="note" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:6px"><button type="button" class="btn" id="pAnim" aria-pressed="true">⏸ 暫停電流動畫</button><span>彩色圓點代表各支路電流：從電源正極流出，在節點分流到各支路，再匯合流回負極；圓點越密，電流越大。</span></p>
       <div class="controls">
         <div class="field"><label for="pE">電源 E（V）</label><input type="number" id="pE" value="24" min="0" step="any"></div>
         <div class="field"><label for="pR1">R₁（Ω）</label><input type="number" id="pR1" value="4" min="0.1" step="any"></div>
@@ -1006,7 +1007,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
 
   // ---------- 3-3 parallel ----------
   const parCv = $('parCv'); let parC = fit(parCv, 220);
-  let parData = { E: 24, branches: [] }, parLast = 0, parPos = [0, 0, 0];
+  let parData = { E: 24, branches: [] }, parLast = 0, parPos = [0, 0, 0], parPlay = !reduce, parRaf = 0;
   function renderPar() {
     const E = Math.max(0, +$('pE').value || 0);
     const rs = [Math.max(0.1, +$('pR1').value || 0.1), Math.max(0.1, +$('pR2').value || 0.1), Math.max(0.1, +$('pR3').value || 0.1)];
@@ -1037,7 +1038,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     drawBattery(ctx, L, (T + B) / 2, `${plain(parData.E, 1)}V`);
     const IT = parData.branches.reduce((a, b) => a + (b.on ? b.I : 0), 0);
     if (IT > 0) cvArrow(ctx, (L + xs[0]) / 2, T, 1, 0, tok('--fg'), `IT ${amps(IT)}`, (L + xs[0]) / 2, T - 10);
-    const dt = reduce ? 0 : Math.min(0.05, t - parLast); parLast = t;
+    const dt = parPlay ? Math.min(0.05, Math.max(0, t - parLast)) : 0; parLast = t;
     parData.branches.forEach((b, i) => {
       const x = xs[i];
       ctx.strokeStyle = b.on ? tok('--muted') : tok('--line'); ctx.lineWidth = 2.5;
@@ -1053,15 +1054,27 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         cvArrow(ctx, x, (T + 34 + y0 - 18) / 2, 0, 1, tok('--fg'));
         cvDrop(ctx, x - 20, y0 - 9, x - 20, y0 + 10);
       }
-      if (b.on && b.I > 0) {
-        parPos[i] = (parPos[i] + dt * Math.min(0.9, 0.1 + Math.log1p(b.I) * 0.25)) % 1;
-        ctx.fillStyle = [tok('--blue'), tok('--amber'), tok('--ok')][i];
-        const nDots = Math.max(1, Math.min(5, Math.ceil(b.I / 2.5)));
-        for (let k = 0; k < nDots; k++) {
-          const py = T + ((parPos[i] + 0.12 + k / nDots) % 1) * (B - T), yc = (T + B) / 2 + 8;
-          if ((py > (T + 34 + yc - 18) / 2 - 14 && py < yc + 46) || py < T + 9 || py > B - 9) continue;
-          ctx.beginPath(); ctx.arc(x, py, 4, 0, Math.PI * 2); ctx.fill();
+    });
+    // current flow: each branch current leaves E+, runs along the top bus, down its branch, back along the bottom bus
+    const ym = (T + B) / 2, yc = ym + 8, ya = (T + 34 + yc - 18) / 2;
+    parData.branches.forEach((b, i) => {
+      if (!b.on || b.I <= 0) return;
+      const x = xs[i], pts = [[L, ym - 22], [L, T], [x, T], [x, B], [L, B], [L, ym + 22]];
+      let len = 0; for (let k = 1; k < pts.length; k++) len += Math.abs(pts[k][0] - pts[k - 1][0]) + Math.abs(pts[k][1] - pts[k - 1][1]);
+      const gap = Math.max(22, Math.min(140, 240 / b.I));
+      parPos[i] = (parPos[i] + dt * 70) % gap;
+      ctx.fillStyle = [tok('--blue'), tok('--amber'), tok('--ok')][i];
+      for (let d = parPos[i] + i * 7; d < len; d += gap) {
+        let r = d, k = 1, px, py;
+        for (; k < pts.length; k++) {
+          const sl = Math.abs(pts[k][0] - pts[k - 1][0]) + Math.abs(pts[k][1] - pts[k - 1][1]);
+          if (r <= sl) { const u = sl ? r / sl : 0; px = pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * u; py = pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * u; break; }
+          r -= sl;
         }
+        if (px === undefined) continue;
+        if (k === 3 && py > ya - 14 && py < yc + 46) continue;
+        if (Math.hypot(px - (L + xs[0]) / 2, py - T) < 12) continue;
+        ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
       }
     });
     ctx.fillStyle = tok('--fg');
@@ -1071,6 +1084,10 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   $('pEx14').onclick = () => { $('pE').value = 24; $('pR1').value = 4; $('pR2').value = 8; $('pR3').value = 12; $('pS1').checked = $('pS2').checked = $('pS3').checked = true; renderPar(); };
   $('pEx15').onclick = () => { $('pE').value = 10; $('pR1').value = 1; $('pR2').value = 1000; $('pS1').checked = $('pS2').checked = true; $('pS3').checked = false; renderPar(); };
   $('pEq').onclick = () => { $('pE').value = 24; $('pR1').value = 12; $('pR2').value = 12; $('pR3').value = 12; $('pS1').checked = $('pS2').checked = $('pS3').checked = true; renderPar(); };
+  function parTick(ts) { drawPar(ts / 1000); parRaf = parPlay && reduce ? requestAnimationFrame(parTick) : 0; }
+  function parBtnSync() { $('pAnim').textContent = parPlay ? '⏸ 暫停電流動畫' : '▶ 播放電流動畫'; $('pAnim').setAttribute('aria-pressed', parPlay); }
+  $('pAnim').onclick = () => { parPlay = !parPlay; parBtnSync(); if (parPlay) { parLast = performance.now() / 1000; if (reduce && !parRaf) parRaf = requestAnimationFrame(parTick); } };
+  parBtnSync();
   loops.push(drawPar); renderPar();
 
   // ---------- 3-4 KCL & current divider ----------
