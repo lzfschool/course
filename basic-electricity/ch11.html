@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>諧振電路互動教室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@400..700&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #F5F3EC; --surface: #FFFDF8; --sunk: #ECE8DC; --line: #DAD2BF; --fg: #1B2540; --muted: #566176;
+  --accent: #A55F00; --amber: #F2A541; --blue: #2F6FDB; --hero: #14213D; --hero-fg: #F5F3EC; --hero-muted: #B9C4D8;
+  --ok: #1F7A4D; --bad: #B3261E;
+  --font-body: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-num: 'Space Grotesk', 'Noto Sans TC', ui-monospace, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1629; --surface: #17223C; --sunk: #111B31; --line: #2B3A5C; --fg: #E7EBF3; --muted: #A7B2C6;
+    --accent: #F2A541; --amber: #F2A541; --blue: #7FAEFF; --hero: #0A1122; --hero-fg: #E7EBF3; --hero-muted: #A7B2C6; --ok: #5FD39A; --bad: #FF8A80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1629; --surface: #17223C; --sunk: #111B31; --line: #2B3A5C; --fg: #E7EBF3; --muted: #A7B2C6;
+  --accent: #F2A541; --amber: #F2A541; --blue: #7FAEFF; --hero: #0A1122; --hero-fg: #E7EBF3; --hero-muted: #A7B2C6; --ok: #5FD39A; --bad: #FF8A80;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.7; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1120px; margin: 0 auto; }
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.25; }
+p { margin: 0; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+.hero { background: var(--hero); color: var(--hero-fg); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px; align-items: center; padding-block: 56px 48px; }
+.eyebrow { font-family: var(--font-num); font-size: 13px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+.hero .eyebrow { color: var(--amber); }
+.hero h1 { font-size: clamp(38px, 6.5vw, 68px); font-weight: 900; margin-top: 12px; letter-spacing: 0.02em; }
+.hero .lede { color: var(--hero-muted); font-size: 18px; margin-top: 16px; max-width: 34em; }
+.hero-stats { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 28px; }
+.hero-stats div { display: flex; flex-direction: column; }
+.hero-stats b { font-family: var(--font-num); font-size: 30px; color: var(--amber); line-height: 1.1; }
+.hero-stats span { font-size: 14px; color: var(--hero-muted); }
+#heroCv { width: 100%; max-width: 440px; aspect-ratio: 16 / 10; justify-self: center; display: block; }
+
+.chapnav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.chapnav .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 8px; scrollbar-width: thin; }
+.chapnav a { flex: none; text-decoration: none; color: var(--muted); font-size: 15px; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+.chapnav a b { font-family: var(--font-num); color: var(--accent); margin-right: 6px; font-weight: 700; }
+.chapnav a:hover, .chapnav a.on { background: var(--sunk); color: var(--fg); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.band { padding-block: 64px; border-bottom: 1px solid var(--line); scroll-margin-top: 56px; }
+.band:nth-of-type(even) { background: var(--sunk); }
+.band .wrap { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; align-items: start; }
+.band h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 900; margin-top: 8px; }
+.copy { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.copy > p { color: var(--muted); max-width: 34em; }
+.copy ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.copy strong { color: var(--fg); }
+.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; overflow-x: auto; white-space: nowrap; }
+
+.lab { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lab-title h3 { font-size: 19px; font-weight: 700; }
+.lab-title span { font-size: 13px; color: var(--muted); }
+.lab canvas { width: 100%; display: block; border-radius: 10px; background: var(--sunk); }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label { font-size: 14px; color: var(--muted); }
+.field output { font-family: var(--font-num); font-weight: 700; color: var(--fg); }
+input[type="number"], input[type="text"], select {
+  font: inherit; font-family: var(--font-num); color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0;
+}
+input[type="range"] { width: 100%; accent-color: var(--blue); }
+.readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.stat { background: var(--sunk); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; min-width: 0; }
+.stat span { font-size: 13px; color: var(--muted); }
+.stat b { font-family: var(--font-num); font-size: 20px; line-height: 1.3; overflow-wrap: anywhere; }
+.stat.hl b { color: var(--accent); }
+.stat.ok b { color: var(--ok); }
+.stat.bad b { color: var(--bad); }
+.note { font-size: 15px; color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg button, .btn { font: inherit; font-size: 15px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 6px 14px; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #FFFDF8; }
+.btn:hover, .seg button:hover { border-color: var(--fg); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+.symwrap { overflow-x: auto; position: relative; }
+table.sym { border-collapse: collapse; width: 100%; min-width: 0; font-size: 15px; }
+table.sym th { text-align: left; font-weight: 700; color: var(--muted); font-size: 13px; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.sym td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.sym td.s { font-family: var(--font-num); font-size: 19px; font-weight: 700; color: var(--blue); white-space: nowrap; }
+.say { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+.say:hover { border-color: var(--blue); color: var(--blue); }
+
+.quiz { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.q p { font-size: 16px; }
+.q .qn { font-family: var(--font-num); font-weight: 700; color: var(--accent); margin-right: 6px; }
+.q .qs { font-family: var(--font-num); font-size: 12px; background: var(--sunk); color: var(--muted); border-radius: 999px; padding: 1px 8px; margin-right: 6px; }
+.q .src { margin: -4px 0 6px; font-size: 13px; color: var(--muted); }
+.q .ans { background: var(--sunk); border-radius: 8px; padding: 8px 12px; font-size: 15px; }
+.q .ans .how { display: block; margin-top: 4px; color: var(--muted); overflow-wrap: anywhere; }
+.q .ans b { color: var(--ok); font-family: var(--font-num); }
+.q .btn { align-self: flex-start; font-size: 14px; padding: 4px 12px; }
+.exam .opts { list-style: none; padding: 0; margin: 4px 0 10px; display: grid; gap: 4px; }
+.exam .opts li { padding: 4px 10px; border-radius: 8px; font-size: 15px; }
+.exam .opts li.ok { background: var(--sunk); font-weight: 700; color: var(--ok); }
+.exam .yr { font-family: var(--font-num); font-size: 12px; background: var(--amber); color: #14213D; border-radius: 999px; padding: 1px 8px; margin-right: 6px; font-weight: 700; }
+.exam .fig { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 8px; padding: 8px; margin: 2px 0 4px; }
+
+.fullband .wrap { display: block; }
+.fullband .head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.sumgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.sum { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.sum b { font-family: var(--font-num); font-size: 19px; display: block; }
+.sum span { font-size: 14px; color: var(--muted); }
+.pitfalls { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 24px; padding: 0; list-style: none; }
+.pitfalls li { padding-left: 18px; position: relative; color: var(--muted); }
+.pitfalls li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 860px) {
+  .hero .wrap, .band .wrap { grid-template-columns: minmax(0, 1fr); }
+  #heroCv { max-width: 340px; }
+  .band { padding-block: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="hero gutter">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">基本電學下 · 第十一章（AC10222 p.226–272）</p>
+      <h1>諧振電路</h1>
+      <p class="lede">當電感抗 XL 剛好撞上電容抗 XC，串聯電流暴衝放大電壓 Q 倍、並聯阻抗最大放大電流 Q 倍——動手拉動 R、L、C 看選擇性曲線如何變尖！</p>
+      <div class="hero-stats">
+        <div><b>3 組</b><span>諧振響應實驗</span></div>
+        <div><b>20 題</b><span>課堂即時練習</span></div>
+        <div><b>12 題</b><span>105–115 統測</span></div>
+        <div><b>BW = f₀/Q</b><span>頻寬與選擇性</span></div>
+      </div>
+    </div>
+    <canvas id="heroCv" width="440" height="275" aria-label="諧振頻率響應尖峰曲線動畫"></canvas>
+  </div>
+</header>
+
+<nav class="chapnav gutter" aria-label="章節導覽">
+  <div class="wrap">
+    <a href="#sym"><b>0</b>符號讀法</a>
+    <a href="#sres"><b>11-1</b>串聯諧振</a>
+    <a href="#pres"><b>11-2</b>並聯諧振</a>
+    <a href="#spres"><b>11-3</b>串並聯諧振</a>
+    <a href="#quiz"><b>練習</b>20 題</a>
+    <a href="#exam"><b>統測</b>12 題</a>
+    <a href="#sheet"><b>總表</b>公式與避雷</a>
+  </div>
+</nav>
+
+<main>
+  <section class="band gutter" id="sym">
+    <div class="wrap">
+      <div class="copy"><p class="eyebrow">課前準備 · 符號與讀法</p><h2>諧振 6 大關鍵參數</h2><p>記住一組對偶關係：<strong>串聯最小阻抗、放大電壓</strong>；<strong>並聯最大阻抗、放大電流</strong>！</p></div>
+      <div class="lab">
+        <div class="lab-title"><h3>本章常用符號對照</h3><span>點喇叭朗讀</span></div>
+        <div class="symwrap"><table class="sym"><thead><tr><th>符號</th><th>念法</th><th>意義</th><th>口訣／備註</th><th></th></tr></thead><tbody id="symBody"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11-1 串聯諧振 -->
+  <section class="band gutter" id="sres">
+    <div class="wrap">
+      <div class="copy">
+        <p class="eyebrow">11-1 · 串聯諧振電路（p.226–242）</p>
+        <h2>諧振時 Z 最小、I 最大，且 VL = VC = Q·Vs！</h2>
+        <p>調整電阻 R，觀察 <strong>R 愈小 → Q 愈大 → 響應曲線愈尖銳（BW 愈窄）</strong>，以及半功率點 0.707 Imax 的 f₁、f₂ 位置。</p>
+        <div class="formula">f₀ = 1/(2π√LC) ｜ Qs = (1/R)√(L/C) ｜ BW = f₀/Qs = R/(2πL)</div>
+      </div>
+      <div class="lab">
+        <div class="lab-title"><h3>串聯諧振 I(f) 曲線與電壓放大實驗台</h3><span>調整 R、L、C 看尖峰與頻寬變化</span></div>
+        <canvas id="srCv" width="520" height="230" aria-label="串聯諧振電流頻率響應曲線"></canvas>
+        <div class="controls">
+          <div class="field"><label for="srV">電源 Vs（V）<output id="srVOut"></output></label><input id="srV" type="range" min="10" max="100" step="10" value="20"></div>
+          <div class="field"><label for="srR">電阻 R（Ω）<output id="srROut"></output></label><input id="srR" type="range" min="2" max="40" step="2" value="10"></div>
+          <div class="field"><label for="srL">電感 L（mH）<output id="srLOut"></output></label><input id="srL" type="range" min="5" max="50" step="5" value="25"></div>
+          <div class="field"><label for="srC">電容 C（μF）<output id="srCOut"></output></label><input id="srC" type="range" min="2" max="40" step="2" value="10"></div>
+        </div>
+        <div class="readout">
+          <div class="stat hl"><span>諧振頻率 f₀</span><b id="srF0">—</b></div>
+          <div class="stat ok"><span>品質因數 Qs</span><b id="srQ">—</b></div>
+          <div class="stat"><span>頻寬 BW</span><b id="srBW">—</b></div>
+          <div class="stat bad"><span>VL = VC 放大電壓</span><b id="srVx">—</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11-2 並聯諧振 -->
+  <section class="band gutter" id="pres">
+    <div class="wrap">
+      <div class="copy">
+        <p class="eyebrow">11-2 · 並聯諧振電路（p.243–258）</p>
+        <h2>諧振時 Z 最大、總電流最小，支路電流放大 Q 倍！</h2>
+        <p>與串聯完全對偶：<strong>並聯時 R 愈大 → Qp 愈大 → 選擇性愈佳</strong>，且 f < f₀ 呈電感性、f > f₀ 呈電容性。</p>
+        <div class="formula">Qp = R√(C/L) = R/XL0 ｜ BW = 1/(2πRC) ｜ IL = IC = Qp·Is</div>
+      </div>
+      <div class="lab">
+        <div class="lab-title"><h3>並聯諧振 Z(f) 曲線與電流放大實驗台</h3><span>調整 Rp、L、C 看阻抗尖峰</span></div>
+        <canvas id="prCv" width="520" height="230" aria-label="並聯諧振阻抗頻率響應曲線"></canvas>
+        <div class="controls">
+          <div class="field"><label for="prI">電源 Is（A）<output id="prIOut"></output></label><input id="prI" type="range" min="1" max="10" step="1" value="2"></div>
+          <div class="field"><label for="prR">電阻 Rp（Ω）<output id="prROut"></output></label><input id="prR" type="range" min="50" max="500" step="50" value="200"></div>
+          <div class="field"><label for="prL">電感 L（mH）<output id="prLOut"></output></label><input id="prL" type="range" min="1" max="20" step="1" value="5"></div>
+          <div class="field"><label for="prC">電容 C（μF）<output id="prCOut"></output></label><input id="prC" type="range" min="5" max="100" step="5" value="20"></div>
+        </div>
+        <div class="readout">
+          <div class="stat hl"><span>諧振頻率 f₀</span><b id="prF0">—</b></div>
+          <div class="stat ok"><span>品質因數 Qp</span><b id="prQ">—</b></div>
+          <div class="stat"><span>頻寬 BW</span><b id="prBW">—</b></div>
+          <div class="stat bad"><span>IL = IC 支路電流</span><b id="prIx">—</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11-3 串並聯諧振 -->
+  <section class="band gutter" id="spres">
+    <div class="wrap">
+      <div class="copy">
+        <p class="eyebrow">11-3 · 串並聯諧振電路（p.259–272）</p>
+        <h2>實際線圈（R 串 L）並聯 C：速記 Z₀ = L / (RC)</h2>
+        <p>實際電感線圈一定帶有繞線電阻 R。當與電容 C 並聯諧振時，輸入端等效純電阻 <strong>Z₀ = L / (R·C)</strong>，且必須滿足 <strong>L > R²C</strong> 才能發生諧振！</p>
+        <div class="formula">f₀ = (1/2π√LC)·√(1 − R²C/L) ｜ Z₀ = L / (R·C)</div>
+      </div>
+      <div class="lab">
+        <div class="lab-title"><h3>實際線圈串並聯諧振計算台</h3><span>直接驗算 107-49（V=100V, R=8Ω, L=1mH, C=10μF）</span></div>
+        <div class="controls">
+          <div class="field"><label for="spV">電源 V（V）<output id="spVOut"></output></label><input id="spV" type="range" min="20" max="200" step="20" value="100"></div>
+          <div class="field"><label for="spR">線圈電阻 R（Ω）<output id="spROut"></output></label><input id="spR" type="range" min="1" max="20" step="1" value="8"></div>
+          <div class="field"><label for="spL">電感 L（mH）<output id="spLOut"></output></label><input id="spL" type="range" min="1" max="10" step="1" value="1"></div>
+          <div class="field"><label for="spC">電容 C（μF）<output id="spCOut"></output></label><input id="spC" type="range" min="2" max="40" step="2" value="10"></div>
+        </div>
+        <div class="readout">
+          <div class="stat hl"><span>精確諧振頻率 f₀</span><b id="spF0">—</b></div>
+          <div class="stat ok"><span>諧振阻抗 Z₀ = L/(RC)</span><b id="spZ0">—</b></div>
+          <div class="stat"><span>諧振電源電流 I</span><b id="spI">—</b></div>
+          <div class="stat"><span>線圈 Q 值</span><b id="spQ">—</b></div>
+        </div>
+        <p class="note" id="spNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 練習 -->
+  <section class="band gutter full" id="quiz">
+    <div class="wrap">
+      <div class="copy"><p class="eyebrow">即時檢測 · 課堂練習</p><h2>20 題隨堂練習（含 11-1～11-3）</h2><p>對比串聯與並聯諧振的對偶特性、頻寬與實際串並聯計算。</p></div>
+      <div class="row" style="justify-content:space-between;margin:18px 0 14px">
+        <div class="seg" id="qFilter" role="group" aria-label="依小節篩選"></div>
+        <div class="row"><button type="button" class="btn" id="qAll">全部顯示</button><button type="button" class="btn" id="qNone">全部隱藏</button></div>
+      </div>
+      <div class="quiz" id="quizList"></div>
+    </div>
+  </section>
+
+  <!-- 統測 -->
+  <section class="band gutter full" id="exam">
+    <div class="wrap">
+      <div class="copy"><p class="eyebrow">實戰演練 · 歷屆統測</p><h2>12 題統測精選（105–115 學年度）</h2><p>收錄 105～115 學年度諧振電路歷屆試題，附官方電路圖與分步驟逐選項詳解。</p></div>
+      <div class="row" style="justify-content:space-between;margin:18px 0 14px">
+        <div class="seg" id="exFilter" role="group" aria-label="依年度篩選統測題"></div>
+        <div class="row"><button type="button" class="btn" id="exAll">全部顯示</button><button type="button" class="btn" id="exNone">全部隱藏</button></div>
+      </div>
+      <div class="quiz exam" id="examList"></div>
+    </div>
+  </section>
+
+  <!-- 總表 -->
+  <section class="band gutter full" id="sheet">
+    <div class="wrap">
+      <div class="copy"><p class="eyebrow">考前速查 · 公式與避雷</p><h2>第 11 章公式總表與 4 大避雷</h2></div>
+      <div class="sheet-grid" style="margin-top:20px">
+        <div class="sheet-card"><b>f₀ = 1 / (2π√LC)</b><span>串聯與理想並聯諧振頻率</span></div>
+        <div class="sheet-card"><b>f₀ = f·√(XC / XL)</b><span>已知某頻率電抗求諧振頻率</span></div>
+        <div class="sheet-card"><b>Qs = (1/R)√(L/C)</b><span>串聯品質因數（VL=VC=QsV）</span></div>
+        <div class="sheet-card"><b>Qp = R√(C/L)</b><span>並聯品質因數（IL=IC=QpI）</span></div>
+        <div class="sheet-card"><b>BW = f₀ / Q</b><span>頻寬（串聯 R/2πL、並聯 1/2πRC）</span></div>
+        <div class="sheet-card"><b>Z₀ = L / (R·C)</b><span>實際 RL 並聯 C 諧振阻抗</span></div>
+      </div>
+      <div class="pitfalls" style="margin-top:16px">
+        <div class="pit"><b>避雷 1：串聯與並聯的 Q、Z、I 全部相反</b><p>串聯 R 愈小 Q 愈大、諧振 I 最大；並聯 R 愈大 Q 愈大、諧振 Z 最大、I 最小。</p></div>
+        <div class="pit"><b>避雷 2：f < f₀ 的電感性／電容性也相反</b><p>f < f₀ 時：串聯呈電容性（XC 大），並聯呈電感性（IL 大），考題最愛互換考（110-49）。</p></div>
+        <div class="pit"><b>避雷 3：ω₀（rad/s）與 f₀（Hz）差 2π 倍</b><p>1/√(LC) 算出的是角頻率 ω₀，題目問 Hz 時務必除以 2π（115-15）。</p></div>
+        <div class="pit"><b>避雷 4：Q 愈大頻寬愈「窄」，不是愈寬</b><p>BW = f₀ / Q 成反比！Q 愈高代表曲線愈尖瘦，選擇性愈佳（112-17）。</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="gutter"><div class="wrap">基本電學下 · 第 11 章 諧振電路互動教室（對照課本 AC10222 p.226–272 與 105–115 學年度統測歷屆試題）</div></footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const dark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const pal = () => dark()
+    ? { fg: '#E7EBF3', muted: '#A7B2C6', line: '#2B3A5C', amber: '#F2A541', blue: '#7FAEFF', ok: '#5FD39A', bad: '#FF8A80', bg: '#111B31' }
+    : { fg: '#1B2540', muted: '#566176', line: '#DAD2BF', amber: '#D97706', blue: '#2F6FDB', ok: '#1F7A4D', bad: '#B3261E', bg: '#ECE8DC' };
+  const fit = cv => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = cv.clientWidth || +cv.getAttribute('width'), h = cv.clientHeight || +cv.getAttribute('height');
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return { ctx, w, h };
+  };
+
+  // Hero: animated Q selectivity curve
+  let hq = 0;
+  function drawHero() {
+    const { ctx, w, h } = fit($('heroCv'));
+    ctx.clearRect(0, 0, w, h);
+    const pad = 28, pw = w - 56, ph = h - 62, Q = 1.5 + 6.5 * (0.5 + 0.5 * Math.sin(hq));
+    ctx.strokeStyle = 'rgba(245,243,236,0.3)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad, h - 30); ctx.lineTo(w - pad, h - 30); ctx.stroke();
+    // 0.707 line
+    const y7 = h - 30 - ph * 0.707;
+    ctx.strokeStyle = 'rgba(127,174,255,0.5)'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad, y7); ctx.lineTo(w - pad, y7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = '#F2A541'; ctx.lineWidth = 3; ctx.beginPath();
+    for (let i = 0; i <= 160; i++) {
+      const r = 0.25 + 1.5 * i / 160; // f / f0
+      const resp = 1 / Math.hypot(1, Q * (r - 1 / r));
+      const x = pad + pw * i / 160, y = h - 30 - ph * resp;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#F2A541'; ctx.font = 'bold 13px Space Grotesk, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`Q = ${Q.toFixed(1)}（Q 愈高，頻寬愈窄）`, pad + 8, 22);
+    ctx.fillStyle = '#7FAEFF'; ctx.fillText('0.707（半功率點 f₁, f₂）', pad + 8, y7 - 6);
+    hq += 0.02;
+    requestAnimationFrame(drawHero);
+  }
+  requestAnimationFrame(drawHero);
+
+  // Symbols
+  const SYMS = [["f₀", "f zero", "諧振頻率（Hz）", "f₀ = 1/(2π√LC)；此時 XL = XC，總虛功率為 0，PF = 1"], ["ω₀", "omega zero", "諧振角頻率（rad/s）", "ω₀ = 1/√(LC) = 2πf₀"], ["Q", "品質因數 Q", "Quality Factor", "串聯 Qs = (1/R)√(L/C) 電壓放大；並聯 Qp = R√(C/L) 電流放大"], ["BW", "頻寬 B W", "Bandwidth（Hz）", "BW = f₂ − f₁ = f₀ / Q；Q 愈大、頻寬愈窄、選擇性愈佳"], ["f₁, f₂", "截止頻率", "半功率點（−3 dB）", "響應降為峰值 0.707 倍（功率剩一半）時的下、上截止頻率"], ["Z₀", "諧振阻抗", "諧振時總阻抗", "串聯最小 Z₀ = R；並聯最大 Z₀ = R（實際串並聯 Z₀ = L/(RLC)）"]];
+  const say = txt => { try { const u = new SpeechSynthesisUtterance(txt); u.lang = 'zh-TW'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {} };
+  SYMS.forEach(([s, r, m, d]) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="s">${s}</td><td>${r}</td><td><strong>${m}</strong></td><td>${d}</td><td><button type="button" class="say" aria-label="朗讀 ${m}">🔊</button></td>`;
+    tr.querySelector('button').onclick = () => say(`${m}，讀作 ${r}`);
+    $('symBody').appendChild(tr);
+  });
+
+  function drawResCurve(cv, Q, f0, yLbl, col) {
+    const { ctx, w, h } = fit(cv), c = pal();
+    ctx.clearRect(0, 0, w, h);
+    const pad = { l: 40, r: 20, t: 24, b: 30 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    ctx.strokeStyle = c.fg; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b); ctx.stroke();
+    const y7 = h - pad.b - ph * 0.707;
+    ctx.strokeStyle = c.line; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y7); ctx.lineTo(w - pad.r, y7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = c.muted; ctx.font = '11px Space Grotesk, sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText('0.707', pad.l - 4, y7 + 4);
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath();
+    for (let i = 0; i <= 180; i++) {
+      const r = 0.2 + 1.6 * i / 180;
+      const val = 1 / Math.hypot(1, Q * (r - 1 / r));
+      const x = pad.l + pw * i / 180, y = h - pad.b - ph * val;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+    const x0 = pad.l + pw * (1 - 0.2) / 1.6;
+    ctx.strokeStyle = c.amber; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(x0, pad.t); ctx.lineTo(x0, h - pad.b); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = c.amber; ctx.font = 'bold 12px Space Grotesk, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`f₀ = ${f0.toFixed(0)} Hz`, x0, h - 10);
+    ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.fillText(yLbl, pad.l + 8, 16);
+  }
+
+  // 11-1 Series resonance
+  function updSR() {
+    const V = +$('srV').value, R = +$('srR').value, Lm = +$('srL').value, Cu = +$('srC').value;
+    $('srVOut').textContent = V + ' V'; $('srROut').textContent = R + ' Ω'; $('srLOut').textContent = Lm + ' mH'; $('srCOut').textContent = Cu + ' μF';
+    const L = Lm * 1e-3, C = Cu * 1e-6, f0 = 1 / (2 * Math.PI * Math.sqrt(L * C)), Q = (1 / R) * Math.sqrt(L / C), BW = f0 / Q;
+    $('srF0').textContent = f0.toFixed(1) + ' Hz'; $('srQ').textContent = Q.toFixed(2);
+    $('srBW').textContent = BW.toFixed(1) + ' Hz'; $('srVx').textContent = (Q * V).toFixed(1) + ' V';
+    drawResCurve($('srCv'), Q, f0, '串聯電流響應 I(f) / Imax', pal().blue);
+  }
+  ['srV', 'srR', 'srL', 'srC'].forEach(id => $(id).oninput = updSR);
+  updSR();
+
+  // 11-2 Parallel resonance
+  function updPR() {
+    const I = +$('prI').value, R = +$('prR').value, Lm = +$('prL').value, Cu = +$('prC').value;
+    $('prIOut').textContent = I + ' A'; $('prROut').textContent = R + ' Ω'; $('prLOut').textContent = Lm + ' mH'; $('prCOut').textContent = Cu + ' μF';
+    const L = Lm * 1e-3, C = Cu * 1e-6, f0 = 1 / (2 * Math.PI * Math.sqrt(L * C)), Q = R * Math.sqrt(C / L), BW = f0 / Q;
+    $('prF0').textContent = f0.toFixed(1) + ' Hz'; $('prQ').textContent = Q.toFixed(2);
+    $('prBW').textContent = BW.toFixed(1) + ' Hz'; $('prIx').textContent = (Q * I).toFixed(1) + ' A';
+    drawResCurve($('prCv'), Q, f0, '並聯阻抗響應 Z(f) / Zmax', pal().ok);
+  }
+  ['prI', 'prR', 'prL', 'prC'].forEach(id => $(id).oninput = updPR);
+  updPR();
+
+  // 11-3 Series-parallel resonance
+  function updSPR() {
+    const V = +$('spV').value, R = +$('spR').value, Lm = +$('spL').value, Cu = +$('spC').value;
+    $('spVOut').textContent = V + ' V'; $('spROut').textContent = R + ' Ω'; $('spLOut').textContent = Lm + ' mH'; $('spCOut').textContent = Cu + ' μF';
+    const L = Lm * 1e-3, C = Cu * 1e-6, rad = 1 - (R * R * C) / L;
+    if (rad <= 0) {
+      $('spF0').textContent = '無法諧振'; $('spZ0').textContent = '—'; $('spI').textContent = '—'; $('spQ').textContent = '< 1';
+      $('spNote').textContent = 'R²C ≥ L（線圈電阻過大），電路在任何頻率都無法達成純電阻諧振！';
+    } else {
+      const f0 = (1 / (2 * Math.PI * Math.sqrt(L * C))) * Math.sqrt(rad);
+      const Z0 = L / (R * C), I = V / Z0, Q = (2 * Math.PI * f0 * L) / R;
+      $('spF0').textContent = f0.toFixed(1) + ' Hz'; $('spZ0').textContent = Z0.toFixed(2) + ' Ω';
+      $('spI').textContent = I.toFixed(2) + ' A'; $('spQ').textContent = Q.toFixed(2);
+      $('spNote').textContent = `諧振阻抗 Z₀ = L/(RC) = ${Z0.toFixed(2)} Ω，總電流 I = V/Z₀ = ${I.toFixed(2)} A。`;
+    }
+  }
+  ['spV', 'spR', 'spL', 'spC'].forEach(id => $(id).oninput = updSPR);
+  updSPR();
+
+  // Quiz & Exam
+  const QS = [["11-1", "RLC 串聯電路發生諧振時，總阻抗、總電流與功率因數各為何？", "Z 最小(=R)、I 最大(=V/R)、PF = 1", "XL = XC 互相抵消，Z = R 最小，電流最大且與電源電壓同相。"], ["11-1", "串聯 RLC 中 L = 10 mH、C = 10 μF，求諧振角頻率 ω₀？", "10000/√10 ≈ 3162 rad/s？精算：√(10⁻⁷) = 3.16×10⁻⁴", "ω₀ = 1/√(10×10⁻³ × 10×10⁻⁶) = 1/√(10⁻⁷) ≈ 3162.3 rad/s（f₀ ≈ 503 Hz）。"], ["11-1", "串聯 RLC 在 100 Hz 時 XL = 20 Ω、XC = 80 Ω，欲達諧振頻率應調至多少 Hz？", "200 Hz", "f₀ = f·√(XC/XL) = 100 × √(80/20) = 100 × 2 = 200 Hz。"], ["11-1", "串聯 RLC 電路 R = 5 Ω、諧振時 XL = XC = 50 Ω，接 10 V 電源，電容端電壓 VC 為何？", "100 V", "Qs = XL/R = 50/5 = 10 ⇒ 串聯諧振放大電壓 Q 倍：VC = VL = Qs·Vs = 10 × 10 = 100 V！"], ["11-1", "串聯 RLC 諧振電路當頻率 f < f₀ 時，電路呈電感性還是電容性？", "電容性（XC > XL）", "頻率低時 XC 大、XL 小，串聯看電抗大者，故呈電容性。"], ["11-1", "承上題，當頻率 f > f₀ 時，串聯 RLC 電路呈何種性質？", "電感性（XL > XC）", "頻率高時 XL 大、XC 小，故串聯電路呈電感性。"], ["11-1", "若串聯諧振頻率 f₀ = 1000 Hz、品質因數 Q = 20，則頻寬 BW 與近似截止頻率 f₁, f₂ 各為何？", "BW = 50 Hz、f₁ ≈ 975 Hz、f₂ ≈ 1025 Hz", "BW = f₀/Q = 1000/20 = 50 Hz；高 Q(≥10) 時 f₁, f₂ ≈ f₀ ± BW/2 = 975、1025 Hz。"], ["11-1", "串聯諧振中，若將電阻 R 減半，則品質因數 Q 與頻寬 BW 如何變化？", "Q 加倍、BW 減半（選擇性變佳）", "Qs = ω₀L/R，R 減半 ⇒ Q 加倍 ⇒ BW = f₀/Q 減半，曲線更尖銳！"], ["11-1", "在半功率點（f₁ 與 f₂）時，串聯電路的電流為諧振最大電流的幾倍？阻抗角幾度？", "0.707 倍（1/√2）；±45°", "功率剩一半 ⇒ 電流剩 1/√2 ≈ 0.707 倍，此時 |XL − XC| = R，阻抗角 ±45°。"], ["11-2", "RLC 並聯電路發生諧振時，總阻抗、總電流與功率因數各為何？", "Z 最大(=R)、I 最小(=V/R)、PF = 1", "IL = IC 互相抵消，外迴路總電流最小、總阻抗最大且 PF = 1。"], ["11-2", "RLC 並聯電路諧振時，品質因數 Qp = 10，若電源總電流 Is = 2 A，則電感與電容支路電流各為何？", "IL = IC = 20 A", "並聯諧振會放大支路電流 Q 倍：IL = IC = Qp × Is = 10 × 2 = 20 A（方向相反互消）。"], ["11-2", "RLC 並聯諧振電路當頻率 f < f₀ 時，電路呈電感性還是電容性？", "電感性（IL > IC）", "頻率低時 XL 小 ⇒ IL 大，並聯看電流大者，故呈電感性（與串聯剛好相反！）。"], ["11-2", "承上題，當頻率 f > f₀ 時，並聯 RLC 電路呈何種性質？", "電容性（IC > IL）", "頻率高時 XC 小 ⇒ IC 大，故並聯電路呈電容性。"], ["11-2", "RLC 並聯電路欲提高品質因數 Qp（讓選擇性變佳），電阻 Rp 應增大還是減小？", "增大 Rp", "Qp = Rp / XL = Rp√(C/L)，與 Rp 成正比（與串聯相反！）。"], ["11-2", "理想無損耗 LC 並聯電路在諧振頻率 f₀ 時，其等效阻抗為何？", "無窮大（開路）", "無電阻損耗時 IL 與 IC 完全抵消，外迴路電流為 0，故 Z = ∞。"], ["11-2", "已知 RLC 並聯諧振電路 R = 100 Ω、C = 10 μF，求頻寬 BW（Hz）？", "1000/(2π) ≈ 159.2 Hz", "並聯頻寬 BW = 1/(2πRC) = 1/(2π × 100 × 10×10⁻⁶) = 1000/(2π) ≈ 159.2 Hz。"], ["11-3", "實際線圈（R 串聯 L）再並聯電容 C 的串並聯諧振電路，高 Q 時諧振頻率約為何？", "f₀ ≈ 1/(2π√LC)", "精確式 f₀ = (1/2π√LC)·√(1 − R²C/L)；當線圈 Q ≥ 10 時近似等於 1/(2π√LC)。"], ["11-3", "承上題，串並聯諧振（R-L 並聯 C）在諧振時的等效純電阻阻抗 Z₀ 為何？", "Z₀ = L / (R·C)", "統測超常考速算式：Z₀ = L/(RC) = (XL² + R²)/R ≈ Q²R！"], ["11-3", "R = 8 Ω、L = 1 mH 串聯後與 C = 10 μF 並聯，接 100 V 電源，諧振時 Z₀ 與總電流 I 各為何？", "Z₀ = 12.5 Ω、I = 8 A", "Z₀ = L/(RC) = 10⁻³ / (8 × 10⁻⁵) = 12.5 Ω ⇒ I = 100 / 12.5 = 8 A（107-49 經典題！）。"], ["11-1", "收音機調台選台主要是利用諧振電路的什麼特性？", "頻率選擇性（高 Q 窄頻寬）", "改變可變電容 C 調整 f₀ 對準電台載波頻率，高 Q 使目標頻率被放大而雜訊被濾除。"]];
+  const qBox = $('quizList'), qCards = [];
+  QS.forEach(([sec, q, ans, how], i) => {
+    const d = document.createElement('div'); d.className = 'q'; d.dataset.sec = sec;
+    d.innerHTML = `<p><span class="qn">Q${i + 1}</span><span class="qs">${sec}</span>${q}</p>` +
+      `<button type="button" class="btn" aria-expanded="false" aria-controls="qa${i}">顯示答案</button>` +
+      `<div class="ans" id="qa${i}" hidden><b>${ans}</b><span class="how">${how}</span></div>`;
+    const b = d.querySelector('button'), a = d.querySelector('.ans');
+    const set = s => { a.hidden = !s; b.setAttribute('aria-expanded', s); b.textContent = s ? '隱藏答案' : '顯示答案'; };
+    b.onclick = () => set(a.hidden); qCards.push(set); qBox.appendChild(d);
+  });
+  $('qAll').onclick = () => qCards.forEach(s => s(true));
+  $('qNone').onclick = () => qCards.forEach(s => s(false));
+  ['全部', ...new Set(QS.map(x => x[0]))].forEach((sec, idx) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.textContent = sec === '全部' ? `全部（${QS.length}）` : sec; b.setAttribute('aria-pressed', idx === 0);
+    b.onclick = () => {
+      $('qFilter').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      qBox.querySelectorAll('.q').forEach(c => c.hidden = sec !== '全部' && c.dataset.sec !== sec);
+    };
+    $('qFilter').appendChild(b);
+  });
+
+  const EX = [["115-15", "11-2", "如圖所示 RLC 並聯電路，R = 100 Ω、L = 100 mH、C = 1000 μF，當電路諧振時，諧振頻率 f₀ 及品質因數 Q 分別約為何？", ["f₀ = 15.9 Hz、Q = 10", "f₀ = 15.9 Hz、Q = 1", "f₀ = 100 Hz、Q = 10", "f₀ = 100 Hz、Q = 1"], "A", "【步驟 1】諧振角頻率 ω₀ = 1 / √(LC) = 1 / √(0.1 × 10⁻³) = 1 / 0.01 = 100 rad/s ⇒ f₀ = ω₀ ÷ (2π) = 100 ÷ 6.283 ≈ 15.9 Hz。<br>【步驟 2】並聯品質因數 Q<sub>p</sub> = R√(C/L) = 100 × √(10⁻³ / 0.1) = 100 × 0.1 = 10（或用 X<sub>L0</sub> = 100 × 0.1 = 10 Ω ⇒ Q<sub>p</sub> = R/X<sub>L0</sub> = 100/10 = 10）。<br>(A) ✓ f₀ = 15.9 Hz、Q = 10<br>(B) ✗ Q 應為 10<br>(C) ✗ 100 是角頻率 ω₀（rad/s），不是頻率 f₀（Hz）<br>(D) ✗ f₀ 與 Q 皆誤", ["data:image/png;base64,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", 296]], ["114-16", "11-2", "如圖所示並聯諧振電路，電路諧振時 i<sub>s</sub>(t) = 5 sin(ω₀t) A、ω₀ = 2000 rad/s，已知電感 L<sub>P</sub> = 5 mH，則電容 C<sub>P</sub> 為何？", ["5 μF", "25 μF", "40 μF", "50 μF"], "D", "【步驟 1】由並聯諧振條件 ω₀² L<sub>P</sub> C<sub>P</sub> = 1 ⇒ C<sub>P</sub> = 1 ÷ (ω₀² L<sub>P</sub>)。<br>【步驟 2】代入數值：C<sub>P</sub> = 1 ÷ (2000² × 5×10⁻³) = 1 ÷ (4×10⁶ × 5×10⁻³) = 1 ÷ 20000 = 50 × 10⁻⁶ F = 50 μF。<br>(A) ✗ 5 μF，少 10 倍<br>(B) ✗ 25 μF，少 2 倍<br>(C) ✗ 40 μF，計算錯誤<br>(D) ✓ 50 μF", ["data:image/png;base64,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", 240]], ["113-14", "11-1", "如圖所示電路，若電源電壓大小固定，電源頻率為 240 Hz 時，電感抗為 j160 Ω，電容抗為 −j40 Ω，則電流 I 為最大值時的電源頻率為何？", ["480 Hz", "240 Hz", "120 Hz", "60 Hz"], "C", "【步驟 1】串聯 RLC 電流最大即發生諧振（X<sub>L</sub> = X<sub>C</sub>）。<br>【步驟 2】套用比例速算式：f₀ = f × √(X<sub>C</sub> / X<sub>L</sub>) = 240 × √(40 / 160) = 240 × 0.5 = 120 Hz。<br>【驗算】頻率減半至 120 Hz 時，X<sub>L</sub> 減半變 80 Ω、X<sub>C</sub> 加倍變 80 Ω，剛好相等諧振！<br>(A) ✗ 480 Hz（X<sub>C</sub>/X<sub>L</sub> 寫反）<br>(B) ✗ 240 Hz 未諧振<br>(C) ✓ 120 Hz<br>(D) ✗ 60 Hz（忘了開根號）", ["data:image/png;base64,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", 168]], ["113-15", "11-2", "有一 RLC 並聯電路，R = 200 Ω、L = 1 mH，諧振時若頻帶寬度 BW = 250/π Hz，則下列敘述何者正確？", ["諧振頻率 f₀ = 500/π Hz", "品質因數 Q = 20", "上截止頻率 f₂ = 1592 Hz", "電容 C = 100 μF"], "B", "【步驟 1】並聯頻寬 BW = 1/(2πRC) ⇒ 250/π = 1/(2π × 200 × C) ⇒ C = 1 ÷ (2 × 200 × 250) = 10⁻⁵ F = 10 μF。<br>【步驟 2】諧振角頻率 ω₀ = 1/√(LC) = 1/√(10⁻³ × 10⁻⁵) = 10⁴ rad/s ⇒ f₀ = 5000/π ≈ 1592 Hz。<br>【步驟 3】品質因數 Q = f₀ ÷ BW = (5000/π) ÷ (250/π) = 20。<br>(A) ✗ f₀ 應為 5000/π Hz<br>(B) ✓ Q = 20<br>(C) ✗ 1592 Hz 是諧振頻率 f₀，不是上截止頻率 f₂<br>(D) ✗ C 應為 10 μF", null], ["112-16", "11-1", "有一 RLC 串聯電路，接於 v(t) = 300 sin(2000t) V 之電源，已知 R = 500 Ω，L = 20 mH，當電路電流有效值為最大時，則電容 C 應為何？", ["6.5 μF", "10 μF", "12.5 μF", "15.5 μF"], "C", "【步驟 1】串聯電流最大即為諧振，此時 X<sub>C</sub> = X<sub>L</sub>，且 ω = 2000 rad/s。<br>【步驟 2】C = 1 ÷ (ω² L) = 1 ÷ (2000² × 20×10⁻³) = 1 ÷ 80000 = 12.5 × 10⁻⁶ F = 12.5 μF。<br>(A) ✗ 6.5 μF，計算錯誤<br>(B) ✗ 10 μF，計算錯誤<br>(C) ✓ 12.5 μF<br>(D) ✗ 15.5 μF，計算錯誤", null], ["112-17", "11-2", "有關 RLC 並聯諧振電路之敘述，下列何者正確？", ["諧振時總電流最大", "諧振時品質因數愈大，頻帶寬度愈寬", "諧振時總導納最大", "諧振時電感與電容之虛功率大小相等"], "D", "【步驟 1】並聯諧振時：總阻抗 Z 最大、總導納 Y 最小、總電流 I 最小；且 BW = f₀/Q，Q 愈大頻寬愈窄。<br>【步驟 2】諧振時 I<sub>L</sub> = I<sub>C</sub>，故電感虛功率 +V·I<sub>L</sub> 與電容虛功率 −V·I<sub>C</sub> 大小相等、符號相反互相抵消！<br>(A) ✗ 並聯諧振總電流最小（串聯才最大）<br>(B) ✗ Q 愈大頻寬愈窄（反比）<br>(C) ✗ 總阻抗最大 ⇒ 總導納最小<br>(D) ✓ 電感與電容虛功率大小相等", null], ["110-48", "11-1", "有一 RLC 串聯電路接於正弦波電壓源，已知電源頻率為 60 Hz、R = 5 Ω、X<sub>L</sub> = 0.4 Ω、X<sub>C</sub> = 10 Ω。當此電路發生諧振時，其諧振頻率為何？", ["100 Hz", "200 Hz", "300 Hz", "400 Hz"], "C", "【步驟 1】套用諧振頻率比例式：f₀ = f × √(X<sub>C</sub> / X<sub>L</sub>)。<br>【步驟 2】代入 f₀ = 60 × √(10 / 0.4) = 60 × √25 = 60 × 5 = 300 Hz。<br>(A) ✗ 100 Hz，正確為 300 Hz<br>(B) ✗ 200 Hz，正確為 300 Hz<br>(C) ✓ 300 Hz<br>(D) ✗ 400 Hz，正確為 300 Hz", null], ["110-49", "11-2", "有關交流 RLC 並聯電路之敘述，下列何者正確？", ["電路發生諧振時，若品質因數為 Q，則流經電阻的電流將被放大 Q 倍", "當電源頻率小於諧振頻率時，電路呈現電容性", "當電源頻率大於諧振頻率時，電源電流隨頻率增加而減少", "當電路發生諧振時，電路總阻抗為最大"], "D", "【步驟 1】RLC 並聯諧振時，總阻抗 Z = R 為最大值，總電流最小；被放大 Q 倍的是電感與電容支路電流（非電阻）。<br>【步驟 2】f < f₀ 時 X<sub>L</sub> 小、I<sub>L</sub> 大 ⇒ 呈電感性；f > f₀ 時遠離諧振，總電流隨頻率增加而增大。<br>(A) ✗ 放大 Q 倍的是 I<sub>L</sub> 與 I<sub>C</sub>，不是 I<sub>R</sub><br>(B) ✗ 並聯 f < f₀ 呈電感性<br>(C) ✗ f > f₀ 離開諧振點，電源電流會增加<br>(D) ✓ 並聯諧振時總阻抗最大", null], ["109-48", "11-2", "如圖所示之 RLC 並聯電路，若電路之功率因數為 1 及消耗的平均功率為 25 W，則電路的品質因數為何？", ["5", "2", "1.414", "1"], "D", "【步驟 1】由 v(t) = 50√2 sin(t + 30°) 得有效值 V = 50 V、角頻率 ω = 1 rad/s。<br>【步驟 2】PF = 1 即諧振，平均功率全由 R 消耗：P = V²/R ⇒ 25 = 50²/R ⇒ R = 100 Ω。<br>【步驟 3】並聯品質因數 Q<sub>p</sub> = R ÷ X<sub>C</sub> = ωCR = 1 × (10×10⁻³) × 100 = 1。<br>(A) ✗ 5，正確為 1<br>(B) ✗ 2，正確為 1<br>(C) ✗ 1.414，正確為 1<br>(D) ✓ Q = 1", ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAikAAAC0CAIAAADeliv9AAAme0lEQVR4nO3deVxN+eM/8Pe97bumbZRMihIREsOUNqlITMieJdmH7GamzEfDCAmR/WP9yKSxjWQrKVFiyPaxVaQs7bvW2/09xvvzO98791ZCncu9r+df3XPOPffdOffe13m/z/v9vhw+n08AAABYxGXzxQAAAJA9AAAgBsgeAAAQa/Y8efKE9QIAAIDU+Zh6D5/PDwgIWLFiBfopAADAR+AI5seTJ09MTU3f+5yUlJS+ffsSQq5du9avX7+PeVkAAJBisv94IPuPh43p2rWrvb29rKyspaVlqxUMAACko95TX1/P5aL3AQAAsJg9AAAALEAtBwAA2IbsAQAAtiF7AACAbcgeAABgG7IHAADYhuwBgL8nKxF3ET4LOA6sQfYASK+6urqff/75q6++kpeXHzx4cEZGBpFWW7Zsadu2rYyMjI2Nzc2bN8VdHMmH8T0A0mv+/Plbt26tr6+n05ro6ek9fPhQTU2NSJkdO3bMmjWL/s3lcpWUlB4+fGhoaCjuckkyZA9Ao8LDw7Ozs4mE4vF4AQEBPB6PWcLhcEaNGmVlZUWkzIYNG3Jzc5mHMjIy9vb2gwYNEmuhPhe6urqTJ09u8d0iewAalpiYaGtrq66uLqkTTfH5/JKSEqGFSkpKCgoKRMqUlJQIfRMqKCgoKSmJr0Sfi/r6+tLS0ri4OHt7+5bdc7MmDwWQQqWlpYSQ+/fvS3Dbi6mpaXp6Om1zo+Li4ugs9VLFw8Pj7NmzdXV19CGHw9m3b9/YsWPFXS7xy8rKat++/du3b1t8z5J5QQcAzbFnzx4FBQUOh0MfLly4UAqDhxASEhKiqanJHIdhw4aNGTNG3IWScMgeAOk1YMCA9PR0BwcHdXX1q1evbtiwgUiljh07PnnyZPTo0YSQc+fOnThxgskhaCXIHgCp1rZtW2traw0Njf79+xMp1qZNGzs7O0KIi4uLuMsiFZA9AADANmQPAACwDdkDAABsQ/YAAADbkD0AAMA2ZA8AALAN2QMAAGxD9gAAANuQPQAAwDZkDwAAsA3ZAwAAbEP2AAAA25A9AADANmQPAACwDdkDAABsQ/YAAADbkD0AAMA2ZA8AALAN2QMAAGxD9gAAANuQPQAAwDZkDwAAsA3ZAwAAbEP2AAAA25A9AADANmQPAACwDdkDAABsQ/YAAADbkD0AAMA2ZA8AALAN2QMAAGxD9gAAANuQPQAAwDZkDwAAsA3ZAwAAbEP2AAAA25A9AADANmQPAACwDdkDAABsQ/YAAADbkD0AAMA2ZA8AALAN2QMAAGxD9gAAANuQPQAAfysqKuJwOOIuhbRA9gAA/K1NmzZ8Pl/cpZAWyB4AaVdZWVlQUDB16tRt27bdv3+fSCtUetiE7AGQdgMHDjQ0NExNTV2yZEm3bt2srKxiY2PFXSiQcMgeAGk3dOjQR48e3bp1q7i4OCYmRk1NbeDAgcuXLxd3uUCSIXsA4H/k5OScnJwuX74cEhKydu3a4OBgcZcIJJasuAsAAJ+dBQsWVFZW/vjjj8OHD+/YsaO4iwMSCPUegH/g8/mPHz8+duzYn3/+SQg5dOhQdHT0s2fPiJRZsmSJvr7+1q1bxV0QkEyo9wD8jcfjRUVFHTly5OLFi4WFhbQBSlZWNiAgoL6+nhDStm1bNzc3b29vOzs7IgXk5OSGDh0aExMj7oKAZEK9B6RdfX39/v37TUxMhg8f/urVq2XLll27dq2wsLCmpqa2trauri4nJycmJmbatGkpKSn29vaWlpanT58mUsDQ0LC0tFTcpQDJhOwBqfbixQtbW9spU6b069fv7t27CQkJS5cu7devn6amJt2Aw+Ho6uo6OTkFBgbeu3fvypUrOjo6Hh4eI0aMoNUjCfby5cs2bdqIuxQgmdDmxpJ9+/atW7fuvZu5ubmFhISwUiIgV69e9fDw0NTUTEhIsLW1bc5TbGxsYmJiTp48OW3atN69e585c8bc3JxIIj6f/+eff3p4eIi7ICCZkD0s+f3334cMGeLm5tb0Zu3atWOrRNIuJibGw8PD1tb2yJEjX3311Qc9d/jw4b179x42bJitre3ly5ctLCyIxNmyZUtWVtb06dPFXRCQTMgeNvB4vKtXr4aHh2tpaYm7LPC3x48fe3h4ODk5HT9+XE5O7iP20K5du7i4uAEDBri5ud2+fVtbW5tIkIiIiAULFixcuFAiYxU+B7jfw4YbN260bdsWwfOZqKys9PT07NKly9GjRz8ueCh1dfWYmBgZGZnRo0dLzByUjx49mjBhwpgxYyZNmrR27VpxFwckFuo9bIiLi+vdu7e4SwH/ExgYmJaWdvfuXSUlpU/clba29v79+x0cHHbv3v3lNk/V1tb6+vqWlJTcvn07MzOzXbt2kZGRI0eOFHe54HNRUFDQ4vtEvYcNZ8+eHThwoLhLAX979erVxo0b/f39zczMWmSH9vb23t7ev/zyS1VVFfky8fl8ZWXl0tLSyspKQoiCgoKsLK5K4W/a2tqqqqpTp0718vJKTEwkLQfZ06g3b96ILqytrf3Q/dTU1Ny4ceP7778XXVVXV/cpDUefeR/f9x6rJjaoq6trpVas0NBQVVXVRYsWia6qqakpLi7+iH3++uuveXl5Bw8eJF8meXn5bdu2xcbG5uTkJCUlWVhYfP/99/PmzRN3uUD8lJSUcnJywsLC/vvf/9ra2vbo0WPv3r10tPWn4n82cnJyFixYUFJS0uBaHo/3ww8/PHr0qJVePT4+foCAPn367Nu3j1lbWFg4ZcoUV1fXyZMnW1tbHz169IP2bGZmJrgkPz9/4sSJenp6XC7X3Nxc8IWaz8zMTFFRMS8v7yOee/PmzZUrV/JbR15e3tSpU+nNLSMjo+3btwttUFdXFxQUZGtr6+vr27t3759//llwbWZmpqurq5GRkaGhobe3N30/NHb2o6Ki3N3d6SlzdnYODAx8/fo1s7asrCwgIMDR0XHAgAHu7u63bt2qq6tr27atn5+f4E54PN7OnTu7d+9OPxFqamqTJk3KyMj4oP96zJgxffr04UuKffv2cblcoVMj8bZv3/7pX4l1dXVnzpxpbG1iYmJYWNiuXbtevnz5Ka/y4MGD+01KT0/nt6iamhpfX1/6GTl58uSn7/BzyZ7Hjx+7u7sXFxc3sU11dfWYMWNu377dGgVwdHTkCvj6668rKyvpqpKSEhMTE09PT6aoSkpKBw4caOaeAwICJkyYwDzMzs7W19cfMmSIj48PcxNoxYoVH1rgoUOHmpmZVVRUfOgTjx07NmvWLH7ryM/P792799q1a8+ePbtp0yba+ys8PFxwm1GjRn3zzTfl5eV8Pr+qqsrMzMzHx4euqq6utrCwiIiIoA9XrVrl4eHR9Nl/8OCBgoICIcTLy6vBIk2ePFlXV7ewsJDP51+/fp0QkpyczKytqakZPHgwIWTkyJHh4eHR0dGrVq1q3769iorKhQsXmv+PHzt2jA7G5EuK9evXc7nc+/fv86XGJ2YPj8fbv3+/sbFx+/btRdcWFBS4uLh4eHhcv349PDxcX1//1KlTH/1ap06dcnV1pd8e3bp18/z/3Nzc6FVUjx49+C0kMzPzxx9/1NXVJYQ4OzufOHGiRXb7WWRPdnZ2x44dnz9/Lrrq7du3tPmFKisrMzc3b/FP+F9//WVvb9/Y2lmzZgl9rfj5+XG53KysrObs3Nra+tChQ8zDYcOGnT9/nnm4Y8eOv5s+udw3b97wW9/58+d79eoleEgZpaWln75/f3//x48fMw8vXrxICGHyg8/nR0ZGCqURnbKTLrl48eKIESMEd9i1a1fmyDR29hcvXkwI0dfXb/D/Gjx4cFBQEP2bxqHg2hkzZigpKQmeEfquGzp0qLq6+rNnz5r5j5eUlHC5XCY1JQCPxzMyMpo9ezZfanxK9rx+/XrLli30rdhg9tDaPHOx+Pvvv8vKysbExHx0adPS0mj2JCUlCa06f/68hYUF/9PU19efO3fO3d2dy+VqamouXLjw6dOnTT+lsLAw+Z/u3r2bn5//+WaPvb396tWrRZeXlJR8++23Qt+Jmzdv/u6773g8XgsWYOTIkY3VIouKipSUlDp37iy48OzZs4SQH3/88b17rqioUFBQYOpzr1+/njlzptA2/fr1I4ScPn2a38pyc3N1dHSuXr0quuru3buurq7v3cO6devKysqa2EBo5zU1NfSnyZgl3377LSEkJyeHWVJWVsblcvv168fn8yMiIoS+7BwcHB48eND02c/NzaVVH9Gv/vz8fFVVVebdP27cOMGLjIyMDA6Hs3PnTtF/5O3bt0ZGRuPGjeM3m7GxcXPeEl+Q+fPnC73zJdunt7mVl5c3mD30d2ADAwMFF2ppafXt2/ejX4u5N3nz5k3RtcOGDfvoPefn569fv75Dhw6EEGtr6/379zONQE0rKyuLiopSVlYmhOjq6q5cuXLBggUGBgYmJiaidxbEnz1Hjx6l02oJLX/16lXv3r379+8vtPzt27eysrIHDx5sqQKkpaXR32nv0KHDrFmzHj58KNqWMmXKFMGFJSUldGLj9+78/Pnz5ubmzMOcnBzBGxLU7NmzCSHnzp1rcA/FxcWxsbHJyclv3xFclZWVJXR7jN7SoN+qsbGxQmtnzpxpZGQk+hLJyclaWlo//fTTe/8dFRWVD6p0PnjwgMPhMI1X+fn59DgLbWZpaUkIefr0aVZWVocOHWj7GJ/Pf/jwobGxsWBtprGz7+PjQwixsrISWh4cHCzYFvfdd9+NGjWKebhmzRp1dfWqqqoGCx8SEqKhoVFbW9vMf9be3l6wcVUCBAUFGRoavnezioqKsLCwTQL27NnDl8rsoX0dRbPHy8uLEBIfHy+4cPjw4YSQW7dutUb2fLRXr17RsQcODg5//fXXR+yBNvoFBwfThyUlJW3btiWECN0mb93sycvL27Rpk4eHh52dHbMwOTm5R48ezAVy3759hW7F8/n8X3/9VUNDgxBiZmbm7e0t2IxDr507derUUoU8cuSIsbEx0/lCTk5O8O7LggULCCHLli0Tepa8vDwh5L23W5YuXert7d30NqNHj5aXly8oKBBdFR0d3b9//+PHj9O2Mrqr0tLS7du3f/fdd8zbrqysbMmSJd988w0hJC0tzdnZmU6F+fXXXz958oTuqqioSFFRccaMGYL7Ly4u9vb2lpGRIYTY2dkJRewnZk9tbe3w4cOPHDnCLKHTP4te6zk7OxNCoqOj+Xz+nj17TExMVqxYQf+jS5cuCW3c4Nl/9OgRPX0JCQmCyzt27BgXF8c8tLCwEKx3Tps2zcbGprHy09rtq1evGttg+fLlgh97Nze3sWPH8iXInDlzLC0tm7NlbW3t+PHj6SnYuHFji7TftobExMSRjevVqxe989eYadOmNf2vNZY9Ojo6hJCioiLBhStXriSE0Caf2tra8+fPL1q0iM/nP3/+fOXKlVOnTj1+/Djd8tatW6tWrfL29j527Nh7s+f+/ftnz5796ENUX18fEBCgq6vL4XAGDRoUFRVVX1/f/KeXl5fT7xPB5orJkycTQphb5lTr9uLX1taeP39+TExMfHx8YWEhnTVLW1s7LS3twIED/fv3LygouH79+ujRo4WeSBteVqxYsW3bNktLS2ZSYapfv34bN2588uSJqamp0BNPnTpFKyWN6dmzZ7du3QSXjHnn7du3cXFxGzdujI2NDQwM1NbW/uGHH+hXDyFEqACEEA0Njby8vBcvXnTu3LmJlzt//vzPP//cxAY8Hu/y5csTJkxocEoxb2/vTZs20f7ZJiYmP/30E70us7GxEfw9Y1VV1ZUrV544cYIQsnjx4u3bt5uYmOzatWvGjBmrVq06cOAAIeTSpUtVVVX00yX4xJCQkNevXyclJUVGRrbgqI7r16/Pmzfvxo0bKioqrq6udDpkejDpVYUgujYzM5MQ4uPjY2trGxMTo6iomJSURK+Y3nv2zczMhgwZcubMmXXr1jGzgl66dImOv2E2k5OTo82A1L/+9S86oqVB9PsiLy9PtAz0LISFhRkYGFhZWRHJ/UGjZs4lKisra2BgQK9g/Pz8yOeqsLCwqKiosbWqqqomJiZNbFD9jpqa2ge9aE5OTl5eHp0IQ/Rt//z582fPngUEBBw+fFhdXd3U1DQ6Orpbt26pqal79+49ffp0UlJSenp6ly5d7ty5c/DgwdOnT7u7uzfxcocOHfqU+W05HE5gYGBAQMCxY8dCQ0Pd3d3pbT+m82rTLl26xOPx2rVr16VLF2YhjWTavPR/+K1v//79hJDY2FhmiZ+fH62VnzlzhhDSYLcrNzc3DQ2NBu/rBAUFEUL27t0ruuqHH34Y0STBC4cGhYWFEUIUFRVpRYR+9sLCwoQ2o1Ul5pr68uXLq1atEtqmuLhYTk6u6RskR44c0dPTY1qZBNEWKsGaiuCdiREjRghd8jg4OBBCmM7Bb9++JYR0796dPqQjWiIjI4Vehcfjqauru7u785uhmfWe2NjYBQsW0PIQQpiG002bNhFChHoT8Pn8qVOnEkICAgKaU4bGzn58fDx9OaaWPGLEiPXr1wtu4+zs3Px28MrKShUVlTVr1jS4lo6zu3btGrOkT58+vr6+fEmxevVqWVlZoSboJjg5OTX4SZEqDdZ77t27R4OtwS9GFxcX+pBe4DL3fV++fEnH+TLd4dLT0wkhzEeVqfc4Ozt7vePp6UkvLvfv399S/1FqaqqPj4+SkpKCgsKkSZNu3LjR9PYzZ84khEybNo1ZUlZWpq+vT+dTFtySjdHLXbt2JYQ8efLE0dGRLsnMzKT1zZycHEKI6CV/XV1dQkLCoEGDuNwGRr/Sk9Tg2M/Q0NBPLO3s2bOvXbt2+PDhO3fuODg40IYs+j0uqKKigo4FycjImDNnTkpKSmFhYc+ePWmHXerKlSudO3dWVVVt7LXKysr8/f3//PNP0XoVIURLS6tLly47d+7Mzc3dvHmzoaGh4KwttGIriF5WMEdMSUmJy+Uyb9DGDnVKSkppaamLi4toAaqrqyMiIgSX1NbWHj16VHAnbm5utH4gyPEdegk2Y8aMa9euxcbGOjk5NX0wRetDDWrs7A8YMMDKyuqvv/4KDg7etWtXTk7O2bNnaTdCRufOna9cudKcV6HXH97e3kFBQaNGjTIxMRFcVVlZOW/evO7du9N+ItTTp08lZh6agwcPBgQE+Pv7N12tZ1RWVtID2+AbScrROQNpK70ghXcdZMrKyuhDHR2doqIiZqp7fX19DQ2NyspKpuppbGwsKytLE0jQyJEj6SQdPB7vxYsXv/zySwsW3tLScs+ePRs2bNi7d++2bdsOHDhgbW0dGRlJP8uizp8/TwhhvgYfPnw4b968169fL1u2TKh9i415DWh/iSdPntCHV65ccXJyotXP6upq+iEXesr169crKioGDRrU4A5VVFQIIa33i4qTJk1imoBow45oNZx+p+vr679588bf3z8xMVFeXn7q1KmCW168eLGJadxoM+jGjRv79OnT2DYnT5785ptvTpw4YWpqunr1ah6P99H/FD3Uoh8A2gOnwSl/qqqq/vynurq6CxcuCC5pem6FiRMnrl+/nhCSmppKCOnYsSMhRLRRlDmYzflHmjj7S5Ysod+b+fn5e/fudXd3F5peun///vfu3WM+7e8VFBRkYGBgZ2cXFxfHLHz06JGzs3NaWtqRI0cEFxYVFdFefF+0mzdvenp6Tpo0ac6cOfQCsTkuX75cU1NjbGwsFNJAvwA5HI7oO7bk3QehiYYsGk6C5OXlRT9xVlZWdu84OjpOnjyZNgy0LDU1NTpuiRCSlZVFm2REpaWlPXv2jA5Y7Nu3r76+vouLi4mJSUpKimip2Kj3aGlpycrKvn79mn7LhIeH0/4kzGW46NG8cOECrUs2uEP6/d7grPUfcb+nsR/RoZHZqVMnQojQsa6srKyurjY0NGz7Dl24Zs2aRYsWzZ079/Dhw8x/sWbNmsZeZfHixWPHjh06dGgTJenUqdODBw/8/f23bt3q7+8f+45ws2nz0EMtOmfMhQsX9PX1G7y81dDQ+OOPPwSXqKqq7tmzp5khQdHrONpzhmaP6BuXzlQoWIdoQhNnf9SoUcuWLcvMzNy8efOhQ4f27dsntIGtrS2Pxzt16tSECROa81rq6uqXLl3y8vJydHQ0MjLq0KFDbm7ugwcPOnbsGBMTI9iiTbuWfqHZU1NTM3369OfPn9+/f7+goKBz587R0dHv/a0pQdHR0V9EpScrK0vwikEIHQXRxNu7TZs2vr6+H/oBlJeXNzAwyM7OrqysFJy+tuTdN5VgR6fmeO9cU25ubi049Wd+fv6ePXu2b99Of+E3IiLC09OzsRvDtNLj7Ox87ty5JUuWhISEeHl5CbU9MFiaMVBHR4cejuXLl69evZpZTr+MRL8QY2Ji2rdv39g1FM2qBtdeuHCBtpM2RllZ+b3Zk5mZKSsrSzezsbFRUlJKTk4W3CApKYkQMmTIEMGFfn5+kZGR4eHho0aNGj58eEFBQXp6emOfxsDAwF69egk10WRlZRkaGjIPy8vLnz592rNnz40bN86aNcvDwyMuLi4pKal///7kw9EKnNChrqysTEpKGjt2LGk1tK5G63+Kioo2NjaJiYlFRUVMM2NVVdWdO3fMzc2NjIyas8Mmzj6Xy12wYIGfn19QUJCRkRFzw4lhYGDg4OAQHh7ezOwhhOjp6cXHx8fFxZ05c6a0tLRr164rV64cNmyY0Mdv7969np6en/KLDGJEewqUl5draWkVFBS8ffu2ifvtDTp37pxgS8tn69y5c419FdJPXF5eHr3obJCysrKLi0tjzU1NMDc3z36HXstSL168oNdDpEW1eefT95OSkhIaGhoZGSknJzd+/Pi5c+e+95uTuQThcrkzZ84MCQk5efJkcXFxw+Xhs8Lc3LxPnz7r168X6g5YX1//1VdfDRgwQHBhSUmJjIyMj49PbW1tVFSU6N7obY8GOyV/BDq5i6AxY8YI3vemL5ebm8ssWbZsGZfLFZ1eLD09XUlJSUdHJz8/PzIysrFpLTZs2CA0AKKqqmrt2rVCE8a8efNGsEMwbU9nZgSguSV464/eYhGcHoLD4TC3Pe/cuSM6eQ99rxw+fDgrK6s5owQ+dHwP7bvh5OTEdNP8/fffCSF//PEHswG9Vmr+iJCmz355eTm9byTUy4ARERHB4XDu3r3Lbzm077jgVD1frvv3748bN462PDdzBDdtZpGTkxP9KH1ZWm98z65du0Tf5N27d1dXV2cOGr06FBzNpqurKy8vL/gUZWVlXV3dVh3fw+fzDxw4QPssdOrUKTQ0tLE5NoXU1NTQUaV37tyhS+hVcmPdT1jKnr59+yooKIh2suLz+QsXLlRQUKipqRGaZGXp0qWBgYENdhIzMTFpZr+s97pz5w6HwzE2NqaDS+jI+UmTJgmWp7CwsGPHjmPGjKEP09LSlJWVG+v+RN++I0aMmDlzpmBnD8ENuFzuV/8kKytrbW0ttOWbN28UFRWZATqHDh3S1dVlhuj37dtXaFI/2qeD+QakV1WCfQWtrKyEpg6i3WEPHTq0bt265hyu92ZPjx497OzsmEE2165ds7e3F5ouyNPT08TEhA6NohO4ubi4NH8MwXvP/tKlS+Xk5BqbZbWurs7U1LSJKZQ+VHV1tampqZOTE1+CnDhxQk5Obt68ec3ZmL7nW/CQfrnZQ28limZPeXm5gYHB4MGDmSXPnz/ncDiCs7XSRiDB7NHW1paRkRHcj6KiIpM9dMQCvYPObznZ2dm0v5Kzs7PgBfd70TvHOjo6zJK9e/cSQnr16iXO7HF1dRWc00xQbm6uqqqq4LyNV65c0dHRcXR0zM7Obmwagpa6xqyoqPD09KR34IcMGTJlypSLFy+KblZaWurj4zNs2DAfHx8bGxuhzoJCBgwYQO9wMHnGePz4sb29/YCGMOPIGPn5+UOGDBk3bty6devmzJnj5eVFh2tlZGSsWbPGzs5uwIABo0aNOnbsWGVl5bp16+gSHx+flJSUjIyMmTNn0j0vX76c1hLOnTunqKgoeBWzYcMGTU1NX1/fZo7ed3V1bWx2JmrOnDm0RdvZ2Xn+/PmNHaigoCBXV9fp06fb29v7+/sLJn3TmnP2X716NXHixPd+SHbt2sVvCT/++KO8vHzrzbAuLlu3biWENGdkO+2ItXbtWtFV9e/wpSZ76P1RBQUF0ekZr169qq2tTccGlJWV2dnZDRw4kEmagoIC2uWKqcRkZ2fTG0vMxAdMD7cXL17U19eHhITQh7Nnz27+7BvNcefOHV9fX2VlZXl5+YkTJ6akpDTnWXQUB3ONThOX1oQabGbgsPNbvzU1NaI9rBgRERGhoaFXr15tzq4mTJigp6e3YcMGNkvI4PF4op2bhbx8+bJz587V1dWlpaWiXfjEa8aMGVpaWr/99lurvkp1dbVoFx1RdXV1HzqataXOvp+f3/bt269cudJEJ8PmCA8PHz9+/KZNm+bPn08kjpmZmb29/c6dO5vYpq6uTlNTs7y8PDU1lc6NJGjPnj3dunWjdfTP344dO+hYw494bkVFRURERHZ2Nr3Bqays3L59e6E7qdnZ2Vu3bs3JyamurnZwcGB+kuDZs2f0vgjtxuni4qKionLixAk6O5yysrKzs7Oqqurx48fpUGgVFZXc3Fza4ZOSl5efNm2anp4eaTmlpaX79u0LCwt7+vSplZXV3Llzx44d28Tn2tzc/NGjR2FhYXSSMGry5MkHDhyYM2cOvZT5B/7nYeHChYcPH37vZhcuXPDw8GjZkG8NUVFRrfc7BZ+iurra2dmZacf7srTg2a+trXV2dtbS0rp+/fpH7+T06dNycnKTJ0/mS6iFCxeKznfV4JBewZYWRmZmJjO0WXp+v0fyXHj3uaN3ChYvXiw6uXtubi7TodfT01OwDSAhIYHeC9yxY4fQDZTP6EAvW7ZM8Ba0qNjY2NmzZze/fQYaVFZWNn78eMHZlr4ILX72Kyoq7OzslJSUPu6HDzZs2MDlcseOHduyU6p/cXOJ0qmnhKZ9q66uPn78OJ2Yiv/lQPY04fnz597e3nQMu9BPW2VkZFwWINQkHh8fT5cL3YL9vA50VFRUYzPQ8Hi8FvmxPKAH84N+elXsWunsV1dXT5s2jTZSN/PXmPh8/n//+186FHflypVf0M2MjzBz5syePXs2tra4uHjx4sVMt3IdHZ3u3btbWlp26tSJaWpu2dvgrQ3Z05i4uLiRI0fKysqqqanNmjWrReaKxYEGaRcZGamnpycvLz937tx79+41thmPx0tMTBw/fjyHwzE1NRWaMFvy1NTU6Ovr05mVpQSyR0hJSUloaCgdeN69e/cdO3a0YDd6lsaWAny2Ro4c6e7uHhoaunnz5q1bt7Zr187R0bFr166ampp5eXna2tp5eXmpqamxsbFFRUVdunTZvXv3lClTGpxpUJKsWbMmLy9PcApBkB6pqalbt249cuRIXV3dyJEj//3vf3/ckPYmsNTPDeDzV19fn5CQcPbs2eTk5GfPnuXl5VVVVamoqOjp6RkbG9va2rq5uVlbWxMpsHnzZj8/v+DgYNpxVkp8Sj83iVFRUeHs7JyUlGRkZDRr1qypU6c2OH/Vp0O9B+B/uFyu/Tv04dWrV21sbJKTky0sLIh0qK+vj42NXbduXUxMzIoVK6QqeICiQ45o5zRlZeXmDJb4OBLebgAA71VZWTls2DBLS0s1NbVBgwYVFxfHx8c3fxJrkCQaGhpJSUkpKSl9+vRZtGiRvr7+iBEj6uvrW/yFkD0A0k5BQcHCwqLTOxwOJyMjg/nFE5BO1tbW//nPf7KysmbPnn38+HGh+exbBLIHQNpxudzVq1f/8ccfqampL1688PT0nDFjhpeXV2tc7cIXRFdXd+7cufTHU1p858geAPg/7dq12717d1RU1MmTJ+m4UYDWgOwBAGFubm67d+/etm3bzZs3xV0WkEzIHgBowKRJkywsLJifGAZoWcgeAGiYq6trYmKiuEsBkgnZAwAN09bWppP2A7Q4ZA8ANCw9Pb1lfxIGgIHsAYAG1NbWnjx50tnZWdwFAcmE7AGABvz0009lZWWYSxRaCeZzA4B/qK+vX716dXBw8JYtW4yMjIjUKCoqkpGREXcppAWyBwD+p7Ky8sKFC2vXrk1JSQkODqZj2qWHpqYmj8cTdymkBbIHQNqdOHFi+vTpSkpKOTk5NTU1jo6OycnJvXv3Fne5QJIhewCkXXx8fE1Nja+vr4mJiYODg7GxsbhLBJIP2QMg7RQVFTU0NH777TdxFwSkCPq5AQAA25A9AADANmQPAACwDdkDAABsQ/YAAADbkD0AAMA2ZA8AALAN2QMAAGxD9gAAANuQPQAAwDZkDwAAsA3ZAwAAbEP2AAAA25A9AADANmQPAACwDdkDAABsQ/YAAADbkD0AAMA2ZA8AALAN2QMAAGxD9gAAANuQPQAAwDZkDwAAsA3ZAwAAbEP2AAAA25A9AADANmQPAACwDdkDAABsQ/YAAADbkD0AAMA2ZA8AALAN2QMAAGxD9gAAANuQPQBS7cWLF8nJycXFxTExMUS6PX78mBASFBT07NkzcZdF8iF7AKRXQkJC586dr1y5UlZW5uzsvGjRIiKtFi1atGnTJkJIQECAubl5QkKCuEsk4ZA9ANLLx8enurq6vr6ePgwJCUlOTibS5+7duyEhIfTvunfGjx8v7kJJOFlxFwDgM6WmpkYI6datG5Em/fr1E3cRxI/H42VnZ3M4HHEX5HOhrKzc4vvk8Pn8Ft8pgGSIjo5++fIlkVB1dXXz58+vra1llnA4nClTpnz77bdEyty+fXv79u2CS2RkZDZv3iwvLy++Qn0uNDQ0vLy8Wny3yB4A6bVs2bLg4GDa5iYrK2tgYPDgwQMVFRUiZWpqakxNTbOzs3k83t+3Irjc+fPnM61w0BpwvwdAev3222/+/v56enrq6uqDBg1KTEyUwuAhhMjLyycmJrq4uKipqenq6i5fvnzt2rXiLpSEQ70HAADYhnoPAACwDdkDAABsQ/YAAADbkD0AAMA2ZA8AALAN2QMAAGxD9gAAANuQPQAAwDZkDwAAsA3ZAwAAbEP2AAAA25A9AADANmQPAACwDdkDAACEZf8PHqOUEPCoGb8AAAAASUVORK5CYII=", 320]], ["107-48", "11-1", "如圖所示，可調整頻率之弦波交流電壓源 V = 110 V，當角頻率 ω = 500 rad/sec 時，R = 10 Ω、X<sub>L</sub> = 250 Ω、X<sub>C</sub> = 40 Ω。調整電源頻率至諧振時，則下列敘述何者正確？", ["諧振角頻率 ω₀ = 200 rad/sec", "諧振角頻率 ω₀ = 300 rad/sec", "I 為 20 A", "I 為 10 A"], "A", "【步驟 1】諧振角頻率 ω₀ = ω × √(X<sub>C</sub> / X<sub>L</sub>) = 500 × √(40 / 250) = 500 × (2/5) = 200 rad/s。<br>【步驟 2】諧振時電流 I = V ÷ R = 110 ÷ 10 = 11 A（非 20 A 或 10 A）。<br>(A) ✓ ω₀ = 200 rad/sec<br>(B) ✗ 應為 200 rad/sec<br>(C) ✗ I 應為 11 A<br>(D) ✗ I 應為 11 A", ["data:image/png;base64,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", 165]], ["105-48", "11-1", "有一 RLC 串聯電路，若電源電壓 V = 100 V、R = 10 Ω、L = 20 mH、C = 200 μF，當電路諧振時，則下列敘述何者正確？", ["功率因數為 1，諧振頻率為 800 Hz", "品質因數為 1，頻帶寬度為 8 Hz", "電阻器兩端的電壓大小為 100 V，電容器兩端的電壓大小為 100 V", "電源電流為 10 A，平均功率為 100 W"], "C", "【步驟 1】諧振角頻率 ω₀ = 1/√(20m × 200μ) = 500 rad/s ⇒ f₀ = 500/(2π) ≈ 79.6 Hz。<br>【步驟 2】品質因數 Q<sub>s</sub> = (1/R)√(L/C) = (1/10)√(20m/200μ) = 0.1 × 10 = 1。<br>【步驟 3】諧振時 V<sub>R</sub> = V = 100 V，且 V<sub>C</sub> = Q<sub>s</sub> × V = 1 × 100 = 100 V！<br>(A) ✗ f₀ ≈ 79.6 Hz，非 800 Hz<br>(B) ✗ BW = f₀/Q ≈ 79.6 Hz，非 8 Hz<br>(C) ✓ V<sub>R</sub> = 100 V，V<sub>C</sub> = 100 V<br>(D) ✗ I = 10 A 正確，但 P = 100 × 10 = 1000 W（非 100 W）", null], ["105-49", "11-2", "有一 LC 並聯電路，若電源電壓 V = 100 V、C = 40 μF，當電源角頻率為 5000 rad/s 時電路諧振，則下列敘述何者正確？", ["電感 L = 10 mH，諧振時電源電流為零", "電感 L = 1 mH，諧振時電源電流為零", "電感 L = 10 mH，諧振時電源電流為無限大", "電感 L = 1 mH，諧振時電源電流為無限大"], "B", "【步驟 1】由 ω₀² L C = 1 ⇒ L = 1 ÷ (5000² × 40×10⁻⁶) = 1 ÷ 1000 = 10⁻³ H = 1 mH。<br>【步驟 2】理想 LC 並聯諧振時，電感電流與電容電流等大反向互消，總阻抗無限大，故電源電流為 0 A。<br>(A) ✗ L 應為 1 mH<br>(B) ✓ L = 1 mH，電源電流為零<br>(C) ✗ L 與電流皆誤<br>(D) ✗ 並聯諧振電源電流為 0（串聯無電阻才無限大）", null]];
+  const exBox = $('examList'), L = 'ABCD', exCards = [];
+  EX.forEach(([src, sec, q, opts, ans, how, fig], i) => {
+    const yr = +src.split('-')[0];
+    const d = document.createElement('div'); d.className = 'q'; d.dataset.era = yr >= 111 ? 'new' : 'old';
+    d.innerHTML = `<p><span class="yr">${yr} 統測</span><span class="qs">${sec}</span>${q}</p>` +
+      (fig ? `<img class="fig" src="${fig[0]}" width="${fig[1]}" alt="${yr} 統測第 ${src.split('-')[1]} 題電路圖">` : '') +
+      `<ol class="opts">${opts.map((o, k) => `<li data-k="${L[k]}">(${L[k]}) ${o}</li>`).join('')}</ol>` +
+      `<p class="src">${yr} 學年度 專業科目（一）第 ${src.split('-')[1]} 題</p>` +
+      `<button type="button" class="btn" aria-expanded="false" aria-controls="ex${i}">顯示答案</button>` +
+      `<div class="ans" id="ex${i}" hidden><b>答案 (${ans})</b><span class="how">${how}</span></div>`;
+    const b = d.querySelector('button'), a = d.querySelector('.ans'), ok = d.querySelector(`li[data-k="${ans}"]`);
+    const set = s => { a.hidden = !s; ok.classList.toggle('ok', s); b.setAttribute('aria-expanded', s); b.textContent = s ? '隱藏答案' : '顯示答案'; };
+    b.onclick = () => set(a.hidden); exCards.push(set); exBox.appendChild(d);
+  });
+  $('exAll').onclick = () => exCards.forEach(s => s(true));
+  $('exNone').onclick = () => exCards.forEach(s => s(false));
+  const nNew = EX.filter(e => +e[0].split('-')[0] >= 111).length, nOld = EX.length - nNew;
+  [['all', `全部（${EX.length} 題）`], ['new', `111–115 學年度（${nNew} 題）`], ['old', `105–110 學年度（${nOld} 題）`]].forEach(([k, lbl], idx) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = lbl; b.setAttribute('aria-pressed', idx === 0);
+    b.onclick = () => {
+      $('exFilter').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      exBox.querySelectorAll('.q').forEach(c => c.hidden = k !== 'all' && c.dataset.era !== k);
+    };
+    $('exFilter').appendChild(b);
+  });
+
+  const links = [...document.querySelectorAll('.chapnav a')];
+  const obs = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+  window.addEventListener('resize', () => { updSR(); updPR(); });
+})();
+</script>
+</body>
+</html>

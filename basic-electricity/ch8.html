@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>交流電互動教室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@400..700&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #F5F3EC; --surface: #FFFDF8; --sunk: #ECE8DC; --line: #DAD2BF; --fg: #1B2540; --muted: #566176;
+  --accent: #A55F00; --amber: #F2A541; --blue: #2F6FDB; --hero: #14213D; --hero-fg: #F5F3EC; --hero-muted: #B9C4D8;
+  --ok: #1F7A4D; --bad: #B3261E;
+  --font-body: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-num: 'Space Grotesk', 'Noto Sans TC', ui-monospace, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1629; --surface: #17223C; --sunk: #111B31; --line: #2B3A5C; --fg: #E7EBF3; --muted: #A7B2C6;
+    --accent: #F2A541; --amber: #F2A541; --blue: #7FAEFF; --hero: #0A1122; --hero-fg: #E7EBF3; --hero-muted: #A7B2C6; --ok: #5FD39A; --bad: #FF8A80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1629; --surface: #17223C; --sunk: #111B31; --line: #2B3A5C; --fg: #E7EBF3; --muted: #A7B2C6;
+  --accent: #F2A541; --amber: #F2A541; --blue: #7FAEFF; --hero: #0A1122; --hero-fg: #E7EBF3; --hero-muted: #A7B2C6; --ok: #5FD39A; --bad: #FF8A80;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.7; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1120px; margin: 0 auto; }
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.25; }
+p { margin: 0; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+.hero { background: var(--hero); color: var(--hero-fg); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px; align-items: center; padding-block: 56px 48px; }
+.eyebrow { font-family: var(--font-num); font-size: 13px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+.hero .eyebrow { color: var(--amber); }
+.hero h1 { font-size: clamp(38px, 6.5vw, 68px); font-weight: 900; margin-top: 12px; letter-spacing: 0.02em; }
+.hero .lede { color: var(--hero-muted); font-size: 18px; margin-top: 16px; max-width: 34em; }
+.hero-stats { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 28px; }
+.hero-stats div { display: flex; flex-direction: column; }
+.hero-stats b { font-family: var(--font-num); font-size: 30px; color: var(--amber); line-height: 1.1; }
+.hero-stats span { font-size: 14px; color: var(--hero-muted); }
+#heroCv { width: 100%; max-width: 440px; aspect-ratio: 16 / 10; justify-self: center; display: block; }
+
+.chapnav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.chapnav .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 8px; scrollbar-width: thin; }
+.chapnav a { flex: none; text-decoration: none; color: var(--muted); font-size: 15px; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+.chapnav a b { font-family: var(--font-num); color: var(--accent); margin-right: 6px; font-weight: 700; }
+.chapnav a:hover, .chapnav a.on { background: var(--sunk); color: var(--fg); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.band { padding-block: 64px; border-bottom: 1px solid var(--line); scroll-margin-top: 56px; }
+.band:nth-of-type(even) { background: var(--sunk); }
+.band .wrap { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; align-items: start; }
+.band h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 900; margin-top: 8px; }
+.copy { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.copy > p { color: var(--muted); max-width: 34em; }
+.copy ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.copy strong { color: var(--fg); }
+.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; overflow-x: auto; white-space: nowrap; }
+
+.lab { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lab-title h3 { font-size: 19px; font-weight: 700; }
+.lab-title span { font-size: 13px; color: var(--muted); }
+.lab canvas { width: 100%; display: block; border-radius: 10px; background: var(--sunk); }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label { font-size: 14px; color: var(--muted); }
+.field output { font-family: var(--font-num); font-weight: 700; color: var(--fg); }
+input[type="number"], input[type="text"], select {
+  font: inherit; font-family: var(--font-num); color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0;
+}
+input[type="range"] { width: 100%; accent-color: var(--blue); }
+.readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.stat { background: var(--sunk); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; min-width: 0; }
+.stat span { font-size: 13px; color: var(--muted); }
+.stat b { font-family: var(--font-num); font-size: 20px; line-height: 1.3; overflow-wrap: anywhere; }
+.stat.hl b { color: var(--accent); }
+.stat.ok b { color: var(--ok); }
+.stat.bad b { color: var(--bad); }
+.note { font-size: 15px; color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg button, .btn { font: inherit; font-size: 15px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 6px 14px; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #FFFDF8; }
+.btn:hover, .seg button:hover { border-color: var(--fg); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+.symwrap { overflow-x: auto; position: relative; }
+table.sym { border-collapse: collapse; width: 100%; min-width: 0; font-size: 15px; }
+table.sym th { text-align: left; font-weight: 700; color: var(--muted); font-size: 13px; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.sym td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.sym td.s { font-family: var(--font-num); font-size: 19px; font-weight: 700; color: var(--blue); white-space: nowrap; }
+.say { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+.say:hover { border-color: var(--blue); color: var(--blue); }
+
+.quiz { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.q p { font-size: 16px; }
+.q .qn { font-family: var(--font-num); font-weight: 700; color: var(--accent); margin-right: 6px; }
+.q .qs { font-family: var(--font-num); font-size: 12px; background: var(--sunk); color: var(--muted); border-radius: 999px; padding: 1px 8px; margin-right: 6px; }
+.q .src { margin: -4px 0 6px; font-size: 13px; color: var(--muted); }
+.q .ans { background: var(--sunk); border-radius: 8px; padding: 8px 12px; font-size: 15px; }
+.q .ans .how { display: block; margin-top: 4px; color: var(--muted); overflow-wrap: anywhere; }
+.q .ans b { color: var(--ok); font-family: var(--font-num); }
+.q .btn { align-self: flex-start; font-size: 14px; padding: 4px 12px; }
+.exam .opts { list-style: none; padding: 0; margin: 4px 0 10px; display: grid; gap: 4px; }
+.exam .opts li { padding: 4px 10px; border-radius: 8px; font-size: 15px; }
+.exam .opts li.ok { background: var(--sunk); font-weight: 700; color: var(--ok); }
+.exam .yr { font-family: var(--font-num); font-size: 12px; background: var(--amber); color: #14213D; border-radius: 999px; padding: 1px 8px; margin-right: 6px; font-weight: 700; }
+.exam .fig { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 8px; padding: 8px; margin: 2px 0 4px; }
+
+.fullband .wrap { display: block; }
+.fullband .head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.sumgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.sum { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.sum b { font-family: var(--font-num); font-size: 19px; display: block; }
+.sum span { font-size: 14px; color: var(--muted); }
+.pitfalls { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 24px; padding: 0; list-style: none; }
+.pitfalls li { padding-left: 18px; position: relative; color: var(--muted); }
+.pitfalls li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 860px) {
+  .hero .wrap, .band .wrap { grid-template-columns: minmax(0, 1fr); }
+  #heroCv { max-width: 340px; }
+  .band { padding-block: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="hero gutter">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">基本電學下 · 第八章（AC10222 p.42–99）</p>
+      <h1>交流電</h1>
+      <p class="lede">從發電機旋轉產生的正弦波出發，一次搞懂有效值與平均值、頻率週期、相位超前落後，以及讓交流電路變簡單的相量（Phasor）運算。</p>
+      <div class="hero-stats">
+        <div><b>4 組</b><span>波形與相量實驗</span></div>
+        <div><b>20 題</b><span>課堂即時練習</span></div>
+        <div><b>12 題</b><span>105–115 統測</span></div>
+        <div><b>60 Hz</b><span>台灣市電頻率</span></div>
+      </div>
+    </div>
+    <canvas id="heroCv" width="440" height="275" aria-label="旋轉相量圓與對應正弦波即時動畫"></canvas>
+  </div>
+</header>
+
+<nav class="chapnav gutter" aria-label="章節導覽">
+  <div class="wrap">
+    <a href="#sym"><b>0</b>符號讀法</a>
+    <a href="#wave"><b>8-2</b>波形與有效值</a>
+    <a href="#freq"><b>8-3</b>頻率與發電機</a>
+    <a href="#phase"><b>8-4</b>相位超前落後</a>
+    <a href="#phasor"><b>8-5</b>相量四則運算</a>
+    <a href="#quiz"><b>練習</b>20 題</a>
+    <a href="#exam"><b>統測</b>12 題</a>
+    <a href="#sheet"><b>總表</b>公式與避雷</a>
+  </div>
+</nav>
+
+<main>
+  <section class="band gutter" id="sym">
+    <div class="wrap">
+      <div class="copy">
+        <p class="eyebrow">課前準備 · 符號與讀法</p>
+        <h2>交流電的 8 個核心符號</h2>
+        <p>從這裡開始進入交流世界：<strong>ω = 2πf</strong>、<strong>Vrms = Vm / √2</strong>、以及代表旋轉 90° 的虛數 <strong>j</strong>。</p>
+      </div>
+      <div class="lab">
+        <div class="lab-title"><h3>本章常用符號對照</h3><span>點喇叭朗讀</span></div>
+        <div class="symwrap"><table class="sym"><thead><tr><th>符號</th><th>念法</th><th>意義</th><th>口訣／備註</th><th></th></tr></thead><tbody id="symBody"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8-2 波形與有效值 -->
+  <section class="band gutter" id="wave">
+    <div class="wrap">
+      <div class="copy">
+        <p class="eyebrow">8-1 ～ 8-2 · 電力系統與波形（p.42–64）</p>
+        <h2>同一個峰值 Vm，不同波形的有效值差很多</h2>
+        <p><strong>有效值（Vrms）</strong>代表等效直流發熱能力（均方根）；<strong>平均值（Vav）</strong>代表波形淨面積除以週期。切換 6 種常見波形直接比較！</p>
+        <div class="formula">正弦波：Vrms = Vm/√2 ≈ 0.707 Vm ｜ 半週 Vav = 2Vm/π ≈ 0.636 Vm</div>
+        <ul>
+          <li><strong>波形因數 Kf = Vrms / Vav</strong>（正弦波 ≈ 1.11，方波 = 1）。</li>
+          <li><strong>波峰因數 Kp = Vm / Vrms</strong>（正弦波 = √2 ≈ 1.414，三角波 = √3）。</li>
+        </ul>
+      </div>
+      <div class="lab">
+        <div class="lab-title"><h3>六大交流波形與有效值計算台</h3><span>切換波形並調整峰值 Vm</span></div>
+        <div class="seg" id="wType" role="group" aria-label="波形選擇">
+          <button type="button" data-w="sine" aria-pressed="true">正弦波</button>
+          <button type="button" data-w="full" aria-pressed="false">全波整流</button>
+          <button type="button" data-w="half" aria-pressed="false">半波整流</button>
+          <button type="button" data-w="sq" aria-pressed="false">對稱方波</button>
+          <button type="button" data-w="tri" aria-pressed="false">三角波</button>
+          <button type="button" data-w="pulse" aria-pressed="false">脈波(D=40%)</button>
+        </div>
+        <canvas id="waveCv" width="520" height="220" aria-label="交流波形與有效值比較圖"></canvas>
+        <div class="controls">
+          <div class="field"><label for="wVm">峰值 Vm（V）<output id="wVmOut"></output></label><input id="wVm" type="range" min="10" max="200" step="10" value="100"></div>
+        </div>
+        <div class="readout">
+          <div class="stat hl"><span>有效值 Vrms</span><b id="wRms">—</b></div>
+          <div class="stat ok"><span>平均值 Vav</span><b id="wAv">—</b></div>
+          <div class="stat"><span>波形因數 Kf</span><b id="wKf">—</b></div>
+          <div class="stat"><span>波峰因數 Kp</span><b id="wKp">—</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8-3 頻率與發電機 -->
+  <section class="band gutter" id="freq">
+    <div class="wrap">
+      <div class="copy">
+        <p class="eyebrow">8-3 · 頻率與週期（p.65–74）</p>
+        <h2>極數 × 轉速 ÷ 120 = 頻率 f</h2>
+        <p>同步發電機轉子每轉一圈掃過 P/2 對磁極，故頻率 <strong>f = P·N / 120</strong>，週期 <strong>T = 1/f</strong>，角頻率 <strong>ω = 2πf</strong>。</p>
+        <div class="formula">f = P·N / 120 ｜ T = 1 / f ｜ ω = 2πf</div>
+        <ul>
+          <li>台灣市電 <strong>60 Hz</strong>：T = 16.67 ms，ω ≈ <strong>377 rad/s</strong>。</li>
+          <li>歐陸／日本關東 <strong>50 Hz</strong>：T = 20 ms，ω ≈ <strong>314 rad/s</strong>。</li>
+        </ul>
+      </div>
+      <div class="lab">
+        <div class="lab-title"><h3>交流發電機頻率與示波器週期台</h3><span>調整極數 P 與轉速 N</span></div>
+        <canvas id="freqCv" width="520" height="200" aria-label="示波器格線與正弦波頻率"></canvas>
+        <div class="controls">
+          <div class="field"><label for="fP">極數 P（偶數）<output id="fPOut"></output></label><input id="fP" type="range" min="2" max="12" step="2" value="4"></div>
+          <div class="field"><label for="fN">轉速 N（rpm）<output id="fNOut"></output></label><input id="fN" type="range" min="300" max="3600" step="150" value="1800"></div>
+        </div>
+        <div class="readout">
+          <div class="stat hl"><span>頻率 f</span><b id="fF">—</b></div>
+          <div class="stat ok"><span>週期 T</span><b id="fT">—</b></div>
+          <div class="stat"><span>角頻率 ω</span><b id="fW">—</b></div>
+          <div class="stat"><span>每格 5ms 佔格數</span><b id="fDiv">—</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8-4 相位超前落後 -->
+  <section class="band gutter" id="phase">
+    <div class="wrap">
+      <div class="copy">
+        <p class="eyebrow">8-4 · 交流波形的相位（p.75–84）</p>
+        <h2>先統一成「正幅值 sin」，再比初相角大小</h2>
+        <p>比較兩同頻率波形相位時，<strong>絕對不可直接拿 sin 跟 cos 或帶負號的式子相減</strong>！先利用 <code>cos θ = sin(θ + 90°)</code>、<code>−sin θ = sin(θ ± 180°)</code> 統一後再比較。</p>
+        <div class="formula">cos θ = sin(θ + 90°) ｜ −cos θ = sin(θ − 90°)</div>
+        <ul>
+          <li>波形在時間軸<strong>越靠左邊先出現峰值</strong>，代表相位越<strong>超前</strong>（初相角愈大）。</li>
+        </ul>
+      </div>
+      <div class="lab">
+        <div class="lab-title"><h3>雙正弦波相位差實驗台</h3><span>拖動 θ₁、θ₂ 即時看波形左右平移</span></div>
+        <canvas id="phCv" width="520" height="220" aria-label="雙正弦波相位超前與落後對照"></canvas>
+        <div class="controls">
+          <div class="field"><label for="ph1">v₁ 初相角 θ₁ <output id="ph1Out"></output></label><input id="ph1" type="range" min="-180" max="180" step="15" value="30"></div>
+          <div class="field"><label for="ph2">v₂ 初相角 θ₂ <output id="ph2Out"></output></label><input id="ph2" type="range" min="-180" max="180" step="15" value="-30"></div>
+        </div>
+        <div class="readout">
+          <div class="stat hl"><span>相位關係</span><b id="phRel" style="font-size:17px">—</b></div>
+          <div class="stat"><span>v₁(t)</span><b id="phE1" style="font-size:15px">—</b></div>
+          <div class="stat"><span>v₂(t)</span><b id="phE2" style="font-size:15px">—</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8-5 相量四則運算 -->
+  <section class="band gutter" id="phasor">
+    <div class="wrap">
+      <div class="copy">
+        <p class="eyebrow">8-5 · 相量運算（p.85–99）</p>
+        <h2>加減用直角座標，乘除用極座標！</h2>
+        <p>把同頻率正弦波簡化成複數相量（大小通常取有效值，角度取初相角），交流電路的加減乘除就變成簡單的複數四則運算。</p>
+        <div class="formula">R∠θ = R cosθ + j R sinθ ｜ (R₁∠θ₁)(R₂∠θ₂) = R₁R₂∠(θ₁+θ₂)</div>
+        <ul>
+          <li><strong>加／減</strong>：轉成 <code>a + jb</code>，實部配實部、虛部配虛部。</li>
+          <li><strong>乘／除</strong>：轉成 <code>R∠θ</code>，大小乘除、角度加減。</li>
+        </ul>
+      </div>
+      <div class="lab">
+        <div class="lab-title"><h3>相量複數平面與四則計算台</h3><span>輸入 A、B 直角座標，一鍵切換加減乘除</span></div>
+        <div class="seg" id="opSeg" role="group" aria-label="相量運算">
+          <button type="button" data-op="add" aria-pressed="true">A + B</button>
+          <button type="button" data-op="sub" aria-pressed="false">A − B</button>
+          <button type="button" data-op="mul" aria-pressed="false">A × B</button>
+          <button type="button" data-op="div" aria-pressed="false">A ÷ B</button>
+        </div>
+        <canvas id="vecCv" width="520" height="230" aria-label="複數平面相量運算向量圖"></canvas>
+        <div class="controls">
+          <div class="field"><label for="ax">A 實部 a₁</label><input id="ax" type="number" value="3" step="1"></div>
+          <div class="field"><label for="ay">A 虛部 b₁</label><input id="ay" type="number" value="4" step="1"></div>
+          <div class="field"><label for="bx">B 實部 a₂</label><input id="bx" type="number" value="4" step="1"></div>
+          <div class="field"><label for="by">B 虛部 b₂</label><input id="by" type="number" value="-3" step="1"></div>
+        </div>
+        <div class="readout">
+          <div class="stat"><span>A 極座標</span><b id="pA">—</b></div>
+          <div class="stat"><span>B 極座標</span><b id="pB">—</b></div>
+          <div class="stat hl"><span>結果（直角式）</span><b id="pRect">—</b></div>
+          <div class="stat ok"><span>結果（極座標）</span><b id="pPol">—</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 練習 -->
+  <section class="band gutter full" id="quiz">
+    <div class="wrap">
+      <div class="copy"><p class="eyebrow">即時檢測 · 課堂練習</p><h2>20 題隨堂練習（含 8-1～8-5）</h2><p>涵蓋波形有效值、發電機頻率、相位轉換與相量運算。</p></div>
+      <div class="row" style="justify-content:space-between;margin:18px 0 14px">
+        <div class="seg" id="qFilter" role="group" aria-label="依小節篩選"></div>
+        <div class="row"><button type="button" class="btn" id="qAll">全部顯示</button><button type="button" class="btn" id="qNone">全部隱藏</button></div>
+      </div>
+      <div class="quiz" id="quizList"></div>
+    </div>
+  </section>
+
+  <!-- 統測 -->
+  <section class="band gutter full" id="exam">
+    <div class="wrap">
+      <div class="copy"><p class="eyebrow">實戰演練 · 歷屆統測</p><h2>12 題統測精選（105–115 學年度）</h2><p>收錄 105～115 學年度四技二專統一入學測驗交流電相關試題，附官方波形圖與分步驟逐選項解析。</p></div>
+      <div class="row" style="justify-content:space-between;margin:18px 0 14px">
+        <div class="seg" id="exFilter" role="group" aria-label="依年度篩選統測題"></div>
+        <div class="row"><button type="button" class="btn" id="exAll">全部顯示</button><button type="button" class="btn" id="exNone">全部隱藏</button></div>
+      </div>
+      <div class="quiz exam" id="examList"></div>
+    </div>
+  </section>
+
+  <!-- 公式總表 -->
+  <section class="band gutter full" id="sheet">
+    <div class="wrap">
+      <div class="copy"><p class="eyebrow">考前速查 · 公式與避雷</p><h2>第 8 章公式總表與 4 大避雷</h2></div>
+      <div class="sheet-grid" style="margin-top:20px">
+        <div class="sheet-card"><b>f = P·N / 120</b><span>發電機頻率（Hz）</span></div>
+        <div class="sheet-card"><b>ω = 2πf = 2π/T</b><span>角頻率（rad/s）</span></div>
+        <div class="sheet-card"><b>Vrms = Vm / √2</b><span>正弦波有效值（0.707 Vm）</span></div>
+        <div class="sheet-card"><b>Vav = 2Vm / π</b><span>正弦波半週平均值（0.636 Vm）</span></div>
+        <div class="sheet-card"><b>cos θ = sin(θ + 90°)</b><span>餘弦轉正弦公式</span></div>
+        <div class="sheet-card"><b>R∠θ = R(cosθ + j sinθ)</b><span>極座標 ⇄ 直角座標</span></div>
+      </div>
+      <div class="pitfalls" style="margin-top:16px">
+        <div class="pit"><b>避雷 1：有效值計算負電壓平方變正！</b><p>算 Vrms 時 (−4 V)² = +16，千萬別寫成 −16（107-41 經典陷阱選項）。</p></div>
+        <div class="pit"><b>避雷 2：sin / cos 與負號沒統一就比相位</b><p>比較相位前務必全部轉成「正幅值 sin」或全部轉成「正幅值 cos」。</p></div>
+        <div class="pit"><b>避雷 3：忘記把有效值乘以 √2 寫成時域式</b><p>已知有效值 10 A 寫成 i(t) 時，前面峰值必須是 10√2，不可直接寫 10（115-11）。</p></div>
+        <div class="pit"><b>避雷 4：頻率 f 與角頻率 ω 搞混</b><p>100 Hz 的 ω 是 200π rad/s，不是 100 rad/s！看到 377t 就是 60 Hz、314t 就是 50 Hz。</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="gutter"><div class="wrap">基本電學下 · 第 8 章 交流電互動教室（對照課本 AC10222 p.42–99 與 105–115 學年度統測歷屆試題）</div></footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const dark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const pal = () => dark()
+    ? { fg: '#E7EBF3', muted: '#A7B2C6', line: '#2B3A5C', amber: '#F2A541', blue: '#7FAEFF', ok: '#5FD39A', bad: '#FF8A80', bg: '#111B31' }
+    : { fg: '#1B2540', muted: '#566176', line: '#DAD2BF', amber: '#D97706', blue: '#2F6FDB', ok: '#1F7A4D', bad: '#B3261E', bg: '#ECE8DC' };
+  const fit = cv => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = cv.clientWidth || +cv.getAttribute('width'), h = cv.clientHeight || +cv.getAttribute('height');
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return { ctx, w, h };
+  };
+
+  // Hero: rotating phasor + sine wave
+  let ang = 0;
+  function drawHero() {
+    const { ctx, w, h } = fit($('heroCv'));
+    ctx.clearRect(0, 0, w, h);
+    const cx = 92, cy = h / 2, R = 64, wx0 = 186, ww = w - wx0 - 20;
+    ctx.strokeStyle = 'rgba(245,243,236,0.22)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - R - 10, cy); ctx.lineTo(w - 14, cy); ctx.stroke();
+    // Phasor vector
+    const px = cx + R * Math.cos(ang), py = cy - R * Math.sin(ang);
+    ctx.strokeStyle = '#F2A541'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+    ctx.fillStyle = '#F2A541'; ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+    // Projection dashed line
+    ctx.strokeStyle = 'rgba(242,165,65,0.45)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(wx0, py); ctx.stroke(); ctx.setLineDash([]);
+    // Sine wave
+    ctx.strokeStyle = '#7FAEFF'; ctx.lineWidth = 2.8; ctx.beginPath();
+    for (let i = 0; i <= 140; i++) {
+      const t = i / 140 * Math.PI * 2 * 1.5;
+      const x = wx0 + ww * i / 140, y = cy - R * Math.sin(ang - t);
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#7FAEFF'; ctx.beginPath(); ctx.arc(wx0, py, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(185,196,216,0.85)'; ctx.font = '12px Space Grotesk, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('相量圓 R∠ωt', cx, cy + R + 24);
+    ctx.fillText('時域正弦波 v(t) = Vm sin(ωt)', wx0 + ww / 2, cy + R + 24);
+    ang += 0.032;
+    requestAnimationFrame(drawHero);
+  }
+  requestAnimationFrame(drawHero);
+
+  // Symbols
+  const SYMS = [["f", "頻率 f", "頻率（Hz）", "每秒完成週期數，台電為 60 Hz；f = 1/T = PN/120"], ["T", "週期 T", "週期（s）", "完成一次完整波形所需時間；60 Hz 對應 T = 16.67 ms"], ["ω", "omega（歐米茄）", "角頻率（rad/s）", "ω = 2πf；60 Hz 對應 ω ≈ 377 rad/s，50 Hz 對應 314 rad/s"], ["Vm", "V m", "最大值（峰值）", "正弦波最高點；峰對峰值 Vp-p = 2Vm"], ["Vrms", "V r m s", "有效值（均方根）", "正弦波 Vrms = Vm / √2 ≈ 0.707 Vm（電表讀值皆為有效值）"], ["Vav", "V a v", "平均值", "波形面積除以週期；正弦波半週平均 = 0.636 Vm，全週 = 0"], ["θ", "theta（西塔）", "初相角", "決定波形左右平移；正號往左（超前）、負號往右（落後）"], ["j", "虛數單位 j", "旋轉 +90°", "j = √(−1)，乘 j 逆時針轉 90°，電工用 j 避免與電流 i 混淆"]];
+  const say = txt => { try { const u = new SpeechSynthesisUtterance(txt); u.lang = 'zh-TW'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {} };
+  SYMS.forEach(([s, r, m, d]) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="s">${s}</td><td>${r}</td><td><strong>${m}</strong></td><td>${d}</td><td><button type="button" class="say" aria-label="朗讀 ${m}">🔊</button></td>`;
+    tr.querySelector('button').onclick = () => say(`${m}，讀作 ${r}`);
+    $('symBody').appendChild(tr);
+  });
+
+  // 8-2 Waveforms
+  let wMode = 'sine';
+  function updWave() {
+    const Vm = +$('wVm').value; $('wVmOut').textContent = Vm + ' V';
+    let rms, av, fn;
+    if (wMode === 'sine') { rms = Vm / Math.SQRT2; av = 2 * Vm / Math.PI; fn = u => Math.sin(u * Math.PI * 2); }
+    else if (wMode === 'full') { rms = Vm / Math.SQRT2; av = 2 * Vm / Math.PI; fn = u => Math.abs(Math.sin(u * Math.PI * 2)); }
+    else if (wMode === 'half') { rms = Vm / 2; av = Vm / Math.PI; fn = u => Math.max(0, Math.sin(u * Math.PI * 2)); }
+    else if (wMode === 'sq') { rms = Vm; av = Vm; fn = u => (u % 1) < 0.5 ? 1 : -1; }
+    else if (wMode === 'tri') { rms = Vm / Math.sqrt(3); av = Vm / 2; fn = u => { const x = u % 1; return x < 0.25 ? 4 * x : x < 0.75 ? 2 - 4 * x : 4 * x - 4; }; }
+    else { const D = 0.4; rms = Vm * Math.sqrt(D); av = Vm * D; fn = u => (u % 1) < D ? 1 : 0; }
+    $('wRms').textContent = rms.toFixed(1) + ' V';
+    $('wAv').textContent = av.toFixed(1) + ' V' + (wMode === 'sine' || wMode === 'sq' || wMode === 'tri' ? ' (半週)' : '');
+    $('wKf').textContent = (rms / av).toFixed(2);
+    $('wKp').textContent = (Vm / rms).toFixed(2);
+    const { ctx, w, h } = fit($('waveCv')), c = pal();
+    ctx.clearRect(0, 0, w, h);
+    const pad = { l: 44, r: 20, t: 22, b: 22 }, pw = w - pad.l - pad.r, mid = h / 2, amp = (h - pad.t - pad.b) / 2 - 6;
+    ctx.strokeStyle = c.line; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, mid); ctx.lineTo(w - pad.r, mid); ctx.stroke();
+    // RMS dashed line
+    const yRms = mid - amp * (rms / Vm);
+    ctx.strokeStyle = c.amber; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(pad.l, yRms); ctx.lineTo(w - pad.r, yRms); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = c.amber; ctx.font = 'bold 11px Space Grotesk, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('Vrms = ' + rms.toFixed(1) + ' V', pad.l + 6, yRms - 5);
+    // Waveform
+    ctx.strokeStyle = c.blue; ctx.lineWidth = 2.8; ctx.beginPath();
+    for (let i = 0; i <= 240; i++) {
+      const u = i / 120, px = pad.l + pw * i / 240, py = mid - amp * fn(u);
+      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    }
+    ctx.stroke();
+  }
+  $('wType').querySelectorAll('button').forEach(b => b.onclick = () => {
+    wMode = b.dataset.w;
+    $('wType').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    updWave();
+  });
+  $('wVm').oninput = updWave;
+  updWave();
+
+  // 8-3 Frequency & Generator
+  function updFreq() {
+    const P = +$('fP').value, N = +$('fN').value;
+    $('fPOut').textContent = P + ' 極'; $('fNOut').textContent = N + ' rpm';
+    const f = P * N / 120, Tms = 1000 / f, om = 2 * Math.PI * f;
+    $('fF').textContent = f.toFixed(1) + ' Hz';
+    $('fT').textContent = Tms.toFixed(2) + ' ms';
+    $('fW').textContent = om.toFixed(1) + ' rad/s';
+    $('fDiv').textContent = (Tms / 5).toFixed(2) + ' 格';
+    const { ctx, w, h } = fit($('freqCv')), c = pal();
+    ctx.clearRect(0, 0, w, h);
+    // 10 divisions x 5ms = 50ms window
+    const pad = 20, pw = w - 40, ph = h - 40;
+    ctx.strokeStyle = c.line; ctx.lineWidth = 1;
+    for (let i = 0; i <= 10; i++) {
+      const x = pad + pw * i / 10;
+      ctx.beginPath(); ctx.moveTo(x, pad); ctx.lineTo(x, h - pad); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(pad, h / 2); ctx.lineTo(w - pad, h / 2); ctx.stroke();
+    ctx.strokeStyle = c.ok; ctx.lineWidth = 2.6; ctx.beginPath();
+    for (let i = 0; i <= 240; i++) {
+      const tSec = (i / 240) * 0.05;
+      const x = pad + pw * i / 240, y = h / 2 - (ph * 0.4) * Math.sin(2 * Math.PI * f * tSec);
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = c.muted; ctx.font = '12px Space Grotesk, sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText('水平總長 = 50 ms（每格 5 ms）', w - pad, h - 5);
+  }
+  ['fP', 'fN'].forEach(id => $(id).oninput = updFreq);
+  updFreq();
+
+  // 8-4 Phase
+  function updPhase() {
+    const t1 = +$('ph1').value, t2 = +$('ph2').value;
+    $('ph1Out').textContent = (t1 >= 0 ? '+' : '') + t1 + '°';
+    $('ph2Out').textContent = (t2 >= 0 ? '+' : '') + t2 + '°';
+    let d = ((t1 - t2 + 540) % 360) - 180;
+    $('phRel').textContent = d === 0 ? '同相位（0°）' : d === 180 || d === -180 ? '反相位（180°）' : d > 0 ? `v₁ 超前 v₂ ${d}°` : `v₁ 落後 v₂ ${-d}°`;
+    $('phE1').textContent = `sin(ωt ${t1 >= 0 ? '+' : '−'} ${Math.abs(t1)}°)`;
+    $('phE2').textContent = `sin(ωt ${t2 >= 0 ? '+' : '−'} ${Math.abs(t2)}°)`;
+    const { ctx, w, h } = fit($('phCv')), c = pal();
+    ctx.clearRect(0, 0, w, h);
+    const pad = 28, pw = w - 56, mid = h / 2, amp = (h - 56) / 2;
+    ctx.strokeStyle = c.line; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad, mid); ctx.lineTo(w - pad, mid); ctx.stroke();
+    const drawS = (deg, col, dash) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.setLineDash(dash); ctx.beginPath();
+      for (let i = 0; i <= 180; i++) {
+        const rad = (i / 180) * Math.PI * 2 + deg * Math.PI / 180;
+        const x = pad + pw * i / 180, y = mid - amp * Math.sin(rad);
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+    drawS(t1, c.amber, []);
+    drawS(t2, c.blue, [6, 4]);
+    ctx.font = 'bold 12px Noto Sans TC, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillStyle = c.amber; ctx.fillText('— v₁(t)', pad + 6, 18);
+    ctx.fillStyle = c.blue; ctx.fillText('-- v₂(t)', pad + 80, 18);
+  }
+  ['ph1', 'ph2'].forEach(id => $(id).oninput = updPhase);
+  updPhase();
+
+  // 8-5 Phasor arithmetic
+  let op = 'add';
+  function updVec() {
+    const ax = +$('ax').value || 0, ay = +$('ay').value || 0, bx = +$('bx').value || 0, by = +$('by').value || 0;
+    const pol = (x, y) => `${Math.hypot(x, y).toFixed(2)}∠${(Math.atan2(y, x) * 180 / Math.PI).toFixed(1)}°`;
+    const rect = (x, y) => `${x.toFixed(2)} ${y >= 0 ? '+' : '−'} j${Math.abs(y).toFixed(2)}`;
+    let rx, ry;
+    if (op === 'add') { rx = ax + bx; ry = ay + by; }
+    else if (op === 'sub') { rx = ax - bx; ry = ay - by; }
+    else if (op === 'mul') { rx = ax * bx - ay * by; ry = ax * by + ay * bx; }
+    else { const d = bx * bx + by * by || 1; rx = (ax * bx + ay * by) / d; ry = (ay * bx - ax * by) / d; }
+    $('pA').textContent = pol(ax, ay); $('pB').textContent = pol(bx, by);
+    $('pRect').textContent = rect(rx, ry); $('pPol').textContent = pol(rx, ry);
+    const { ctx, w, h } = fit($('vecCv')), c = pal();
+    ctx.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2;
+    const maxM = Math.max(5, Math.hypot(ax, ay), Math.hypot(bx, by), Math.hypot(rx, ry)) * 1.25;
+    const sc = Math.min(w, h) * 0.42 / maxM;
+    ctx.strokeStyle = c.line; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(16, cy); ctx.lineTo(w - 16, cy); ctx.moveTo(cx, 12); ctx.lineTo(cx, h - 12); ctx.stroke();
+    const arrow = (x, y, col, lbl) => {
+      const ex = cx + x * sc, ey = cy - y * sc;
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.beginPath(); ctx.arc(ex, ey, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = 'bold 12px Space Grotesk, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(lbl, ex + 6, ey - 4);
+    };
+    arrow(ax, ay, c.blue, 'A');
+    arrow(bx, by, c.amber, 'B');
+    arrow(rx, ry, c.ok, '結果');
+  }
+  $('opSeg').querySelectorAll('button').forEach(b => b.onclick = () => {
+    op = b.dataset.op;
+    $('opSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    updVec();
+  });
+  ['ax', 'ay', 'bx', 'by'].forEach(id => $(id).oninput = updVec);
+  updVec();
+
+  // Quiz & Exam rendering
+  const QS = [["8-1", "為什麼遠距離輸電要採用高壓交流電？", "降低線路電流與 I²R 損失", "相同功率 P = VI 下，升壓可降低電流 I，使線路損失 P_loss = I²R 大幅下降，且交流電易用變壓器升降壓。"], ["8-2", "家用 110 V 正弦波插座電壓是指最大值、平均值還是有效值？其峰值約多少？", "有效值；峰值約 155.6 V", "交流電表與標稱電壓皆為有效值 Vrms，故 Vm = 110 × √2 ≈ 155.6 V。"], ["8-2", "正弦波的波形因數 Kf（Vrms / Vav）與波峰因數 Kp（Vm / Vrms）各約為何？", "Kf ≈ 1.11、Kp = √2 ≈ 1.414", "正弦波半週 Vav = 2Vm/π ≈ 0.636Vm，Vrms = 0.707Vm ⇒ Kf = 0.707/0.636 ≈ 1.11；Kp = √2 ≈ 1.414。"], ["8-2", "峰值為 100 V 的「半波整流」正弦波，其平均值與有效值各為何？", "Vav = 31.8 V、Vrms = 50 V", "半波整流：Vav = Vm/π ≈ 0.318 Vm = 31.8 V；Vrms = Vm/2 = 50 V。"], ["8-2", "峰值為 100 V 的「對稱方波」（正負 ±100 V），其有效值與半週平均值各為何？", "皆為 100 V", "對稱方波平方後恆為 Vm²，故 Vrms = Vm = 100 V，半週平均亦為 100 V（Kf = Kp = 1）。"], ["8-2", "峰值為 60 V 的對稱三角波，其有效值為何？", "20√3 ≈ 34.64 V", "三角波有效值 Vrms = Vm / √3 = 60 / √3 = 20√3 ≈ 34.64 V。"], ["8-2", "一脈波高電位 20 V 維持 2 ms、低電位 0 V 維持 6 ms，其平均值與有效值各為何？", "Vav = 5 V、Vrms = 10 V", "週期 T = 8 ms，工作週期 D = 2/8 = 0.25 ⇒ Vav = 20×0.25 = 5 V；Vrms = 20×√0.25 = 10 V。"], ["8-3", "一部 4 極交流發電機轉速為 1800 rpm，其輸出頻率 f 與週期 T 各為何？", "f = 60 Hz、T = 16.67 ms", "f = P·N / 120 = 4 × 1800 / 120 = 60 Hz；T = 1/60 ≈ 16.67 ms。"], ["8-3", "正弦波 v(t) = 100 sin(314t) V 的頻率 f 為何？", "50 Hz", "ω = 2πf = 314 ⇒ f = 314 ÷ (2π) ≈ 50 Hz（377 rad/s 則對應 60 Hz）。"], ["8-3", "若示波器上正弦波一個週期佔 4 格，TIME/DIV 為 0.5 ms/DIV，則頻率為何？", "500 Hz", "T = 4 × 0.5 ms = 2 ms ⇒ f = 1 / 0.002 = 500 Hz。"], ["8-4", "v₁(t) = 10 sin(377t + 40°) 與 v₂(t) = 10 sin(377t − 20°)，兩者相位關係為何？", "v₁ 超前 v₂ 60°", "同為正弦且正幅值，直接相減：40° − (−20°) = +60°，故 v₁ 超前 v₂ 60°。"], ["8-4", "將 v(t) = 20 cos(377t − 30°) V 改寫成正弦函數 sin 形式？", "20 sin(377t + 60°) V", "cos θ = sin(θ + 90°)，故 −30° + 90° = +60°。"], ["8-4", "將 i(t) = −10 sin(100t + 20°) A 改寫成正幅值正弦函數？", "10 sin(100t − 160°) A（或 +200°）", "負號代表反相 180°：20° − 180° = −160°（同界角 +200°）。"], ["8-4", "v(t) = 100 sin(377t) 與 i(t) = 5 cos(377t)，誰超前誰多少度？", "i 超前 v 90°", "cos(377t) = sin(377t + 90°)，故電流 i 超前電壓 v 90°。"], ["8-5", "將直角座標 3 + j4 轉成極座標？", "5∠53.1°", "大小 √(3²+4²) = 5，角度 arctan(4/3) ≈ 53.1°（3-4-5 必背三角形！）。"], ["8-5", "將極座標 10∠−30° 轉成直角座標？", "8.66 − j5", "實部 10 cos(−30°) = 5√3 ≈ 8.66，虛部 10 sin(−30°) = −5。"], ["8-5", "計算相量乘法：(4∠30°) × (5∠−75°) = ?", "20∠−45°", "極座標乘法：大小相乘（4×5=20），角度相加（30°+(−75°)=−45°）。"], ["8-5", "計算相量除法：(20∠60°) ÷ (4∠−30°) = ?", "5∠90°（即 j5）", "極座標除法：大小相除（20/4=5），角度相減（60°−(−30°)=90°）。"], ["8-5", "計算 (6 + j8) + (2 − j2) 並轉為極座標？", "8 + j6 = 10∠36.9°", "加減法用直角座標：實部 6+2=8，虛部 8−2=6 ⇒ √(8²+6²)=10，arctan(6/8)=36.9°。"], ["8-5", "計算 j³ 與 1/j 各等於什麼？", "皆等於 −j", "j² = −1 ⇒ j³ = −j；1/j = j/j² = −j（分母的 j 移到分子變負號）。"]];
+  const qBox = $('quizList'), qCards = [];
+  QS.forEach(([sec, q, ans, how], i) => {
+    const d = document.createElement('div'); d.className = 'q'; d.dataset.sec = sec;
+    d.innerHTML = `<p><span class="qn">Q${i + 1}</span><span class="qs">${sec}</span>${q}</p>` +
+      `<button type="button" class="btn" aria-expanded="false" aria-controls="qa${i}">顯示答案</button>` +
+      `<div class="ans" id="qa${i}" hidden><b>${ans}</b><span class="how">${how}</span></div>`;
+    const b = d.querySelector('button'), a = d.querySelector('.ans');
+    const set = s => { a.hidden = !s; b.setAttribute('aria-expanded', s); b.textContent = s ? '隱藏答案' : '顯示答案'; };
+    b.onclick = () => set(a.hidden); qCards.push(set); qBox.appendChild(d);
+  });
+  $('qAll').onclick = () => qCards.forEach(s => s(true));
+  $('qNone').onclick = () => qCards.forEach(s => s(false));
+  ['全部', ...new Set(QS.map(x => x[0]))].forEach((sec, idx) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.textContent = sec === '全部' ? `全部（${QS.length}）` : sec; b.setAttribute('aria-pressed', idx === 0);
+    b.onclick = () => {
+      $('qFilter').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      qBox.querySelectorAll('.q').forEach(c => c.hidden = sec !== '全部' && c.dataset.sec !== sec);
+    };
+    $('qFilter').appendChild(b);
+  });
+
+  const EX = [["115-11", "8-4", "相角為 0°、頻率為 100 Hz 之正弦波電壓源，加於一負載上，若負載電流有效值為 10 A，且相角落後電壓 30°，則此電流為何？", ["10√2 sin(200πt − 30°) A", "10 sin(100t + 30°) A", "10√2 sin(100πt + 30°) A", "10 sin(200t − 30°) A"], "A", "【步驟 1】峰值 I<sub>m</sub> = √2 × I<sub>rms</sub> = 10√2 A。<br>【步驟 2】角頻率 ω = 2πf = 2π × 100 = 200π rad/s。<br>【步驟 3】相角落後 0° 電壓 30° ⇒ 初相角 −30° ⇒ i(t) = 10√2 sin(200πt − 30°) A。<br>(A) ✓ 10√2 sin(200πt − 30°) A<br>(B) ✗ 缺 √2、ω 少 2π、且超前變正號<br>(C) ✗ ω 應為 200π 且落後應為 −30°<br>(D) ✗ 缺 √2 與 π", null], ["115-12", "8-2", "如圖所示週期電壓 v(t)，其電壓平均值為何？", ["5/4 V", "5/3 V", "15/4 V", "20/3 V"], "B", "【步驟 1】由圖讀出週期 T = 3 s（0～3 s 重複一次）：0～1 s 為 0 V；1～2 s 為底 1、高 20 V 之三角形；2～3 s 為 −5 V 矩形。<br>【步驟 2】一週期淨面積 A = 0 + (½ × 1 × 20) + (1 × (−5)) = 10 − 5 = 5 V·s。<br>【步驟 3】平均值 V<sub>av</sub> = A ÷ T = 5 ÷ 3 = 5/3 V。<br>(A) ✗ 5/4 V（誤將週期看成 4 s）<br>(B) ✓ 5/3 V<br>(C) ✗ 15/4 V，正確為 5/3 V<br>(D) ✗ 20/3 V（忘記除以 2 或未扣負面積）", ["data:image/png;base64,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", 252]], ["113-11", "8-4", "已知電壓 v(t) = 100 sin(100t − 30°) V、電流 i(t) = −5 cos(100t + 30°) A，則電壓與電流相位關係為何？", ["電壓相角超前電流相角 60°", "電壓相角超前電流相角 30°", "電壓相角落後電流相角 60°", "電壓相角落後電流相角 30°"], "B", "【步驟 1】將電流轉為正幅值 sin：−cos θ = −sin(θ + 90°) = sin(θ + 90° − 180°) = sin(θ − 90°)。<br>【步驟 2】代入 θ = 100t + 30° ⇒ i(t) = 5 sin(100t + 30° − 90°) = 5 sin(100t − 60°) A。<br>【步驟 3】比較相角：θ<sub>v</sub> − θ<sub>i</sub> = (−30°) − (−60°) = +30° ⇒ 電壓超前電流 30°。<br>(A) ✗ 60°，正確為超前 30°<br>(B) ✓ 電壓相角超前電流相角 30°<br>(C) ✗ 方向與角度皆誤<br>(D) ✗ 是電壓超前電流，非落後", null], ["113-12", "8-2", "如圖所示週期性電壓 v(t) 波形，若 T<sub>ON</sub> = 3 ms、T<sub>OFF</sub> = 2 ms、E = 15 V，則此電壓的平均值為何？", ["9 V", "10 V", "11 V", "12 V"], "A", "【步驟 1】週期 T = T<sub>ON</sub> + T<sub>OFF</sub> = 3 + 2 = 5 ms。<br>【步驟 2】脈波平均值 V<sub>av</sub> = E × (T<sub>ON</sub> ÷ T) = 15 × (3 ÷ 5) = 9 V。<br>(A) ✓ 9 V<br>(B) ✗ 10 V，正確為 9 V<br>(C) ✗ 11 V，正確為 9 V<br>(D) ✗ 12 V，正確為 9 V", ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS0AAADeCAIAAADn8MG6AAAav0lEQVR4nO3dd1hUV94H8DNURwdQVFx6WxCxIIiYiKJGDH1RTBQiRGSBB8tmdU2WrHkxiW+y0WBUooCEokEfBcHEAgMMolINiCDVghJAkCZlKMLAlPeRm8w7zgAiZc6U3+fJHzPnnnvvGePXe247h8ThcBAAACsZvLsHAEAOARAJkEMA8IMcAoCfhOewv79/2HIGgyH0tgAgfTlksViHDx+Oi4sbdml8fPzRo0fZbLbQ2wWA1OSwt7fXxcVlxYoV3t7ew1b4+OOPDQwMNm7c2NPTI/TWASAFOWSxWBs3bnR2dl63bt2wFTo7OxFCbm5uVlZW27ZtgzuoADsJzOF3331XXV3t7+8/7NLY2Nhff/2V+BwYGFhWVnb48GHhNhAAARzJ8uzZMwUFhW+++WbYpSUlJcrKys+fP+eWfPvtt9OnT29ubhZiGwHgJ37HQxaLVVpaynvB8+XLl7m5ucTnI0eODAwMODk58a3FZrMvXbr03nvv6erqqqqqslgsotze3v7ly5dHjhwR4i8AQABHfDQ3N3/11VdqamoIoWvXrnHLAwMDEUIRERGDg4Nz5sxRUFBgMpl86+7fv9/S0hIhtGjRIldX18zMTKJ8cHBQTk5OQ0NDuD8FgNeIUw4J58+fRwj5+PhwSyoqKubOnfv1118XFBQghExNTYdd8YsvvkAIcRPIZWhoiBAqLi6e4oYDIEH9UldXVxkZGSJyBFNT0/fff3/t2rXFxcUIIXV19WFXpFKpysrKK1eu5CvX0dFBCBUVFU1xwwEYkfjlkEKhGBsbP378mHsXvqOjo6ury8bGpqmpiagguFZTU1NxcbGdnZ2cnBzfIiUlJYRQc3OzUJoPgETkECFkZGQ0MDDQ2NhIfA0MDPz+++8RQn19fQghWVlZwVVSU1MRQoLXbxBCZDIZIdTe3j71DQdAgnKopaWFEGppaSHuB1pZWZmYmCCEiEs4RBr5UKlU4uqo4CLi0quysrJQ2g6ApORw3rx5RHe0vLy8pKTE19eXKCfODOl0Ol99FotFo9EsLS2JFfl0d3cjhLS1tYXSdgAkJYezZ89GCFVUVHz//fe8T8NYW1sjhGpra/nq5+fn0+l0BwcHhBCNRuNb2tDQgBBatmyZUNoOgKTkUEVFBSEUFxcXGhoqLy/PLdfW1l60aFFDQ8PLly956xN3+a2trUNCQoizQS4mk/nkyRM9Pb3FixcL8RcAIP45pFAoZmZmSUlJxKVOXn5+fggh3rsaCCHiGumuXbv09PRWr17Nu+jevXtMJtPHx0coDQdgeCRxfNugra2NRCKpqqoKLmIwGIaGhlu3bv3hhx+4hWw2++7du8bGxrNmzeKrHxQUdOrUqZqaGuIYCwAWYpnD0V27ds3Hx6e6uvqNl0D7+voMDAyOHj26bds2YbUOAOnIIULo0KFD9fX1P/300+jVDh48+OLFi7CwMGG1CwAJOj98o4MHD+rr64/+YmFsbGxXV1doaKgQ2wWANB0PCVlZWbW1tV5eXoKLLl68SKFQXFxccLQLAGnKIQDiQjL7pQCIF8ghAPhBDgHAD3IIAH6QQwDwk7QcVlVV4W4CANKdw7KyspioKNytAEC6c5iclJROozGZTNwNAUBac8jhcFKSkzs6Ou7k5eFuCwDSmsPSkpL6+vpXQ9EkJ+NuCwDSmsOk69eJD+k02uDgIO7mACB9OXzVKU1JIT53dHT8ducO7hYBIH05LCoqanz+nPsVuqZAvEhIDpOTkni/0tLSoGsKxIgk5JDNZqcODRPM1dnZCV1TIEYkIYf3CgsFZ6fgO0ICIMpkJOlKKS+4agrEiIwkdEqH5pDhA11TIEbEPof5+fkvWlvHfpwEQASJfQ5HOQ+8kZ4OXVMgFsR+nKienh4Wi0V8/jEkJOHSpeyh2SwISkpKMjJi/28NkHj8k+OKHd7ZfxUVFUkkEoyQD8QOHCsAwA9yCAB+kEMA8IMcAoAf5BAA/CCHAOAHOQQAP8ghAPhBDgHAD3IIAH6QQwDwgxwCgB/kEAD8IIcA4Ac5BAA/yCEA+EEOAcAPcggAfpBDAPCDHAKAH+QQAPwghwDgBzkEAD/IIQD4QQ4BwA9yCAB+kEMA8IMcAoAf5BAA/CCHAOAHOQQAP8ghAPhBDgHAD3IIAH6iOy93SkrK48ePR6lgY2Njbm4uxBYBIH05dHBwUFVVfeeddxBCBw4cMDAw4HA4DAajpqbmzJkzbW1tN2/exN1GACQ9hwghfX19hNCMGTO+/PJLBQUFbvnu3bvNzc3fffddrK0DQDrOD/Pz8xFCGzZs4A0hQkhPT8/T03PatGn4mgaA1BwPU1JSEEJOTk6Ci/bv3y9Y+KK1lTk4mJWZKSsri0SMvr6+hqam0HbX29tbWlLCZrORiNHQ0NA3MMDdCpFD4nA4SFTp6urW1dXV19dr/vk3+Ny5c15eXsNW7u3ttVq2rL+/H4kkEokU/MMPm9zchLCvzs7ONatW9fT0IJH05ddff7x9O+5WiBbR7ZdWVFTU1dUtWbKEG8KrV6/+/vvvI9V/UFkpsiFECHE4nKzMTOHsKzcnR2RDiBAS2p+DGBHdfimVSn3VPjm5L7/8sqenp7Kykkaj3blz540rqmtoLF26FImMlpaWe4WFRBSFs0cWi0V80NHRWbhoERIN3d3dOdnZwvxzECOim8OkpCSE0JYtW+bPn89gMOrq6mbOnGlpafnGFS0tLU/8+CMSGbdu3vT18cGy61WrV//vt98i0fDo4UNHe3vcrRBRIppDOp2em5s7ffr0vXv3KioqIoQcHR39/f1lZES3Iw3AuInoX+u0tDQWi2Vra0uEECHU09OzceNG3O0CQJpymJyczHfHQl1dfevWrcTnp0+f4msaANLRL+VwOMSdQ0dHR8GlycnJXV1dhoaGOJoGgNTkMD8/v7W1deHChVpaWnyLKisrAwICHjx4gKlpAEhNvzQ2NhYhZGxszFvY3NwcHBz87rvvvvPOOxQKBV/rAJD04+HVq1epVGpkZCRC6MqVK2ZmZmQyub+/v6mpqaWlhbjv5OHhgbuZAEh0Dl2HRERE4G4IAEja+6UASBvIIQD4QQ4BwA9yCAB+kEMA8IMcAoCfaN23mGoVFRU3btwYvY6jo6ORkZGwWgSA9OUwbMj69evNzc1VVFSOHTvW0dHx6aefKisrd3Z2/vLLLzU1NZs2bcLdTCB1pCuHBQUFOTk51tbWxGvyQUFBGhoawcHBxFJ3d3d/f38dHR3czQRSR4rOD589e+bh4UGEkDsYnIODA7eCqqoqHAwBFlKUw4aGhu08w4QRrzjyvlrFYDC2bNmCqXVAqklRv5QYop/AZDJpNJqcnJytrS230NTUFFPTgLSTohzyys3NpdPpa9asUVZWxt0WMLzGxsbY2FgOh+Pp6Sn4JurY64y9GkZSmkNiMLhh3/cHoqChocHMzKytrQ0hdOTIkfv37+vq6o6jztir4SVF54eCg6PyXqQBIiUmJoZIDjE8+bCvwo2lztir4SWNOaytra2srNTU1Fy8eDHutoDhDQwM8H5lMpnjqzP2anhJYw6JK6WjHwy7u7uPHz8eHBx86NCh7du3FxcXcxe1tbWdOnXK09Pz/v37RAmbzT537pynp+f58+dF83+z2PH29p4xYwbxedq0aT7DDcQ8ljpjr4aXNJ4fvvHk8O7du3v27ImKiiIOmHfv3rWxsSkpKTEYmqho9uzZu3fvPnHiREhIyJkzZ179YyYj4+DgkJGR4enpKdyfIrEMDQ2LiorCw8M5HI6/v7+Jicn46oy9Gl5Sl8O+vr5bt27x3bHgVV5ebm9vf+PGDW6vdfny5UZGRqdOnTp27BhRQqfTFyxYEB8fHxISQlxxLSgogIFzJpexsfHx48cnXmfs1TCSun5pWlpaf3+/lZWVkpKS4FIWi+Xh4eHu7m5ubs5bTiaTq6uruV/T09O/+uorfX39CxcuECWZmZlr166d+uYDySR1OSQul410y/7SpUvl5eWffPIJX/nTp095nzu9d++ehYWFn58f9+Jbf38/dwoAAN6WtPRLGQxGWFhYbm5uamoqkTc1NbXVq1fbvz4DUXx8vImJyfz583kLi4uLm5ub169fz1tIIpE+/vjjwMDAoqIiCoUimmcdQFxISw4VFRX3DRm92uPHjxcuXMhXePr0aR0dHWdnZ+Lr/fv3iV6rqqqqm5vbTz/9tGDBAldX1ylrO5B8UtcvHZ2SktK0adN4Sx48ePDzzz9HRUXJysoSJTQabcOGDcRnPz+/CxculJWV6enp4WgvkBCQw9e4u7vn5ORw59Ntb2/38PAIDg7mBo94f0pVVZX4vG7dOjU1NXhIFUyQtPRLx+gf//hHZWWlu7v7jh07nj9/npOTExISsmbNGmJpY2PjuXPnqFSql5eXlZUVcZbo6+s7llmKARgF5PA1cnJykZGRL168eP78+cqVK319fXmXqqur/3sIb+Hu3bv5urIAvC3I4TDmDBlj5WHvQwLwVqTr/LCnp+fa1auf7d8/iduMu3jxxPHjjx89msRtAmkjFcfDrq6umxkZ1OTk7OzsAQaDoqT0x8hQk6Guri4iPPxkSIihoaG94ysmCxZM3uaBVJDkHNLp9Bvp6dTk5LzcXL6XX6bC06dPQ0+eDD15Ut/AwMHBwcHJCQbaANKbw4GBgfi4uNSUlLzc3GHfQhocGLj453OhE1dZUcFX8nt1dVhoaFhoqK6uroOj41w1tcnaF5BUEpjD/N9+Sxt6eG0kDAbjfw4cEEJLamtrT4eHT//z5TcApCiHq21s9u7bl5ycnHT9+rCXTygUSlZu7mTt7scTJ84OvYXIvxclpQ0bNji7uAwODgb4+0/W7oBEksAcIoT09PV379mze8+eqqqq5KSk5KSk6qdP/38xiaSiojJZ+1J8/eYhmUx+z9bWxcXFZs0a4g2MWzdvTta+gKSSzBxyGRkZ7d23b+++fQ8qK4lA1tXVTcWOFBUV16xd6+zi8t769WQyeSp2ASTYJOSQRqP9/PPPXV1ddnZ2AQEBcnKvtjk4OBgWFsZX083NTVtbm/u1qKgoOzub+9XFxYUYeGIqLDA1XWBq+um//11WWpqRkTGJW16yZMmxEyfW29pSKJRJ3CyQKhPNYVBQUFxcXGJiopaWlr+//+XLl6lUKplMlpeX37ZtW1BQ0OnTpxFCVlZW8fHxvCFECJmZmbW3t//tb39TUFCIj48XzisLi5csWbxkySRu0B4GXwR4n6c5f/78N998Ex0dbWZmNnv27DNnzty9e/df//oXsXTOnDmhoaHEO7X6+vqCMZOVlbW1tZ05c+aPP/5oZ2cnIyNdD/cAafbo9SuI4/+r39/f//nnn+vq6trY2BAlysrKzs7Op0+frqys/GPrMjJELFNTU/v7+wU3UlRUpKCgsG3btnE3A4CpFh8XV1RUxOFwJmuDdDqdb0aj8ecwPT29oaFhxYoVvIXE1+joaG6Jl5eXqqoqnU6/ePGi4EYiIyMDAgK4r9gCIIIuJyZ+6Oa2euXKbw4dmnggCwsLbWxsysrKJieHxND0+vr6vIULhh6tzMzM5JaQyWQ/Pz+EkODAdT09PQkJCaI5risAfBobG8/ExEwwkGfPng0KCiotLZ03b97kXKepGHqei2/2nJkzZxJDgPIW7tmz5+jRo2VlZbdv3+YdXPDChQsbNmxQk5rHvjo7O/n+FZwiz549QyKsu7tbOH8OgoyMjCb+sigRyDMxMX/5y19ePdnv5GRhYUEikcayrre3t7a2dmpq6s6dOycnh62trcQ5oeDLeAwGo7+/n/uDtbS03NzcEhISTpw4wZvDsLCwkydPDrtxFot1/ty5/r6+sbenvr6e+PCkqioiPByJjKamJuJDdlZWdlaWMHd9v7hYdP4o6HQ6iUTicDj3Cgs3urhgaYOSktKWLVtmj/nlUkJTY+Pw5U1NZ2Nizr5lIAUnwH31aMm4O7uamprPnz+Pj4/nPeMsLy8nhsHu7u7mvZ+Wl5dnbW1NIpGePHlC3CTMz8/38fEhDqqCHlRWbnJ1HRwcHF/bABC++SYmO3x8Pvjww9GjuGDBgvb29qamJt5q4z8eEnN3cIdUIhAXRRUUFPhuaq9cudLS0rKwsPDkyZPEiWJ4ePiuXbtGbKup6cOqqrdtkt/f/56dnX0nP3/WrFlIZDCZzLiLF0d/9HwqqKmpfbJ3r+jM9cdmsy8nJl6/dm0SLzy+LXNz84Bdu6ZPn/5Wa2354IN7hYUjLTU1NXV0drazszMwNHzjpmpqah4+fLh9+3b+rHLGixjCjJi+gys9PR0hpKOjI1j//PnzRMegq6urvb19zpw5dDqdM6mOHD68ZNGiyd0mAB9u3mygq8v3n6uLS0R4eG1t7VttinjI7NKlS3zl4z8eLl++PD09vba2VvAkjTvAGa8tW7Z8+umnr7rUZ8+yWKxNmzbBcINA7Jibmzs4OdnZ249vfm8qlSorK/v+++/zlY8/h5s3b/7vf//LnQOQQNzBH3ZKM3l5+V27dh08eDAkJEROTi4uLm7cuwZAmGRkZCyXL3d0dHzf3l5dXX3c2xkcHLx58+bKlStVVFRu3Ljx2oxjEzler1u3jkwmv3z5kluydOlSbW1tBoMxbP2WlhYFBQXidj9nCkC/FEyF3t7eSdlOQUEBQigwMDArK+v48eO8iyb0SGdERISMjAz3vYrr16+XlpZGR0cTYRM0d+5cYpLAUa7QACBq3va6zkiIV5GioqJu3ry5d+/e1xZNZLtGRkYZGRne3t7V1dVycnK3bt1KTU3lHYJe0N69e69fv873cB0A0sDc3Ly8vJxCoQhexJ7oe08rVqwoLy+vqKiQkZE5duzYG58UXbp0aVpaGgyADaTTQoHZxCbtPWBZWdklb/NGH8wGAQAfeOVvypWWlPT29gp5p3fu3BHyHsFEQA6nnJ+v709/Tt8tHGVlZZ4eHiWv31ICogxyOOX6+/vf+KAsnU4vKy0dy9Y6OzvvFxeP/mgYY+jpQng6V4xADnHq7OxMTEjw2b59haVldFTUWFZpbmravGnTmtWrv/v229KSkqlvIxAGCR83UTR1dHSk02gpVOpII/+/UUN9fVRkZFRkpJaWloOTk5OzM/GaCxBTkEPhaW9vT6fRqMnJd/Ly+N5TGbf6+vrIiIjIiAgdHR0ikCNdGQeiDHI45TgczsMHD7y2bcv/7bdR4pdCpWbevv3GrY20BWL6t4jwcF09PXNz84k1GQgb5HDKkUgkXT09ExMTeTm5vLy8kS6f6Orpred98HcE7W1tiQkJIy01MDR0cHDQ1dO78uuvE2s1ECrIoTCQyeSt7u5b3d27urrSabS01FRiRlTeOqampoGff/7GTT16+FAwh3/961/tXw3L4GQ8NFps4d27k/0LwNSCHAqVsrLy5g8+2PzBBz09Pbdv3aImJ2fevj3syK5jYWRs7OTkZO/oaGRkNNktBUIFOcSDQqE4u7g4u7j09fVl3r6dmpJCGRpiayzmm5g4Ojk5ODoajmEgBiAWIIeYkclkeweHsU+SMd/EhCr0oW7AVIP7+FPO2trawsJCmHvU09NbYmamraMjzJ2CiYDj4ZQLG5rxSpjmzJ3769WrQt4pmAg4HgKAH+QQAPwghwDgB+eHQhIdHd3T0zNKBVVVVS8vLyG2CIgQyKEwtLa2+vr6amho2Nvba2pqVlZWXr582cLCws3NjcFgPHz4MCEhYceOHZBDqQU5FIaMjIyPPvooOjqaGCBr9+7dCKGdO3f6+voSFRwdHTdu3Ii7mQAbOD8UhtLS0sjISO4odcQUrvb29twKWlpao483CSQb5FAYrK2tuWPRPnjwoKamZtGiRbwTJNjb25PJZHwNBJhBDoXByclp9Gko3dzccLQLiAqJOj+0WrHiydvPmihkSUlJI03FA6TW+OcDBuNAp9Nnz549ffr0trY2eXl53M0BogL6pUKVnp7OYrFsbW0hhEBi+6Wij+iU8p4uCsrJycnIyFBSUnr06JGent5nn31GzBOEEGpra4uNjb137566urqioiKbzW5tbe3r6wsODu7u7o6JiWloaCDmMGEymY2NjRQKJTQ0VFg/DkzApEzsBsaCzWarqakRg6wNW2FwcHDnzp379u1jMplEfRcXl4CAAN46xISyHR0dxNf29va1a9ey2WwOh/PZZ59ZWFhwa5aXl3/00UdT/JvA5IB+qfAUFha2tLQsXrxYU1Nz2Aq+vr4tLS3cabNIJJKfn19kZGRHRwe3Tm5urrW19cyZM4mvs2bNOnDgAIlEQgjl5eU5Oztzay5cuNDb23vqfxaYBJBDYXdKHUZ49T4hIeHChQshISG8hWQymcVi1dXVcUuoVKqLiwvxOS0tDSFEPADQ0dFx584dYtHAwMCtW7e4i4DogxwKz5UrV0bJxhdffLF582a+Q+WTJ08QQjp/vlnf2NhYXFyMEEpMTPznP/9ZWVnJrUmj0eTl5Z89e3bx4kVXV1cVFZUp/jVgMkEOhaSgoKB0aCYZU1NTwaUlJSVVVVWbNm3iK6dSqWZmZrNmzSK+pqSk6OnprVu3TkND4+nTp7yH1qSkJGdnZx0dnblz53Z1dcFQwuIFrpdOuezsbBqNFhMTQ3zdsWOHnZ3djh07uOlCCD1+/Fhwsti6urqUlJTTPMNqJCcnOzo6Llu2DCH0ySefmJiYEOVsNjs1NTU8PJxYxGaziTNGIDYm6XoPmJCUlBSiF8pb6OnpuWrVKhaLRXwdGBhQUlJKSkoSXD0/P5/3IioQO9AvFQlr1qyZN2/ebZ75LSIjI8vKyuLj42Vk/vh/dPv27b6+vrVr1wqufuXKFSsrK+5FVCB2oF8qEshk8i+//BIQEMBkMnV1ddPT08lkcm5u7owZM4gKWVlZ//nPf0gk0rVr1zw8PLgrMpnMxMTEiIgINTW1nJycVatW4fsRYPzg+VIRwmQyq6qqFBUVdXV1iVuIQEpADgHAD84PAcAPcggAfpBDAPCDHAKAH+QQAPwghwDgBzkEAD/IIQD4QQ4BwA9yCAB+kEMA8IMcAoAf5BAA/CCHAOAHOQQAP8ghAPhBDgHAD3IIAH6QQwDwgxwCgB/kEAD8IIcA4Ac5BAA/yCEA+EEOAcAPcggAfpBDAPCDHAKAH+QQAITd/wEJbQykbx4FWgAAAABJRU5ErkJggg==", 196]], ["112-11", "8-4", "兩個電壓時間函數 v₁(t) 與 v₂(t)，若 v₁(t) 的相位超前 v₂(t) 為 60°，則下列何者正確？", ["v₁(t) = 20 sin(314t − 30°) V、v₂(t) = 20 cos(314t − 60°) V", "v₁(t) = 20 cos(314t − 60°) V、v₂(t) = 20 sin(314t − 30°) V", "v₁(t) = 20 sin(314t − 30°) V、v₂(t) = 20 sin(314t − 60°) V", "v₁(t) = 20 cos(314t − 30°) V、v₂(t) = 20 cos(314t − 60°) V"], "B", "【步驟 1】將選項 (B) 的 cos 改寫為 sin：v₁(t) = 20 sin(314t − 60° + 90°) = 20 sin(314t + 30°) V。<br>【步驟 2】相位差 θ₁ − θ₂ = (+30°) − (−30°) = +60° ⇒ v₁ 超前 v₂ 60°！<br>(A) ✗ v₂ = 20 sin(314t + 30°)，反而 v₁ 落後 v₂ 60°<br>(B) ✓ v₁ 超前 v₂ 60°<br>(C) ✗ (−30°) − (−60°) = +30°，僅超前 30°<br>(D) ✗ (−30°) − (−60°) = +30°，僅超前 30°", null], ["111-10", "8-2", "如圖所示週期性電流信號 i(t)，該信號之平均值 I<sub>av</sub> 及有效值 I<sub>rms</sub> 分別為何？", ["I<sub>av</sub> = 1 A，I<sub>rms</sub> = √7 A", "I<sub>av</sub> = √7 A，I<sub>rms</sub> = 1 A", "I<sub>av</sub> = 2 A，I<sub>rms</sub> = 2√7 A", "I<sub>av</sub> = 2√7 A，I<sub>rms</sub> = 2 A"], "A", "【步驟 1】週期 T = 3 s（每秒依序為 4 A、1 A、−2 A）。<br>【步驟 2】平均值 I<sub>av</sub> = (4×1 + 1×1 + (−2)×1) ÷ 3 = 3 ÷ 3 = 1 A。<br>【步驟 3】有效值 I<sub>rms</sub> = √[(4² + 1² + (−2)²) ÷ 3] = √[(16 + 1 + 4) ÷ 3] = √(21 ÷ 3) = √7 A。<br>(A) ✓ I<sub>av</sub> = 1 A，I<sub>rms</sub> = √7 A<br>(B) ✗ 平均值與有效值顛倒<br>(C) ✗ 皆多乘 2 倍<br>(D) ✗ 顛倒且多乘 2 倍", ["data:image/png;base64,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", 300]], ["110-40", "8-3", "正弦波電壓信號週期函數的峰值 V<sub>m</sub> 為 200 V、週期為 10 ms，此電壓有效值及頻率為何？", ["電壓有效值為 200√2 V，頻率為 200 Hz", "電壓有效值為 100√2 V，頻率為 100 Hz", "電壓有效值為 50√2 V，頻率為 100 Hz", "電壓有效值為 50√2 V，頻率為 50 Hz"], "B", "【步驟 1】有效值 V<sub>rms</sub> = V<sub>m</sub> ÷ √2 = 200 ÷ √2 = 100√2 V。<br>【步驟 2】頻率 f = 1 ÷ T = 1 ÷ (10 × 10⁻³) = 100 Hz。<br>(A) ✗ 誤乘 √2 且頻率誤算為 200 Hz<br>(B) ✓ 100√2 V，100 Hz<br>(C) ✗ 有效值少一半<br>(D) ✗ 有效值與頻率皆少一半", null], ["110-41", "8-5", "已知電流 i₁ = 50 sin(2000t) A、i₂ = 50 cos(2000t) A，若電流 i<sub>T</sub> = i₁ + i₂，則下列敘述何者正確？", ["電流 i<sub>T</sub> 的相位領前電流 i₁ 為 90°", "電流 i<sub>T</sub> 的相位領前電流 i₂ 為 90°", "電流 i<sub>T</sub> 的相位領前電流 i₂ 為 45°", "電流 i<sub>T</sub> 的相位領前電流 i₁ 為 45°"], "D", "【步驟 1】轉成同為 sin 基準相量：i₁ = 50∠0°、i₂ = 50 sin(2000t + 90°) = 50∠90° = j50。<br>【步驟 2】相量相加：i<sub>T</sub> = 50 + j50 = 50√2∠45° ⇒ i<sub>T</sub>(t) = 50√2 sin(2000t + 45°) A。<br>【步驟 3】i<sub>T</sub>(45°) 領前 i₁(0°) 為 45°，且落後 i₂(90°) 為 45°。<br>(A) ✗ 應為領前 45°，不是 90°<br>(B) ✗ i<sub>T</sub> 落後 i₂ 45°<br>(C) ✗ i<sub>T</sub> 是落後 i₂ 45°，不是領前<br>(D) ✓ 電流 i<sub>T</sub> 相位領前 i₁ 為 45°", null], ["107-41", "8-2", "如圖所示為電壓 v(t) 之週期性波形，則其有效值約為多少伏特？", ["√65.33", "√54.67", "√32.67", "√21.78"], "A", "【步驟 1】觀察波形週期 T = 3 s（0～1 s 為 6 V、1～2 s 為 12 V、2～3 s 為 −4 V，3～6 s 重複）。<br>【步驟 2】套用均方根公式：V<sub>rms</sub> = √[(6²×1 + 12²×1 + (−4)²×1) ÷ 3] = √[(36 + 144 + 16) ÷ 3] = √(196 ÷ 3) ≈ √65.33 V。<br>(A) ✓ √65.33<br>(B) ✗ 誤將 (−4)² 寫成 −16 ⇒ √(164/3) = √54.67<br>(C) ✗ 誤除以 6（拿 2 個週期當分母卻只算 1 個週期分子）<br>(D) ✗ 計算錯誤", ["data:image/png;base64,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", 240]], ["107-42", "8-5", "若 Ā = 64∠180°，B̄ = √2∠45°，則 ⁴√Ā + (B̄)³ = ？", ["4√2∠45°", "4√2∠135°", "4∠90°", "4∠−90°"], "C", "【步驟 1】開 4 次方：大小開 4 次方、角度除以 4 ⇒ ⁴√(64∠180°) = 64<sup>1/4</sup>∠(180°/4) = 2√2∠45° = 2 + j2。<br>【步驟 2】取 3 次方：大小 3 次方、角度乘以 3 ⇒ (√2∠45°)³ = 2√2∠135° = −2 + j2。<br>【步驟 3】相加：(2 + j2) + (−2 + j2) = j4 = 4∠90°。<br>(A) ✗ 4√2∠45°，實部已抵消<br>(B) ✗ 4√2∠135°，實部已抵消<br>(C) ✓ 4∠90°<br>(D) ✗ 虛部為 +4，應為 +90°", null], ["105-41", "8-4", "有一個交流電路的輸入電壓 v(t) = 156 cos(377t − 30°) V，輸入電流 i(t) = 10 sin(377t + 30°) A，請問兩者之相位關係為何？", ["電壓 v(t) 相角超前電流 i(t) 相角 30°", "電壓 v(t) 相角超前電流 i(t) 相角 60°", "電流 i(t) 相角超前電壓 v(t) 相角 30°", "電流 i(t) 相角超前電壓 v(t) 相角 60°"], "A", "【步驟 1】將 v(t) 的 cos 轉為 sin：v(t) = 156 sin(377t − 30° + 90°) = 156 sin(377t + 60°) V。<br>【步驟 2】比較相角：θ<sub>v</sub> − θ<sub>i</sub> = 60° − 30° = +30° ⇒ 電壓超前電流 30°。<br>(A) ✓ 電壓相角超前電流 30°<br>(B) ✗ 未扣掉 i 的 +30°<br>(C) ✗ 方向顛倒<br>(D) ✗ 直接拿 −30° 與 +30° 相減（未先統一 sin/cos）", null], ["105-42", "8-2", "有一週期性電壓波形，其週期為 20 ms，每一週期中有 10 ms 的固定直流電壓 100 V、5 ms 的固定直流電壓 −40 V 及 5 ms 的 0 V 電壓，請問此電壓波形之平均值為何？", ["100 V", "70 V", "50 V", "40 V"], "D", "【步驟 1】計算一週期淨面積：A = (100 × 10 ms) + (−40 × 5 ms) + (0 × 5 ms) = 1000 − 200 = 800 V·ms。<br>【步驟 2】除以週期：V<sub>av</sub> = 800 ÷ 20 = 40 V。<br>(A) ✗ 100 V，正確為 40 V<br>(B) ✗ 70 V，正確為 40 V<br>(C) ✗ 50 V（忘記扣掉 −40 V 的負面積）<br>(D) ✓ 40 V", null]];
+  const exBox = $('examList'), L = 'ABCD', exCards = [];
+  EX.forEach(([src, sec, q, opts, ans, how, fig], i) => {
+    const yr = +src.split('-')[0];
+    const d = document.createElement('div'); d.className = 'q'; d.dataset.era = yr >= 111 ? 'new' : 'old';
+    d.innerHTML = `<p><span class="yr">${yr} 統測</span><span class="qs">${sec}</span>${q}</p>` +
+      (fig ? `<img class="fig" src="${fig[0]}" width="${fig[1]}" alt="${yr} 統測第 ${src.split('-')[1]} 題波形圖">` : '') +
+      `<ol class="opts">${opts.map((o, k) => `<li data-k="${L[k]}">(${L[k]}) ${o}</li>`).join('')}</ol>` +
+      `<p class="src">${yr} 學年度 專業科目（一）第 ${src.split('-')[1]} 題</p>` +
+      `<button type="button" class="btn" aria-expanded="false" aria-controls="ex${i}">顯示答案</button>` +
+      `<div class="ans" id="ex${i}" hidden><b>答案 (${ans})</b><span class="how">${how}</span></div>`;
+    const b = d.querySelector('button'), a = d.querySelector('.ans'), ok = d.querySelector(`li[data-k="${ans}"]`);
+    const set = s => { a.hidden = !s; ok.classList.toggle('ok', s); b.setAttribute('aria-expanded', s); b.textContent = s ? '隱藏答案' : '顯示答案'; };
+    b.onclick = () => set(a.hidden); exCards.push(set); exBox.appendChild(d);
+  });
+  $('exAll').onclick = () => exCards.forEach(s => s(true));
+  $('exNone').onclick = () => exCards.forEach(s => s(false));
+  const nNew = EX.filter(e => +e[0].split('-')[0] >= 111).length, nOld = EX.length - nNew;
+  [['all', `全部（${EX.length} 題）`], ['new', `111–115 學年度（${nNew} 題）`], ['old', `105–110 學年度（${nOld} 題）`]].forEach(([k, lbl], idx) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = lbl; b.setAttribute('aria-pressed', idx === 0);
+    b.onclick = () => {
+      $('exFilter').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      exBox.querySelectorAll('.q').forEach(c => c.hidden = k !== 'all' && c.dataset.era !== k);
+    };
+    $('exFilter').appendChild(b);
+  });
+
+  const links = [...document.querySelectorAll('.chapnav a')];
+  const obs = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+  window.addEventListener('resize', () => { updWave(); updFreq(); updPhase(); updVec(); });
+})();
+</script>
+</body>
+</html>
