@@ -8,6 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@400..700&display=swap">
 <style>
+@font-face { font-family: 'TauFix'; font-weight: 100 599; unicode-range: U+03C4; src: local('Microsoft JhengHei'), local('MicrosoftJhengHeiRegular'), local('PingFang TC'), local('PingFangTC-Regular'), local('Noto Sans CJK TC'), local('Roboto'), local('Arial'), local('Helvetica'); }
+@font-face { font-family: 'TauFix'; font-weight: 600 900; unicode-range: U+03C4; src: local('Microsoft JhengHei Bold'), local('MicrosoftJhengHeiBold'), local('PingFang TC Semibold'), local('PingFangTC-Semibold'), local('Noto Sans CJK TC Bold'), local('Roboto Bold'), local('Roboto-Bold'), local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold'); }
+
 :root {
   color-scheme: light dark;
   padding-top: env(safe-area-inset-top, 0px);
@@ -15,8 +18,8 @@
   --bg: #F5F3EC; --surface: #FFFDF8; --sunk: #ECE8DC; --line: #DAD2BF; --fg: #1B2540; --muted: #566176;
   --accent: #A55F00; --amber: #F2A541; --blue: #2F6FDB; --hero: #14213D; --hero-fg: #F5F3EC; --hero-muted: #B9C4D8;
   --ok: #1F7A4D; --bad: #B3261E;
-  --font-body: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-  --font-num: 'Space Grotesk', 'Noto Sans TC', ui-monospace, sans-serif;
+  --font-body: 'TauFix', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-num: 'TauFix', 'Space Grotesk', 'Noto Sans TC', ui-monospace, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -445,7 +448,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     for (let k = 1; k <= 5; k++) {
       const x = pad.l + pw * k / 5;
       ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
-      ctx.fillStyle = 'rgba(185,196,216,0.75)'; ctx.font = '12px Space Grotesk, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(185,196,216,0.75)'; ctx.font = '12px TauFix, Space Grotesk, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(k + 'τ', x, h - 12);
     }
     ctx.strokeStyle = 'rgba(245,243,236,0.55)'; ctx.lineWidth = 1.5;
@@ -500,14 +503,14 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     for (let k = 1; k <= 5; k++) {
       const x = pad.l + pw * k / 5;
       ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
-      ctx.fillStyle = c.muted; ctx.font = '12px Space Grotesk, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = c.muted; ctx.font = '12px TauFix, Space Grotesk, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(k + 'τ', x, h - 10);
     }
     [0.368, 0.632, 1].forEach(lvl => {
       const y = h - pad.b - ph * lvl;
       ctx.strokeStyle = c.line; ctx.setLineDash([3, 3]);
       ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
-      ctx.setLineDash([]); ctx.fillStyle = c.muted; ctx.font = '11px Space Grotesk, sans-serif'; ctx.textAlign = 'right';
+      ctx.setLineDash([]); ctx.fillStyle = c.muted; ctx.font = '11px TauFix, Space Grotesk, sans-serif'; ctx.textAlign = 'right';
       ctx.fillText(Math.round(lvl * 1000) / 10 + '%', pad.l - 5, y + 4);
     });
     ctx.strokeStyle = c.fg; ctx.lineWidth = 1.5;
@@ -617,7 +620,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     const drawBox = (x, y, ww, hh, lbl, col) => {
       ctx.strokeStyle = col; ctx.fillStyle = c.bg; ctx.lineWidth = 2;
       ctx.fillRect(x, y, ww, hh); ctx.strokeRect(x, y, ww, hh);
-      ctx.fillStyle = c.fg; ctx.font = 'bold 12px Space Grotesk, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = c.fg; ctx.font = 'bold 12px TauFix, Space Grotesk, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(lbl, x + ww / 2, y + hh / 2 + 4);
     };
     ctx.strokeStyle = c.fg; ctx.lineWidth = 2;
