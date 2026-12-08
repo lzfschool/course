@@ -489,6 +489,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <button type="button" data-m="y2d" aria-pressed="false">Y 形 → △ 形</button>
       </div>
       <svg class="diag" id="ydSvg" viewBox="0 0 600 240" role="img" aria-label="Y 形與 △ 形電路對照圖"></svg>
+      <p class="note" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:6px"><button type="button" class="btn" id="ydAnim" aria-pressed="false">▶ 播放電流動畫</button><span>按播放才會顯示電流圓點，圓點越密，電流越大。<span id="ydFlowTxt"></span></span></p>
       <div class="controls" id="ydInD">
         <div class="field"><label for="ydR1">R₁（bc 邊，Ω）</label><input type="number" id="ydR1" value="8" min="0.1" step="any"></div>
         <div class="field"><label for="ydR2">R₂（ca 邊，Ω）</label><input type="number" id="ydR2" value="4" min="0.1" step="any"></div>
@@ -1257,7 +1258,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   ['srcE', 'srcI', 'srcR', 'srcRL'].forEach(id => $(id).addEventListener('input', renderSrc)); renderSrc();
 
   // ---------- 3-6 Y-Delta ----------
-  let ydMode = 'd2y';
+  let ydMode = 'd2y', ydFlow = [], ydPlay = false, ydRaf = 0, ydLast = 0, ydPos = [0, 0, 0];
   [...$('ydMode').children].forEach(b => b.onclick = () => {
     ydMode = b.dataset.m;
     [...$('ydMode').children].forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -1283,6 +1284,10 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     }
     const Rab = Ra + Rb;
     $('ydRab').textContent = ohms(Rab);
+    // flow demo: 12 V across a-b, c left open. Delta: R3 directly, R2+R1 via c. Y: Ra then Rb, Rc carries none.
+    const V = 12, I3 = V / R3, I21 = V / (R1 + R2), IY = V / (Ra + Rb);
+    ydFlow = [[[[155, 44], [65, 194]], I3], [[[155, 44], [245, 194], [65, 194]], I21], [[[445, 44], [445, 136], [365, 194]], IY]];
+    $('ydFlowTxt').textContent = `假設 a、b 兩端加 ${V} V（c 端開路）：△ 形中 I₃ = ${amps(I3)}、經 R₂→R₁ 的 ${amps(I21)}，合計 ${amps(I3 + I21)}；Y 形中流過 Ra、Rb 的電流 = ${amps(IY)}（Rc 無電流）。兩者總電流相同，證明等效。`;
     const fg = tok('--fg'), muted = tok('--muted'), blue = tok('--blue'), amber = tok('--amber'), surf = tok('--surface');
     // Left: Delta, Right: Y
     $('ydSvg').innerHTML = `
@@ -1311,8 +1316,34 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <rect x="412" y="74" width="66" height="26" rx="6" fill="${surf}" stroke="${blue}" stroke-width="2"/><text x="445" y="91" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">Ra ${plain(Ra, 2)}Ω</text>
       <rect x="364" y="152" width="66" height="26" rx="6" fill="${surf}" stroke="${blue}" stroke-width="2"/><text x="397" y="169" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">Rb ${plain(Rb, 2)}Ω</text>
       <rect x="460" y="152" width="66" height="26" rx="6" fill="${surf}" stroke="${blue}" stroke-width="2"/><text x="493" y="169" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">Rc ${plain(Rc, 2)}Ω</text>
-      <text x="445" y="228" text-anchor="middle" fill="${muted}" font-size="13" font-weight="700">Y 形（星形）</text>`;
+      <text x="445" y="228" text-anchor="middle" fill="${muted}" font-size="13" font-weight="700">Y 形（星形）</text>
+      <g id="ydDots" fill="${fg}"></g>`;
+    drawYDDots(0);
   }
+  const ydBoxes = [[122, 180], [180, 102], [64, 102], [412, 74], [364, 152], [460, 152]];
+  const ydNodes = [[155, 44], [65, 194], [245, 194], [445, 44], [365, 194], [525, 194], [445, 136]];
+  function drawYDDots(dt) {
+    const g = $('ydDots'); if (!g) return;
+    if (!ydPlay) { g.innerHTML = ''; return; }
+    let out = '';
+    ydFlow.forEach(([pts, I], i) => {
+      if (!(I > 1e-6)) return;
+      let len = 0; for (let k = 1; k < pts.length; k++) len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+      const gap = Math.max(14, Math.min(70, 40 / I));
+      ydPos[i] = (ydPos[i] + dt * 45) % gap;
+      for (let d = ydPos[i]; d < len; d += gap) {
+        const [x, y] = pointOnPoly(pts, d / len);
+        if (ydBoxes.some(([bx, by]) => x > bx - 5 && x < bx + 71 && y > by - 5 && y < by + 31)) continue;
+        if (ydNodes.some(([nx, ny]) => Math.hypot(x - nx, y - ny) < 10)) continue;
+        out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/>`;
+      }
+    });
+    g.innerHTML = out;
+  }
+  function ydTick(ts) { const t = ts / 1000, dt = Math.min(0.05, Math.max(0, t - ydLast)); ydLast = t; drawYDDots(dt); ydRaf = ydPlay ? requestAnimationFrame(ydTick) : 0; }
+  function ydBtnSync() { $('ydAnim').textContent = ydPlay ? '⏸ 暫停電流動畫' : '▶ 播放電流動畫'; $('ydAnim').setAttribute('aria-pressed', ydPlay); }
+  $('ydAnim').onclick = () => { ydPlay = !ydPlay; ydBtnSync(); if (ydPlay) { ydLast = performance.now() / 1000; if (!ydRaf) ydRaf = requestAnimationFrame(ydTick); } else drawYDDots(0); };
+  ydBtnSync();
   ['ydR1', 'ydR2', 'ydR3', 'ydRa', 'ydRb', 'ydRc'].forEach(id => $(id).addEventListener('input', renderYD));
   $('ydEqual').onclick = () => {
     if (ydMode === 'd2y') { $('ydR1').value = 12; $('ydR2').value = 12; $('ydR3').value = 12; }
