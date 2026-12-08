@@ -285,6 +285,14 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
           <li><strong>穩態（t ≥ 5τ）</strong>：直流穩態下電感視同<strong>短路</strong>（vL = 0，iL = E / R）。</li>
           <li><strong>釋能瞬間</strong>：電流維持不變，電感產生<strong>反向感應電壓</strong>繼續推動電流。</li>
         </ul>
+        <h3 style="font-size:18px">5τ 暫態過程（RL 儲能）</h3>
+        <p>RL 的 5τ 表和 RC 一模一樣，只是角色對調：每經過 1τ，<strong>電感電壓 v<sub>L</sub></strong> 剩下前一刻的 36.8%；<strong>電感電流 i<sub>L</sub></strong> 由 0 往穩態電流 I<sub>∞</sub> = E/R 上升。經過 5τ 後 v<sub>L</sub> ≈ 0，電感視為短路。</p>
+        <div class="t5wrap"><table class="t5" id="t5LTbl">
+          <thead><tr><th>儲能時間</th><th>v<sub>L</sub>(t) = E·e<sup>−t/τ</sup></th><th>i<sub>L</sub>(t) = I<sub>∞</sub>(1 − e<sup>−t/τ</sup>)</th><th>電感狀態</th></tr></thead>
+          <tbody><tr data-n="0"><td><i>t</i> = 0<br><small>（開始瞬間）</small></td><td class="n">E·e<sup>0</sup> = E</td><td class="n">0</td><td>開路，i<sub>L</sub> = 0</td></tr><tr data-n="1"><td>1τ</td><td class="n">E·e<sup>−1</sup> = 0.368E</td><td class="n">0.632 I<sub>∞</sub></td><td>儲能中</td></tr><tr data-n="2"><td>2τ</td><td class="n">E·e<sup>−2</sup> = 0.135E</td><td class="n">0.865 I<sub>∞</sub></td><td>儲能中</td></tr><tr data-n="3"><td>3τ</td><td class="n">E·e<sup>−3</sup> = 0.050E</td><td class="n">0.950 I<sub>∞</sub></td><td>儲能中</td></tr><tr data-n="4"><td>4τ</td><td class="n">E·e<sup>−4</sup> = 0.018E</td><td class="n">0.982 I<sub>∞</sub></td><td>儲能中</td></tr><tr data-n="5"><td><i>t</i> ≥ 5τ<br><small>（穩態）</small></td><td class="n">E·e<sup>−5</sup> ≈ 0.007E ≈ 0</td><td class="n">0.993 I<sub>∞</sub> ≈ E/R</td><td>短路，v<sub>L</sub> ≈ 0</td></tr></tbody>
+        </table></div>
+        <div class="cdiag" id="rl5Svg" role="img" aria-label="RL 儲能三個階段的等效電路：剛接通電感開路、1τ 儲能中、5τ 後電感短路"></div>
+        <p class="note">電阻電壓 v<sub>R</sub> = i<sub>L</sub> × R = E − v<sub>L</sub>。和 RC 相反：剛接通時<strong>電感開路、電容短路</strong>；穩態時<strong>電感短路、電容開路</strong>。拖動右側「觀察時間」時，表中對應的那一列會亮起。</p>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>RL 儲能／釋能實驗台</h3><span>比較電流 iL(t) 與感應電壓 vL(t)</span></div>
@@ -857,6 +865,29 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     document.querySelectorAll('#t5Tbl tbody tr').forEach(tr => tr.classList.toggle('on', +tr.dataset.n === n && Math.abs(u - n) < 0.25 || (n === 5 && u >= 4.75 && +tr.dataset.n === 5)));
   }
   hook(dRC5, ['rcE', 'rcR', 'rcC', 'rcT'], ['rcMode']);
+
+  function dRL5() {
+    const E = num('rlE'), R = num('rlR'), u = num('rlT'), Ii = E / R; let g = '';
+    const panel = (ox, title, st) => {
+      let q = batV(ox + 22, 100) + PM(ox + 6, 89, true, 'o') + PM(ox + 6, 113, false, 'o') + PL(`${ox + 22},95 ${ox + 22},45 ${ox + 46},45`) + zigH(ox + 46, 45, 36) + PL(`${ox + 82},45 ${ox + 106},45 ${ox + 106},${st === 0 ? 82 : 70}`);
+      q += PL(`${ox + 22},105 ${ox + 22},150 ${ox + 106},150 ${ox + 106},${st === 0 ? 118 : 130}`);
+      if (st === 0) q += T(ox + 64, 104, 'L 開路', 'r') + dot(ox + 106, 82) + dot(ox + 106, 118);
+      else if (st === 1) q += humpV(ox + 106, 70, 4, 60) + T(ox + 62, 104, '儲能中', 's');
+      else q += PL(`${ox + 106},70 ${ox + 106},130`) + T(ox + 64, 104, 'L 短路', 'b');
+      if (st > 0) q += AR(ox + 94, 45, 1, 0) + AR(ox + 64, 150, -1, 0);
+      if (st < 2) q += PM(ox + 87, 76, true) + PM(ox + 87, 124, false);
+      q += T(ox + 64, 22, title, 'a');
+      return q; };
+    const k1 = Math.exp(-1), k5 = Math.exp(-5);
+    g += panel(0, 't = 0⁺ 剛接通', 0) + panel(128, 't = 1τ', 1) + panel(256, 't ≥ 5τ 穩態', 2);
+    const rows = [['iL = 0', `vL = E = ${E} V`, 'vR = 0 V'], [`iL = ${(Ii * (1 - k1)).toFixed(2)} A`, `vL = ${(E * k1).toFixed(1)} V`, `vR = ${(E * (1 - k1)).toFixed(1)} V`], [`iL ≈ E/R = ${Ii.toFixed(2)} A`, `vL ≈ 0（${(E * k5).toFixed(2)} V）`, `vR ≈ E = ${E} V`]];
+    rows.forEach((r, k) => { const x = 64 + k * 128; g += T(x, 176, r[0], 'ok') + T(x, 196, r[1], 'r') + T(x, 216, r[2], 's'); });
+    g += `<line x1="126" y1="12" x2="126" y2="222" stroke="var(--line)" stroke-dasharray="3 4"/><line x1="254" y1="12" x2="254" y2="222" stroke="var(--line)" stroke-dasharray="3 4"/>`;
+    wrap('rl5Svg', 230, g, 384);
+    const n = Math.min(5, Math.round(u));
+    document.querySelectorAll('#t5LTbl tbody tr').forEach(tr => tr.classList.toggle('on', +tr.dataset.n === n && (Math.abs(u - n) < 0.25 || (n === 5 && u >= 4.75))));
+  }
+  hook(dRL5, ['rlE', 'rlR', 'rlL', 'rlT'], ['rlMode']);
 
 })();
 </script>
