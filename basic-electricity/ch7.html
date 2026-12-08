@@ -131,7 +131,7 @@ table.t5 th, table.t5 td { border: 1px solid var(--line); padding: 6px 8px; text
 table.t5 td:last-child, table.t5 th:last-child { white-space: normal; min-width: 5.5em; }
 table.t5 th { background: var(--sunk); font-weight: 700; }
 table.t5 td.n { font-family: var(--font-num); font-weight: 600; }
-table.t5 tr.on td { background: rgba(242,165,65,.22); }
+table.t5 td.on, table.t5 th.on, table.t5 tr.on td { background: rgba(242,165,65,.22); }
 table.t5 small { color: var(--muted); font-size: 12px; }
 table.sym { border-collapse: collapse; width: 100%; min-width: 0; font-size: 15px; }
 table.sym th { text-align: left; font-weight: 700; color: var(--muted); font-size: 13px; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -365,6 +365,18 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
           <li><strong>t = 0⁺（未儲能）</strong>：電容電壓 0 V（短路），電感電流 0 A（開路）。</li>
           <li><strong>t → ∞（直流穩態）</strong>：電容充飽不流電流（開路），電感無變化無壓降（短路）。</li>
         </ul>
+        <h3 style="font-size:18px">5τ 暫態過程（RLC 直流電路）</h3>
+        <p>以右側實驗台的電路為例：E 經 R₁ 到節點後分成兩路，一路是電容 C，另一路是 R₂ 串聯電感 L。開關閉合後，電容慢慢充電、電感電流慢慢上升，大約經過 <strong>5τ</strong> 就進入穩態。</p>
+        <div class="t5wrap"><table class="t5" id="t5RTbl">
+          <thead><tr><th>項目</th><th data-c="init">t = 0⁺<br><small>（剛閉合）</small></th><th>過渡期間<br><small>（約 5τ 內）</small></th><th data-c="steady">t ≥ 5τ<br><small>（穩態）</small></th></tr></thead>
+          <tbody>
+            <tr><td>電容 C</td><td data-c="init">短路，v<sub>C</sub> = 0</td><td>v<sub>C</sub> 由 0 上升</td><td data-c="steady">開路，v<sub>C</sub> = <span id="r5Vc"></span></td></tr>
+            <tr><td>電感 L</td><td data-c="init">開路，i<sub>L</sub> = 0</td><td>i<sub>L</sub> 由 0 上升</td><td data-c="steady">短路，i<sub>L</sub> = <span id="r5Il"></span></td></tr>
+            <tr><td>總電流 I</td><td data-c="init" class="n"><span id="r5I0"></span><br><small>全部流經 C</small></td><td>由大變小</td><td data-c="steady" class="n"><span id="r5Ii"></span><br><small>全部流經 R₂、L</small></td></tr>
+          </tbody>
+        </table></div>
+        <div class="cdiag" id="rlc5Svg" role="img" aria-label="RLC 直流電路三個階段的等效電路：剛閉合 C 短路 L 開路、過渡期間、穩態 C 開路 L 短路"></div>
+        <p class="note">同時含 L 與 C 時，過渡過程不一定是單純的指數曲線，但統測只問兩個時間點：<strong>t = 0⁺ 用左欄（C 短路、L 開路）</strong>，<strong>t ≥ 5τ 用右欄（C 開路、L 短路）</strong>，把等效電路畫出來再用歐姆定律計算即可。切換右側「t = 0⁺／t → ∞」時，表中對應的欄位會亮起。</p>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>RLC 初始 vs 穩態等效切換台</h3><span>切換時間點看等效模型與電流路徑</span></div>
@@ -888,6 +900,33 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     document.querySelectorAll('#t5LTbl tbody tr').forEach(tr => tr.classList.toggle('on', +tr.dataset.n === n && (Math.abs(u - n) < 0.25 || (n === 5 && u >= 4.75))));
   }
   hook(dRL5, ['rlE', 'rlR', 'rlL', 'rlT'], ['rlMode']);
+
+  function dRLC5() {
+    const E = num('rlcE'), R1 = num('rlcR1'), R2 = num('rlcR2'), I0 = E / R1, Ii = E / (R1 + R2), m = mode('rlcMode'); let g = '';
+    $('r5Vc').textContent = `E·R₂/(R₁+R₂) = ${(Ii * R2).toFixed(2)} V`; $('r5Il').textContent = `E/(R₁+R₂) = ${Ii.toFixed(2)} A`;
+    $('r5I0').textContent = `E/R₁ = ${I0.toFixed(2)} A`; $('r5Ii').textContent = `E/(R₁+R₂) = ${Ii.toFixed(2)} A`;
+    document.querySelectorAll('#t5RTbl [data-c]').forEach(c => c.classList.toggle('on', c.dataset.c === m));
+    const panel = (ox, title, st) => {
+      let q = batV(ox + 16, 100) + PM(ox + 4, 89, true, 'o') + PL(`${ox + 16},95 ${ox + 16},45 ${ox + 30},45`) + zigH(ox + 30, 45, 26) + PL(`${ox + 56},45 ${ox + 108},45 ${ox + 108},52`);
+      q += PL(`${ox + 16},105 ${ox + 16},150 ${ox + 108},150 ${ox + 108},138`) + dot(ox + 72, 45) + dot(ox + 72, 150);
+      q += zigV(ox + 108, 52, 30) + PL(`${ox + 108},82 ${ox + 108},${st === 0 ? 90 : 92}`);
+      if (st === 2) q += PL(`${ox + 108},92 ${ox + 108},138`) + T(ox + 96, 120, 'L', 'b', 'end');
+      else if (st === 1) q += humpV(ox + 108, 92, 4, 46);
+      else q += dot(ox + 108, 90) + dot(ox + 108, 130) + PL(`${ox + 108},130 ${ox + 108},138`) + T(ox + 96, 114, 'L', 'r', 'end');
+      if (st === 0) q += PL(`${ox + 72},45 ${ox + 72},150`) + T(ox + 62, 110, 'C', 'r', 'end');
+      else if (st === 1) q += PL(`${ox + 72},45 ${ox + 72},94`) + capV(ox + 72, 100, 22) + PL(`${ox + 72},106 ${ox + 72},150`);
+      else q += PL(`${ox + 72},45 ${ox + 72},86`) + capV(ox + 72, 100, 22) + PL(`${ox + 72},114 ${ox + 72},150`) + T(ox + 56, 105, 'C', 'b', 'end');
+      q += PM(ox + 4, 111, false, 'o') + AR(ox + 22, 70, 0, -1) + T(ox + 64, 22, title, 'a') + T(ox + 43, 36, 'R₁', 's') + T(ox + 96, 72, 'R₂', 's', 'end');
+      if (st < 2) q += AR(ox + 72, 70, 0, 1);
+      if (st > 0) q += AR(ox + 90, 45, 1, 0);
+      return q; };
+    g += panel(0, 't = 0⁺ 剛閉合', 0) + panel(132, '過渡期間', 1) + panel(264, 't ≥ 5τ 穩態', 2);
+    const rows = [[`I = E/R₁ = ${I0.toFixed(2)} A`, 'C 短路：vC = 0', 'L 開路：iL = 0'], ['I 逐漸變小', 'vC 逐漸上升', 'iL 逐漸上升'], [`I = ${Ii.toFixed(2)} A`, `C 開路：vC = ${(Ii * R2).toFixed(1)} V`, `L 短路：iL = ${Ii.toFixed(2)} A`]];
+    rows.forEach((r, k) => { const x = 64 + k * 132; g += T(x, 176, r[0], 'b') + T(x, 196, r[1], 'ok') + T(x, 216, r[2], 'r'); });
+    g += `<line x1="130" y1="12" x2="130" y2="222" stroke="var(--line)" stroke-dasharray="3 4"/><line x1="262" y1="12" x2="262" y2="222" stroke="var(--line)" stroke-dasharray="3 4"/>`;
+    wrap('rlc5Svg', 230, g, 396);
+  }
+  hook(dRLC5, ['rlcE', 'rlcR1', 'rlcR2'], ['rlcMode']);
 
 })();
 </script>
