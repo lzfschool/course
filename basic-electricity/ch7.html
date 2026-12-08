@@ -75,6 +75,27 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .lab-title h3 { font-size: 19px; font-weight: 700; }
 .lab-title span { font-size: 13px; color: var(--muted); }
+.cdiag svg { width: 100%; height: auto; display: block; background: var(--sunk); border-radius: 10px; }
+.cdiag .w { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cdiag .wt { fill: none; stroke: var(--fg); stroke-width: 3.5; stroke-linecap: round; }
+.cdiag .cf { fill: none; stroke: var(--amber); stroke-width: 3; stroke-linecap: round; }
+.cdiag .cb { fill: none; stroke: var(--amber); stroke-width: 1.5; opacity: .45; }
+.cdiag .core { fill: var(--line); }
+.cdiag .hole { fill: var(--sunk); }
+.cdiag .fx { fill: none; stroke: var(--blue); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.cdiag .fx2 { fill: none; stroke: var(--bad); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.cdiag .dim { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.cdiag text { font-family: var(--font-num); font-size: 13px; font-weight: 600; fill: var(--fg); }
+.cdiag text.s { font-family: var(--font-body); font-size: 12px; font-weight: 500; fill: var(--muted); }
+.cdiag text.b { fill: var(--blue); } .cdiag text.r { fill: var(--bad); } .cdiag text.o { fill: var(--accent); }
+.cdiag text.pm { font-size: 15px; font-weight: 700; }
+.cdiag .ah { fill: var(--fg); } .cdiag .ahb { fill: var(--blue); } .cdiag .ahr { fill: var(--bad); } .cdiag .ahm { fill: var(--muted); }
+.cdiag .dot { fill: var(--fg); }
+.cdiag .plate1 { stroke: var(--amber); stroke-width: 5; stroke-linecap: round; }
+.cdiag .plate2 { stroke: var(--blue); stroke-width: 5; stroke-linecap: round; }
+.cdiag text.ok { fill: var(--ok); } .cdiag text.a { fill: var(--accent); }
+.cdiag .pv { fill: none; stroke: var(--bad); stroke-width: 2.4; } .cdiag .pi { fill: none; stroke: var(--blue); stroke-width: 2.4; }
+.cdiag .box { fill: var(--surface); stroke: var(--fg); stroke-width: 1.8; }
 .lab canvas { width: 100%; display: block; border-radius: 10px; background: var(--sunk); }
 .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -209,6 +230,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </div>
       <div class="lab">
         <div class="lab-title"><h3>RC 充放電曲線實驗台</h3><span>切換充電／放電並拖動觀察時間 t</span></div>
+        <div class="cdiag" id="rcSvg" role="img" aria-label="RC 充放電電路：開關切到 a 充電、切到 b 放電，標示電流方向與極性"></div>
         <div class="seg" id="rcMode" role="group" aria-label="RC 模式">
           <button type="button" data-m="chg" aria-pressed="true">充電（vC: 0 → E）</button>
           <button type="button" data-m="dis" aria-pressed="false">放電（vC: E → 0）</button>
@@ -247,6 +269,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </div>
       <div class="lab">
         <div class="lab-title"><h3>RL 儲能／釋能實驗台</h3><span>比較電流 iL(t) 與感應電壓 vL(t)</span></div>
+        <div class="cdiag" id="rlSvg" role="img" aria-label="RL 儲能與釋能電路：開關切換，標示電流方向與電感電壓極性"></div>
         <div class="seg" id="rlMode" role="group" aria-label="RL 模式">
           <button type="button" data-m="chg" aria-pressed="true">儲能（iL: 0 → E/R）</button>
           <button type="button" data-m="dis" aria-pressed="false">釋能（iL: I₀ → 0）</button>
@@ -735,6 +758,64 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   }), { rootMargin: '-30% 0px -60% 0px' });
   document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
   window.addEventListener('resize', () => { updRC(); updRL(); updThv(); updRLC(); });
+})();
+</script>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const num = id => +$(id).value;
+  const txt = id => $(id).textContent.trim();
+  const mode = id => { const b = [...$(id).querySelectorAll('button')].find(x => x.getAttribute('aria-pressed') === 'true'); return b ? Object.values(b.dataset)[0] : ''; };
+  const f = (x, d = 2) => Number((+x).toFixed(d)).toLocaleString('zh-TW', { maximumFractionDigits: d });
+  const T = (x, y, t, c = '', a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}"${c ? ` class="${c}"` : ''}>${t}</text>`;
+  const AR = (x, y, dx, dy, c = 'ah') => `<polygon class="${c}" points="${x + dx * 7},${y + dy * 7} ${x - dx * 6 - dy * 6},${y - dy * 6 + dx * 6} ${x - dx * 6 + dy * 6},${y - dy * 6 - dx * 6}"/>`;
+  const PL = (pts, c = 'w') => `<polyline class="${c}" points="${pts}"/>`;
+  const PM = (x, y, plus, c = 'r') => T(x, y + 5, plus ? '+' : '−', c + ' pm');
+  const humpH = (x, y, n, len) => { const r = len / (2 * n); let d = `M${x} ${y}`; for (let k = 0; k < n; k++) d += ` a${r} ${r} 0 0 1 ${2 * r} 0`; return `<path class="w" d="${d}"/>`; };
+  const humpV = (x, y, n, len) => { const r = len / (2 * n); let d = `M${x} ${y}`; for (let k = 0; k < n; k++) d += ` a${r} ${r} 0 0 1 0 ${2 * r}`; return `<path class="w" d="${d}"/>`; };
+  const zigV = (x, y, len) => { const s = len / 6; let d = `M${x} ${y}`; for (let k = 0; k < 6; k++) d += ` L${x + (k % 2 ? -8 : 8)} ${y + s * (k + .5)}`; return `<path class="w" d="${d} L${x} ${y + len}"/>`; };
+  const zigH = (x, y, len) => { const s = len / 6; let d = `M${x} ${y}`; for (let k = 0; k < 6; k++) d += ` L${x + s * (k + .5)} ${y + (k % 2 ? 8 : -8)}`; return `<path class="w" d="${d} L${x + len} ${y}"/>`; };
+  const batV = (x, y) => `<line class="w" x1="${x - 15}" y1="${y - 5}" x2="${x + 15}" y2="${y - 5}"/><line class="wt" x1="${x - 8}" y1="${y + 5}" x2="${x + 8}" y2="${y + 5}"/>`;
+  const capV = (x, y, w = 30) => `<line class="plate1" x1="${x - w / 2}" y1="${y - 6}" x2="${x + w / 2}" y2="${y - 6}"/><line class="plate2" x1="${x - w / 2}" y1="${y + 6}" x2="${x + w / 2}" y2="${y + 6}"/>`;
+  const capH = (x, y, h = 30) => `<line class="plate1" x1="${x - 6}" y1="${y - h / 2}" x2="${x - 6}" y2="${y + h / 2}"/><line class="plate2" x1="${x + 6}" y1="${y - h / 2}" x2="${x + 6}" y2="${y + h / 2}"/>`;
+  const ac = (x, y, r = 18) => `<circle cx="${x}" cy="${y}" r="${r}" class="w"/><path class="w" d="M${x - r * .55} ${y} q${r * .275} ${-r * .8} ${r * .55} 0 t${r * .55} 0"/>`;
+  const isrc = (x, y, r = 18) => `<circle cx="${x}" cy="${y}" r="${r}" class="w"/><line class="w" x1="${x}" y1="${y + r * .55}" x2="${x}" y2="${y - r * .35}"/>` + AR(x, y - r * .45, 0, -1);
+  const meter = (x, y, t, r = 15) => `<circle cx="${x}" cy="${y}" r="${r}" class="w" style="fill:var(--surface)"/>` + T(x, y + 5, t);
+  const box = (x, y, w, h) => `<rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>`;
+  const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="3.5" class="dot"/>`;
+  const wrap = (id, h, body, w = 360) => { $(id).innerHTML = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`; };
+  const hook = (fn, ids, segs = []) => { ids.forEach(id => { $(id).addEventListener('input', fn); $(id).addEventListener('change', fn); }); segs.forEach(id => $(id).addEventListener('click', () => setTimeout(fn, 0))); fn(); };
+  const abs = s => s.replace(/^[−-]/, '');
+
+  function sw(chg) { return PL('40,90 40,40 100,40') + PL('40,100 40,160 290,160') + PL('100,72 100,160') + dot(100, 40) + dot(100, 72) + dot(135, 40) + PL(chg ? '135,40 102,40' : '135,40 103,70') + T(100, 28, 'a 充電', 's') + T(110, 92, 'b 放電', 's', 'start') + batV(40, 95) + PM(24, 84, true, 'o') + PM(24, 108, false, 'o'); }
+  function dRC() {
+    const E = num('rcE'), chg = mode('rcMode') === 'chg'; let g = sw(chg);
+    g += T(54, 124, 'E', '', 'start') + T(54, 142, E + ' V', '', 'start');
+    g += PL('135,40 170,40') + zigH(170, 40, 60) + PL('230,40 290,40 290,89') + capV(290, 95) + PL('290,101 290,160');
+    g += T(200, 22, `R = ${num('rcR')} kΩ`) + PM(166, 56, chg) + PM(234, 56, !chg);
+    g += PM(266, 84, true) + PM(266, 108, false) + T(312, 90, 'vC', '', 'start') + T(312, 108, txt('rcVc'), 'ok', 'start') + T(312, 126, num('rcC') + ' μF', 's', 'start');
+    g += T(195, 86, `vR = ${abs(txt('rcVr'))}`, 'r') + T(195, 108, `i = ${abs(txt('rcI'))}`, 'a');
+    g += chg ? AR(152, 40, 1, 0) + AR(200, 160, -1, 0) + AR(40, 62, 0, -1) : AR(152, 40, -1, 0) + AR(100, 125, 0, 1) + AR(200, 160, 1, 0);
+    g += T(180, 184, chg ? '充電：電流由電源 + 端流出經 R 流入電容，vC + vR = E' : '放電：電容當電源，電流反向流經 R（vR 極性反轉）', 's');
+    g += T(180, 204, `τ = R·C = ${txt('rcTau')}`, 'a');
+    wrap('rcSvg', 214, g);
+  }
+  hook(dRC, ['rcE', 'rcR', 'rcC', 'rcT'], ['rcMode']);
+  function dRL() {
+    const E = num('rlE'), chg = mode('rlMode') === 'chg'; let g = sw(chg);
+    g += T(54, 124, 'E', '', 'start') + T(54, 142, E + ' V', '', 'start');
+    g += PL('135,40 170,40') + zigH(170, 40, 60) + PL('230,40 290,40 290,65') + humpV(290, 65, 4, 60) + PL('290,125 290,160');
+    g += T(200, 22, `R = ${num('rlR')} Ω`) + PM(166, 56, true) + PM(234, 56, false);
+    g += PM(272, 70, chg) + PM(272, 120, !chg) + T(312, 90, 'vL', '', 'start') + T(312, 108, abs(txt('rlVl')), 'r', 'start') + T(312, 126, num('rlL') + ' mH', 's', 'start');
+    g += T(195, 96, `iL = ${txt('rlIl')}`, 'ok');
+    g += chg ? AR(152, 40, 1, 0) + AR(200, 160, -1, 0) + AR(40, 62, 0, -1) : AR(152, 40, 1, 0) + AR(200, 160, -1, 0) + AR(100, 125, 0, -1);
+    g += T(180, 184, chg ? '儲能：電感反抗電流增加，電流流入的上端為 +' : '釋能：電流方向不變，電感變成電源，下端為 +（電壓反向）', 's');
+    g += T(180, 204, `τ = L / R = ${txt('rlTau')}`, 'a');
+    wrap('rlSvg', 214, g);
+  }
+  hook(dRL, ['rlE', 'rlR', 'rlL', 'rlT'], ['rlMode']);
+
 })();
 </script>
 </body>

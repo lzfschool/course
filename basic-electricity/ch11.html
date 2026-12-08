@@ -75,6 +75,27 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .lab-title h3 { font-size: 19px; font-weight: 700; }
 .lab-title span { font-size: 13px; color: var(--muted); }
+.cdiag svg { width: 100%; height: auto; display: block; background: var(--sunk); border-radius: 10px; }
+.cdiag .w { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cdiag .wt { fill: none; stroke: var(--fg); stroke-width: 3.5; stroke-linecap: round; }
+.cdiag .cf { fill: none; stroke: var(--amber); stroke-width: 3; stroke-linecap: round; }
+.cdiag .cb { fill: none; stroke: var(--amber); stroke-width: 1.5; opacity: .45; }
+.cdiag .core { fill: var(--line); }
+.cdiag .hole { fill: var(--sunk); }
+.cdiag .fx { fill: none; stroke: var(--blue); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.cdiag .fx2 { fill: none; stroke: var(--bad); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.cdiag .dim { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.cdiag text { font-family: var(--font-num); font-size: 13px; font-weight: 600; fill: var(--fg); }
+.cdiag text.s { font-family: var(--font-body); font-size: 12px; font-weight: 500; fill: var(--muted); }
+.cdiag text.b { fill: var(--blue); } .cdiag text.r { fill: var(--bad); } .cdiag text.o { fill: var(--accent); }
+.cdiag text.pm { font-size: 15px; font-weight: 700; }
+.cdiag .ah { fill: var(--fg); } .cdiag .ahb { fill: var(--blue); } .cdiag .ahr { fill: var(--bad); } .cdiag .ahm { fill: var(--muted); }
+.cdiag .dot { fill: var(--fg); }
+.cdiag .plate1 { stroke: var(--amber); stroke-width: 5; stroke-linecap: round; }
+.cdiag .plate2 { stroke: var(--blue); stroke-width: 5; stroke-linecap: round; }
+.cdiag text.ok { fill: var(--ok); } .cdiag text.a { fill: var(--accent); }
+.cdiag .pv { fill: none; stroke: var(--bad); stroke-width: 2.4; } .cdiag .pi { fill: none; stroke: var(--blue); stroke-width: 2.4; }
+.cdiag .box { fill: var(--surface); stroke: var(--fg); stroke-width: 1.8; }
 .lab canvas { width: 100%; display: block; border-radius: 10px; background: var(--sunk); }
 .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -198,6 +219,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </div>
       <div class="lab">
         <div class="lab-title"><h3>串聯諧振 I(f) 曲線與電壓放大實驗台</h3><span>調整 R、L、C 看尖峰與頻寬變化</span></div>
+        <div class="cdiag" id="srSvg" role="img" aria-label="串聯諧振電路：XL = XC，電感與電容電壓放大 Q 倍"></div>
         <canvas id="srCv" width="520" height="230" aria-label="串聯諧振電流頻率響應曲線"></canvas>
         <div class="controls">
           <div class="field"><label for="srV">電源 Vs（V）<output id="srVOut"></output></label><input id="srV" type="range" min="10" max="100" step="10" value="20"></div>
@@ -226,6 +248,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </div>
       <div class="lab">
         <div class="lab-title"><h3>並聯諧振 Z(f) 曲線與電流放大實驗台</h3><span>調整 Rp、L、C 看阻抗尖峰</span></div>
+        <div class="cdiag" id="prSvg" role="img" aria-label="並聯諧振電路：電感與電容支路電流放大 Q 倍並在 LC 間環流"></div>
         <canvas id="prCv" width="520" height="230" aria-label="並聯諧振阻抗頻率響應曲線"></canvas>
         <div class="controls">
           <div class="field"><label for="prI">電源 Is（A）<output id="prIOut"></output></label><input id="prI" type="range" min="1" max="10" step="1" value="2"></div>
@@ -254,6 +277,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </div>
       <div class="lab">
         <div class="lab-title"><h3>實際線圈串並聯諧振計算台</h3><span>直接驗算 107-49（V=100V, R=8Ω, L=1mH, C=10μF）</span></div>
+        <div class="cdiag" id="spSvg" role="img" aria-label="實際線圈（內阻 R 串 L）與電容並聯的諧振電路"></div>
         <div class="controls">
           <div class="field"><label for="spV">電源 V（V）<output id="spVOut"></output></label><input id="spV" type="range" min="20" max="200" step="20" value="100"></div>
           <div class="field"><label for="spR">線圈電阻 R（Ω）<output id="spROut"></output></label><input id="spR" type="range" min="1" max="20" step="1" value="8"></div>
@@ -498,6 +522,76 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   }), { rootMargin: '-30% 0px -60% 0px' });
   document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
   window.addEventListener('resize', () => { updSR(); updPR(); });
+})();
+</script>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const num = id => +$(id).value;
+  const txt = id => $(id).textContent.trim();
+  const mode = id => { const b = [...$(id).querySelectorAll('button')].find(x => x.getAttribute('aria-pressed') === 'true'); return b ? Object.values(b.dataset)[0] : ''; };
+  const f = (x, d = 2) => Number((+x).toFixed(d)).toLocaleString('zh-TW', { maximumFractionDigits: d });
+  const T = (x, y, t, c = '', a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}"${c ? ` class="${c}"` : ''}>${t}</text>`;
+  const AR = (x, y, dx, dy, c = 'ah') => `<polygon class="${c}" points="${x + dx * 7},${y + dy * 7} ${x - dx * 6 - dy * 6},${y - dy * 6 + dx * 6} ${x - dx * 6 + dy * 6},${y - dy * 6 - dx * 6}"/>`;
+  const PL = (pts, c = 'w') => `<polyline class="${c}" points="${pts}"/>`;
+  const PM = (x, y, plus, c = 'r') => T(x, y + 5, plus ? '+' : '−', c + ' pm');
+  const humpH = (x, y, n, len) => { const r = len / (2 * n); let d = `M${x} ${y}`; for (let k = 0; k < n; k++) d += ` a${r} ${r} 0 0 1 ${2 * r} 0`; return `<path class="w" d="${d}"/>`; };
+  const humpV = (x, y, n, len) => { const r = len / (2 * n); let d = `M${x} ${y}`; for (let k = 0; k < n; k++) d += ` a${r} ${r} 0 0 1 0 ${2 * r}`; return `<path class="w" d="${d}"/>`; };
+  const zigV = (x, y, len) => { const s = len / 6; let d = `M${x} ${y}`; for (let k = 0; k < 6; k++) d += ` L${x + (k % 2 ? -8 : 8)} ${y + s * (k + .5)}`; return `<path class="w" d="${d} L${x} ${y + len}"/>`; };
+  const zigH = (x, y, len) => { const s = len / 6; let d = `M${x} ${y}`; for (let k = 0; k < 6; k++) d += ` L${x + s * (k + .5)} ${y + (k % 2 ? 8 : -8)}`; return `<path class="w" d="${d} L${x + len} ${y}"/>`; };
+  const batV = (x, y) => `<line class="w" x1="${x - 15}" y1="${y - 5}" x2="${x + 15}" y2="${y - 5}"/><line class="wt" x1="${x - 8}" y1="${y + 5}" x2="${x + 8}" y2="${y + 5}"/>`;
+  const capV = (x, y, w = 30) => `<line class="plate1" x1="${x - w / 2}" y1="${y - 6}" x2="${x + w / 2}" y2="${y - 6}"/><line class="plate2" x1="${x - w / 2}" y1="${y + 6}" x2="${x + w / 2}" y2="${y + 6}"/>`;
+  const capH = (x, y, h = 30) => `<line class="plate1" x1="${x - 6}" y1="${y - h / 2}" x2="${x - 6}" y2="${y + h / 2}"/><line class="plate2" x1="${x + 6}" y1="${y - h / 2}" x2="${x + 6}" y2="${y + h / 2}"/>`;
+  const ac = (x, y, r = 18) => `<circle cx="${x}" cy="${y}" r="${r}" class="w"/><path class="w" d="M${x - r * .55} ${y} q${r * .275} ${-r * .8} ${r * .55} 0 t${r * .55} 0"/>`;
+  const isrc = (x, y, r = 18) => `<circle cx="${x}" cy="${y}" r="${r}" class="w"/><line class="w" x1="${x}" y1="${y + r * .55}" x2="${x}" y2="${y - r * .35}"/>` + AR(x, y - r * .45, 0, -1);
+  const meter = (x, y, t, r = 15) => `<circle cx="${x}" cy="${y}" r="${r}" class="w" style="fill:var(--surface)"/>` + T(x, y + 5, t);
+  const box = (x, y, w, h) => `<rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>`;
+  const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="3.5" class="dot"/>`;
+  const wrap = (id, h, body, w = 360) => { $(id).innerHTML = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`; };
+  const hook = (fn, ids, segs = []) => { ids.forEach(id => { $(id).addEventListener('input', fn); $(id).addEventListener('change', fn); }); segs.forEach(id => $(id).addEventListener('click', () => setTimeout(fn, 0))); fn(); };
+  const abs = s => s.replace(/^[−-]/, '');
+
+  function dSr() {
+    const V = num('srV'), R = num('srR'), I = V / R, vx = txt('srVx');
+    let g = ac(40, 100) + PL('40,82 40,40 90,40') + zigH(90, 40, 60) + PL('150,40 190,40') + humpH(190, 40, 4, 60) + PL('250,40 310,40 310,94') + capV(310, 100) + PL('310,106 310,160 40,160 40,118');
+    g += T(120, 22, `R ${R} Ω`) + PM(86, 58, true) + PM(154, 58, false) + T(120, 76, `VR = ${f(V, 1)} V`, 'r');
+    g += T(220, 22, `L ${num('srL')} mH`) + PM(186, 58, true) + PM(254, 58, false) + T(220, 76, `VL = ${vx}`, 'r');
+    g += T(330, 96, 'C', '', 'start') + T(330, 114, `${num('srC')} μF`, 's', 'start') + PM(290, 84, true) + PM(290, 118, false) + T(284, 144, `VC = ${vx}`, 'r', 'end');
+    g += T(64, 96, `${V} V`, '', 'start') + T(64, 114, `f₀ ${txt('srF0')}`, 's', 'start') + T(190, 112, `I = Vs / R = ${f(I, 2)} A`, 'b');
+    g += AR(66, 40, 1, 0) + AR(180, 160, -1, 0);
+    g += T(190, 186, '諧振：XL = XC 互相抵消，Z = R 最小、I 最大', 's') + T(190, 204, `VL = VC = Qs·Vs（Qs = ${txt('srQ')}），電壓放大 Qs 倍`, 's');
+    wrap('srSvg', 214, g, 380);
+  }
+  hook(dSr, ['srV', 'srR', 'srL', 'srC']);
+
+  function dPr() {
+    const Is = num('prI'), ix = txt('prIx');
+    let g = isrc(40, 100) + PL('40,82 40,40 300,40') + PL('40,118 40,160 300,160');
+    g += PL('130,40 130,70') + zigV(130, 70, 60) + PL('130,130 130,160') + PL('215,40 215,70') + humpV(215, 70, 4, 60) + PL('215,130 215,160') + PL('300,40 300,94') + capV(300, 100) + PL('300,106 300,160');
+    g += T(144, 96, 'Rp', '', 'start') + T(144, 114, `${num('prR')} Ω`, 's', 'start') + T(229, 96, 'L', '', 'start') + T(229, 114, `${num('prL')} mH`, 's', 'start') + T(318, 96, 'C', '', 'start') + T(318, 114, `${num('prC')} μF`, 's', 'start');
+    g += AR(130, 55, 0, 1) + T(140, 58, `IR = ${f(Is, 2)} A`, 'b', 'start');
+    g += `<path class="fx2" d="M222 146 Q258 176 294 146"/>` + AR(294, 146, .7, -.7, 'ahr') + `<path class="fx2" d="M294 56 Q258 26 222 56"/>` + AR(222, 56, -.7, .7, 'ahr');
+    g += T(258, 22, `IL = IC = ${ix}`, 'r') + T(258, 182, 'LC 間環流', 'r');
+    g += T(62, 70, 'Is', 'a', 'start') + T(62, 136, `${Is} A`, 's', 'start');
+    g += T(180, 204, '並聯諧振：Z 最大 = Rp，電源只需供給 IR', 's') + T(180, 222, `IL = IC = Qp·Is（Qp = ${txt('prQ')}），電流放大 Qp 倍`, 's');
+    wrap('prSvg', 232, g);
+  }
+  hook(dPr, ['prI', 'prR', 'prL', 'prC']);
+
+  function dSp() {
+    let g = ac(40, 100) + PL('40,82 40,40 300,40') + PL('40,118 40,160 300,160');
+    g += PL('190,40 190,52') + zigV(190, 52, 36) + PL('190,88 190,96') + humpV(190, 96, 3, 42) + PL('190,138 190,160');
+    g += `<rect x="168" y="46" width="44" height="98" rx="8" fill="none" stroke="var(--muted)" stroke-dasharray="5 4" stroke-width="1.2"/>` + T(190, 186, '實際線圈', 's');
+    g += PL('300,40 300,94') + capV(300, 100) + PL('300,106 300,160');
+    g += T(218, 74, `R ${num('spR')} Ω`, '', 'start') + T(218, 122, `L ${num('spL')} mH`, '', 'start') + T(318, 96, 'C', '', 'start') + T(318, 114, `${num('spC')}μF`, 's', 'start');
+    g += T(64, 96, `${num('spV')} V`, '', 'start') + T(64, 114, `f₀ ${txt('spF0')}`, 's', 'start');
+    g += AR(110, 40, 1, 0) + T(110, 28, `I = ${txt('spI')}`, 'b') + T(110, 140, `Z₀ = L/(RC)`, 'a') + T(110, 156, txt('spZ0'), 'a');
+    g += T(180, 206, '線圈有內阻 R，諧振頻率比 1/(2π√LC) 略低', 's');
+    wrap('spSvg', 214, g);
+  }
+  hook(dSp, ['spV', 'spR', 'spL', 'spC']);
+
 })();
 </script>
 </body>

@@ -75,6 +75,27 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .lab-title h3 { font-size: 19px; font-weight: 700; }
 .lab-title span { font-size: 13px; color: var(--muted); }
+.cdiag svg { width: 100%; height: auto; display: block; background: var(--sunk); border-radius: 10px; }
+.cdiag .w { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cdiag .wt { fill: none; stroke: var(--fg); stroke-width: 3.5; stroke-linecap: round; }
+.cdiag .cf { fill: none; stroke: var(--amber); stroke-width: 3; stroke-linecap: round; }
+.cdiag .cb { fill: none; stroke: var(--amber); stroke-width: 1.5; opacity: .45; }
+.cdiag .core { fill: var(--line); }
+.cdiag .hole { fill: var(--sunk); }
+.cdiag .fx { fill: none; stroke: var(--blue); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.cdiag .fx2 { fill: none; stroke: var(--bad); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.cdiag .dim { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.cdiag text { font-family: var(--font-num); font-size: 13px; font-weight: 600; fill: var(--fg); }
+.cdiag text.s { font-family: var(--font-body); font-size: 12px; font-weight: 500; fill: var(--muted); }
+.cdiag text.b { fill: var(--blue); } .cdiag text.r { fill: var(--bad); } .cdiag text.o { fill: var(--accent); }
+.cdiag text.pm { font-size: 15px; font-weight: 700; }
+.cdiag .ah { fill: var(--fg); } .cdiag .ahb { fill: var(--blue); } .cdiag .ahr { fill: var(--bad); } .cdiag .ahm { fill: var(--muted); }
+.cdiag .dot { fill: var(--fg); }
+.cdiag .plate1 { stroke: var(--amber); stroke-width: 5; stroke-linecap: round; }
+.cdiag .plate2 { stroke: var(--blue); stroke-width: 5; stroke-linecap: round; }
+.cdiag text.ok { fill: var(--ok); } .cdiag text.a { fill: var(--accent); }
+.cdiag .pv { fill: none; stroke: var(--bad); stroke-width: 2.4; } .cdiag .pi { fill: none; stroke: var(--blue); stroke-width: 2.4; }
+.cdiag .box { fill: var(--surface); stroke: var(--fg); stroke-width: 1.8; }
 .lab canvas { width: 100%; display: block; border-radius: 10px; background: var(--sunk); }
 .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -230,6 +251,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </div>
       <div class="lab">
         <div class="lab-title"><h3>三相平衡 Y 接／Δ 接對照計算台</h3><span>切換接法與調整每相阻抗 R + jX</span></div>
+        <div class="cdiag" id="tpSvg" role="img" aria-label="三相負載 Y 接或 Δ 接接線圖，標示線電壓、相電壓、線電流與相電流"></div>
         <div class="seg" id="tpMode" role="group" aria-label="三相接法">
           <button type="button" data-m="Y" aria-pressed="true">Y 接（星形）</button>
           <button type="button" data-m="D" aria-pressed="false">Δ 接（三角形）</button>
@@ -261,6 +283,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </div>
       <div class="lab">
         <div class="lab-title"><h3>感電電流人體效應與用電安全診斷台</h3><span>拖動通過人體電流 mA 看危險等級</span></div>
+        <div class="cdiag" id="sfSvg" role="img" aria-label="漏電經人體流入大地的路徑與漏電斷路器"></div>
         <div class="controls">
           <div class="field"><label for="sfI">通過人體電流（60Hz AC）<output id="sfIOut"></output></label><input id="sfI" type="range" min="1" max="120" step="1" value="15"></div>
         </div>
@@ -545,6 +568,72 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   }), { rootMargin: '-30% 0px -60% 0px' });
   document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
   window.addEventListener('resize', () => { updSP(); updTP(); });
+})();
+</script>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const num = id => +$(id).value;
+  const txt = id => $(id).textContent.trim();
+  const mode = id => { const b = [...$(id).querySelectorAll('button')].find(x => x.getAttribute('aria-pressed') === 'true'); return b ? Object.values(b.dataset)[0] : ''; };
+  const f = (x, d = 2) => Number((+x).toFixed(d)).toLocaleString('zh-TW', { maximumFractionDigits: d });
+  const T = (x, y, t, c = '', a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}"${c ? ` class="${c}"` : ''}>${t}</text>`;
+  const AR = (x, y, dx, dy, c = 'ah') => `<polygon class="${c}" points="${x + dx * 7},${y + dy * 7} ${x - dx * 6 - dy * 6},${y - dy * 6 + dx * 6} ${x - dx * 6 + dy * 6},${y - dy * 6 - dx * 6}"/>`;
+  const PL = (pts, c = 'w') => `<polyline class="${c}" points="${pts}"/>`;
+  const PM = (x, y, plus, c = 'r') => T(x, y + 5, plus ? '+' : '−', c + ' pm');
+  const humpH = (x, y, n, len) => { const r = len / (2 * n); let d = `M${x} ${y}`; for (let k = 0; k < n; k++) d += ` a${r} ${r} 0 0 1 ${2 * r} 0`; return `<path class="w" d="${d}"/>`; };
+  const humpV = (x, y, n, len) => { const r = len / (2 * n); let d = `M${x} ${y}`; for (let k = 0; k < n; k++) d += ` a${r} ${r} 0 0 1 0 ${2 * r}`; return `<path class="w" d="${d}"/>`; };
+  const zigV = (x, y, len) => { const s = len / 6; let d = `M${x} ${y}`; for (let k = 0; k < 6; k++) d += ` L${x + (k % 2 ? -8 : 8)} ${y + s * (k + .5)}`; return `<path class="w" d="${d} L${x} ${y + len}"/>`; };
+  const zigH = (x, y, len) => { const s = len / 6; let d = `M${x} ${y}`; for (let k = 0; k < 6; k++) d += ` L${x + s * (k + .5)} ${y + (k % 2 ? 8 : -8)}`; return `<path class="w" d="${d} L${x + len} ${y}"/>`; };
+  const batV = (x, y) => `<line class="w" x1="${x - 15}" y1="${y - 5}" x2="${x + 15}" y2="${y - 5}"/><line class="wt" x1="${x - 8}" y1="${y + 5}" x2="${x + 8}" y2="${y + 5}"/>`;
+  const capV = (x, y, w = 30) => `<line class="plate1" x1="${x - w / 2}" y1="${y - 6}" x2="${x + w / 2}" y2="${y - 6}"/><line class="plate2" x1="${x - w / 2}" y1="${y + 6}" x2="${x + w / 2}" y2="${y + 6}"/>`;
+  const capH = (x, y, h = 30) => `<line class="plate1" x1="${x - 6}" y1="${y - h / 2}" x2="${x - 6}" y2="${y + h / 2}"/><line class="plate2" x1="${x + 6}" y1="${y - h / 2}" x2="${x + 6}" y2="${y + h / 2}"/>`;
+  const ac = (x, y, r = 18) => `<circle cx="${x}" cy="${y}" r="${r}" class="w"/><path class="w" d="M${x - r * .55} ${y} q${r * .275} ${-r * .8} ${r * .55} 0 t${r * .55} 0"/>`;
+  const isrc = (x, y, r = 18) => `<circle cx="${x}" cy="${y}" r="${r}" class="w"/><line class="w" x1="${x}" y1="${y + r * .55}" x2="${x}" y2="${y - r * .35}"/>` + AR(x, y - r * .45, 0, -1);
+  const meter = (x, y, t, r = 15) => `<circle cx="${x}" cy="${y}" r="${r}" class="w" style="fill:var(--surface)"/>` + T(x, y + 5, t);
+  const box = (x, y, w, h) => `<rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>`;
+  const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="3.5" class="dot"/>`;
+  const wrap = (id, h, body, w = 360) => { $(id).innerHTML = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`; };
+  const hook = (fn, ids, segs = []) => { ids.forEach(id => { $(id).addEventListener('input', fn); $(id).addEventListener('change', fn); }); segs.forEach(id => $(id).addEventListener('click', () => setTimeout(fn, 0))); fn(); };
+  const abs = s => s.replace(/^[−-]/, '');
+
+  function Zbox(x, y, vert) { return vert ? zigV(x, y, 44) : zigH(x, y, 44); }
+  function dTp() {
+    const Y = mode('tpMode') === 'Y', VL = num('tpVl'), Vp = txt('tpVp'), Il = parseFloat(txt('tpIl')) || 0, Ip = Y ? Il : Il / Math.sqrt(3);
+    const ys = [40, 105, 170], nm = ['a', 'b', 'c']; let g = '';
+    ys.forEach((y, k) => { g += dot(24, y) + T(14, y + 5, nm[k], '', 'end'); });
+    g += `<line class="dim" x1="44" y1="48" x2="44" y2="97"/>` + AR(44, 46, 0, -1, 'ahm') + AR(44, 99, 0, 1, 'ahm') + T(52, 78, `VL ${VL} V`, 's', 'start');
+    if (Y) {
+      ys.forEach((y, k) => { g += PL(`24,${y} 170,${y}`) + Zbox(170, y, false) + PL(`214,${y} 260,${y}`) + AR(110, y, 1, 0); });
+      g += PL('260,40 260,170') + dot(260, 105) + T(272, 110, 'N（中性點）', 's', 'start');
+      g += PM(166, 24, true) + PM(218, 24, false) + T(192, 66, `VP ${Vp}`, 'r') + T(110, 30, `IL = IP = ${f(Il, 2)} A`, 'b');
+      g += T(180, 200, 'Y 接：VL = √3·VP，IL = IP', 'a');
+    } else {
+      ys.forEach((y, k) => { g += PL(`24,${y} ${k === 1 ? 265 : 330},${y}`) + AR(90, y, 1, 0); });
+      g += PL('200,40 200,50') + Zbox(200, 50, true) + PL('200,94 200,105') + PL('265,105 265,115') + Zbox(265, 115, true) + PL('265,159 265,170') + PL('330,40 330,83') + Zbox(330, 83, true) + PL('330,127 330,170');
+      g += T(214, 76, `VP ${Vp}`, 'r', 'start') + PM(184, 58, true) + PM(184, 90, false) + AR(200, 46, 0, 1, 'ahb') + T(90, 30, `IL ${f(Il, 2)} A`, 'b') + T(214, 96, `IP ${f(Ip, 2)} A`, 'b', 'start');
+      g += T(180, 200, 'Δ 接：VL = VP，IL = √3·IP', 'a');
+    }
+    wrap('tpSvg', 210, g);
+  }
+  hook(dTp, ['tpVl', 'tpR', 'tpX'], ['tpMode']);
+
+  function gnd(x, y) { return PL(`${x},${y} ${x},${y + 8}`) + `<path class="w" d="M${x - 12} ${y + 8}H${x + 12}M${x - 7} ${y + 13}H${x + 7}M${x - 3} ${y + 18}H${x + 3}"/>`; }
+  function dSf() {
+    const mA = num('sfI'), st = txt('sfElcb'), trip = mA >= 15;
+    let g = ac(40, 95) + PL('40,77 40,40 100,40') + box(100, 26, 60, 98) + T(130, 70, 'ELCB', '') + T(130, 88, '漏電', 's') + T(130, 104, '斷路器', 's');
+    g += PL('40,113 40,110') + PL('40,113 40,140 100,140 100,124') + gnd(40, 140);
+    g += PL('160,40 250,40') + PL('160,110 250,110') + box(250, 26, 80, 98) + T(290, 70, '電器') + T(290, 90, '外殼漏電', 'r');
+    g += `<path class="fx2" d="M290 124 L290 136"/>` + PL('290,136 290,140') + zigV(290, 140, 26) + T(306, 158, '人體', 'r', 'start') + gnd(290, 166);
+    g += `<path class="fx2" d="M280 192 Q160 200 52 172"/>` + AR(50, 171, -.9, -.4, 'ahr');
+    g += T(16, 44, 'L', '', 'start') + T(16, 124, 'N', '', 'start') + AR(205, 40, 1, 0) + AR(205, 110, -1, 0) + AR(290, 132, 0, 1, 'ahr');
+    g += T(205, 30, 'IL', 'b') + T(205, 128, 'IN', 'b') + T(170, 218, `漏電流 ${mA} mA 經人體流回大地 → IL ≠ IN`, 'r');
+    g += T(180, 240, `ELCB：${st}`, trip ? 'ok' : 's');
+    wrap('sfSvg', 250, g);
+  }
+  hook(dSf, ['sfI']);
+
 })();
 </script>
 </body>

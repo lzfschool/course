@@ -75,6 +75,27 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .lab-title h3 { font-size: 19px; font-weight: 700; }
 .lab-title span { font-size: 13px; color: var(--muted); }
+.cdiag svg { width: 100%; height: auto; display: block; background: var(--sunk); border-radius: 10px; }
+.cdiag .w { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cdiag .wt { fill: none; stroke: var(--fg); stroke-width: 3.5; stroke-linecap: round; }
+.cdiag .cf { fill: none; stroke: var(--amber); stroke-width: 3; stroke-linecap: round; }
+.cdiag .cb { fill: none; stroke: var(--amber); stroke-width: 1.5; opacity: .45; }
+.cdiag .core { fill: var(--line); }
+.cdiag .hole { fill: var(--sunk); }
+.cdiag .fx { fill: none; stroke: var(--blue); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.cdiag .fx2 { fill: none; stroke: var(--bad); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.cdiag .dim { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.cdiag text { font-family: var(--font-num); font-size: 13px; font-weight: 600; fill: var(--fg); }
+.cdiag text.s { font-family: var(--font-body); font-size: 12px; font-weight: 500; fill: var(--muted); }
+.cdiag text.b { fill: var(--blue); } .cdiag text.r { fill: var(--bad); } .cdiag text.o { fill: var(--accent); }
+.cdiag text.pm { font-size: 15px; font-weight: 700; }
+.cdiag .ah { fill: var(--fg); } .cdiag .ahb { fill: var(--blue); } .cdiag .ahr { fill: var(--bad); } .cdiag .ahm { fill: var(--muted); }
+.cdiag .dot { fill: var(--fg); }
+.cdiag .plate1 { stroke: var(--amber); stroke-width: 5; stroke-linecap: round; }
+.cdiag .plate2 { stroke: var(--blue); stroke-width: 5; stroke-linecap: round; }
+.cdiag text.ok { fill: var(--ok); } .cdiag text.a { fill: var(--accent); }
+.cdiag .pv { fill: none; stroke: var(--bad); stroke-width: 2.4; } .cdiag .pi { fill: none; stroke: var(--blue); stroke-width: 2.4; }
+.cdiag .box { fill: var(--surface); stroke: var(--fg); stroke-width: 1.8; }
 .lab canvas { width: 100%; display: block; border-radius: 10px; background: var(--sunk); }
 .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -207,6 +228,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </div>
       <div class="lab">
         <div class="lab-title"><h3>六大交流波形與有效值計算台</h3><span>切換波形並調整峰值 Vm</span></div>
+        <div class="cdiag" id="wSvg" role="img" aria-label="波形電源接電阻，交流電表讀有效值、直流電表讀平均值"></div>
         <div class="seg" id="wType" role="group" aria-label="波形選擇">
           <button type="button" data-w="sine" aria-pressed="true">正弦波</button>
           <button type="button" data-w="full" aria-pressed="false">全波整流</button>
@@ -634,6 +656,54 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   }), { rootMargin: '-30% 0px -60% 0px' });
   document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
   window.addEventListener('resize', () => { updWave(); updFreq(); updPhase(); updVec(); });
+})();
+</script>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const num = id => +$(id).value;
+  const txt = id => $(id).textContent.trim();
+  const mode = id => { const b = [...$(id).querySelectorAll('button')].find(x => x.getAttribute('aria-pressed') === 'true'); return b ? Object.values(b.dataset)[0] : ''; };
+  const f = (x, d = 2) => Number((+x).toFixed(d)).toLocaleString('zh-TW', { maximumFractionDigits: d });
+  const T = (x, y, t, c = '', a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}"${c ? ` class="${c}"` : ''}>${t}</text>`;
+  const AR = (x, y, dx, dy, c = 'ah') => `<polygon class="${c}" points="${x + dx * 7},${y + dy * 7} ${x - dx * 6 - dy * 6},${y - dy * 6 + dx * 6} ${x - dx * 6 + dy * 6},${y - dy * 6 - dx * 6}"/>`;
+  const PL = (pts, c = 'w') => `<polyline class="${c}" points="${pts}"/>`;
+  const PM = (x, y, plus, c = 'r') => T(x, y + 5, plus ? '+' : '−', c + ' pm');
+  const humpH = (x, y, n, len) => { const r = len / (2 * n); let d = `M${x} ${y}`; for (let k = 0; k < n; k++) d += ` a${r} ${r} 0 0 1 ${2 * r} 0`; return `<path class="w" d="${d}"/>`; };
+  const humpV = (x, y, n, len) => { const r = len / (2 * n); let d = `M${x} ${y}`; for (let k = 0; k < n; k++) d += ` a${r} ${r} 0 0 1 0 ${2 * r}`; return `<path class="w" d="${d}"/>`; };
+  const zigV = (x, y, len) => { const s = len / 6; let d = `M${x} ${y}`; for (let k = 0; k < 6; k++) d += ` L${x + (k % 2 ? -8 : 8)} ${y + s * (k + .5)}`; return `<path class="w" d="${d} L${x} ${y + len}"/>`; };
+  const zigH = (x, y, len) => { const s = len / 6; let d = `M${x} ${y}`; for (let k = 0; k < 6; k++) d += ` L${x + s * (k + .5)} ${y + (k % 2 ? 8 : -8)}`; return `<path class="w" d="${d} L${x + len} ${y}"/>`; };
+  const batV = (x, y) => `<line class="w" x1="${x - 15}" y1="${y - 5}" x2="${x + 15}" y2="${y - 5}"/><line class="wt" x1="${x - 8}" y1="${y + 5}" x2="${x + 8}" y2="${y + 5}"/>`;
+  const capV = (x, y, w = 30) => `<line class="plate1" x1="${x - w / 2}" y1="${y - 6}" x2="${x + w / 2}" y2="${y - 6}"/><line class="plate2" x1="${x - w / 2}" y1="${y + 6}" x2="${x + w / 2}" y2="${y + 6}"/>`;
+  const capH = (x, y, h = 30) => `<line class="plate1" x1="${x - 6}" y1="${y - h / 2}" x2="${x - 6}" y2="${y + h / 2}"/><line class="plate2" x1="${x + 6}" y1="${y - h / 2}" x2="${x + 6}" y2="${y + h / 2}"/>`;
+  const ac = (x, y, r = 18) => `<circle cx="${x}" cy="${y}" r="${r}" class="w"/><path class="w" d="M${x - r * .55} ${y} q${r * .275} ${-r * .8} ${r * .55} 0 t${r * .55} 0"/>`;
+  const isrc = (x, y, r = 18) => `<circle cx="${x}" cy="${y}" r="${r}" class="w"/><line class="w" x1="${x}" y1="${y + r * .55}" x2="${x}" y2="${y - r * .35}"/>` + AR(x, y - r * .45, 0, -1);
+  const meter = (x, y, t, r = 15) => `<circle cx="${x}" cy="${y}" r="${r}" class="w" style="fill:var(--surface)"/>` + T(x, y + 5, t);
+  const box = (x, y, w, h) => `<rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>`;
+  const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="3.5" class="dot"/>`;
+  const wrap = (id, h, body, w = 360) => { $(id).innerHTML = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`; };
+  const hook = (fn, ids, segs = []) => { ids.forEach(id => { $(id).addEventListener('input', fn); $(id).addEventListener('change', fn); }); segs.forEach(id => $(id).addEventListener('click', () => setTimeout(fn, 0))); fn(); };
+  const abs = s => s.replace(/^[−-]/, '');
+
+  function glyph(t, x, y) {
+    const P = { sine: `M${x - 12} ${y} q6 -18 12 0 t12 0`, full: `M${x - 12} ${y + 7} q6 -24 12 0 q6 -24 12 0`, half: `M${x - 12} ${y + 7} q6 -24 12 0 L${x + 12} ${y + 7}`,
+      sq: `M${x - 12} ${y + 8} V${y - 8} H${x} V${y + 8} H${x + 12} V${y - 8}`, tri: `M${x - 12} ${y} L${x - 6} ${y - 9} L${x + 6} ${y + 9} L${x + 12} ${y}`, pulse: `M${x - 12} ${y + 8} V${y - 8} H${x - 3} V${y + 8} H${x + 6} V${y - 8} H${x + 12}` };
+    return `<circle cx="${x}" cy="${y}" r="20" class="w"/><path class="w" style="stroke:var(--accent)" d="${P[t] || P.sine}"/>`;
+  }
+  function dW() {
+    const t = mode('wType'); let g = glyph(t, 45, 100);
+    g += PL('45,80 45,40 310,40 310,70') + zigV(310, 70, 60) + PL('310,130 310,160 45,160 45,120');
+    g += PL('130,40 130,84') + PL('130,116 130,160') + `<circle cx="130" cy="100" r="16" class="w" style="fill:var(--surface)"/>` + T(130, 105, 'V~');
+    g += PL('205,40 205,84') + PL('205,116 205,160') + `<circle cx="205" cy="100" r="16" class="w" style="fill:var(--surface)"/>` + T(205, 105, 'Vav', 's');
+    g += T(150, 92, '有效值', 's', 'start') + T(150, 110, txt('wRms'), 'ok', 'start') + T(225, 92, '平均值', 's', 'start') + T(225, 110, txt('wAv').replace(' (半週)', ''), 'b', 'start') + (txt('wAv').includes('半週') ? T(225, 128, '（取半週）', 's', 'start') : '');
+    g += T(326, 104, 'R', '', 'start') + T(90, 28, `峰值 Vm = ${num('wVm')} V`, 'a') + AR(260, 40, 1, 0);
+    g += T(180, 184, '交流電表（V~）讀有效值 Vrms；Vav 為平均值', 's');
+    g += T(180, 202, '有效值：在 R 上產生相同熱量的直流值', 's');
+    wrap('wSvg', 212, g);
+  }
+  hook(dW, ['wVm'], ['wType']);
+
 })();
 </script>
 </body>
