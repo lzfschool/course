@@ -128,20 +128,23 @@ function render(){
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.button===1)return; // 讓 Ctrl／Shift 點選仍可另開分頁
     e.preventDefault();view=a.dataset.href;render();window.scrollTo({top:0});
   }));
-  const item=view&&ch.sections.flatMap(s=>s.items).find(i=>i.href===view);
+  const allItems=ch.sections.flatMap(s=>s.items);
+  const singleItem=allItems.length===1&&allItems[0].href?allItems[0]:null;
+  if(!view&&singleItem)view=singleItem.href;
+  const item=view&&allItems.find(i=>i.href===view);
   if(view&&!item)view=null;
   document.body.classList.toggle("viewing",!!item);
   if(item){
     const src=item.href+(item.href.includes("?")?"&":"?")+"v="+Date.now().toString(36);
     $("#content").innerHTML=`<div class="viewer">
       <div class="vbar">
-        <button type="button" class="vbtn" id="vBack">← 返回章節</button>
+        ${singleItem?"":'<button type="button" class="vbtn" id="vBack">← 返回章節</button>'}
         <span class="vt"><small>${esc(item.no)}</small>${esc(item.title)}</span>
         <a class="vbtn" href="${esc(src)}" target="_blank" rel="noopener">在新分頁開啟 ↗</a>
       </div>
       <iframe class="frame" src="${esc(src)}" title="${esc(item.title)}" allow="fullscreen"></iframe>
     </div>`;
-    $("#vBack").addEventListener("click",()=>{view=null;render()});
+    if(!singleItem)$("#vBack").addEventListener("click",()=>{view=null;render()});
   }
   save();
 }
