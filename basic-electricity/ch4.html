@@ -936,16 +936,14 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       spFlow = [
         [fw([[320, 165], [490, 165], [490, 42], [320, 42]], Is), Math.abs(Is), 'blue'],
         [fw([[320, 42], [320, 165]], IA), Math.abs(IA), 'blue'],
-        [fw([[90, 165], [90, 42], [320, 42]], Ir1), Math.abs(Ir1), 'amber'],
-        [fw([[320, 165], [90, 165]], -Ir1), Math.abs(Ir1), 'amber'],
+        [fw([[320, 165], [90, 165], [90, 42], [320, 42]], Ir1), Math.abs(Ir1), 'amber'],
       ];
       $('spFlowTxt').textContent = `電流源 ${amp(Is)} 由右側匯入後分流：藍點 ${amp(IA)} 流經 R₂、橙點 ${amp(Ir1)} 流經 R₁。`;
     } else {
       spFlow = [
         [fw([[320, 165], [490, 165], [490, 42], [320, 42]], Is), Math.abs(Is), 'ok'],
         [fw([[320, 42], [320, 165]], IT), Math.abs(IT), 'blue'],
-        [fw([[90, 165], [90, 42], [320, 42]], Ir1), Math.abs(Ir1), 'amber'],
-        [fw([[320, 165], [90, 165]], -Ir1), Math.abs(Ir1), 'amber'],
+        [fw([[320, 165], [90, 165], [90, 42], [320, 42]], Ir1), Math.abs(Ir1), 'amber'],
       ];
       $('spFlowTxt').textContent = `合併後流經 R₂ 的藍點為總電流 ${amp(IT)}（比單獨分量都更密！）。`;
     }
