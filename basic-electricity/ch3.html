@@ -1006,13 +1006,23 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     ctx.strokeStyle = tok('--muted'); ctx.lineWidth = 3;
     ctx.strokeRect(L, T, R - L, B - T);
     drawBattery(ctx, L, (T + B) / 2, `E₁ ${plain(E1, 1)}V`, false);
-    drawBattery(ctx, R, (T + B) / 2, `E₂ ${plain(E2, 1)}V`, kPol > 0);
+    // E₂ label: one line if it clears the centre loop arrow, otherwise stacked on two lines
+    ctx.font = "700 13px 'Space Grotesk', sans-serif";
+    const e2a = 'E₂', e2b = `${plain(E2, 1)}V`, e2one = R - 18 - ctx.measureText(`${e2a} ${e2b}`).width > (L + R) / 2 + 30;
+    drawBattery(ctx, R, (T + B) / 2, e2one ? `${e2a} ${e2b}` : '', kPol > 0);
+    if (!e2one) {
+      ctx.fillStyle = tok('--accent'); ctx.textAlign = 'right';
+      ctx.fillText(e2a, R - 18, (T + B) / 2 - 3); ctx.fillText(e2b, R - 18, (T + B) / 2 + 13);
+    }
+    const kTxt = []; // text boxes the flow dots keep clear of
     drawResistor(ctx, (L + R) / 2, T, 76, 26, `R₁ ${plain(R1, 1)}Ω`, `V₁ = ${plain(I * R1, 1)}V`);
     drawResistor(ctx, (L + R) / 2, B, 76, 26, `R₂ ${plain(R2, 1)}Ω`, `V₂ = ${plain(I * R2, 1)}V`);
     // actual current direction and resistor polarity
     if (Math.abs(I) > 1e-9) {
       const ink = tok('--fg'), sg = I >= 0 ? 1 : -1, xr = (L + R) / 2, ax = (L + xr - 38) / 2, bx = (R + xr + 38) / 2;
-      cvArrow(ctx, ax, T, sg, 0, ink, amps(Math.abs(I)), ax, T - 12);
+      cvArrow(ctx, ax, T, sg, 0, ink, amps(Math.abs(I)), ax, T - 14);
+      ctx.font = "700 11px 'Space Grotesk', sans-serif"; const atw = ctx.measureText(amps(Math.abs(I))).width;
+      kTxt.push([ax - atw / 2, T - 25, atw, 14]);
       cvArrow(ctx, bx, B, -sg, 0, ink);
       if (sg > 0) { cvDrop(ctx, xr - 50, T + 16, xr + 50, T + 16); cvDrop(ctx, xr + 50, B - 16, xr - 50, B - 16); }
       else { cvDrop(ctx, xr + 50, T + 16, xr - 50, T + 16); cvDrop(ctx, xr - 50, B - 16, xr + 50, B - 16); }
@@ -1029,6 +1039,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         if ((Math.abs(px - L) < 1 || Math.abs(px - R) < 1) && Math.abs(py - ym) < 26) continue;
         if ((Math.abs(py - T) < 1 || Math.abs(py - B) < 1) && Math.abs(px - xr) < 46) continue;
         if (Math.hypot(px - ax, py - T) < 13 || Math.hypot(px - bx, py - B) < 13) continue;
+        if (kTxt.some(([rx, ry, rw, rh]) => px > rx - 9 && px < rx + rw + 9 && py > ry - 9 && py < ry + rh + 9)) continue;
         ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
       }
     }
