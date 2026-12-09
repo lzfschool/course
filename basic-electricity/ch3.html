@@ -1392,6 +1392,9 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   }
   const ydBoxes = [[122, 180], [180, 102], [64, 102], [412, 74], [364, 152], [460, 152]];
   const ydNodes = [[155, 44], [65, 194], [245, 194], [445, 44], [365, 194], [525, 194], [445, 136]];
+  // node letters, captions and the mode arrow: [x, y, w, h] in viewBox units — dots keep clear of these
+  const ydTexts = [[149, 15, 12, 16], [36, 187, 14, 16], [260, 187, 12, 16], [439, 15, 12, 16], [336, 187, 14, 16], [540, 187, 12, 16],
+    [100, 214, 110, 18], [395, 214, 100, 18], [286, 112, 28, 26]];
   function drawYDDots(dt) {
     const g = $('ydDots'); if (!g) return;
     if (!ydPlay) { g.innerHTML = ''; return; }
@@ -1403,7 +1406,8 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       ydPos[i] = (ydPos[i] + dt * 45) % gap;
       for (let d = ydPos[i]; d < len; d += gap) {
         const [x, y] = pointOnPoly(pts, d / len);
-        if (ydBoxes.some(([bx, by]) => x > bx - 5 && x < bx + 71 && y > by - 5 && y < by + 31)) continue;
+        if (ydBoxes.some(([bx, by]) => x > bx - 10 && x < bx + 76 && y > by - 10 && y < by + 36)) continue; // resistor boxes (with their labels)
+        if (ydTexts.some(([tx, ty, tw, th]) => x > tx - 8 && x < tx + tw + 8 && y > ty - 8 && y < ty + th + 8)) continue;
         if (ydNodes.some(([nx, ny]) => Math.hypot(x - nx, y - ny) < 10)) continue;
         out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/>`;
       }
