@@ -917,33 +917,41 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
     drawBattery(ctx, L, (T + B) / 2, `${plain(+$('sE').value || 0, 1)} V`);
     const x1 = L + (R - L) * 0.22, x2 = L + (R - L) * 0.52, x3 = L + (R - L) * 0.82;
-    drawResistor(ctx, x1, T, 60, 26, `R₁ ${plain(+$('sR1').value || 0, 1)}Ω`);
+    const bw = Math.min(60, x2 - x1 - 10), ym = (T + B) / 2;
+    const txtRects = []; // text boxes the flow dots must keep clear of
+    const noteTxt = (str, x, y, align) => { // y = baseline
+      const tw = ctx.measureText(str).width, x0 = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x;
+      ctx.textAlign = align; ctx.fillText(str, x, y); txtRects.push([x0, y - 13, tw, 17]);
+    };
+    drawResistor(ctx, x1, T, bw, 26, `R₁ ${plain(+$('sR1').value || 0, 1)}Ω`);
     if (serFault === 'open') {
       ctx.fillStyle = tok('--sunk'); ctx.fillRect(x2 - 26, T - 14, 52, 28);
       ctx.strokeStyle = tok('--bad'); ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(x2 - 24, T); ctx.lineTo(x2 - 8, T - 14); ctx.stroke();
-      ctx.fillStyle = tok('--bad'); ctx.font = "700 13px 'Noto Sans TC', sans-serif"; ctx.textAlign = 'center';
-      ctx.fillText('R₂ 斷路', x2, T + 24);
+      ctx.fillStyle = tok('--bad'); ctx.font = "700 13px 'Noto Sans TC', sans-serif";
+      noteTxt('R₂ 斷路', x2, T + 48, 'center');
     } else if (serFault === 'short') {
       ctx.strokeStyle = tok('--amber'); ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(x2 - 30, T); ctx.lineTo(x2 + 30, T); ctx.stroke();
-      ctx.fillStyle = tok('--accent'); ctx.font = "700 13px 'Noto Sans TC', sans-serif"; ctx.textAlign = 'center';
-      ctx.fillText('R₂ 短路 (0 Ω)', x2, T + 24);
+      ctx.fillStyle = tok('--accent'); ctx.font = "700 13px 'Noto Sans TC', sans-serif";
+      noteTxt('R₂ 短路 (0 Ω)', x2, T + 48, 'center');
     } else {
-      drawResistor(ctx, x2, T, 60, 26, `R₂ ${plain(+$('sR2').value || 0, 1)}Ω`);
+      drawResistor(ctx, x2, T, bw, 26, `R₂ ${plain(+$('sR2').value || 0, 1)}Ω`);
     }
-    drawResistor(ctx, x3, T, 60, 26, `R₃ ${plain(+$('sR3').value || 0, 1)}Ω`);
+    drawResistor(ctx, x3, T, bw, 26, `R₃ ${plain(+$('sR3').value || 0, 1)}Ω`);
     if (serI > 0) {
-      const ink = tok('--fg'), ax = (L + x1 - 30) / 2;
-      cvArrow(ctx, ax, T, 1, 0, ink, amps(serI), ax, T - 12);
-      cvArrow(ctx, R, (T + B) / 2, 0, 1, ink);
+      const ink = tok('--fg'), ax = (L + x1 - bw / 2) / 2;
+      if (x1 - bw / 2 - L >= 40) cvArrow(ctx, ax, T, 1, 0, ink); // top arrow only when there is room before R1
+      cvArrow(ctx, R, ym, 0, 1, ink);
+      ctx.fillStyle = ink; ctx.font = "700 12px 'Space Grotesk', sans-serif";
+      noteTxt(`I = ${amps(serI)}`, R - 14, ym + 4, 'right'); // current label beside the right-hand arrow, off the wire
       cvArrow(ctx, (L + R) / 2, B, -1, 0, ink);
-      [[x1, true], [x2, serFault === 'ok'], [x3, true]].forEach(([x, on]) => { if (on) cvDrop(ctx, x - 22, T + 24, x + 22, T + 24); });
+      [[x1, true], [x2, serFault === 'ok'], [x3, true]].forEach(([x, on]) => { if (on) cvDrop(ctx, x - bw / 2 + 8, T + 24, x + bw / 2 - 8, T + 24); });
     }
     const dt = serPlay ? Math.min(0.05, Math.max(0, t - serLast)) : 0; serLast = t;
     if (serI > 0 && serPlay) {
       // dots run clockwise from E+ (top of battery); denser dots = larger current
-      const ym = (T + B) / 2, ax = (L + x1 - 30) / 2, len = 2 * (R - L) + 2 * (B - T);
+      const ax = (L + x1 - bw / 2) / 2, len = 2 * (R - L) + 2 * (B - T);
       const gap = Math.max(20, Math.min(110, 120 / serI));
       serPos = (serPos + dt * 70) % gap;
       const hide = [[ax, T], [R, ym], [(L + R) / 2, B]];
@@ -951,13 +959,14 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       for (let d = serPos; d < len; d += gap) {
         const [px, py] = pointOnPoly(pts, d / len);
         if (Math.abs(px - L) < 1 && Math.abs(py - ym) < 24) continue;
-        if (Math.abs(py - T) < 1 && [x1, x2, x3].some((x, k) => (k !== 1 || serFault === 'ok') && Math.abs(px - x) < 36)) continue;
+        if (Math.abs(py - T) < 1 && [x1, x2, x3].some((x, k) => (k !== 1 || serFault === 'ok') && Math.abs(px - x) < bw / 2 + 6)) continue;
+        if (txtRects.some(([rx, ry, rw, rh]) => px > rx - 9 && px < rx + rw + 9 && py > ry - 9 && py < ry + rh + 9)) continue;
         if (hide.some(([hx, hy]) => Math.hypot(px - hx, py - hy) < 13)) continue;
         ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
       }
     }
     ctx.fillStyle = tok('--muted'); ctx.font = "13px 'Space Grotesk', 'Noto Sans TC', sans-serif"; ctx.textAlign = 'center';
-    ctx.fillText(`電流 I = ${amps(serI)}（串聯各點皆同）`, (L + R) / 2, B + 22);
+    ctx.fillText(`電流 I = ${amps(serI)}（串聯各點皆同）`, (L + R) / 2, B + 27);
   }
   ['sE', 'sR1', 'sR2', 'sR3'].forEach(id => $(id).addEventListener('input', renderSeries));
   function serTick(ts) { drawSeries(ts / 1000); serRaf = serPlay && reduce ? requestAnimationFrame(serTick) : 0; }
