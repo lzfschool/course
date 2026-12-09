@@ -1189,18 +1189,24 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       ctx.lineTo(mx + Math.cos(ha - 2.5) * 8, my + Math.sin(ha - 2.5) * 8);
       ctx.fill();
       // current dots: inflow runs from the line end toward node A, outflow runs from A outward; denser = larger current
+      // label box (drawn below) — dots stay clear of it
+      ctx.font = "700 13px 'Space Grotesk', sans-serif";
+      const ltxt = i === 3 ? lab : `${lab} = ${plain(val, 1)} A`, ltw = ctx.measureText(ltxt).width, right = Math.cos(a) > 0;
+      const lx0 = right ? ex + 8 : ex - 8 - ltw, lrect = [lx0 - 7, ey - 9 - 7, ltw + 14, 17 + 14];
       if (kclPlay && val > 0) {
         const gap = Math.max(14, Math.min(80, 60 / val));
         kclPos[i] = (kclPos[i] + dt * 40) % gap;
         for (let d = kclPos[i]; d < r; d += gap) {
           const q = isIn ? r - d : d;
-          if (q < 15 || q > r - 4 || Math.abs(q - r / 2) < 11) continue;
-          ctx.beginPath(); ctx.arc(cx + Math.cos(a) * q, cy + Math.sin(a) * q, 3.8, 0, Math.PI * 2); ctx.fill();
+          if (q < 15 || q > r - 12 || Math.abs(q - r / 2) < 11) continue;
+          const px = cx + Math.cos(a) * q, py = cy + Math.sin(a) * q;
+          if (px > lrect[0] && px < lrect[0] + lrect[2] && py > lrect[1] && py < lrect[1] + lrect[3]) continue;
+          ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fill();
         }
       }
       ctx.fillStyle = tok('--fg'); ctx.font = "700 13px 'Space Grotesk', sans-serif";
-      ctx.textAlign = Math.cos(a) > 0 ? 'left' : 'right';
-      ctx.fillText(i === 3 ? lab : `${lab} = ${plain(val, 1)} A`, ex + (Math.cos(a) > 0 ? 8 : -8), ey + 4);
+      ctx.textAlign = right ? 'left' : 'right';
+      ctx.fillText(ltxt, ex + (right ? 8 : -8), ey + 4);
     });
     ctx.fillStyle = tok('--amber'); ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#14213D'; ctx.font = "700 12px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center'; ctx.fillText('A', cx, cy + 4);
