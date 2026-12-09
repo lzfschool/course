@@ -455,6 +455,8 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <button type="button" data-m="t2n" aria-pressed="true">戴維寧 → 諾頓</button>
         <button type="button" data-m="n2t" aria-pressed="false">諾頓 → 戴維寧</button>
       </div>
+      <svg class="diag" id="cvSvg" viewBox="0 0 600 210" role="img" aria-label="戴維寧與諾頓等效電路雙向轉換圖"></svg>
+      <p class="note" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:6px"><button type="button" class="btn" id="cvAnim" aria-pressed="false">▶ 播放電流動畫</button><span>按播放才會顯示電流圓點，圓點越密代表電流越大。<span id="cvFlowTxt"></span></span></p>
       <div class="controls">
         <div class="field" id="cvEthF"><label for="cvEth">ETh（V）</label><input type="number" id="cvEth" value="20" step="any"></div>
         <div class="field" id="cvInF" hidden><label for="cvIn">IN（A）</label><input type="number" id="cvIn" value="2" step="any"></div>
@@ -1156,7 +1158,12 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   renderNorton();
 
   // ---------- 4-7 Thevenin <-> Norton ----------
-  let cvMode = 't2n';
+  let cvMode = 't2n', cvFlow = [];
+  const cvRedrawDots = makeSvgFlow('cvDots', 'cvAnim', () => ({
+    flows: cvFlow,
+    boxes: [[105, 29, 60, 26], [205, 80, 50, 50], [430, 80, 50, 50], [535, 80, 50, 50]],
+    hide: [[40, 105, 27], [370, 105, 27], [72, 42, 11], [412, 42, 11], [455, 64, 11], [560, 64, 11]],
+  }));
   [...$('cvMode').children].forEach(b => b.onclick = () => {
     cvMode = b.dataset.m;
     [...$('cvMode').children].forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -1168,9 +1175,38 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     let Eth, In;
     if (cvMode === 't2n') { Eth = +$('cvEth').value || 0; In = Eth / R; $('cvOutL').textContent = '諾頓電流 IN'; $('cvOut').textContent = plain(In, 3) + ' A'; }
     else { In = +$('cvIn').value || 0; Eth = In * R; $('cvOutL').textContent = '戴維寧電壓 ETh'; $('cvOut').textContent = plain(Eth, 3) + ' V'; }
-    const IL = Eth / (R + RL), PL = IL * IL * RL;
+    const IL = Eth / (R + RL), PL = IL * IL * RL, IRN = In - IL;
+    const vLoop = [[40, 168], [40, 42], [230, 42], [230, 168], [40, 168]];
+    const nLoad = [[370, 168], [370, 42], [560, 42], [560, 168], [370, 168]];
+    const nInt = [[370, 168], [370, 42], [455, 42], [455, 168], [370, 168]];
+    cvFlow = [[fw(vLoop, IL), Math.abs(IL), 'blue'], [fw(nLoad, IL), Math.abs(IL), 'blue'], [fw(nInt, IRN), Math.abs(IRN), 'amber']];
+    $('cvFlowTxt').textContent = `藍色為負載電流 IL：左右兩側皆為 ${amp(IL)}、密度完全相同，證明對負載 RL 完全等效；橙色為諾頓內阻 RN 分走的 ${amp(IRN)}。`;
     $('cvROut').textContent = ohms(R); $('cvIL').textContent = plain(IL, 3) + ' A'; $('cvPL').textContent = plain(PL, 2) + ' W';
     $('cvHow').textContent = `對負載 RL = ${ohms(RL)} 驗證：戴維寧算法 IL = ${plain(Eth, 2)} ÷ (${plain(R, 2)}+${plain(RL, 2)}) = ${plain(IL, 3)} A；諾頓分流算法 IL = ${plain(In, 2)} × ${plain(R, 2)} ÷ (${plain(R, 2)}+${plain(RL, 2)}) = ${plain(IL, 3)} A，完全一致！`;
+    const fg = tok('--fg'), muted = tok('--muted'), blue = tok('--blue'), amber = tok('--amber'), ok = tok('--ok'), bad = tok('--bad'), surf = tok('--surface');
+    $('cvSvg').innerHTML = `
+      <g stroke="${muted}" stroke-width="2.5" fill="none">
+        <rect x="40" y="42" width="190" height="126"/>
+        <rect x="370" y="42" width="190" height="126"/>
+        <line x1="455" y1="42" x2="455" y2="168"/>
+      </g>
+      <circle cx="40" cy="105" r="22" fill="${surf}" stroke="${amber}" stroke-width="2.5"/><text x="40" y="109" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">${plain(Eth, 1)}V</text>
+      <rect x="105" y="29" width="60" height="26" rx="5" fill="${surf}" stroke="${blue}" stroke-width="2"/><text x="135" y="46" text-anchor="middle" fill="${fg}" font-size="11" font-weight="700">RTh ${plain(R, 1)}Ω</text>
+      <rect x="205" y="80" width="50" height="50" rx="5" fill="${surf}" stroke="${ok}" stroke-width="2.5"/><text x="230" y="109" text-anchor="middle" fill="${fg}" font-size="11" font-weight="700">RL ${plain(RL, 1)}Ω</text>
+      <text x="300" y="112" text-anchor="middle" fill="${amber}" font-size="26" font-weight="900">${cvMode === 't2n' ? '⇒' : '⇐'}</text>
+      <circle cx="370" cy="105" r="22" fill="${surf}" stroke="${blue}" stroke-width="2.5"/><text x="370" y="109" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">↑${plain(In, 1)}A</text>
+      <rect x="430" y="80" width="50" height="50" rx="5" fill="${surf}" stroke="${amber}" stroke-width="2"/><text x="455" y="109" text-anchor="middle" fill="${fg}" font-size="11" font-weight="700">RN ${plain(R, 1)}Ω</text>
+      <rect x="535" y="80" width="50" height="50" rx="5" fill="${surf}" stroke="${ok}" stroke-width="2.5"/><text x="560" y="109" text-anchor="middle" fill="${fg}" font-size="11" font-weight="700">RL ${plain(RL, 1)}Ω</text>
+      <text x="135" y="196" text-anchor="middle" fill="${muted}" font-size="13" font-weight="700">戴維寧等效（ETh 串聯 RTh）</text>
+      <text x="465" y="196" text-anchor="middle" fill="${muted}" font-size="13" font-weight="700">諾頓等效（IN 並聯 RN）</text>` + (() => {
+        let o = svgPM(14, 90, 14, 120, 1, amber);
+        if (Math.abs(IL) > 1e-12) o += svgArrow(72, 42, IL > 0 ? 1 : -1, 0, fg, amp(IL), 72, 32) + svgPM(112, 66, 158, 66, IL, bad) + svgPM(195, 92, 195, 120, IL, bad);
+        if (Math.abs(In) > 1e-12) o += svgArrow(412, 42, In > 0 ? 1 : -1, 0, fg, amp(In), 412, 32);
+        if (Math.abs(IRN) > 1e-12) o += svgArrow(455, 64, 0, IRN > 0 ? 1 : -1, fg, amp(IRN), 447, 70, 'end') + svgPM(420, 92, 420, 120, IRN, bad);
+        if (Math.abs(IL) > 1e-12) o += svgArrow(560, 64, 0, IL > 0 ? 1 : -1, fg, amp(IL), 552, 70, 'end') + svgPM(525, 92, 525, 120, IL, bad);
+        return o;
+      })() + '<g id="cvDots"></g>';
+    cvRedrawDots();
   }
   ['cvEth', 'cvIn', 'cvR', 'cvRL'].forEach(id => $(id).addEventListener('input', renderConv));
   renderConv();
