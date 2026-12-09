@@ -579,6 +579,8 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <button type="button" data-m="v" aria-pressed="true">電壓錶（串聯倍增器）</button>
         <button type="button" data-m="a" aria-pressed="false">電流錶（並聯分流器）</button>
       </div>
+      <svg class="diag" id="mtSvg" viewBox="0 0 600 210" role="img" aria-label="電錶量程擴充電路圖"></svg>
+      <p class="note" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:6px"><button type="button" class="btn" id="mtAnim" aria-pressed="false">▶ 播放電流動畫</button><span>按播放才會顯示電流圓點，圓點越密，電流越大。<span id="mtFlowTxt"></span></span></p>
       <div class="controls">
         <div class="field"><label for="mtOrig" id="mtOrigL">原滿刻度電壓 VV（V）</label><input type="number" id="mtOrig" value="10" min="0.001" step="any"></div>
         <div class="field"><label for="mtTarget" id="mtTargetL">目標量測電壓 VT（V）</label><input type="number" id="mtTarget" value="100" min="0.001" step="any"></div>
@@ -600,6 +602,8 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <div class="field"><label for="lbP1">燈泡 1 額定（110 V / W）</label><input type="number" id="lbP1" value="25" min="1" step="5"></div>
         <div class="field"><label for="lbP2">燈泡 2 額定（110 V / W）</label><input type="number" id="lbP2" value="100" min="1" step="5"></div>
       </div>
+      <svg class="diag" id="lbSvg" viewBox="0 0 600 210" role="img" aria-label="雙燈泡串聯或並聯電路圖"></svg>
+      <p class="note" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:6px"><button type="button" class="btn" id="lbAnim" aria-pressed="false">▶ 播放電流動畫</button><span>按播放才會顯示電流圓點，圓點越密，電流越大。<span id="lbFlowTxt"></span></span></p>
       <div class="bulbs">
         <div class="bulb-card">
           <div class="bulb-orb" id="lbOrb1">B₁</div>
@@ -1552,7 +1556,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   });
   function renderMeter() {
     const orig = +$('mtOrig').value, tgt = +$('mtTarget').value, r = +$('mtR').value;
-    if (!(orig > 0 && tgt > orig && r > 0)) { $('mtMul').textContent = '—'; $('mtOut').textContent = '目標須大於原值'; $('mtHow').textContent = ''; return; }
+    if (!(orig > 0 && tgt > orig && r > 0)) { $('mtMul').textContent = '—'; $('mtOut').textContent = '目標須大於原值'; $('mtHow').textContent = ''; if (typeof mtSt !== 'undefined') { mtSt.flows = []; c8.dots(mtSt, 0); } return; }
     const k = tgt / orig;
     $('mtMul').textContent = plain(k, 2) + ' 倍';
     if (mtMode === 'v') {
@@ -1564,7 +1568,83 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       $('mtOut').textContent = ohms(Rs);
       $('mtHow').textContent = `n = ${plain(tgt, 2)} ÷ ${plain(orig, 2)} = ${plain(k, 2)} ⇒ 並聯分流器 Rs = ${ohms(r)} ÷ (${plain(k, 2)} − 1) = ${ohms(Rs)}。`;
     }
+    drawMeterSvg(orig, tgt, r, k);
   }
+  // shared helpers for the 3-8 circuit diagrams
+  const c8 = {
+    vsrc: (x, y, lab) => `<circle cx="${x}" cy="${y}" r="22" fill="${tok('--surface')}" stroke="${tok('--amber')}" stroke-width="2.5"/>` +
+      `<text x="${x}" y="${y - 4}" text-anchor="middle" fill="${tok('--amber')}" font-size="13" font-weight="700">+</text><text x="${x}" y="${y + 13}" text-anchor="middle" fill="${tok('--amber')}" font-size="13" font-weight="700">−</text>` +
+      `<text x="${x - 32}" y="${y + 5}" text-anchor="end" fill="${tok('--fg')}" font-size="13" font-weight="700" font-family="Space Grotesk">${lab}</text>`,
+    isrc: (x, y, lab) => `<circle cx="${x}" cy="${y}" r="22" fill="${tok('--surface')}" stroke="${tok('--amber')}" stroke-width="2.5"/>` +
+      `<line x1="${x}" y1="${y + 13}" x2="${x}" y2="${y - 8}" stroke="${tok('--amber')}" stroke-width="2.5"/><polygon points="${x},${y - 14} ${x - 6},${y - 4} ${x + 6},${y - 4}" fill="${tok('--amber')}"/>` +
+      `<text x="${x - 32}" y="${y + 5}" text-anchor="end" fill="${tok('--fg')}" font-size="13" font-weight="700" font-family="Space Grotesk">${lab}</text>`,
+    box: (x, y, w, h, lab, col) => `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="6" fill="${tok('--surface')}" stroke="${col}" stroke-width="2.5"/>` +
+      `<text x="${x}" y="${y + 4}" text-anchor="middle" fill="${tok('--fg')}" font-size="12" font-weight="700" font-family="Space Grotesk">${lab}</text>`,
+    meter: (x, y, l) => `<circle cx="${x}" cy="${y}" r="20" fill="${tok('--surface')}" stroke="${tok('--fg')}" stroke-width="2.5"/>` +
+      `<text x="${x}" y="${y + 6}" text-anchor="middle" fill="${tok('--fg')}" font-size="17" font-weight="800" font-family="Space Grotesk">${l}</text>`,
+    lamp: (x, y, glow, over) => `<circle cx="${x}" cy="${y}" r="19" fill="${over ? '#B3261E' : `rgba(242,165,65,${(0.12 + glow * 0.88).toFixed(2)})`}" stroke="${tok('--fg')}" stroke-width="2.5"/>` +
+      `<path d="M${x - 13} ${y - 13} L${x + 13} ${y + 13} M${x + 13} ${y - 13} L${x - 13} ${y + 13}" stroke="${tok('--fg')}" stroke-width="2"/>`,
+    txt: (x, y, t, col, anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${col || tok('--muted')}" font-size="12" font-weight="700" font-family="Space Grotesk, Noto Sans TC, sans-serif">${t}</text>`,
+    dots(state, dt) {
+      const g = $(state.gid); if (!g) return;
+      if (!state.play) { g.innerHTML = ''; return; }
+      let out = '';
+      // dense flows first so sparser ones stay visible on shared wires
+      state.flows.map((f, i) => [f, i]).sort((a, b) => a[0][1] - b[0][1]).forEach(([[pts, gap, col], i]) => {
+        if (!(gap > 0)) return;
+        let len = 0; for (let k = 1; k < pts.length; k++) len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+        state.pos[i] = ((state.pos[i] || 0) + dt * 45) % gap;
+        for (let d = state.pos[i] + i * 6; d < len; d += gap) {
+          const [x, y] = pointOnPoly(pts, d / len);
+          if (state.boxes.some(([bx, by, bw, bh]) => Math.abs(x - bx) < bw / 2 + 5 && Math.abs(y - by) < bh / 2 + 5)) continue;
+          if (state.hides.some(([hx, hy, hr]) => Math.hypot(x - hx, y - hy) < hr)) continue;
+          out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${tok('--' + col)}"/>`;
+        }
+      });
+      g.innerHTML = out;
+    },
+    wire(state, btnId) {
+      const tick = ts => { const t = ts / 1000, dt = Math.min(0.05, Math.max(0, t - state.last)); state.last = t; c8.dots(state, dt); state.raf = state.play ? requestAnimationFrame(tick) : 0; };
+      const sync = () => { $(btnId).textContent = state.play ? '⏸ 暫停電流動畫' : '▶ 播放電流動畫'; $(btnId).setAttribute('aria-pressed', state.play); };
+      $(btnId).onclick = () => { state.play = !state.play; sync(); if (state.play) { state.last = performance.now() / 1000; if (!state.raf) state.raf = requestAnimationFrame(tick); } else c8.dots(state, 0); };
+      sync();
+    }
+  };
+  const mtSt = { gid: 'mtDots', play: false, raf: 0, last: 0, pos: [], flows: [], boxes: [], hides: [] };
+  function drawMeterSvg(orig, tgt, r, k) {
+    const fg = tok('--fg'), blue = tok('--blue'), amber = tok('--amber'), muted = tok('--muted');
+    const L = 110, Rr = 500, T = 42, B = 170, ym = 106;
+    let svg = `<g stroke="${muted}" stroke-width="2.5" fill="none">`;
+    if (mtMode === 'v') {
+      // VT drives the full-scale current through Rm and the meter in series
+      const Rm = r * (k - 1), I = tgt / (r + Rm);
+      svg += `<rect x="${L}" y="${T}" width="${Rr - L}" height="${B - T}" rx="4"/></g>` +
+        c8.vsrc(L, ym, `VT ${plain(tgt, 1)} V`) + c8.box(250, T, 92, 28, `Rm ${ohms(Rm)}`, blue) + c8.meter(Rr, ym, 'V') +
+        c8.txt(Rr - 30, ym + 4, `RV ${ohms(r)}`, fg, 'end') +
+        c8.txt(250, T + 32, `分壓 ${plain(I * Rm, 2)} V`, blue) + c8.txt(Rr - 30, ym + 22, `錶頭 ${plain(orig, 2)} V`, muted, 'end') +
+        c8.txt(305, B + 24, '倍增器 Rm 與電壓錶串聯：同一電流，Rm 分掉多餘電壓', muted);
+      mtSt.flows = [[[[L, ym - 22], [L, T], [Rr, T], [Rr, B], [L, B], [L, ym + 22]], 30, 'blue']];
+      mtSt.boxes = [[250, T, 92, 28]]; mtSt.hides = [[Rr, ym, 26]];
+      $('mtFlowTxt').textContent = `電壓錶模式：VT = ${plain(tgt, 2)} V 加在 Rm 與錶頭串聯上，電流只有一條路徑，I = ${plain(tgt, 2)} ÷ (${ohms(Rm)} + ${ohms(r)}) = ${amps(I)}，剛好是錶頭滿刻度電流。`;
+    } else {
+      // IT splits: IA through the meter (RA), the rest through the shunt Rs
+      const Rs = r / (k - 1), IA = orig, Is = tgt - orig, xm = 300, xs = 460;
+      svg += `<path d="M${L} ${ym - 22} V${T} H${xs} V${B} H${L} V${ym + 22} M${xm} ${T} V${B}"/></g>` +
+        c8.isrc(L, ym, `IT ${plain(tgt, 1)} mA`) + c8.meter(xm, ym, 'A') + c8.txt(xm + 28, ym + 4, `RA ${ohms(r)}`, fg, 'start') +
+        c8.box(xs, ym, 104, 30, `Rs ${ohms(Rs)}`, blue) +
+        c8.txt(xm + 28, ym + 22, `IA ${plain(IA, 2)} mA`, muted, 'start') + c8.txt(xs + 58, ym + 4, `Is ${plain(Is, 2)} mA`, blue, 'start') +
+        `<circle cx="${xm}" cy="${T}" r="5" fill="${fg}"/><circle cx="${xm}" cy="${B}" r="5" fill="${fg}"/>` +
+        c8.txt(305, B + 24, '分流器 Rs 與電流錶並聯：大部分電流走 Rs，錶頭只流滿刻度電流', muted);
+      const g = f => Math.max(14, Math.min(90, 14 / f));
+      mtSt.flows = [[[[L, ym - 22], [L, T], [xm, T], [xm, B], [L, B], [L, ym + 22]], g(IA / tgt), 'amber'],
+                    [[[L, ym - 22], [L, T], [xs, T], [xs, B], [L, B], [L, ym + 22]], g(Is / tgt), 'blue']];
+      mtSt.boxes = [[xs, ym, 104, 30]]; mtSt.hides = [[xm, ym, 26], [xm, T, 8], [xm, B, 8]];
+      $('mtFlowTxt').textContent = `電流錶模式：總電流 ${plain(tgt, 2)} mA 在節點分流，橙色經錶頭 ${plain(IA, 2)} mA，藍色經分流器 Rs ${plain(Is, 2)} mA（Is ÷ IA = ${plain(Is / IA, 2)} = RA ÷ Rs）。`;
+    }
+    $('mtSvg').innerHTML = svg + `<g id="mtDots"></g>`;
+    c8.dots(mtSt, 0);
+  }
+  c8.wire(mtSt, 'mtAnim');
   ['mtOrig', 'mtTarget', 'mtR'].forEach(id => $(id).addEventListener('input', renderMeter)); renderMeter();
 
   let lbMode = 'ser';
@@ -1602,7 +1682,39 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     $('lbHow').textContent = lbMode === 'ser'
       ? (P1 > P2 ? `串聯時 B₁ 內阻（${plain(R1, 1)} Ω）較大，分得電壓較高（${plain(V1, 1)} V），因此 B₁ 較亮` : P2 > P1 ? `串聯時 B₂ 內阻較大，分得電壓較高，因此 B₂ 較亮` : '兩燈泡規格相同，串聯分壓相等、一樣亮') + (V1 > Vr * 1.15 || V2 > Vr * 1.15 ? '——且已超過額定 110 V，容易燒毀！' : '。')
       : `並聯時兩燈泡皆得 ${plain(E, 1)} V，內阻小（額定瓦數大）的燈泡電流大、較亮` + (E > Vr * 1.15 ? '——但外加電壓超過額定 110 V，兩顆都會燒毀！' : '。');
+    drawBulbSvg(E, R1, R2, V1, V2, P1, P2, Vr);
   }
+  const lbSt = { gid: 'lbDots', play: false, raf: 0, last: 0, pos: [], flows: [], boxes: [], hides: [] };
+  function drawBulbSvg(E, R1, R2, V1, V2, P1, P2, Vr) {
+    const fg = tok('--fg'), muted = tok('--muted');
+    const L = 110, Rr = 500, T = 42, B = 170, ym = 106, gl = p => Math.min(1, p / 100), ov = v => v > Vr * 1.15;
+    const gap = i => i > 1e-9 ? Math.max(12, Math.min(80, 12 / i)) : 0;
+    let svg = `<g stroke="${muted}" stroke-width="2.5" fill="none">`;
+    if (lbMode === 'ser') {
+      const I = E / (R1 + R2), x1 = 240, x2 = 380;
+      svg += `<rect x="${L}" y="${T}" width="${Rr - L}" height="${B - T}" rx="4"/></g>` + c8.vsrc(L, ym, `E ${plain(E, 0)} V`) +
+        c8.lamp(x1, T, gl(P1), ov(V1)) + c8.lamp(x2, T, gl(P2), ov(V2)) +
+        c8.txt(x1, T + 36, `B₁ ${plain(V1, 1)} V`, fg) + c8.txt(x2, T + 36, `B₂ ${plain(V2, 1)} V`, fg) +
+        c8.txt(305, B + 24, `串聯：同一電流 I = ${amps(I)}，內阻大的燈泡分得較多電壓`, muted);
+      lbSt.flows = [[[[L, ym - 22], [L, T], [Rr, T], [Rr, B], [L, B], [L, ym + 22]], gap(I), 'blue']];
+      lbSt.hides = [[x1, T, 24], [x2, T, 24]];
+      $('lbFlowTxt').textContent = `串聯只有一條路徑，B₁、B₂ 流過相同電流 ${amps(I)}。`;
+    } else {
+      const I1 = E / R1, I2 = E / R2, x1 = 300, x2 = 460;
+      svg += `<path d="M${L} ${ym - 22} V${T} H${x2} V${B} H${L} V${ym + 22} M${x1} ${T} V${B}"/></g>` + c8.vsrc(L, ym, `E ${plain(E, 0)} V`) +
+        c8.lamp(x1, ym, gl(P1), ov(V1)) + c8.lamp(x2, ym, gl(P2), ov(V2)) +
+        c8.txt(x1 + 26, ym + 4, `B₁ ${amps(I1)}`, fg, 'start') + c8.txt(x2 + 26, ym + 4, `B₂ ${amps(I2)}`, fg, 'start') +
+        `<circle cx="${x1}" cy="${T}" r="5" fill="${fg}"/><circle cx="${x1}" cy="${B}" r="5" fill="${fg}"/>` +
+        c8.txt(305, B + 24, `並聯：兩燈泡電壓都是 ${plain(E, 0)} V，內阻小的燈泡電流大`, muted);
+      lbSt.flows = [[[[L, ym - 22], [L, T], [x1, T], [x1, B], [L, B], [L, ym + 22]], gap(I1), 'amber'],
+                    [[[L, ym - 22], [L, T], [x2, T], [x2, B], [L, B], [L, ym + 22]], gap(I2), 'blue']];
+      lbSt.hides = [[x1, ym, 24], [x2, ym, 24], [x1, T, 8], [x1, B, 8]];
+      $('lbFlowTxt').textContent = `並聯分成兩條路徑：橙色經 B₁（${amps(I1)}），藍色經 B₂（${amps(I2)}），在節點匯合成總電流 ${amps(I1 + I2)}。`;
+    }
+    $('lbSvg').innerHTML = svg + `<g id="lbDots"></g>`;
+    c8.dots(lbSt, 0);
+  }
+  c8.wire(lbSt, 'lbAnim');
   ['lbE', 'lbP1', 'lbP2'].forEach(id => $(id).addEventListener('input', renderBulbs)); renderBulbs();
 
   // ---------- quiz (43 questions: 5 per section + 3 literacy) ----------
@@ -1690,7 +1802,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-40% 0px -55% 0px' });
   document.querySelectorAll('main section').forEach(s => io.observe(s));
-  function redrawStatic() { renderKvl(); renderKcl(); renderSrc(); renderYD(); renderBridge(); renderBulbs(); if (reduce) loop(0); }
+  function redrawStatic() { renderKvl(); renderKcl(); renderSrc(); renderYD(); renderBridge(); renderMeter(); renderBulbs(); if (reduce) loop(0); }
   function refit() {
     heroC = fit(hero, (hero.clientWidth || 420) * 10 / 16);
     serC = fit(serCv, 200); kvlC = fit(kvlCv, 200); parC = fit(parCv, 220); kclC = fit(kclCv, 190); brC = fit(brCv, 240);
