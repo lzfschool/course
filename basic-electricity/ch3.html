@@ -1091,7 +1091,14 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         ctx.strokeStyle = tok('--bad'); ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.moveTo(x, T + 12); ctx.lineTo(x + 12, T + 30); ctx.stroke();
       }
-      drawResistor(ctx, x, (T + B) / 2 + 8, 56, 36, `R${i + 1}`, `${plain(b.r, 1)}Ω / ${amps(b.I)}`, b.on ? tok('--fg') : tok('--line'));
+      drawResistor(ctx, x, (T + B) / 2 + 8, 56, 36, `R${i + 1}`, '', b.on ? tok('--fg') : tok('--line'));
+      // value labels sit beside the branch wire (two lines, right side) so neither the wire nor the flow dots cross the text
+      ctx.fillStyle = tok('--muted'); ctx.font = "12px 'Space Grotesk', 'Noto Sans TC', sans-serif"; ctx.textAlign = 'left';
+      const lr = `${plain(b.r, 1)}Ω`, li = amps(b.I);
+      const room = (i < 2 ? xs[i + 1] - 16 : w - 4) - x - 9, tw = Math.max(ctx.measureText(lr).width, ctx.measureText(li).width);
+      if (tw > room) ctx.font = `${Math.max(9, Math.floor(12 * room / tw))}px 'Space Grotesk', 'Noto Sans TC', sans-serif`; // shrink to fit before the next wire / edge
+      ctx.fillText(lr, x + 9, (T + B) / 2 + 8 + 34);
+      ctx.fillText(li, x + 9, (T + B) / 2 + 8 + 49);
       if (b.on && b.I > 0) {
         const y0 = (T + B) / 2 + 8;
         cvArrow(ctx, x, (T + 34 + y0 - 18) / 2, 0, 1, tok('--fg'));
@@ -1115,7 +1122,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
           r -= sl;
         }
         if (px === undefined) continue;
-        if (k === 3 && py > ya - 14 && py < yc + 46) continue;
+        if (k === 3 && py > ya - 14 && py < yc + 23) continue;
         if (Math.hypot(px - (L + xs[0]) / 2, py - T) < 12) continue;
         ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
       }
