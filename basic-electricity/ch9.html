@@ -69,7 +69,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .copy > p { color: var(--muted); max-width: 34em; }
 .copy ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
 .copy strong { color: var(--fg); }
-.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; overflow-x: auto; white-space: nowrap; }
+.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; } /* wrap inside the box instead of a scrollbar */
+.formula .fseg { display: inline-block; } @media (max-width: 520px) { .formula { font-size: 17px; } } /* keep each ｜-separated formula on one line when it fits */
 
 .lab { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -216,7 +217,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p class="eyebrow">9-1 · RLC 交流特性（p.102–112）</p>
         <h2>XL 隨頻率線性上升，XC 隨頻率反比下降</h2>
         <p>拉動頻率 f 滑桿，觀察 <strong>XL = 2πfL</strong> 與 <strong>XC = 1/(2πfC)</strong> 的交叉點——那就是電抗完全抵消的位置！</p>
-        <div class="formula">XL = ωL = 2πfL（V 超前 I 90°）｜ XC = 1/(ωC)（I 超前 V 90°）</div>
+        <div class="formula"><span class="fseg">XL = ωL = 2πfL（V 超前 I 90°）</span>｜ <span class="fseg">XC = 1/(ωC)（I 超前 V 90°）</span></div>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>電抗頻率響應實驗台</h3><span>調整 f、L、C 觀察 XL 與 XC 消長</span></div>
@@ -244,7 +245,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p class="eyebrow">9-2 ～ 9-4 · RC／RL／RLC 串聯電路（p.113–138）</p>
         <h2>串聯電流相同，用阻抗三角形一次算完</h2>
         <p>先把 VL 與 VC 反相抵消，再與 VR 做畢氏定理：<strong>Vs = √(VR² + (VL − VC)²)</strong>！</p>
-        <div class="formula">Z = R + j(XL − XC) ｜ |Z| = √(R² + (XL − XC)²) ｜ I = Vs / Z</div>
+        <div class="formula"><span class="fseg">Z = R + j(XL − XC) ｜</span> <span class="fseg">|Z| = √(R² + (XL − XC)²) ｜</span> <span class="fseg">I = Vs / Z</span></div>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>RLC 串聯阻抗與相量實驗台</h3><span>可一鍵切換 RC / RL / RLC 預設</span></div>
@@ -278,7 +279,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p class="eyebrow">9-5 ～ 9-7 · RC／RL／RLC 並聯電路（p.139–162）</p>
         <h2>並聯電壓相同，比較支路電流 IC 與 IL</h2>
         <p>並聯電路中 <strong>IC 超前電壓 90°、IL 落後電壓 90°</strong>，兩者反相先抵消，再與 IR 做畢氏定理：<strong>Is = √(IR² + (IC − IL)²)</strong>！注意：XL > XC 時反而 IC > IL，呈現<strong>電容性</strong>！</p>
-        <div class="formula">Is = IR + j(IC − IL) ｜ |Is| = √(IR² + (IC − IL)²)</div>
+        <div class="formula"><span class="fseg">Is = IR + j(IC − IL) ｜</span> <span class="fseg">|Is| = √(IR² + (IC − IL)²)</span></div>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>RLC 並聯電流相量實驗台</h3><span>調整 R、XL、XC 觀察支路電流合成</span></div>

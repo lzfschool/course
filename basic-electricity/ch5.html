@@ -69,7 +69,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .copy > p { color: var(--muted); max-width: 34em; }
 .copy ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
 .copy strong { color: var(--fg); }
-.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; overflow-x: auto; white-space: nowrap; }
+.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; } /* wrap inside the box instead of a scrollbar */
+.formula .fseg { display: inline-block; } @media (max-width: 520px) { .formula { font-size: 17px; } } /* keep each ｜-separated formula on one line when it fits */
 
 .lab { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -250,7 +251,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p class="eyebrow">5-2 電容量與結構公式</p>
       <h2>極板越大、距離越近、介電係數越高，電容越大</h2>
       <p>電容量 C 代表每 1 伏特電壓能儲存多少庫侖電荷，單位為<strong>法拉（F）</strong>。</p>
-      <p class="formula">Q = C × V　　C = ε × A ÷ d = ε₀ × εr × A ÷ d</p>
+      <p class="formula"><span class="fseg">Q = C × V</span>　　<span class="fseg">C = ε × A ÷ d = ε₀ × εr × A ÷ d</span></p>
       <ul>
         <li>真空介電係數 <strong>ε₀ = 8.85 × 10⁻¹² F/m</strong>，相對介電係數 <strong>εr = ε ÷ ε₀</strong>（空氣 ≈ 1）。</li>
         <li>若面積減半且距離加倍，電容量變為原來的 <strong>1/4（0.25 倍）</strong>（111 統測第 8 題）。</li>
@@ -289,8 +290,8 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     <div class="copy">
       <p class="eyebrow">5-2 電容串並聯與耐壓</p>
       <h2>公式正好和電阻相反：並聯相加、串聯倒數和</h2>
-      <p class="formula">並聯：CT = C₁ + C₂　　耐壓 = min(V₁max, V₂max)</p>
-      <p class="formula">串聯：CT = C₁C₂ ÷ (C₁ + C₂)　　V₁ = E × C₂ ÷ (C₁ + C₂)</p>
+      <p class="formula"><span class="fseg">並聯：CT = C₁ + C₂</span>　　<span class="fseg">耐壓 = min(V₁max, V₂max)</span></p>
+      <p class="formula"><span class="fseg">串聯：CT = C₁C₂ ÷ (C₁ + C₂)</span>　　<span class="fseg">V₁ = E × C₂ ÷ (C₁ + C₂)</span></p>
       <ul>
         <li><strong>串聯分壓口訣</strong>：與電容量成<strong>反比</strong>——電容越小，分得的電壓越大！</li>
         <li><strong>串聯耐壓陷阱</strong>：不是把兩顆耐壓直接相加！串聯電荷相同，最大安全電荷取 <strong>Qmin = min(C₁V₁max, C₂V₂max)</strong>，總耐壓為 <strong>Qmin ÷ CT</strong>。</li>
@@ -360,7 +361,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <h2>距離加倍，靜電力變為原來的 1/4</h2>
       <p class="formula">F = k × |Q₁ × Q₂| ÷ d²（k = 9 × 10⁹ N·m²/C²）</p>
       <p class="formula">E = F ÷ Q = k × Q ÷ d² = V ÷ d（V/m 或 N/C）</p>
-      <p class="formula">D = Ψ ÷ A = ε × E（C/m²）　　Vb = Eb × d</p>
+      <p class="formula"><span class="fseg">D = Ψ ÷ A = ε × E（C/m²）</span>　　<span class="fseg">Vb = Eb × d</span></p>
       <ul>
         <li>電力線由<strong>正電荷出發、終止於負電荷</strong>，永不相交。</li>
         <li><strong>介質強度 Eb</strong> 是絕緣材料能承受的最大電場，超過就會崩潰擊穿（如空氣約 30 kV/cm）。</li>

@@ -69,7 +69,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .copy > p { color: var(--muted); max-width: 34em; }
 .copy ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
 .copy strong { color: var(--fg); }
-.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; overflow-x: auto; white-space: nowrap; }
+.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; } /* wrap inside the box instead of a scrollbar */
+.formula .fseg { display: inline-block; } @media (max-width: 520px) { .formula { font-size: 17px; } } /* keep each ｜-separated formula on one line when it fits */
 
 .lab { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -215,7 +216,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p class="eyebrow">11-1 · 串聯諧振電路（p.226–242）</p>
         <h2>諧振時 Z 最小、I 最大，且 VL = VC = Q·Vs！</h2>
         <p>調整電阻 R，觀察 <strong>R 愈小 → Q 愈大 → 響應曲線愈尖銳（BW 愈窄）</strong>，以及半功率點 0.707 Imax 的 f₁、f₂ 位置。</p>
-        <div class="formula">f₀ = 1/(2π√LC) ｜ Qs = (1/R)√(L/C) ｜ BW = f₀/Qs = R/(2πL)</div>
+        <div class="formula"><span class="fseg">f₀ = 1/(2π√LC) ｜</span> <span class="fseg">Qs = (1/R)√(L/C) ｜</span> <span class="fseg">BW = f₀/Qs = R/(2πL)</span></div>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>串聯諧振 I(f) 曲線與電壓放大實驗台</h3><span>調整 R、L、C 看尖峰與頻寬變化</span></div>
@@ -244,7 +245,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p class="eyebrow">11-2 · 並聯諧振電路（p.243–258）</p>
         <h2>諧振時 Z 最大、總電流最小，支路電流放大 Q 倍！</h2>
         <p>與串聯完全對偶：<strong>並聯時 R 愈大 → Qp 愈大 → 選擇性愈佳</strong>，且 f < f₀ 呈電感性、f > f₀ 呈電容性。</p>
-        <div class="formula">Qp = R√(C/L) = R/XL0 ｜ BW = 1/(2πRC) ｜ IL = IC = Qp·Is</div>
+        <div class="formula"><span class="fseg">Qp = R√(C/L) = R/XL0 ｜</span> <span class="fseg">BW = 1/(2πRC) ｜</span> <span class="fseg">IL = IC = Qp·Is</span></div>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>並聯諧振 Z(f) 曲線與電流放大實驗台</h3><span>調整 Rp、L、C 看阻抗尖峰</span></div>
@@ -273,7 +274,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p class="eyebrow">11-3 · 串並聯諧振電路（p.259–272）</p>
         <h2>實際線圈（R 串 L）並聯 C：速記 Z₀ = L / (RC)</h2>
         <p>實際電感線圈一定帶有繞線電阻 R。當與電容 C 並聯諧振時，輸入端等效純電阻 <strong>Z₀ = L / (R·C)</strong>，且必須滿足 <strong>L > R²C</strong> 才能發生諧振！</p>
-        <div class="formula">f₀ = (1/2π√LC)·√(1 − R²C/L) ｜ Z₀ = L / (R·C)</div>
+        <div class="formula"><span class="fseg">f₀ = (1/2π√LC)·√(1 − R²C/L) ｜</span> <span class="fseg">Z₀ = L / (R·C)</span></div>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>實際線圈串並聯諧振計算台</h3><span>直接驗算 107-49（V=100V, R=8Ω, L=1mH, C=10μF）</span></div>

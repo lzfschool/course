@@ -85,7 +85,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .copy > p { color: var(--muted); max-width: 34em; }
 .copy ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
 .copy strong { color: var(--fg); }
-.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; overflow-x: auto; white-space: nowrap; }
+.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; } /* wrap inside the box instead of a scrollbar */
+.formula .fseg { display: inline-block; } @media (max-width: 520px) { .formula { font-size: 17px; } } /* keep each ｜-separated formula on one line when it fits */
 
 /* lab panel */
 .lab { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
@@ -232,7 +233,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p>完整電路由<strong>電源、導線、開關、負載</strong>四部分組成。電流沒有分歧、依序流過所有元件的電路就是串聯電路。</p>
       <p class="formula">I = I₁ = I₂ = … = In</p>
       <p class="formula">RT = R₁ + R₂ + … + Rn</p>
-      <p class="formula">E = V₁ + V₂ + … + Vn　　PT = P₁ + P₂ + … + Pn</p>
+      <p class="formula"><span class="fseg">E = V₁ + V₂ + … + Vn</span>　　<span class="fseg">PT = P₁ + P₂ + … + Pn</span></p>
       <ul>
         <li><strong>通路</strong>：形成封閉迴路，負載正常作功。</li>
         <li><strong>斷路（開路）</strong>：任一處斷開，整個串聯電路電流降為 <strong>0 A</strong>。</li>
@@ -288,7 +289,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <li>解出電流為<strong>負值</strong>時，代表實際電流方向與假設相反。</li>
       </ul>
       <p>由 KVL 推得<strong>電壓分配原理</strong>：串聯電阻分得的電壓與本身電阻成正比。</p>
-      <p class="formula">V₁ = E × R₁ ÷ (R₁ + R₂)　　Vn = E × Rn ÷ RT</p>
+      <p class="formula"><span class="fseg">V₁ = E × R₁ ÷ (R₁ + R₂)</span>　　<span class="fseg">Vn = E × Rn ÷ RT</span></p>
     </div>
     <div class="lab">
       <div class="lab-title"><h3>KVL 雙電源迴路</h3><span>預設為課本例題 3-7：50 V 與 10 V 反向串聯</span></div>
@@ -336,9 +337,9 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <h2>電壓相同，支路越多總電阻越小</h2>
       <p>兩個以上元件共用相同的兩個節點，稱為並聯（記作 <strong>R₁ // R₂</strong>）。家裡的插座與電器都是並聯，開關一台不會影響其他電器。</p>
       <p class="formula">E = V₁ = V₂ = … = Vn</p>
-      <p class="formula">IT = I₁ + I₂ + … + In　　GT = G₁ + G₂ + … + Gn</p>
+      <p class="formula"><span class="fseg">IT = I₁ + I₂ + … + In</span>　　<span class="fseg">GT = G₁ + G₂ + … + Gn</span></p>
       <p class="formula">1 ÷ RT = 1 ÷ R₁ + 1 ÷ R₂ + … + 1 ÷ Rn</p>
-      <p class="formula">兩電阻：RT = (R₁ × R₂) ÷ (R₁ + R₂)　　n 個相同：RT = R ÷ n</p>
+      <p class="formula"><span class="fseg">兩電阻：RT = (R₁ × R₂) ÷ (R₁ + R₂)</span>　　<span class="fseg">n 個相同：RT = R ÷ n</span></p>
       <ul>
         <li>並聯後的總電阻 <strong>RT 一定小於最小的支路電阻</strong>。</li>
         <li>電阻越小，分得的支路電流與消耗功率越大（I ∝ 1/R，P = E²/R）。</li>
@@ -386,7 +387,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p>克希荷夫電流定律（<strong>KCL</strong>）：電荷不會在節點憑空消失或累積，所以任一節點的總流入電流必等於總流出電流。</p>
       <p class="formula">∑Iin = ∑Iout　或　∑I = 0</p>
       <p>由並聯特性推得<strong>電流分配原理</strong>：並聯支路的電流與電阻成反比，電阻越大電流越小。</p>
-      <p class="formula">兩電阻：I₁ = I × R₂ ÷ (R₁ + R₂)　　I₂ = I × R₁ ÷ (R₁ + R₂)</p>
+      <p class="formula"><span class="fseg">兩電阻：I₁ = I × R₂ ÷ (R₁ + R₂)</span>　　<span class="fseg">I₂ = I × R₁ ÷ (R₁ + R₂)</span></p>
       <p class="formula">n 個電阻：In = I × RT ÷ Rn</p>
       <ul>
         <li>兩電阻分流口訣：求 I₁ 分子放<strong>對方電阻 R₂</strong>，別放錯成 R₁。</li>
@@ -523,7 +524,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p class="eyebrow">3-7 惠斯登電橋及其電路</p>
       <h2>對邊乘積相等，檢流計歸零</h2>
       <p>惠斯登電橋是用來精密測量未知電阻 Rx 的經典電路。調整可變電阻 Rs，直到中間檢流計 G 電流為 <strong>0 A</strong>，即達<strong>電橋平衡</strong>。</p>
-      <p class="formula">R₁ × Rx = R₂ × Rs　　⇒　　Rx = (R₂ ÷ R₁) × Rs</p>
+      <p class="formula"><span class="fseg">R₁ × Rx = R₂ × Rs</span>　　<span class="fseg">⇒</span>　　<span class="fseg">Rx = (R₂ ÷ R₁) × Rs</span></p>
       <ul>
         <li>平衡時 <strong>Va = Vb</strong>，兩點電位差為 0，中間支路沒有電流流過。</li>
         <li>因此中間元件（檢流計或電阻）可視為<strong>開路</strong>或<strong>短路</strong>，不必做 Y–△ 轉換！</li>

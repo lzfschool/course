@@ -80,7 +80,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .copy > p { color: var(--muted); max-width: 34em; }
 .copy ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
 .copy strong { color: var(--fg); }
-.formula { font-family: var(--font-num); font-size: 22px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; overflow-x: auto; white-space: nowrap; }
+.formula { font-family: var(--font-num); font-size: 22px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; } /* wrap inside the box instead of a scrollbar */
+.formula .fseg { display: inline-block; } @media (max-width: 520px) { .formula { font-size: 17px; } } /* keep each ｜-separated formula on one line when it fits */
 
 .lab { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -311,7 +312,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     <div class="copy">
       <p class="eyebrow">2-3 歐姆定律</p>
       <h2>電流與電壓成正比，與電阻成反比</h2>
-      <p class="formula">I = V ÷ R　　V = IR　　R = V ÷ I</p>
+      <p class="formula"><span class="fseg">I = V ÷ R</span>　　<span class="fseg">V = IR</span>　　<span class="fseg">R = V ÷ I</span></p>
       <p class="formula">P = VI = I²R = V² ÷ R</p>
       <ul>
         <li>電阻固定時，V–I 圖是一條直線，斜率就是電阻。</li>

@@ -69,7 +69,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .copy > p { color: var(--muted); max-width: 34em; }
 .copy ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
 .copy strong { color: var(--fg); }
-.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; overflow-x: auto; white-space: nowrap; }
+.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; } /* wrap inside the box instead of a scrollbar */
+.formula .fseg { display: inline-block; } @media (max-width: 520px) { .formula { font-size: 17px; } } /* keep each ｜-separated formula on one line when it fits */
 
 .lab { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -215,7 +216,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p class="eyebrow">12-1 · 單相電源（p.276–287）</p>
         <h2>單相三線平衡時中性線電流 = 0，省下 75% 線損！</h2>
         <p>試著調整 A、B 兩側負載電流，並點選<strong>「模擬中性線斷線」</strong>看看為什麼法規嚴禁在中性線裝保險絲！</p>
-        <div class="formula">IN = |IA − IB| ｜ 線損 Ploss = (IA² + IB² + IN²)·r</div>
+        <div class="formula"><span class="fseg">IN = |IA − IB| ｜</span> <span class="fseg">線損 Ploss = (IA² + IB² + IN²)·r</span></div>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>1φ3W 單相三線與中性線斷線實驗台</h3><span>切換正常／中性線斷線觀察電器端電壓</span></div>
@@ -247,7 +248,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p class="eyebrow">12-2 · 三相電源（p.288–308）</p>
         <h2>Y 接看 VL = √3 VP，Δ 接看 IL = √3 IP，同阻抗 Δ 功率是 Y 的 3 倍！</h2>
         <p>一鍵切換 Y 接與 Δ 接，保持相同線電壓 VL 與相同每相阻抗 Zp，立刻見證 <strong>PΔ = 3 PY</strong>！</p>
-        <div class="formula">Y 接：VL = √3 VP, IL = IP ｜ Δ 接：VL = VP, IL = √3 IP ｜ PT = √3 VL IL cosθ</div>
+        <div class="formula"><span class="fseg">Y 接：VL = √3&nbsp;VP, IL = IP ｜</span> <span class="fseg">Δ 接：VL = VP, IL = √3&nbsp;IP ｜</span> <span class="fseg">PT = √3&nbsp;VL IL cosθ</span></div>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>三相平衡 Y 接／Δ 接對照計算台</h3><span>切換接法與調整每相阻抗 R + jX</span></div>
@@ -279,7 +280,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p class="eyebrow">12-3 · 電源使用安全（p.309–327）</p>
         <h2>感電電流超過 15 mA 就可能抓死電線，防範勝於急救！</h2>
         <p>拉動「通過人體電流（mA）」滑桿，對應人體生理效應與漏電斷路器（ELCB）保護門檻，並熟記 A/B/C/D 四類火災滅火器配對。</p>
-        <div class="formula">住宅漏電斷路器：15–30 mA / 0.1 s ｜ 電氣火災 = C 類（乾粉／CO₂）</div>
+        <div class="formula"><span class="fseg">住宅漏電斷路器：15–30&nbsp;mA / 0.1&nbsp;s ｜</span> <span class="fseg">電氣火災 = C 類（乾粉／CO₂）</span></div>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>感電電流人體效應與用電安全診斷台</h3><span>拖動通過人體電流 mA 看危險等級</span></div>

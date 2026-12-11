@@ -69,7 +69,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .copy > p { color: var(--muted); max-width: 34em; }
 .copy ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
 .copy strong { color: var(--fg); }
-.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; overflow-x: auto; white-space: nowrap; }
+.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; } /* wrap inside the box instead of a scrollbar */
+.formula .fseg { display: inline-block; } @media (max-width: 520px) { .formula { font-size: 17px; } } /* keep each ｜-separated formula on one line when it fits */
 
 .lab { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -305,9 +306,9 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     <div class="copy">
       <p class="eyebrow">6-3 磁的基本概念與磁路</p>
       <h2>磁路也有歐姆定律：磁通 = 磁動勢 ÷ 磁阻</h2>
-      <p class="formula">ℱ = N × I（安匝 AT）　　H = N × I ÷ ℓ（AT/m）</p>
+      <p class="formula"><span class="fseg">ℱ = N × I（安匝 AT）</span>　　<span class="fseg">H = N × I ÷ ℓ（AT/m）</span></p>
       <p class="formula">B = Φ ÷ A = μ × H（Wb/m² 或 T）</p>
-      <p class="formula">ℜ = ℓ ÷ (μ × A)　　Φ = ℱ ÷ ℜ（Wb）</p>
+      <p class="formula"><span class="fseg">ℜ = ℓ ÷ (μ × A)</span>　　<span class="fseg">Φ = ℱ ÷ ℜ（Wb）</span></p>
       <ul>
         <li>真空導磁係數 <strong>μ₀ = 4π × 10⁻⁷ H/m</strong>；鐵磁性物質（鐵、鎳、鈷）μr ≫ 1。</li>
         <li>注意 <strong>B = μH</strong>（不是 H = μB！課本選擇第 8 題常考陷阱）。</li>
@@ -376,7 +377,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     <div class="copy">
       <p class="eyebrow">6-5 電磁感應（磁生電）</p>
       <h2>磁通有變化才有感應電勢，方向永遠反抗變化</h2>
-      <p class="formula">法拉第定律：e = N × (ΔΦ ÷ Δt)　　自感：e = L × (Δi ÷ Δt)</p>
+      <p class="formula"><span class="fseg">法拉第定律：e = N × (ΔΦ ÷ Δt)</span>　　<span class="fseg">自感：e = L × (Δi ÷ Δt)</span></p>
       <p class="formula">導體切割磁力線：e = B × ℓ × v × sinθ（伏特 V）</p>
       <ul>
         <li><strong>楞次定律</strong>：感應電流產生的磁場，永遠<strong>反抗原本磁通的增加或減少</strong>。</li>

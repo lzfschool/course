@@ -72,7 +72,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .copy > p { color: var(--muted); max-width: 34em; }
 .copy ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
 .copy strong { color: var(--fg); }
-.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; overflow-x: auto; white-space: nowrap; }
+.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; } /* wrap inside the box instead of a scrollbar */
+.formula .fseg { display: inline-block; } @media (max-width: 520px) { .formula { font-size: 17px; } } /* keep each ｜-separated formula on one line when it fits */
 
 .lab { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -326,7 +327,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p class="eyebrow">統測必考技巧 · 戴維寧等效化簡</p>
         <h2>看到多顆電阻別慌：由 C 或 L 兩端看入算 RTh</h2>
         <p>統測幾乎每年都考「串並聯電阻＋電容或電感」的暫態方程式。只要先把電容（或電感）拿掉，對剩下電路求 <strong>ETh</strong> 與 <strong>RTh</strong>，瞬間退化成最單純的單迴路！</p>
-        <div class="formula">ETh = E·R₂/(R₁+R₂) ｜ RTh = (R₁ // R₂) + R₃</div>
+        <div class="formula"><span class="fseg">ETh = E·R₂/(R₁+R₂) ｜</span> <span class="fseg">RTh = (R₁ // R₂) + R₃</span></div>
         <ul>
           <li><strong>步驟 1</strong>：將 C 或 L 暫時移開，求開路電壓 ETh。</li>
           <li><strong>步驟 2</strong>：電壓源短路、電流源開路，求看入電阻 RTh。</li>
@@ -360,7 +361,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p class="eyebrow">7-3 · RLC 暫態電路（p.31–39）</p>
         <h2>一秒判讀 t = 0⁺ 與穩態 t → ∞</h2>
         <p>面對同時含 R、L、C 的直流電路，統測最愛問「開關剛閉合瞬間」與「長期閉合穩態」的電流與電壓——記住 <strong>L 與 C 的開路／短路剛好互調</strong>！</p>
-        <div class="formula">t = 0⁺：C 短路、L 開路 ｜ t → ∞：C 開路、L 短路</div>
+        <div class="formula"><span class="fseg">t = 0⁺：C 短路、L 開路 ｜</span> <span class="fseg">t → ∞：C 開路、L 短路</span></div>
         <ul>
           <li><strong>t = 0⁺（未儲能）</strong>：電容電壓 0 V（短路），電感電流 0 A（開路）。</li>
           <li><strong>t → ∞（直流穩態）</strong>：電容充飽不流電流（開路），電感無變化無壓降（短路）。</li>

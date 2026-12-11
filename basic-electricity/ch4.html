@@ -85,7 +85,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .copy > p { color: var(--muted); max-width: 34em; }
 .copy ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
 .copy strong { color: var(--fg); }
-.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; overflow-x: auto; white-space: nowrap; }
+.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; } /* wrap inside the box instead of a scrollbar */
+.formula .fseg { display: inline-block; } @media (max-width: 520px) { .formula { font-size: 17px; } } /* keep each ｜-separated formula on one line when it fits */
 
 /* lab panel */
 .lab { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
@@ -287,7 +288,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <h2>一次只留一個電源，最後再把電流電壓相加</h2>
       <p>多電源線性電路中，任一元件的電壓或電流，等於各獨立電源<strong>單獨作用</strong>時所產生分量的代數總和。</p>
       <p class="formula">移除口訣：電壓源短路（0 V）、電流源開路（0 A）</p>
-      <p class="formula">I = I_V + I_A　　⚠️ 但 P ≠ P_V + P_A</p>
+      <p class="formula"><span class="fseg">I = I_V + I_A</span>　　<span class="fseg">⚠️ 但 P ≠ P_V + P_A</span></p>
       <ul>
         <li>分量方向或極性<strong>相同相加、相反相減</strong>。</li>
         <li><strong>必考陷阱</strong>：功率 P = I²R 屬非線性關係，<strong>不能直接用重疊定理相加</strong>，必須先求總電流 I 再算 I²R！</li>
@@ -326,8 +327,8 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p class="eyebrow">4-4 戴維寧定理</p>
       <h2>複雜網路看進去，只剩一個 ETh 串聯 RTh</h2>
       <p>針對負載 RL 兩端（a、b）看進去的任何線性網路，都能化簡為<strong>單一電壓源 ETh 串聯單一電阻 RTh</strong>。</p>
-      <p class="formula">ETh = Vab（開路電壓）　　RTh = Rab（電源歸零）</p>
-      <p class="formula">IL = ETh ÷ (RTh + RL)　　VL = IL × RL</p>
+      <p class="formula"><span class="fseg">ETh = Vab（開路電壓）</span>　　<span class="fseg">RTh = Rab（電源歸零）</span></p>
+      <p class="formula"><span class="fseg">IL = ETh ÷ (RTh + RL)</span>　　<span class="fseg">VL = IL × RL</span></p>
       <ul>
         <li><strong>步驟 1</strong>：移開待測負載 RL，標出 a、b 兩端。</li>
         <li><strong>步驟 2</strong>：求開路電壓 <strong>ETh = Vab</strong>（開路支路沒電流，無壓降！）。</li>
@@ -364,7 +365,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p class="eyebrow">4-5 ※最大功率轉移定理</p>
       <h2>RL = RTh 時功率最大，此時效率正好 50%</h2>
       <p>負載電阻過小（接近短路）時電壓趨近 0；負載電阻過大（接近開路）時電流趨近 0。唯有<strong>負載電阻等於戴維寧等效電阻</strong>時，負載消耗的功率達到最高峰。</p>
-      <p class="formula">條件：RL = RTh　　Pmax = ETh² ÷ (4 × RTh)</p>
+      <p class="formula"><span class="fseg">條件：RL = RTh</span>　　<span class="fseg">Pmax = ETh² ÷ (4 × RTh)</span></p>
       <p class="formula">效率 η = RL ÷ (RTh + RL)　⇒　最大功率時 η = 50%</p>
       <ul>
         <li>複雜電路求最大功率：<strong>先求 ETh 與 RTh</strong>，再套用 Pmax 公式。</li>
@@ -401,7 +402,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p class="eyebrow">4-6 諾頓定理</p>
       <h2>將 a、b 兩端短路，直接量出諾頓電流 IN</h2>
       <p>與戴維寧相對，諾頓定理把複雜線性網路化簡為<strong>單一電流源 IN 並聯單一電阻 RN</strong>。</p>
-      <p class="formula">RN = RTh　　IN = Isc（a、b 兩端短路電流）</p>
+      <p class="formula"><span class="fseg">RN = RTh</span>　　<span class="fseg">IN = Isc（a、b 兩端短路電流）</span></p>
       <p class="formula">IL = IN × RN ÷ (RN + RL)</p>
       <ul>
         <li><strong>RN 求法與 RTh 完全相同</strong>：電壓源短路、電流源開路。</li>

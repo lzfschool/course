@@ -69,7 +69,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .copy > p { color: var(--muted); max-width: 34em; }
 .copy ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
 .copy strong { color: var(--fg); }
-.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; overflow-x: auto; white-space: nowrap; }
+.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; } /* wrap inside the box instead of a scrollbar */
+.formula .fseg { display: inline-block; } @media (max-width: 520px) { .formula { font-size: 17px; } } /* keep each ｜-separated formula on one line when it fits */
 
 .lab { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -220,7 +221,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p class="eyebrow">8-1 ～ 8-2 · 電力系統與波形（p.42–64）</p>
         <h2>同一個峰值 Vm，不同波形的有效值差很多</h2>
         <p><strong>有效值（Vrms）</strong>代表等效直流發熱能力（均方根）；<strong>平均值（Vav）</strong>代表波形淨面積除以週期。切換 6 種常見波形直接比較！</p>
-        <div class="formula">正弦波：Vrms = Vm/√2 ≈ 0.707 Vm ｜ 半週 Vav = 2Vm/π ≈ 0.636 Vm</div>
+        <div class="formula"><span class="fseg">正弦波：Vrms = Vm/√2 ≈ 0.707&nbsp;Vm ｜</span> <span class="fseg">半週 Vav = 2Vm/π ≈ 0.636&nbsp;Vm</span></div>
         <ul>
           <li><strong>波形因數 Kf = Vrms / Vav</strong>（正弦波 ≈ 1.11，方波 = 1）。</li>
           <li><strong>波峰因數 Kp = Vm / Vrms</strong>（正弦波 = √2 ≈ 1.414，三角波 = √3）。</li>
@@ -258,7 +259,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p class="eyebrow">8-3 · 頻率與週期（p.65–74）</p>
         <h2>極數 × 轉速 ÷ 120 = 頻率 f</h2>
         <p>同步發電機轉子每轉一圈掃過 P/2 對磁極，故頻率 <strong>f = P·N / 120</strong>，週期 <strong>T = 1/f</strong>，角頻率 <strong>ω = 2πf</strong>。</p>
-        <div class="formula">f = P·N / 120 ｜ T = 1 / f ｜ ω = 2πf</div>
+        <div class="formula"><span class="fseg">f = P·N / 120 ｜</span> <span class="fseg">T = 1 / f ｜</span> <span class="fseg">ω = 2πf</span></div>
         <ul>
           <li>台灣市電 <strong>60 Hz</strong>：T = 16.67 ms，ω ≈ <strong>377 rad/s</strong>。</li>
           <li>歐陸／日本關東 <strong>50 Hz</strong>：T = 20 ms，ω ≈ <strong>314 rad/s</strong>。</li>
@@ -288,7 +289,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p class="eyebrow">8-4 · 交流波形的相位（p.75–84）</p>
         <h2>先統一成「正幅值 sin」，再比初相角大小</h2>
         <p>比較兩同頻率波形相位時，<strong>絕對不可直接拿 sin 跟 cos 或帶負號的式子相減</strong>！先利用 <code>cos θ = sin(θ + 90°)</code>、<code>−sin θ = sin(θ ± 180°)</code> 統一後再比較。</p>
-        <div class="formula">cos θ = sin(θ + 90°) ｜ −cos θ = sin(θ − 90°)</div>
+        <div class="formula"><span class="fseg">cos θ = sin(θ + 90°) ｜</span> <span class="fseg">−cos θ = sin(θ − 90°)</span></div>
         <ul>
           <li>波形在時間軸<strong>越靠左邊先出現峰值</strong>，代表相位越<strong>超前</strong>（初相角愈大）。</li>
         </ul>
@@ -316,7 +317,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p class="eyebrow">8-5 · 相量運算（p.85–99）</p>
         <h2>加減用直角座標，乘除用極座標！</h2>
         <p>把同頻率正弦波簡化成複數相量（大小通常取有效值，角度取初相角），交流電路的加減乘除就變成簡單的複數四則運算。</p>
-        <div class="formula">R∠θ = R cosθ + j R sinθ ｜ (R₁∠θ₁)(R₂∠θ₂) = R₁R₂∠(θ₁+θ₂)</div>
+        <div class="formula"><span class="fseg">R∠θ = R cosθ + j R sinθ ｜</span> <span class="fseg">(R₁∠θ₁)(R₂∠θ₂) = R₁R₂∠(θ₁+θ₂)</span></div>
         <ul>
           <li><strong>加／減</strong>：轉成 <code>a + jb</code>，實部配實部、虛部配虛部。</li>
           <li><strong>乘／除</strong>：轉成 <code>R∠θ</code>，大小乘除、角度加減。</li>

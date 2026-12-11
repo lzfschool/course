@@ -69,7 +69,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .copy > p { color: var(--muted); max-width: 34em; }
 .copy ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
 .copy strong { color: var(--fg); }
-.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; overflow-x: auto; white-space: nowrap; }
+.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; } /* wrap inside the box instead of a scrollbar */
+.formula .fseg { display: inline-block; } @media (max-width: 520px) { .formula { font-size: 17px; } } /* keep each ｜-separated formula on one line when it fits */
 
 .lab { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -215,7 +216,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p class="eyebrow">10-1 · 瞬間功率（p.182–188）</p>
         <h2>p(t) 振盪頻率是電源的 2 倍，峰值 = P + S</h2>
         <p>拉動相位差 θ（從 0° 純電阻到 ±90° 純電抗），觀察 <strong>p(t) = v(t)·i(t)</strong> 如何出現負功率（能量送回電源），以及 <strong>Pmax = P + S</strong>、<strong>Pmin = P − S</strong>！</p>
-        <div class="formula">p(t) = VI cosθ − VI cos(2ωt − θ) ｜ Pmax = P + S ｜ Pmin = P − S</div>
+        <div class="formula"><span class="fseg">p(t) = VI cosθ − VI cos(2ωt − θ) ｜</span> <span class="fseg">Pmax = P + S ｜</span> <span class="fseg">Pmin = P − S</span></div>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>瞬間功率 p(t) 波形實驗台</h3><span>調整有效值與相位差 θ</span></div>
@@ -243,7 +244,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p class="eyebrow">10-2 ～ 10-6 · 實功、虛功、視在與複數功率（p.189–211）</p>
         <h2>啤酒杯比喻：P 是酒、Q 是泡沫、S 是整杯容量</h2>
         <p><strong>P = S cosθ</strong> 是真正作功的酒，<strong>Q = S sinθ</strong> 是建立磁場／電場的泡沫，<strong>PF = cosθ = P / S</strong> 則是這杯酒有多紮實！</p>
-        <div class="formula">S̄ = V̄·Ī* = P + jQ ｜ S = √(P² + Q²) ｜ PF = cosθ = P/S</div>
+        <div class="formula"><span class="fseg">S̄ = V̄·Ī* = P + jQ ｜</span> <span class="fseg">S = √(P² + Q²) ｜</span> <span class="fseg">PF = cosθ = P/S</span></div>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>功率三角形與複數功率實驗台</h3><span>調整 P 與 Q（正為電感、負為電容）</span></div>
@@ -270,7 +271,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p class="eyebrow">10-7 · 功率因數的改善（p.212–223）</p>
         <h2>並聯電容器抵消 +QL，線路電流瞬間瘦身！</h2>
         <p>改善功因不改變負載消耗的 <strong>P</strong>，而是用並聯電容提供 <strong>−QC = P(tanθ₁ − tanθ₂)</strong> 把虛功率壓低，使總視在功率 S 與線路電流 I 同步下降。</p>
-        <div class="formula">QC = P(tanθ₁ − tanθ₂) ｜ XC = V²/QC ｜ C = QC / (2πfV²)</div>
+        <div class="formula"><span class="fseg">QC = P(tanθ₁ − tanθ₂) ｜</span> <span class="fseg">XC = V²/QC ｜</span> <span class="fseg">C = QC / (2πfV²)</span></div>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>並聯電容功因改善計算台</h3><span>設定原 PF₁ 與目標 PF₂，算電容量與省流幅度</span></div>
