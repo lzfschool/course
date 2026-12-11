@@ -331,6 +331,13 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>實際線圈（R 串 L）並聯 C：速記 Z₀ = L / (RC)</h2>
         <p>實際電感線圈一定帶有繞線電阻 R。當與電容 C 並聯諧振時，輸入端等效純電阻 <strong>Z₀ = L / (R·C)</strong>，且必須滿足 <strong>L > R²C</strong> 才能發生諧振！</p>
         <div class="formula"><span class="fseg">f₀ = (1/2π√LC)·√(1 − R²C/L) ｜</span> <span class="fseg">Z₀ = L / (R·C)</span></div>
+        <p><strong>性質判斷：</strong>線圈支路電流 I<sub>RL</sub> 落後 V 一個角度，可拆成「與 V 同相」和「落後 90° 的感性分量」兩部分；電容支路電流 I<sub>C</sub> 則超前 V 90°。比較<strong>感性分量</strong>和 <strong>I<sub>C</sub></strong> 哪個大，就知道電路的性質。</p>
+        <div class="zones" id="spZones">
+          <div class="zone l" data-z="l"><b>f &lt; f₀：電感性</b><span>頻率低，XL 小、XC 大 → 線圈電流的感性分量 &gt; I<sub>C</sub>；總電流 I <strong>落後</strong>電壓 V。</span></div>
+          <div class="zone r" data-z="r"><b>f = f₀：電阻性（諧振）</b><span>I<sub>C</sub> 剛好抵消線圈的感性分量，總電流只剩與 V 同相的部分：Z₀ = L/(RC)、PF = 1、V 與 I <strong>同相</strong>。</span></div>
+          <div class="zone c" data-z="c"><b>f &gt; f₀：電容性</b><span>頻率高，XC 小 → I<sub>C</sub> &gt; 線圈電流的感性分量；總電流 I <strong>超前</strong>電壓 V。</span></div>
+        </div>
+        <p>和理想並聯一樣是<strong>「低感高容」</strong>。差別在於：線圈電阻 R 會讓 f₀ 比 1/(2π√LC) <strong>略低</strong>；R 太大（L ≤ R²C）時，I<sub>C</sub> 在任何頻率都大於感性分量，電路一律呈<strong>電容性</strong>，無法諧振。</p>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>實際線圈串並聯諧振計算台</h3><span>直接驗算 107-49（V=100V, R=8Ω, L=1mH, C=10μF）</span></div>
@@ -348,6 +355,22 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
           <div class="stat"><span>線圈 Q 值</span><b id="spQ">—</b></div>
         </div>
         <p class="note" id="spNote"></p>
+        <div class="sub-lab">
+          <div class="lab-title"><h3>頻率掃描：電感性 → 電阻性 → 電容性</h3><span>拖曳頻率或按「自動掃描」</span></div>
+          <canvas id="spXCv" width="520" height="230" style="height:230px" aria-label="線圈支路電流、電容支路電流與總電流隨頻率變化圖，依頻率標出電感性、電阻性、電容性區域"></canvas>
+          <canvas id="spPhCv" width="520" height="200" style="height:200px" aria-label="目前頻率下的電流相量圖（線圈電流、電容電流、總電流），以及電壓 v 與總電流 i 的波形相位關係"></canvas>
+          <div class="controls">
+            <div class="field"><label for="spF">電源頻率 f（相對 f₀）<output id="spFOut"></output></label><input id="spF" type="range" min="0.3" max="1.8" step="0.01" value="0.6"></div>
+            <div class="field" style="justify-content:flex-end"><button type="button" class="btn" id="spSweep" aria-pressed="false">▶ 自動掃描頻率</button></div>
+          </div>
+          <div class="readout">
+            <div class="stat"><span>線圈電流 I<sub>RL</sub></span><b id="spIRL">—</b></div>
+            <div class="stat"><span>電容電流 I<sub>C</sub></span><b id="spIC">—</b></div>
+            <div class="stat"><span>總電流 I</span><b id="spIt">—</b></div>
+            <div class="stat"><span>相角 θ（V 對 I）</span><b id="spTh">—</b></div>
+            <div class="stat hl"><span>電路性質</span><b id="spKind">—</b></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -669,6 +692,87 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   ['prI', 'prR', 'prL', 'prC'].forEach(id => $(id).oninput = updPR);
   updPR();
 
+  // ---- 11-3 frequency sweep: practical coil (R + L) in parallel with C ----
+  let qwR = 0.6, qwPlay = false, qwDir = 1, qwLast = 0, qwPhase = 0, qwRaf = 0;
+  function spAt(f, R, L, C, V) { // admittance of (R + jωL) ∥ C at frequency f
+    const w = 2 * Math.PI * f, XL = w * L, XC = 1 / (w * C), d = R * R + XL * XL;
+    const G = R / d, BL = XL / d, BC = 1 / XC, B = BC - BL; // B > 0 capacitive
+    return { XL, XC, Irl: V / Math.sqrt(d), Ire: V * G, Iq: V * BL, IC: V * BC, I: V * Math.hypot(G, B), Z: 1 / Math.hypot(G, B), th: -Math.atan2(B, G) };
+  }
+  function drawSpSweep() {
+    const c = pal(), V = +$('spV').value, R = +$('spR').value, L = +$('spL').value * 1e-3, C = +$('spC').value * 1e-6;
+    const rad = 1 - R * R * C / L, fi = 1 / (2 * Math.PI * Math.sqrt(L * C)), can = rad > 0, f0 = can ? fi * Math.sqrt(rad) : fi; // no resonance → scale against 1/(2π√LC)
+    const r = qwR, f = r * f0, S = spAt(f, R, L, C, V), thd = S.th * 180 / Math.PI;
+    const k = Math.abs(thd) < 0.6 && can ? 'r' : S.th > 0 ? 'l' : 'c';
+    const kc = { c: c.blue, r: c.ok, l: c.bad }[k], kname = { c: '電容性', r: '電阻性（諧振）', l: '電感性' }[k];
+    const ref = can ? 'f₀' : '1/(2π√LC)';
+    $('spFOut').textContent = ` ${r.toFixed(2)} ${ref} = ${f.toFixed(1)} Hz`;
+    $('spIRL').textContent = S.Irl.toFixed(2) + ' A'; $('spIC').textContent = S.IC.toFixed(2) + ' A'; $('spIt').textContent = S.I.toFixed(2) + ' A';
+    $('spTh').textContent = (Math.abs(thd) < 0.05 ? 0 : thd).toFixed(1) + '°'; $('spKind').textContent = kname; $('spKind').style.color = kc;
+    document.querySelectorAll('#spZones .zone').forEach(z => z.classList.toggle('on', z.dataset.z === k));
+    const rmin = 0.3, rmax = 1.8, N = 150, samp = [];
+    for (let i = 0; i <= N; i++) { const rr = rmin + (rmax - rmin) * i / N; samp.push([rr, spAt(rr * f0, R, L, C, V)]); }
+    const ymax = 1.08 * Math.max(...samp.map(([, q]) => Math.max(q.Irl, q.IC, q.I)));
+    // (1) branch currents and total current vs frequency
+    { const { ctx, w, h } = fit($('spXCv')); ctx.clearRect(0, 0, w, h);
+      const pl = 44, pr = 16, pt = 26, pb = 30, pw = w - pl - pr, ph = h - pt - pb;
+      const xs = rr => pl + pw * (rr - rmin) / (rmax - rmin), ys = v => h - pb - ph * Math.min(1, v / ymax);
+      const xb = xs(1), xf = xs(r);
+      // with L ≤ R²C, B = ωC − ωL/(R² + ω²L²) > 0 at every frequency → capacitive everywhere
+      ctx.globalAlpha = 0.13; if (can) { ctx.fillStyle = c.bad; ctx.fillRect(pl, pt, xb - pl, ph); } ctx.fillStyle = c.blue; ctx.fillRect(can ? xb : pl, pt, w - pr - (can ? xb : pl), ph); ctx.globalAlpha = 1;
+      ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'center';
+      if (can) { ctx.fillStyle = c.bad; ctx.fillText('電感性', (pl + xb) / 2, pt + 14); ctx.fillStyle = c.blue; ctx.fillText('電容性', (xb + w - pr) / 2, pt + 14); }
+      else { ctx.fillStyle = c.blue; ctx.fillText('L ≤ R²C：全頻率皆電容性，無法諧振', (pl + w - pr) / 2, pt + 14); }
+      ctx.strokeStyle = c.fg; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, h - pb); ctx.lineTo(w - pr, h - pb); ctx.stroke();
+      const curve = (key, col, wd) => { ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.beginPath(); samp.forEach(([rr, q], i) => { const y = ys(q[key]); i ? ctx.lineTo(xs(rr), y) : ctx.moveTo(xs(rr), y); }); ctx.stroke(); };
+      curve('Irl', c.bad, 2.5); curve('IC', c.blue, 2.5); curve('I', c.fg, 3);
+      const end = samp[N][1]; ctx.font = 'bold 12px Space Grotesk, sans-serif'; ctx.textAlign = 'right'; const lx = w - pr - 4;
+      const labs = [['IRL', end.Irl, c.bad], ['IC', end.IC, c.blue], ['I', end.I, c.fg]].sort((a, b) => b[1] - a[1]);
+      let lastY = -1e9; labs.forEach(([t, v, col]) => { let y = ys(v) - 7; if (y < pt + 32) y = pt + 32; if (y < lastY + 14) y = lastY + 14; lastY = y; ctx.fillStyle = col; ctx.fillText(t, lx, y); });
+      if (can) { ctx.strokeStyle = c.ok; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(xb, pt); ctx.lineTo(xb, h - pb); ctx.stroke(); ctx.setLineDash([]); }
+      ctx.fillStyle = c.muted; ctx.font = '11px Space Grotesk, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(can ? `f₀ ${f0.toFixed(0)} Hz` : `1/(2π√LC) ${f0.toFixed(0)} Hz`, xs(1), h - 12); ctx.textAlign = 'right'; ctx.fillText('A', pl - 6, pt + 4);
+      ctx.textAlign = 'left'; ctx.fillText('0.3', pl, h - 12); ctx.textAlign = 'right'; ctx.fillText('1.8', w - pr, h - 12);
+      ctx.strokeStyle = kc; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xf, pt + 20); ctx.lineTo(xf, h - pb); ctx.stroke();
+      [[S.Irl, c.bad], [S.IC, c.blue], [S.I, c.fg]].forEach(([v, col]) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xf, ys(v), 5, 0, 7); ctx.fill(); });
+    }
+    // (2) current phasors with V as reference + v / i waveforms
+    { const { ctx, w, h } = fit($('spPhCv')); ctx.clearRect(0, 0, w, h);
+      const half = Math.min(w * 0.42, 230), ox = 34, oy = h / 2 + 6;
+      const sc = Math.min(half - ox - 30, h / 2 - 22) / Math.max(S.Irl, S.IC, S.I, 1e-9);
+      const arrow = (x1, y1, x2, y2, col, wd, lab, lx, ly, dash) => { ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = wd; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+        const a = Math.atan2(y2 - y1, x2 - x1); if (Math.hypot(x2 - x1, y2 - y1) > 6) { ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - 9 * Math.cos(a - 0.4), y2 - 9 * Math.sin(a - 0.4)); ctx.lineTo(x2 - 9 * Math.cos(a + 0.4), y2 - 9 * Math.sin(a + 0.4)); ctx.fill(); }
+        if (lab) { ctx.font = 'bold 12px Space Grotesk, sans-serif'; ctx.fillText(lab, lx, ly); } };
+      ctx.textAlign = 'left'; ctx.fillStyle = c.muted; ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.fillText('相量（V 為基準）', 10, 16);
+      ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ox - 6, oy); ctx.lineTo(half, oy); ctx.stroke();
+      ctx.fillStyle = c.muted; ctx.font = '11px Space Grotesk, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('V 基準 →', half, oy - 6); ctx.textAlign = 'left';
+      const rx = ox + S.Ire * sc, ry = oy + S.Iq * sc, ty = oy + (S.Iq - S.IC) * sc;
+      arrow(ox, oy, ox, oy - S.IC * sc, c.blue, 2.5, 'IC', ox - 24, Math.max(30, oy - S.IC * sc + 10));
+      arrow(ox, oy, rx, ry, c.bad, 2.5, 'IRL', rx + 6, Math.min(h - 6, ry + 4));
+      arrow(rx, ry, rx, ty, c.blue, 1.5, '', 0, 0, [4, 3]); // IC added at the tip of IRL
+      arrow(ox, oy, rx, ty, kc, 3.5, 'I', rx + 6, Math.abs(ty - oy) < 14 ? oy + 16 : ty + (ty < oy ? -2 : 12)); // near the axis: below it, clear of the 'V 基準' tag
+      const gx = half + 16, gw = w - gx - 12, gy = h / 2 + 6, amp = h / 2 - 34, Imx = Math.max(...samp.map(([, q]) => q.I)), ia = amp * Math.min(1, S.I / Imx);
+      ctx.fillStyle = c.muted; ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('波形', gx, 16); ctx.fillStyle = c.fg; ctx.fillText('— v', gx + 34, 16); ctx.fillStyle = kc; ctx.fillText('— i', gx + 66, 16);
+      ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + gw, gy); ctx.stroke();
+      const wave = (A, ph, col, wd) => { ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.beginPath();
+        for (let i = 0; i <= 120; i++) { const u = i / 120, y = gy - A * Math.sin(2 * Math.PI * 2 * u - qwPhase + ph); i ? ctx.lineTo(gx + gw * u, y) : ctx.moveTo(gx + gw * u, y); } ctx.stroke(); };
+      wave(amp, 0, c.fg, 2.5); wave(ia, -S.th, kc, 2.5); // voltage source fixed; i lags v by θ
+      const deg = Math.abs(thd).toFixed(0);
+      ctx.fillStyle = kc; ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(k === 'r' ? 'v、i 同相' : k === 'l' ? `i 落後 v ${deg}°` : `i 超前 v ${deg}°`, gx + gw, h - 6);
+    }
+  }
+  function qwTick(ts) {
+    const t = ts / 1000, dt = Math.min(0.05, Math.max(0, t - qwLast)); qwLast = t;
+    qwR += qwDir * dt * 0.18; if (qwR >= 1.8) { qwR = 1.8; qwDir = -1; } if (qwR <= 0.3) { qwR = 0.3; qwDir = 1; }
+    $('spF').value = qwR.toFixed(2); qwPhase += dt * 4;
+    drawSpSweep(); qwRaf = qwPlay ? requestAnimationFrame(qwTick) : 0;
+  }
+  $('spF').addEventListener('input', () => { qwR = +$('spF').value; drawSpSweep(); });
+  $('spSweep').onclick = () => { qwPlay = !qwPlay; $('spSweep').textContent = qwPlay ? '⏸ 暫停掃描' : '▶ 自動掃描頻率'; $('spSweep').setAttribute('aria-pressed', qwPlay);
+    if (qwPlay) { qwLast = performance.now() / 1000; if (!qwRaf) qwRaf = requestAnimationFrame(qwTick); } };
+
   // 11-3 Series-parallel resonance
   function updSPR() {
     const V = +$('spV').value, R = +$('spR').value, Lm = +$('spL').value, Cu = +$('spC').value;
@@ -684,6 +788,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       $('spI').textContent = I.toFixed(2) + ' A'; $('spQ').textContent = Q.toFixed(2);
       $('spNote').textContent = `諧振阻抗 Z₀ = L/(RC) = ${Z0.toFixed(2)} Ω，總電流 I = V/Z₀ = ${I.toFixed(2)} A。`;
     }
+    drawSpSweep();
   }
   ['spV', 'spR', 'spL', 'spC'].forEach(id => $(id).oninput = updSPR);
   updSPR();
@@ -744,7 +849,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-30% 0px -60% 0px' });
   document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
-  window.addEventListener('resize', () => { updSR(); updPR(); });
+  window.addEventListener('resize', () => { updSR(); updPR(); updSPR(); });
 })();
 </script>
 
