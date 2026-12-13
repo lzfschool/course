@@ -115,6 +115,16 @@ input[type="range"] { width: 100%; accent-color: var(--blue); }
 .stat.ok b { color: var(--ok); }
 .stat.bad b { color: var(--bad); }
 .note { font-size: 15px; color: var(--muted); }
+.zones { display: grid; gap: 8px; }
+.zone { background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.zone b { display: block; font-size: 16px; } .zone span { font-size: 14px; color: var(--muted); }
+.zone.c { border-left-color: var(--blue); } .zone.c b { color: var(--blue); }
+.zone.r { border-left-color: var(--ok); } .zone.r b { color: var(--ok); }
+.zone.l { border-left-color: var(--bad); } .zone.l b { color: var(--bad); }
+.zone.on { outline: 3px solid currentColor; outline-offset: -1px; }
+.zone.c.on { color: var(--blue); } .zone.r.on { color: var(--ok); } .zone.l.on { color: var(--bad); }
+.zone.on span { color: var(--fg); }
+.sub-lab { border-top: 1px dashed var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 14px; }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .seg button, .btn { font: inherit; font-size: 15px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 6px 14px; }
 .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
@@ -245,6 +255,12 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>啤酒杯比喻：P 是酒、Q 是泡沫、S 是整杯容量</h2>
         <p><strong>P = S cosθ</strong> 是真正作功的酒，<strong>Q = S sinθ</strong> 是建立磁場／電場的泡沫，<strong>PF = cosθ = P / S</strong> 則是這杯酒有多紮實！</p>
         <div class="formula"><span class="fseg">S̄ = V̄·Ī* = P + jQ ｜</span> <span class="fseg">S = √(P² + Q²) ｜</span> <span class="fseg">PF = cosθ = P/S</span></div>
+        <p><strong>負載的性質看虛功率 Q 的正負：</strong>θ 是電壓超前電流的角度，Q = S sinθ。同樣的視在功率 S，θ 愈接近 0°，真正作功的 P 愈多；θ 愈接近 ±90°，能量只在電源與負載之間來回搬運。</p>
+        <div class="zones" id="triZones">
+          <div class="zone c" data-z="c"><b>Q &lt; 0（θ &lt; 0）：電容性負載</b><span>電流<strong>超前</strong>電壓，PF 為「超前」；電容在半週內先儲存電場能量、再送回電源。</span></div>
+          <div class="zone r" data-z="r"><b>Q = 0（θ = 0°）：電阻性負載</b><span>電壓與電流<strong>同相</strong>，PF = 1、S = P；p(t) 永遠 ≥ 0，能量只進不出（如電熱器、白熾燈）。</span></div>
+          <div class="zone l" data-z="l"><b>Q &gt; 0（θ &gt; 0）：電感性負載</b><span>電流<strong>落後</strong>電壓，PF 為「落後」；電感建立磁場再釋放（如馬達、日光燈安定器），工廠最常見。</span></div>
+        </div>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>功率三角形與複數功率實驗台</h3><span>調整 P 與 Q（正為電感、負為電容）</span></div>
@@ -260,6 +276,17 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
           <div class="stat"><span>功率因數角 θ</span><b id="tTh">—</b></div>
           <div class="stat"><span>複數功率 S̄</span><b id="tCpx" style="font-size:15px">—</b></div>
         </div>
+        <div class="sub-lab">
+          <div class="lab-title"><h3>負載性質掃描：電容性 → 電阻性 → 電感性</h3><span>拖曳滑桿或按「自動掃描」</span></div>
+          <p class="note">保持上方的視在功率 S = √(P² + Q²) 不變，只改變功率因數角 θ。</p>
+          <canvas id="sw1XCv" width="520" height="230" style="height:230px" aria-label="P、Q、S 隨功率因數角 θ 變化圖，依 θ 標出電容性、電阻性、電感性區域"></canvas>
+          <canvas id="sw1PhCv" width="520" height="200" style="height:200px" aria-label="目前 θ 下的功率三角形，以及電壓 v、電流 i、瞬間功率 p 的波形"></canvas>
+          <div class="controls">
+            <div class="field"><label for="sw1F">功率因數角 θ<output id="sw1FOut"></output></label><input id="sw1F" type="range" min="-90" max="90" step="0.5" value="0"></div>
+            <div class="field" style="justify-content:flex-end"><button type="button" class="btn" id="sw1Sweep" aria-pressed="false">▶ 自動掃描 θ</button></div>
+          </div>
+          <div class="readout" id="sw1Rd"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -272,6 +299,12 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>並聯電容器抵消 +QL，線路電流瞬間瘦身！</h2>
         <p>改善功因不改變負載消耗的 <strong>P</strong>，而是用並聯電容提供 <strong>−QC = P(tanθ₁ − tanθ₂)</strong> 把虛功率壓低，使總視在功率 S 與線路電流 I 同步下降。</p>
         <div class="formula"><span class="fseg">QC = P(tanθ₁ − tanθ₂) ｜</span> <span class="fseg">XC = V²/QC ｜</span> <span class="fseg">C = QC / (2πfV²)</span></div>
+        <p><strong>電容加得愈多，整體電路的性質會跟著改變：</strong>總虛功率 Q = QL − QC。電容不夠時仍是電感性，剛好抵消時是電阻性，加太多反而變成電容性。</p>
+        <div class="zones" id="pfcZones">
+          <div class="zone l" data-z="l"><b>QC &lt; QL：仍為電感性（補償不足）</b><span>總電流仍<strong>落後</strong>電壓，PF 落後；QC 愈大，S 與線路電流愈小。</span></div>
+          <div class="zone r" data-z="r"><b>QC = QL：電阻性（完全補償）</b><span>Q = 0、PF = 1，S = P 最小，<strong>線路電流最小</strong>；電壓與電流同相。</span></div>
+          <div class="zone c" data-z="c"><b>QC &gt; QL：電容性（過度補償）</b><span>總電流變成<strong>超前</strong>電壓，PF 超前；S 與線路電流又變大，白花電容器的錢。實務上目標 PF 多設在 0.9～0.95 落後。</span></div>
+        </div>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>並聯電容功因改善計算台</h3><span>設定原 PF₁ 與目標 PF₂，算電容量與省流幅度</span></div>
@@ -288,6 +321,17 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
           <div class="stat"><span>電容抗 XC</span><b id="cXc">—</b></div>
           <div class="stat ok"><span>所需電容 C</span><b id="cC">—</b></div>
           <div class="stat"><span>電流降低</span><b id="cDrop">—</b></div>
+        </div>
+        <div class="sub-lab">
+          <div class="lab-title"><h3>並聯電容掃描：電感性 → 電阻性 → 電容性</h3><span>拖曳滑桿或按「自動掃描」</span></div>
+          <p class="note">負載 P、原 PF₁ 與電壓沿用上方設定，並聯電容量 QC 從 0 加到原虛功率 QL 的 2 倍。</p>
+          <canvas id="sw2XCv" width="520" height="230" style="height:230px" aria-label="負載 P、總虛功率 Q、視在功率 S 隨並聯電容 QC 變化圖，依 QC 標出電感性、電阻性、電容性區域"></canvas>
+          <canvas id="sw2PhCv" width="520" height="200" style="height:200px" aria-label="目前 QC 下的功率三角形，以及電壓 v、線路電流 i、瞬間功率 p 的波形"></canvas>
+          <div class="controls">
+            <div class="field"><label for="sw2F">並聯電容 QC<output id="sw2FOut"></output></label><input id="sw2F" type="range" min="0" max="2" step="0.005" value="0"></div>
+            <div class="field" style="justify-content:flex-end"><button type="button" class="btn" id="sw2Sweep" aria-pressed="false">▶ 自動掃描 QC</button></div>
+          </div>
+          <div class="readout" id="sw2Rd"></div>
         </div>
       </div>
     </div>
@@ -394,6 +438,120 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     $('symBody').appendChild(tr);
   });
 
+  // ---- load-nature sweeps (10-2~10-6, 10-7): capacitive / resistive / inductive ----
+  const NAME = { c: '電容性', r: '電阻性', l: '電感性' };
+  const g = id => +$(id).value;
+  function mkSweep(p, cfg) {
+    const S = { x: +$(p + 'F').value, play: false, dir: 1, last: 0, phase: 0, raf: 0 };
+    const rd = $(p + 'Rd');
+    cfg.stats.forEach((lab, i) => { const d = document.createElement('div'); d.className = 'stat' + (i === cfg.stats.length - 1 ? ' hl' : ''); d.innerHTML = `<span>${lab}</span><b></b>`; rd.appendChild(d); });
+    const vals = [...rd.querySelectorAll('b')];
+    const span = () => cfg.xmax() - cfg.xmin(), near = x => Math.abs(x - cfg.x0()) < 0.006 * span();
+    const kindAt = x => near(x) ? 'r' : cfg.at(x).kind;
+    function draw() {
+      const c = pal(), K = { c: c.blue, r: c.ok, l: c.bad }, xmin = cfg.xmin(), xmax = cfg.xmax(), x0 = cfg.x0();
+      const sx = cfg.toX(S.x), snap = near(sx), x = snap ? x0 : sx; // snap so the resistive state is shown exactly
+      const o = cfg.at(x), k = snap ? 'r' : o.kind, kc = K[k];
+      $(p + 'FOut').textContent = ' ' + cfg.fmtX(x);
+      cfg.read(o).forEach((v, i) => { vals[i].textContent = v; }); vals[vals.length - 1].textContent = NAME[k]; vals[vals.length - 1].style.color = kc;
+      document.querySelectorAll('#' + cfg.zones + ' .zone').forEach(z => z.classList.toggle('on', z.dataset.z === k));
+      // (1) P, Q, S against the swept quantity
+      { const { ctx, w, h } = fit($(p + 'XCv')); ctx.clearRect(0, 0, w, h);
+        const pl = 44, pr = 16, pt = 34, pb = 30, pw = w - pl - pr, ph = h - pt - pb, ymax = cfg.ymax(), ymin = -ymax;
+        const xs = v => pl + pw * (v - xmin) / (xmax - xmin), ys = v => pt + ph * (ymax - v) / (ymax - ymin);
+        const runs = []; let prev = null;
+        ctx.globalAlpha = 0.13;
+        for (let px = pl; px < w - pr; px += 2) { const kk = kindAt(xmin + (px + 1 - pl) / pw * (xmax - xmin)); ctx.fillStyle = K[kk]; ctx.fillRect(px, pt, Math.min(2, w - pr - px), ph);
+          if (kk !== prev) { runs.push({ k: kk, x0: px, x1: px + 2 }); prev = kk; } else runs[runs.length - 1].x1 = px + 2; }
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = c.fg; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, h - pb); ctx.moveTo(pl, ys(0)); ctx.lineTo(w - pr, ys(0)); ctx.stroke();
+        ctx.save(); ctx.beginPath(); ctx.rect(pl, pt, pw, ph); ctx.clip();
+        cfg.curves.forEach(([key, col, wd, dash]) => { ctx.strokeStyle = c[col]; ctx.lineWidth = wd; ctx.setLineDash(dash || []); ctx.beginPath();
+          for (let i = 0; i <= 200; i++) { const xv = xmin + (xmax - xmin) * i / 200, y = ys(cfg.at(xv)[key]); i ? ctx.lineTo(xs(xv), y) : ctx.moveTo(xs(xv), y); }
+          ctx.stroke(); ctx.setLineDash([]); });
+        ctx.restore();
+        ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'center'; // zone captions on a backing plate
+        runs.forEach(r => { if (r.k === 'r') return; let t = cfg.cap[r.k], wd = r.x1 - r.x0 - 8;
+          if (ctx.measureText(t).width > wd) t = t.split(' ')[0]; const tw = ctx.measureText(t).width; if (tw > wd) return;
+          const cx2 = (r.x0 + r.x1) / 2; ctx.globalAlpha = 0.85; ctx.fillStyle = c.bg; ctx.fillRect(cx2 - tw / 2 - 4, pt + 2, tw + 8, 17); ctx.globalAlpha = 1;
+          ctx.fillStyle = K[r.k]; ctx.fillText(t, cx2, pt + 14); });
+        ctx.font = 'bold 12px Space Grotesk, sans-serif'; ctx.textAlign = 'left'; let lx = pl; // legend row above the plot
+        cfg.curves.forEach(([, col, wd, dash, name]) => { ctx.strokeStyle = ctx.fillStyle = c[col]; ctx.lineWidth = Math.min(wd, 2.5); ctx.setLineDash(dash || []);
+          ctx.beginPath(); ctx.moveTo(lx, 13); ctx.lineTo(lx + 16, 13); ctx.stroke(); ctx.setLineDash([]); ctx.fillText(name, lx + 20, 17); lx += 30 + ctx.measureText(name).width; });
+        ctx.fillStyle = c.muted; ctx.font = '11px Space Grotesk, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(cfg.unit, pl - 6, pt + 4); ctx.fillText('0', pl - 6, ys(0) + 4);
+        ctx.textAlign = 'left'; ctx.fillText(cfg.xl[0], pl, h - 12); ctx.textAlign = 'right'; ctx.fillText(cfg.xl[2], w - pr, h - 12);
+        const xr = xs(x0); ctx.strokeStyle = c.ok; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(xr, pt); ctx.lineTo(xr, h - pb); ctx.stroke(); ctx.setLineDash([]);
+        ctx.textAlign = 'center'; ctx.fillStyle = c.ok; ctx.font = 'bold 11px Space Grotesk, Noto Sans TC, sans-serif'; ctx.fillText(cfg.xl[1], xr, h - 12);
+        const rw = ctx.measureText(cfg.xl[1]).width; ctx.font = '11px Space Grotesk, Noto Sans TC, sans-serif';
+        (cfg.marks ? cfg.marks() : []).forEach(([mx, ml]) => { const xm = xs(mx); if (Math.abs(xm - xr) < (rw + ctx.measureText(ml).width) / 2 + 8) return; // skip a tick whose name would touch the QC = QL label ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(xm, h - pb); ctx.lineTo(xm, h - pb + 5); ctx.stroke();
+          ctx.fillStyle = c.muted; ctx.font = '11px Space Grotesk, Noto Sans TC, sans-serif'; ctx.fillText(ml, xm, h - 12); });
+        const xf = xs(x);
+        ctx.strokeStyle = kc; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xf, pt + 20); ctx.lineTo(xf, h - pb); ctx.stroke();
+        cfg.curves.forEach(([key, col]) => { ctx.fillStyle = c[col]; ctx.beginPath(); ctx.arc(xf, ys(o[key]), 5, 0, 7); ctx.fill(); });
+      }
+      // (2) power triangle (left) + v, i, p(t) waveforms (right)
+      { const { ctx, w, h } = fit($(p + 'PhCv')); ctx.clearRect(0, 0, w, h);
+        const half = Math.min(w * 0.42, 230), ox = 30, oy = h / 2 + 6, P = o.P, Q = o.Q, th = Math.atan2(Q, P);
+        ctx.textAlign = 'left'; ctx.fillStyle = c.muted; ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.fillText('功率三角形', 10, 16);
+        ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ox - 6, oy); ctx.lineTo(half, oy); ctx.stroke();
+        const big = cfg.triMax(), sc = Math.min((half - ox - 34) / big, (h / 2 - 26) / big), ex = ox + P * sc, ey = oy - Q * sc;
+        const arrow = (x1, y1, x2, y2, col, wd, dash) => { ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = wd; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+          const a = Math.atan2(y2 - y1, x2 - x1); if (Math.hypot(x2 - x1, y2 - y1) > 8) { ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - 9 * Math.cos(a - 0.4), y2 - 9 * Math.sin(a - 0.4)); ctx.lineTo(x2 - 9 * Math.cos(a + 0.4), y2 - 9 * Math.sin(a + 0.4)); ctx.fill(); } };
+        arrow(ox, oy, ex, oy, c.ok, 3);
+        if (Math.abs(Q * sc) > 2) arrow(ex, oy, ex, ey, Q > 0 ? c.bad : c.blue, 2.5, [5, 4]);
+        arrow(ox, oy, ex, ey, kc, 3.5);
+        if (Math.abs(th) > 0.03) { ctx.strokeStyle = kc; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(ox, oy, 26, Math.min(0, -th), Math.max(0, -th)); ctx.stroke(); }
+        ctx.font = 'bold 12px Space Grotesk, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = c.ok;
+        ctx.fillText('P', ox + P * sc / 2, Q < 0 ? oy - 6 : oy + 16);
+        ctx.textAlign = 'left';
+        if (Math.abs(Q * sc) > 14) { ctx.fillStyle = Q > 0 ? c.bad : c.blue; ctx.fillText(Q > 0 ? '+Q' : '−Q', ex + 6, (oy + ey) / 2 + 4); }
+        ctx.fillStyle = kc; ctx.fillText(k === 'r' ? 'S = P' : 'S', Math.abs(Q * sc) > 14 ? ex - 22 + (ex > ox + 60 ? -10 : 30) : ex + 6, Math.abs(Q * sc) > 14 ? (Q > 0 ? ey - 4 : ey + 14) : oy - 6);
+        // waveforms: v, i and p = v·i (shaded where p < 0: energy returned to the source)
+        let Imax = 0; for (let i = 0; i <= 120; i++) Imax = Math.max(Imax, cfg.at(xmin + (xmax - xmin) * i / 120).S);
+        const gx = half + 16, gw = w - gx - 12, gy = h / 2 + 6, amp = h / 2 - 34, ia = Math.min(1, o.S / Imax);
+        ctx.fillStyle = c.muted; ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('波形', gx, 16); ctx.fillStyle = c.fg; ctx.fillText('— v', gx + 34, 16); ctx.fillStyle = kc; ctx.fillText('— i', gx + 66, 16); ctx.fillStyle = c.amber; ctx.fillText('— p', gx + 98, 16);
+        ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + gw, gy); ctx.stroke();
+        const pts = n => { const a = []; for (let i = 0; i <= 160; i++) { const u = i / 160, t = 2 * Math.PI * 2 * u - S.phase; a.push([gx + gw * u, n(t)]); } return a; };
+        const line = (arr, col, wd) => { ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.beginPath(); arr.forEach(([X, Y], i) => i ? ctx.lineTo(X, gy - Y) : ctx.moveTo(X, gy - Y)); ctx.stroke(); };
+        const pw2 = pts(t => amp * ia * Math.sin(t) * Math.sin(t - th));
+        ctx.fillStyle = c.bad; ctx.globalAlpha = 0.25; ctx.beginPath(); pw2.forEach(([X, Y], i) => i ? ctx.lineTo(X, gy - Math.min(0, Y)) : ctx.moveTo(X, gy - Math.min(0, Y))); ctx.lineTo(gx + gw, gy); ctx.lineTo(gx, gy); ctx.fill(); ctx.globalAlpha = 1;
+        line(pts(t => amp * Math.sin(t)), c.fg, 2); line(pts(t => amp * ia * Math.sin(t - th)), kc, 2.5); line(pw2, c.amber, 2);
+        const yA = gy - amp * ia * Math.cos(th) / 2; ctx.strokeStyle = c.ok; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(gx, yA); ctx.lineTo(gx + gw, yA); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = kc; ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText(k === 'r' ? 'v、i 同相，p ≥ 0' : (th < 0 ? `i 超前 v ${Math.abs(th * 180 / Math.PI).toFixed(0)}°` : `i 落後 v ${(th * 180 / Math.PI).toFixed(0)}°`) + '，紅區 p < 0', gx + gw, h - 6);
+      }
+    }
+    function tick(ts) {
+      const t = ts / 1000, dt = Math.min(0.05, Math.max(0, t - S.last)), sp = span(), lo = +$(p + 'F').min, hi = +$(p + 'F').max; S.last = t;
+      S.x += S.dir * dt * (hi - lo) / 8 * (Math.abs(cfg.toX(S.x) - cfg.x0()) < 0.03 * sp ? 0.2 : 1); // slow down through the resistive point
+      if (S.x >= hi) { S.x = hi; S.dir = -1; } if (S.x <= lo) { S.x = lo; S.dir = 1; }
+      $(p + 'F').value = S.x; S.phase += dt * 4;
+      draw(); S.raf = S.play ? requestAnimationFrame(tick) : 0;
+    }
+    $(p + 'F').addEventListener('input', () => { S.x = +$(p + 'F').value; draw(); });
+    $(p + 'Sweep').onclick = () => { S.play = !S.play; $(p + 'Sweep').textContent = S.play ? '⏸ 暫停掃描' : cfg.btn; $(p + 'Sweep').setAttribute('aria-pressed', S.play);
+      if (S.play) { S.last = performance.now() / 1000; if (!S.raf) S.raf = requestAnimationFrame(tick); } };
+    return { draw };
+  }
+  const pfTxt = (P, Q) => (P / Math.hypot(P, Q)).toFixed(3) + (Math.abs(Q) < 1e-9 ? '' : Q > 0 ? ' 落後' : ' 超前');
+  const swTri = mkSweep('sw1', { zones: 'triZones', unit: '', btn: '▶ 自動掃描 θ', cap: { c: '電容性 Q < 0', l: '電感性 Q > 0' }, xl: ['−90°', '0°', '+90°'],
+    xmin: () => -90, xmax: () => 90, x0: () => 0, toX: v => v, fmtX: v => (v > 0 ? '+' : '') + v.toFixed(1) + '°',
+    ymax: () => 1.15 * Math.hypot(g('tP'), g('tQ')), triMax: () => Math.hypot(g('tP'), g('tQ')),
+    curves: [['S', 'muted', 2, [6, 4], 'S（kVA）'], ['P', 'ok', 3, null, 'P（kW）'], ['Q', 'amber', 3, null, 'Q（kVAR）']],
+    stats: ['P = S cosθ', 'Q = S sinθ', '功率因數 PF', '負載性質'],
+    at: d => { const Sv = Math.hypot(g('tP'), g('tQ')), r = d * Math.PI / 180, P = Sv * Math.cos(r), Q = Sv * Math.sin(r); return { S: Sv, P, Q, kind: Q > 1e-9 ? 'l' : Q < -1e-9 ? 'c' : 'r' }; },
+    read: o => [o.P.toFixed(2) + ' kW', (Math.abs(o.Q) < 0.005 ? '' : o.Q > 0 ? '+' : '−') + Math.abs(o.Q).toFixed(2) + ' kVAR', pfTxt(o.P, o.Q)] });
+  const QL1 = () => g('cP') * Math.tan(Math.acos(g('cPF1')));
+  const swPfc = mkSweep('sw2', { zones: 'pfcZones', unit: '', btn: '▶ 自動掃描 QC', cap: { l: '電感性 QC < QL', c: '電容性 QC > QL' }, xl: ['0', 'QC = QL', '2QL'],
+    xmin: () => 0, xmax: () => 2 * QL1(), x0: () => QL1(), toX: v => v * QL1(), fmtX: v => v.toFixed(2) + ' kVAR',
+    marks: () => [[QL1() - g('cP') * Math.tan(Math.acos(Math.max(g('cPF1'), g('cPF2')))), '目標 PF₂']],
+    ymax: () => 1.1 * Math.max(g('cP') / g('cPF1'), QL1()), triMax: () => Math.max(g('cP'), QL1()),
+    curves: [['S', 'muted', 2, [6, 4], 'S（kVA）'], ['P', 'ok', 3, null, 'P（kW）'], ['Q', 'amber', 3, null, 'Q = QL − QC']],
+    stats: ['總虛功率 Q', '視在功率 S', '線路電流 I', '功率因數 PF', '電路性質'],
+    at: qc => { const P = g('cP'), Q = QL1() - qc, Sv = Math.hypot(P, Q); return { P, Q, S: Sv, kind: Q > 1e-9 ? 'l' : Q < -1e-9 ? 'c' : 'r' }; },
+    read: o => [(Math.abs(o.Q) < 0.005 ? '' : o.Q > 0 ? '+' : '−') + Math.abs(o.Q).toFixed(2) + ' kVAR', o.S.toFixed(2) + ' kVA', (o.S * 1000 / g('cV')).toFixed(1) + ' A', pfTxt(o.P, o.Q)] });
+
   // 10-1 Instantaneous power
   function updInst() {
     const V = +$('iV').value, I = +$('iI').value, deg = +$('iTh').value, rad = deg * Math.PI / 180;
@@ -451,6 +609,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     ctx.font = 'bold 12px Space Grotesk, sans-serif';
     ctx.fillStyle = c.ok; ctx.textAlign = 'center'; ctx.fillText(`P = ${P} kW`, ox + P * sc / 2, oy + 16);
     ctx.fillStyle = Q >= 0 ? c.amber : c.blue; ctx.textAlign = 'left'; ctx.fillText(`Q = ${Q >= 0 ? '+' : ''}${Q} kVAR`, ox + P * sc + 8, oy - Q * sc / 2);
+    swTri.draw();
   }
   ['tP', 'tQ'].forEach(id => $(id).oninput = updTri);
   updTri();
@@ -487,6 +646,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     ctx.fillStyle = c.amber; ctx.fillText(`QC = ${Qc.toFixed(1)} kVAR`, px + 14, (y1 + y2) / 2 + 4);
     ctx.fillStyle = c.bad; ctx.fillText(`原 S₁ = ${(Pk / pf1).toFixed(1)} kVA`, ox + 10, 20);
     ctx.fillStyle = c.blue; ctx.fillText(`改善後 S₂ = ${(Pk / pf2).toFixed(1)} kVA`, ox + 160, 20);
+    swPfc.draw();
   }
   ['cP', 'cPF1', 'cPF2', 'cV'].forEach(id => $(id).oninput = updPFC);
   updPFC();
