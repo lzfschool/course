@@ -873,7 +873,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     document.querySelectorAll('#faZones .zone').forEach(z => z.classList.toggle('on', z.dataset.z === k));
     // (1) i(t) and e(t)
     { const cv = $('lzXCv'), { ctx, w, h } = fit(cv, 220); ctx.clearRect(0, 0, w, h);
-      const pl = 44, pr = 16, pt = 34, pb = 30, pw = w - pl - pr, ph = h - pt - pb, ymax = 4, ymin = -4;
+      const pl = 44, pr = 16, pt = 34, pb = 30, pw = w - pl - pr, ph = h - pt - pb, ymax = 5, ymin = -5; // headroom keeps the peak clear of the stage labels
       const xs = t => pl + pw * t / lzT, ys = v => pt + ph * (ymax - v) / (ymax - ymin);
       const runs = [[0, lzSeg[0], 'flat'], [lzSeg[0], lzSeg[1], 'up'], [lzSeg[1], lzSeg[2], 'flat'], [lzSeg[2], lzSeg[3], 'down'], [lzSeg[3], lzT, 'flat']];
       ctx.globalAlpha = 0.13; runs.forEach(([a, b, kk]) => { ctx.fillStyle = K[kk]; ctx.fillRect(xs(a), pt, xs(b) - xs(a), ph); }); ctx.globalAlpha = 1;
@@ -885,7 +885,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         ctx.globalAlpha = 0.85; ctx.fillStyle = C.bg; ctx.fillRect(cx2 - tw / 2 - 4, pt + 2, tw + 8, 17); ctx.globalAlpha = 1; ctx.fillStyle = K[kk]; ctx.fillText(t, cx2, pt + 14); });
       ctx.textAlign = 'left'; let lx = pl;
       [[C.fg, '電流 i（A）'], [C.acc, '感應電勢 e（V）']].forEach(([col, nm]) => { ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(lx, 13); ctx.lineTo(lx + 16, 13); ctx.stroke(); ctx.fillText(nm, lx + 20, 17); lx += 34 + ctx.measureText(nm).width; });
-      ctx.fillStyle = C.muted; ctx.font = '11px Space Grotesk, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('0', pl - 6, ys(0) + 4); ctx.fillText('+4', pl - 6, ys(4) + 8); ctx.fillText('−4', pl - 6, ys(-4));
+      ctx.fillStyle = C.muted; ctx.font = '11px Space Grotesk, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('0', pl - 6, ys(0) + 4); ctx.fillText('+4', pl - 6, ys(4) + 4); ctx.fillText('−4', pl - 6, ys(-4) + 4);
       ctx.textAlign = 'left'; ctx.fillText('0 s', pl, h - 12); ctx.textAlign = 'right'; ctx.fillText(`${lzT} s`, w - pr, h - 12);
       const xf = xs(lzU); ctx.strokeStyle = kc; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xf, pt + 20); ctx.lineTo(xf, h - pb); ctx.stroke();
       [[o.i, C.fg], [e, C.acc]].forEach(([v, col]) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xf, ys(v), 5, 0, 7); ctx.fill(); });

@@ -113,6 +113,16 @@ input[type="range"] { width: 100%; accent-color: var(--blue); }
 .stat.ok b { color: var(--ok); }
 .stat.bad b { color: var(--bad); }
 .note { font-size: 15px; color: var(--muted); }
+.zones { display: grid; gap: 8px; }
+.zone { background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.zone b { display: block; font-size: 16px; } .zone span { font-size: 14px; color: var(--muted); }
+.zone.up { border-left-color: var(--bad); } .zone.up b { color: var(--bad); }
+.zone.flat { border-left-color: var(--ok); } .zone.flat b { color: var(--ok); }
+.zone.down { border-left-color: var(--blue); } .zone.down b { color: var(--blue); }
+.zone.on { outline: 3px solid currentColor; outline-offset: -1px; }
+.zone.up.on { color: var(--bad); } .zone.flat.on { color: var(--ok); } .zone.down.on { color: var(--blue); }
+.zone.on span { color: var(--fg); }
+.sub-lab { border-top: 1px dashed var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 14px; }
 .bigline { font-family: var(--font-num); font-size: clamp(20px, 3vw, 26px); font-weight: 700; }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .seg button, .btn { font: inherit; font-size: 15px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 6px 14px; }
@@ -336,6 +346,12 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <ul>
         <li>以定電流 I 充電 t 秒時，累積電荷 <strong>Q = I × t</strong>，可由 <strong>W = Q² ÷ (2C)</strong> 反推電容值（114 統測第 8 題）。</li>
       </ul>
+      <p><strong>電容的電流只看電壓「怎麼變」，不看電壓多高：</strong>i = C × Δv/Δt（和電感的 e = L × Δi/Δt 正好對偶）。電壓上升、不變、下降，分別對應三種狀態。</p>
+      <div class="zones" id="enZones">
+        <div class="zone up" data-z="up"><b>電壓上升（Δv/Δt &gt; 0）：充電</b><span>電流 i = C·Δv/Δt <strong>流入正極板</strong>，電荷 Q = CV 增加，儲能 W = ½CV² 上升。</span></div>
+        <div class="zone flat" data-z="flat"><b>電壓不變（Δv/Δt = 0）：視同開路</b><span>不論電壓多高，電流都是 <strong>0</strong>；電荷與儲能維持不變。這就是直流穩態時電容視同開路的原因。</span></div>
+        <div class="zone down" data-z="down"><b>電壓下降（Δv/Δt &lt; 0）：放電</b><span>電流<strong>反向</strong>，由正極板流出；電荷減少，電場能量釋放回電路，W 下降。</span></div>
+      </div>
     </div>
     <div class="lab">
       <div class="lab-title"><h3>電容儲能計算器</h3><span>預設課本例題 5-12 類型：100 μF 接 100 V</span></div>
@@ -349,6 +365,23 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <div class="stat hl"><span>儲存能量 W = ½CV²</span><b id="enW">0.5 J</b></div>
       </div>
       <p class="note" id="enHow"></p>
+      <div class="sub-lab">
+        <div class="lab-title"><h3>電壓變化掃描：上升 → 不變 → 下降</h3><span>拖曳時間或按「播放」</span></div>
+        <p class="note">取 C = 100 μF，電壓在 0.6 秒內由 0 升到 100 V、維持 0.5 秒、再於 0.6 秒內降回 0。</p>
+        <canvas id="czXCv" height="220" style="height:220px" aria-label="電壓 v 與電容電流 i 隨時間變化圖，依時間標出充電、不變、放電三段"></canvas>
+        <canvas id="czPhCv" height="170" style="height:170px" aria-label="電容極板電荷、電流方向與儲能量"></canvas>
+        <div class="controls">
+          <div class="field"><label for="czF">時間 t <output id="czFOut" class="num"></output></label><input type="range" id="czF" min="0" max="2" step="0.005" value="0.3"></div>
+          <div class="field" style="justify-content:flex-end"><button type="button" class="btn" id="czPlay" aria-pressed="false">▶ 播放</button></div>
+        </div>
+        <div class="readout">
+          <div class="stat"><span>電壓 v</span><b id="czV">—</b></div>
+          <div class="stat"><span>Δv/Δt</span><b id="czD">—</b></div>
+          <div class="stat"><span>電流 i = C·Δv/Δt</span><b id="czI">—</b></div>
+          <div class="stat"><span>儲能 W = ½Cv²</span><b id="czW">—</b></div>
+          <div class="stat hl"><span>電容狀態</span><b id="czKind">—</b></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -848,13 +881,79 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     ef.appendChild(b);
   });
 
+  // ---------- 5-2.5 voltage-change sweep: charging / steady / discharging ----------
+  const czC = 100e-6, czVm = 100, czT = 2, czSeg = [0.1, 0.7, 1.2, 1.8]; // v: 0 until 0.1 s, ramps to 100 V by 0.7 s, holds to 1.2 s, back to 0 by 1.8 s
+  let czU = 0.3, czOn = false, czLast = 0, czRaf = 0, czPh = 0;
+  const czAt = t => { const [a, b, c2, d] = czSeg, up = czVm / (b - a), dn = czVm / (d - c2);
+    if (t < a) return { v: 0, dv: 0 }; if (t < b) return { v: up * (t - a), dv: up }; if (t < c2) return { v: czVm, dv: 0 }; if (t < d) return { v: czVm - dn * (t - c2), dv: -dn }; return { v: 0, dv: 0 }; };
+  function drawCz() {
+    const C = { fg: tok('--fg'), muted: tok('--muted'), line: tok('--line'), ok: tok('--ok'), bad: tok('--bad'), blue: tok('--blue'), acc: tok('--accent'), bg: tok('--sunk') };
+    const o = czAt(czU), k = o.dv > 0 ? 'up' : o.dv < 0 ? 'down' : 'flat', K = { up: C.bad, flat: C.ok, down: C.blue }, kc = K[k], iA = czC * o.dv, W = 0.5 * czC * o.v * o.v, Im = czC * czVm / (czSeg[1] - czSeg[0]);
+    $('czFOut').textContent = ` ${czU.toFixed(2)} s`;
+    $('czV').textContent = o.v.toFixed(1) + ' V'; $('czD').textContent = (o.dv > 0 ? '+' : '') + o.dv.toFixed(1) + ' V/s';
+    $('czI').textContent = (iA > 0 ? '+' : '') + (iA * 1000).toFixed(2) + ' mA'; $('czW').textContent = W.toFixed(3) + ' J';
+    $('czKind').textContent = { up: '充電（電流流入 + 極板）', flat: o.v > 0 ? '電壓不變：i = 0（視同開路）' : '未充電：i = 0', down: '放電（電流反向流出）' }[k]; $('czKind').style.color = kc;
+    document.querySelectorAll('#enZones .zone').forEach(z => z.classList.toggle('on', z.dataset.z === k));
+    // (1) v(t) and i(t), each on its own scale (v: 0…100 V, i: ±16.7 mA)
+    { const cv = $('czXCv'), { ctx, w, h } = fit(cv, 220); ctx.clearRect(0, 0, w, h);
+      const pl = 44, pr = 16, pt = 34, pb = 30, pw = w - pl - pr, ph = h - pt - pb;
+      const xs = t => pl + pw * t / czT, ys = f => pt + ph * (1.5 - f) / 3; // f in −1.5…1.5, headroom keeps the peak clear of the stage labels (fraction of full scale)
+      const runs = [[0, czSeg[0], 'flat'], [czSeg[0], czSeg[1], 'up'], [czSeg[1], czSeg[2], 'flat'], [czSeg[2], czSeg[3], 'down'], [czSeg[3], czT, 'flat']];
+      ctx.globalAlpha = 0.13; runs.forEach(([a, b, kk]) => { ctx.fillStyle = K[kk]; ctx.fillRect(xs(a), pt, xs(b) - xs(a), ph); }); ctx.globalAlpha = 1;
+      ctx.strokeStyle = C.fg; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, h - pb); ctx.moveTo(pl, ys(0)); ctx.lineTo(w - pr, ys(0)); ctx.stroke();
+      const curve = (fn, col, wd) => { ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.beginPath(); for (let j = 0; j <= 400; j++) { const t = czT * j / 400; j ? ctx.lineTo(xs(t), ys(fn(t))) : ctx.moveTo(xs(t), ys(fn(t))); } ctx.stroke(); };
+      curve(t => czAt(t).v / czVm, C.fg, 3); curve(t => czC * czAt(t).dv / Im, C.acc, 2.5);
+      ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'center';
+      [[runs[1], '充電'], [runs[2], '不變'], [runs[3], '放電']].forEach(([[a, b, kk], t]) => { const cx2 = (xs(a) + xs(b)) / 2, tw = ctx.measureText(t).width;
+        ctx.globalAlpha = 0.85; ctx.fillStyle = C.bg; ctx.fillRect(cx2 - tw / 2 - 4, pt + 2, tw + 8, 17); ctx.globalAlpha = 1; ctx.fillStyle = K[kk]; ctx.fillText(t, cx2, pt + 14); });
+      ctx.textAlign = 'left'; let lx = pl;
+      const lg = w - pl - pr > 420 ? ['電壓 v（峰值 100 V）', '電流 i（±16.7 mA）'] : ['電壓 v', '電流 i'];
+      [[C.fg, lg[0]], [C.acc, lg[1]]].forEach(([col, nm]) => { ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(lx, 13); ctx.lineTo(lx + 16, 13); ctx.stroke(); ctx.fillText(nm, lx + 20, 17); lx += 34 + ctx.measureText(nm).width; });
+      ctx.fillStyle = C.muted; ctx.font = '11px Space Grotesk, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('0', pl - 6, ys(0) + 4);
+      ctx.textAlign = 'left'; ctx.fillText('0 s', pl, h - 12); ctx.textAlign = 'right'; ctx.fillText(`${czT} s`, w - pr, h - 12);
+      const xf = xs(czU); ctx.strokeStyle = kc; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xf, pt + 20); ctx.lineTo(xf, h - pb); ctx.stroke();
+      [[o.v / czVm, C.fg], [iA / Im, C.acc]].forEach(([f, col]) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xf, ys(f), 5, 0, 7); ctx.fill(); });
+    }
+    // (2) plates with charges, field lines, current direction and stored energy
+    { const cv = $('czPhCv'), { ctx, w, h } = fit(cv, 170); ctx.clearRect(0, 0, w, h);
+      const eW = Math.min(120, w * 0.26), mid = (w - eW - 10) / 2, gap = 56, top = 40, bot = 130, fr = o.v / czVm;
+      const pxL = mid - gap / 2, pxR = mid + gap / 2;
+      // wires from the plates out to the sides
+      ctx.strokeStyle = C.fg; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(24, (top + bot) / 2); ctx.lineTo(pxL, (top + bot) / 2); ctx.moveTo(pxR, (top + bot) / 2); ctx.lineTo(w - eW - 34, (top + bot) / 2); ctx.stroke();
+      ctx.lineWidth = 6; ctx.strokeStyle = C.bad; ctx.beginPath(); ctx.moveTo(pxL, top); ctx.lineTo(pxL, bot); ctx.stroke(); ctx.strokeStyle = C.blue; ctx.beginPath(); ctx.moveTo(pxR, top); ctx.lineTo(pxR, bot); ctx.stroke();
+      const nQ = Math.round(fr * 6); ctx.font = 'bold 13px Space Grotesk, sans-serif'; ctx.textAlign = 'center';
+      for (let j = 0; j < nQ; j++) { const y = top + 8 + j * (bot - top - 16) / 5; ctx.fillStyle = C.bad; ctx.fillText('+', pxL - 12, y + 4); ctx.fillStyle = C.blue; ctx.fillText('−', pxR + 12, y + 4); }
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.globalAlpha = fr; ctx.setLineDash([3, 3]);
+      for (let j = 0; j < 4; j++) { const y = top + 12 + j * (bot - top - 24) / 3; ctx.beginPath(); ctx.moveTo(pxL + 5, y); ctx.lineTo(pxR - 5, y); ctx.stroke(); } ctx.setLineDash([]); ctx.globalAlpha = 1;
+      // current dots on the left wire: toward the + plate when charging, away when discharging
+      if (k !== 'flat') { const dir = k === 'up' ? 1 : -1, sp = ((czPh % 1) + 1) % 1, y = (top + bot) / 2 + 14; ctx.fillStyle = kc;
+        for (let j = 0; j < 4; j++) { const u = (j + sp) / 4, x = 24 + (dir > 0 ? u : 1 - u) * (pxL - 44); ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fill(); }
+        for (let j = 0; j < 4; j++) { const u = (j + sp) / 4, x = pxR + 6 + (dir > 0 ? u : 1 - u) * (w - eW - 40 - pxR); ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fill(); }
+        ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.fillText(`i = ${Math.abs(iA * 1000).toFixed(1)} mA（${k === 'up' ? '流入 + 極板' : '由 + 極板流出'}）`, mid, 22); }
+      else { ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.fillStyle = kc; ctx.fillText('i = 0（無電流）', mid, 22); }
+      ctx.fillStyle = C.fg; ctx.font = 'bold 12px Space Grotesk, sans-serif'; ctx.fillText(`v = ${o.v.toFixed(0)} V，Q = ${(czC * o.v * 1000).toFixed(1)} mC`, mid, bot + 26);
+      const bx = w - eW - 10, by = 30, bh = 100, ef = W / (0.5 * czC * czVm * czVm);
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2; ctx.strokeRect(bx + eW / 2 - 14, by, 28, bh);
+      ctx.fillStyle = kc; ctx.globalAlpha = 0.8; if (bh * ef > 2) ctx.fillRect(bx + eW / 2 - 13, by + bh * (1 - ef) + 1, 26, bh * ef - 2); ctx.globalAlpha = 1;
+      ctx.fillStyle = C.muted; ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('電場儲能', bx + eW / 2, by - 8);
+      ctx.fillStyle = C.fg; ctx.fillText(`W = ${W.toFixed(3)} J`, bx + eW / 2, by + bh + 20);
+    }
+  }
+  function czTick(ts) { const t = ts / 1000, dt = Math.min(0.05, Math.max(0, t - czLast)); czLast = t;
+    czU += dt * 0.5; if (czU > czT) czU = 0; czPh += dt * 1.2;
+    $('czF').value = czU; drawCz(); czRaf = czOn ? requestAnimationFrame(czTick) : 0; }
+  $('czF').addEventListener('input', () => { czU = +$('czF').value; drawCz(); });
+  $('czPlay').onclick = () => { czOn = !czOn; $('czPlay').textContent = czOn ? '⏸ 暫停' : '▶ 播放'; $('czPlay').setAttribute('aria-pressed', czOn);
+    if (czOn) { czLast = performance.now() / 1000; if (!czRaf) czRaf = requestAnimationFrame(czTick); } };
+  drawCz();
+
   // ---------- nav, resize, theme ----------
   const links = [...document.querySelectorAll('.chapnav a')];
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-40% 0px -55% 0px' });
   document.querySelectorAll('main section').forEach(s => io.observe(s));
-  function redrawStatic() { renderPlate(); renderCl(); renderSphere(); if (reduce) loop(0); }
+  function redrawStatic() { renderPlate(); renderCl(); renderSphere(); drawCz(); if (reduce) loop(0); }
   function refit() {
     heroC = fit(hero, (hero.clientWidth || 420) * 10 / 16);
     plC = fit(plCv, 175); clC = fit(clCv, 150); spC = fit(spCv, 220);
