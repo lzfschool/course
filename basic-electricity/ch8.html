@@ -115,6 +115,16 @@ input[type="range"] { width: 100%; accent-color: var(--blue); }
 .stat.ok b { color: var(--ok); }
 .stat.bad b { color: var(--bad); }
 .note { font-size: 15px; color: var(--muted); }
+.zones { display: grid; gap: 8px; }
+.zone { background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.zone b { display: block; font-size: 16px; } .zone span { font-size: 14px; color: var(--muted); }
+.zone.c { border-left-color: var(--blue); } .zone.c b { color: var(--blue); }
+.zone.r { border-left-color: var(--ok); } .zone.r b { color: var(--ok); }
+.zone.l { border-left-color: var(--bad); } .zone.l b { color: var(--bad); }
+.zone.on { outline: 3px solid currentColor; outline-offset: -1px; }
+.zone.c.on { color: var(--blue); } .zone.r.on { color: var(--ok); } .zone.l.on { color: var(--bad); }
+.zone.on span { color: var(--fg); }
+.sub-lab { border-top: 1px dashed var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 14px; }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .seg button, .btn { font: inherit; font-size: 15px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 6px 14px; }
 .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
@@ -293,6 +303,12 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <ul>
           <li>波形在時間軸<strong>越靠左邊先出現峰值</strong>，代表相位越<strong>超前</strong>（初相角愈大）。</li>
         </ul>
+        <p><strong>相位關係預告了第 9 章的電路性質：</strong>以電壓 v 為基準，令 θ = v 超前 i 的角度（i = Im sin(ωt − θ)），電流 i 是超前、同相還是落後，就對應電容性、電阻性、電感性。</p>
+        <div class="zones" id="phZones">
+          <div class="zone c" data-z="c"><b>i 超前 v（θ &lt; 0）：電容性</b><span>電流比電壓<strong>先</strong>到達峰值。純電容時 i 超前 v 90°（口訣 ICE：電容 C 的電流 I 先於電壓 E）。</span></div>
+          <div class="zone r" data-z="r"><b>i 與 v 同相（θ = 0°）：電阻性</b><span>兩波形<strong>同時</strong>過零、同時到達峰值；純電阻的電壓與電流永遠同相。</span></div>
+          <div class="zone l" data-z="l"><b>i 落後 v（θ &gt; 0）：電感性</b><span>電壓先到達峰值，電流<strong>隨後</strong>才到。純電感時 v 超前 i 90°（口訣 ELI：電感 L 的電壓 E 先於電流 I）。</span></div>
+        </div>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>雙正弦波相位差實驗台</h3><span>拖動 θ₁、θ₂ 即時看波形左右平移</span></div>
@@ -305,6 +321,22 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
           <div class="stat hl"><span>相位關係</span><b id="phRel" style="font-size:17px">—</b></div>
           <div class="stat"><span>v₁(t)</span><b id="phE1" style="font-size:15px">—</b></div>
           <div class="stat"><span>v₂(t)</span><b id="phE2" style="font-size:15px">—</b></div>
+        </div>
+        <div class="sub-lab">
+          <div class="lab-title"><h3>相位掃描：電容性 → 電阻性 → 電感性</h3><span>拖曳滑桿或按「自動掃描」</span></div>
+          <p class="note">固定 v = Vm sin ωt 為基準，改變電流 i = Im sin(ωt − θ) 的相位差 θ（−90° ～ +90°）。</p>
+          <canvas id="pzXCv" width="520" height="220" style="height:220px" aria-label="電流的同相分量 Im cosθ 與正交分量 Im sinθ 隨 θ 變化圖，依 θ 標出電容性、電阻性、電感性區域"></canvas>
+          <canvas id="pzPhCv" width="520" height="200" style="height:200px" aria-label="以電壓為基準的電壓、電流相量圖，以及 v、i 波形與峰值時間差"></canvas>
+          <div class="controls">
+            <div class="field"><label for="pzF">相位差 θ（v 超前 i 的角度）<output id="pzFOut"></output></label><input id="pzF" type="range" min="-90" max="90" step="0.5" value="45"></div>
+            <div class="field" style="justify-content:flex-end"><button type="button" class="btn" id="pzSweep" aria-pressed="false">▶ 自動掃描 θ</button></div>
+          </div>
+          <div class="readout">
+            <div class="stat"><span>i(t)</span><b id="pzE" style="font-size:16px">—</b></div>
+            <div class="stat"><span>相位關係</span><b id="pzRel" style="font-size:16px">—</b></div>
+            <div class="stat"><span>峰值時間差（60 Hz）</span><b id="pzDt" style="font-size:16px">—</b></div>
+            <div class="stat hl"><span>對應電路性質</span><b id="pzKind">—</b></div>
+          </div>
         </div>
       </div>
     </div>
@@ -560,6 +592,77 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   ['ph1', 'ph2'].forEach(id => $(id).oninput = updPhase);
   updPhase();
 
+  // ---- 8-4 phase sweep: i leads / in phase / lags v  →  capacitive / resistive / inductive ----
+  let pzT = 45, pzPlay = false, pzDir = 1, pzLast = 0, pzPhase = 0, pzRaf = 0;
+  function drawPz() {
+    const c = pal(), K = { c: c.blue, r: c.ok, l: c.bad }, snap = Math.abs(pzT) < 0.6, th = snap ? 0 : pzT, k = snap ? 'r' : th < 0 ? 'c' : 'l', kc = K[k], r = th * Math.PI / 180;
+    $('pzFOut').textContent = ` ${th > 0 ? '+' : ''}${th.toFixed(1)}°`;
+    $('pzE').textContent = snap ? 'Im sin ωt' : `Im sin(ωt ${th > 0 ? '−' : '+'} ${Math.abs(th).toFixed(1)}°)`;
+    $('pzRel').textContent = snap ? 'v、i 同相' : th < 0 ? `i 超前 v ${(-th).toFixed(1)}°` : `i 落後 v ${th.toFixed(1)}°`;
+    $('pzDt').textContent = snap ? '0 ms' : (Math.abs(th) / 360 / 60 * 1000).toFixed(2) + ' ms';
+    $('pzKind').textContent = { c: Math.abs(th) > 89.9 ? '純電容' : '電容性', r: '電阻性', l: Math.abs(th) > 89.9 ? '純電感' : '電感性' }[k]; $('pzKind').style.color = kc;
+    document.querySelectorAll('#phZones .zone').forEach(z => z.classList.toggle('on', z.dataset.z === k));
+    // (1) in-phase and quadrature parts of i against θ
+    { const { ctx, w, h } = fit($('pzXCv')); ctx.clearRect(0, 0, w, h);
+      const pl = 44, pr = 16, pt = 34, pb = 30, pw = w - pl - pr, ph = h - pt - pb;
+      const xs = d => pl + pw * (d + 90) / 180, ys = v => pt + ph * (1.15 - v) / 2.3, x0 = xs(0);
+      ctx.globalAlpha = 0.13; ctx.fillStyle = c.blue; ctx.fillRect(pl, pt, x0 - pl, ph); ctx.fillStyle = c.bad; ctx.fillRect(x0, pt, w - pr - x0, ph); ctx.globalAlpha = 1;
+      ctx.strokeStyle = c.fg; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, h - pb); ctx.moveTo(pl, ys(0)); ctx.lineTo(w - pr, ys(0)); ctx.stroke();
+      const curve = (fn, col, wd) => { ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.beginPath(); for (let i = 0; i <= 180; i++) { const d = -90 + i; i ? ctx.lineTo(xs(d), ys(fn(d))) : ctx.moveTo(xs(d), ys(fn(d))); } ctx.stroke(); };
+      curve(d => Math.cos(d * Math.PI / 180), c.ok, 3); curve(d => -Math.sin(d * Math.PI / 180), c.amber, 3);
+      ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'center';
+      [[(pl + x0) / 2, c.blue, '電容性 i 超前'], [(x0 + w - pr) / 2, c.bad, '電感性 i 落後']].forEach(([cx2, col, t]) => { let tt = t; if (ctx.measureText(tt).width > (x0 - pl) - 10) tt = t.split(' ')[0];
+        const tw = ctx.measureText(tt).width; ctx.globalAlpha = 0.85; ctx.fillStyle = c.bg; ctx.fillRect(cx2 - tw / 2 - 4, pt + 2, tw + 8, 17); ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.fillText(tt, cx2, pt + 14); });
+      ctx.textAlign = 'left'; let lx = pl; // legend row
+      [[c.ok, '同相分量 Im cosθ'], [c.amber, '正交分量 −Im sinθ']].forEach(([col, n]) => { ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(lx, 13); ctx.lineTo(lx + 16, 13); ctx.stroke(); ctx.fillText(n, lx + 20, 17); lx += 34 + ctx.measureText(n).width; });
+      ctx.fillStyle = c.muted; ctx.font = '11px Space Grotesk, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('Im', pl - 6, ys(1) + 4); ctx.fillText('0', pl - 6, ys(0) + 4); ctx.fillText('−Im', pl - 6, ys(-1) + 4);
+      ctx.textAlign = 'left'; ctx.fillText('−90°', pl, h - 12); ctx.textAlign = 'right'; ctx.fillText('+90°', w - pr, h - 12);
+      ctx.strokeStyle = c.ok; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0, pt); ctx.lineTo(x0, h - pb); ctx.stroke(); ctx.setLineDash([]);
+      ctx.textAlign = 'center'; ctx.fillStyle = c.ok; ctx.font = 'bold 11px Space Grotesk, Noto Sans TC, sans-serif'; ctx.fillText('0° 同相', x0, h - 12);
+      const xf = xs(th); ctx.strokeStyle = kc; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xf, pt + 20); ctx.lineTo(xf, h - pb); ctx.stroke();
+      [[Math.cos(r), c.ok], [-Math.sin(r), c.amber]].forEach(([v, col]) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xf, ys(v), 5, 0, 7); ctx.fill(); });
+    }
+    // (2) phasors (V as reference) + waveforms with the peak-to-peak time shift
+    { const { ctx, w, h } = fit($('pzPhCv')); ctx.clearRect(0, 0, w, h);
+      const half = Math.min(w * 0.42, 230), ox = 40, oy = h / 2 + 8, rv = Math.min(half - ox - 26, h / 2 - 30), ri = rv * 0.72; // I only swings through the right half-plane
+      ctx.textAlign = 'left'; ctx.fillStyle = c.muted; ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.fillText('相量（V 為基準）', 10, 16);
+      ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ox - 20, oy); ctx.lineTo(ox + rv + 10, oy); ctx.moveTo(ox, oy - rv - 6); ctx.lineTo(ox, oy + rv + 6); ctx.stroke();
+      const arrow = (x2, y2, col, wd, dash) => { ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = wd; ctx.setLineDash(dash || []); ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+        const a = Math.atan2(y2 - oy, x2 - ox); if (Math.hypot(x2 - ox, y2 - oy) > 8) { ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - 9 * Math.cos(a - 0.4), y2 - 9 * Math.sin(a - 0.4)); ctx.lineTo(x2 - 9 * Math.cos(a + 0.4), y2 - 9 * Math.sin(a + 0.4)); ctx.fill(); } };
+      const ix = ox + ri * Math.cos(-r), iy = oy - ri * Math.sin(-r);
+      ctx.strokeStyle = c.muted; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(ix, oy); ctx.stroke(); ctx.setLineDash([]);
+      arrow(ox + rv, oy, c.fg, 2); arrow(ix, iy, kc, 3.5);
+      if (!snap) { ctx.strokeStyle = kc; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(ox, oy, rv * 0.38, Math.min(0, r), Math.max(0, r)); ctx.stroke();
+        ctx.fillStyle = kc; ctx.font = 'bold 12px Space Grotesk, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('θ', ox + rv * 0.38 * Math.cos(r / 2) + 6, oy + rv * 0.38 * Math.sin(r / 2) + 5); }
+      ctx.font = 'bold 12px Space Grotesk, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = c.fg; ctx.fillText('V', ox + rv + 4, oy + (snap || th < 0 ? 16 : -6));
+      ctx.fillStyle = kc; if (snap) { ctx.textAlign = 'right'; ctx.fillText('I', ix - 2, oy - 8); } else { ctx.textAlign = ix < ox + 10 ? 'right' : 'left'; ctx.fillText('I', ix + (ix < ox + 10 ? -6 : 6), iy + (iy < oy ? -2 : 12)); }
+      const gx = half + 16, gw = w - gx - 12, gy = h / 2 + 6, amp = h / 2 - 34, ia = amp * 0.7, per = gw / 2; // two cycles
+      ctx.fillStyle = c.muted; ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('波形', gx, 16); ctx.fillStyle = c.fg; ctx.fillText('— v', gx + 34, 16); ctx.fillStyle = kc; ctx.fillText('— i', gx + 66, 16);
+      ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + gw, gy); ctx.stroke();
+      const wave = (A, phs, col, wd) => { ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.beginPath();
+        for (let i = 0; i <= 140; i++) { const u = i / 140, y = gy - A * Math.sin(2 * Math.PI * 2 * u - pzPhase + phs); i ? ctx.lineTo(gx + gw * u, y) : ctx.moveTo(gx + gw * u, y); } ctx.stroke(); };
+      wave(amp, 0, c.fg, 2.2); wave(ia, -r, kc, 2.5);
+      if (!snap) { // mark the first v peak and the matching i peak (i peaks θ later)
+        const fr = ((Math.PI / 2 + pzPhase) / (2 * Math.PI)) % 1, xv0 = gx + per * fr, sh = per * th / 360, xv = [xv0, xv0 + per, xv0 - per].find(X => X > gx + 4 && X < gx + gw - 4 && X + sh > gx + 4 && X + sh < gx + gw - 4), xi = xv + sh;
+        if (xv !== undefined) { const yy = gy - amp - 6; ctx.strokeStyle = kc; ctx.lineWidth = 1.5; ctx.setLineDash([2, 3]);
+          ctx.beginPath(); ctx.moveTo(xv, gy - amp); ctx.lineTo(xv, yy); ctx.moveTo(xi, gy - ia); ctx.lineTo(xi, yy); ctx.stroke(); ctx.setLineDash([]);
+          ctx.beginPath(); ctx.moveTo(xv, yy); ctx.lineTo(xi, yy); ctx.stroke(); } }
+      ctx.fillStyle = kc; ctx.textAlign = 'right'; ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif';
+      ctx.fillText(snap ? 'v、i 同時到達峰值' : th < 0 ? 'i 先到達峰值（超前）' : 'i 晚到達峰值（落後）', gx + gw, h - 6);
+    }
+  }
+  function pzTick(ts) {
+    const t = ts / 1000, dt = Math.min(0.05, Math.max(0, t - pzLast)); pzLast = t;
+    pzT -= pzDir * dt * 22 * (Math.abs(pzT) < 4 ? 0.2 : 1); // slow down through 0°
+    if (pzT <= -90) { pzT = -90; pzDir = -1; } if (pzT >= 90) { pzT = 90; pzDir = 1; }
+    $('pzF').value = pzT; pzPhase += dt * 3; drawPz(); pzRaf = pzPlay ? requestAnimationFrame(pzTick) : 0;
+  }
+  $('pzF').addEventListener('input', () => { pzT = +$('pzF').value; drawPz(); });
+  $('pzSweep').onclick = () => { pzPlay = !pzPlay; $('pzSweep').textContent = pzPlay ? '⏸ 暫停掃描' : '▶ 自動掃描 θ'; $('pzSweep').setAttribute('aria-pressed', pzPlay);
+    if (pzPlay) { pzLast = performance.now() / 1000; if (!pzRaf) pzRaf = requestAnimationFrame(pzTick); } };
+  drawPz();
+
   // 8-5 Phasor arithmetic
   let op = 'add';
   function updVec() {
@@ -656,7 +759,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-30% 0px -60% 0px' });
   document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
-  window.addEventListener('resize', () => { updWave(); updFreq(); updPhase(); updVec(); });
+  window.addEventListener('resize', () => { updWave(); updFreq(); updPhase(); updVec(); drawPz(); });
 })();
 </script>
 
