@@ -118,6 +118,8 @@ input[type="range"] { width: 100%; accent-color: var(--blue); }
 .stat.ok b { color: var(--ok); }
 .stat.bad b { color: var(--bad); }
 .note { font-size: 15px; color: var(--muted); }
+.sub-lab { border-top: 1px dashed var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+table.t5 [data-c].on { outline: 2px solid var(--amber); outline-offset: -2px; }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .seg button, .btn { font: inherit; font-size: 15px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 6px 14px; }
 .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
@@ -261,6 +263,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
           <div class="field"><label for="rcR">電阻 R（kΩ）<output id="rcROut"></output></label><input id="rcR" type="range" min="1" max="50" step="1" value="10"></div>
           <div class="field"><label for="rcC">電容 C（μF）<output id="rcCOut"></output></label><input id="rcC" type="range" min="5" max="100" step="5" value="20"></div>
           <div class="field"><label for="rcT">觀察時間 t / τ <output id="rcTOut"></output></label><input id="rcT" type="range" min="0" max="5" step="0.1" value="1"></div>
+          <div class="field" style="justify-content:flex-end"><button type="button" class="btn" id="rcPlay" aria-pressed="false">▶ 播放時間 0 → 5τ</button></div>
         </div>
         <div class="readout">
           <div class="stat hl"><span>時間常數 τ</span><b id="rcTau">—</b></div>
@@ -308,6 +311,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
           <div class="field"><label for="rlR">電阻 R（Ω）<output id="rlROut"></output></label><input id="rlR" type="range" min="2" max="40" step="2" value="10"></div>
           <div class="field"><label for="rlL">電感 L（mH）<output id="rlLOut"></output></label><input id="rlL" type="range" min="10" max="200" step="10" value="100"></div>
           <div class="field"><label for="rlT">觀察時間 t / τ <output id="rlTOut"></output></label><input id="rlT" type="range" min="0" max="5" step="0.1" value="1"></div>
+          <div class="field" style="justify-content:flex-end"><button type="button" class="btn" id="rlPlay" aria-pressed="false">▶ 播放時間 0 → 5τ</button></div>
         </div>
         <div class="readout">
           <div class="stat hl"><span>時間常數 τ</span><b id="rlTau">—</b></div>
@@ -377,6 +381,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
           </tbody>
         </table></div>
         <div class="cdiag" id="rlc5Svg" role="img" aria-label="RLC 直流電路三個階段的等效電路：剛閉合 C 短路 L 開路、過渡期間、穩態 C 開路 L 短路"></div>
+        <p><strong>右側「時間掃描」會依時間點亮上表對應的欄位：</strong>剛閉合（C 短路、L 開路）→ 過渡期間 → 穩態（C 開路、L 短路），同時用指針顯示 C、L 的「等效電阻」如何在短路與開路之間移動。</p>
         <p class="note">同時含 L 與 C 時，過渡過程不一定是單純的指數曲線，但統測只問兩個時間點：<strong>t = 0⁺ 用左欄（C 短路、L 開路）</strong>，<strong>t ≥ 5τ 用右欄（C 開路、L 短路）</strong>，把等效電路畫出來再用歐姆定律計算即可。切換右側「t = 0⁺／t → ∞」時，表中對應的欄位會亮起。</p>
       </div>
       <div class="lab">
@@ -396,6 +401,23 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
           <div class="stat ok"><span>電容電壓 vC</span><b id="rlcVc">—</b></div>
           <div class="stat"><span>電感電流 iL</span><b id="rlcIl">—</b></div>
           <div class="stat"><span>元件狀態</span><b id="rlcSt" style="font-size:15px">—</b></div>
+        </div>
+        <div class="sub-lab">
+          <div class="lab-title"><h3>時間掃描：t = 0⁺ → 過渡 → 穩態</h3><span>拖曳時間或按「播放」</span></div>
+          <p class="note">沿用上方 E、R₁、R₂，並取 C = 1000 μF、L = 40 mH，實際解出開關閉合後各電流隨時間的變化。</p>
+          <canvas id="tsXCv" width="520" height="220" style="height:220px" aria-label="總電流 I、電容電流 iC、電感電流 iL 隨時間變化圖，標出剛閉合、過渡、穩態三個階段"></canvas>
+          <canvas id="tsGCv" width="520" height="170" style="height:170px" aria-label="電容 C 與電感 L 的等效電阻指針，介於短路與開路之間"></canvas>
+          <div class="controls">
+            <div class="field"><label for="tsF">時間 t<output id="tsFOut"></output></label><input id="tsF" type="range" min="0" max="1" step="0.002" value="0"></div>
+            <div class="field" style="justify-content:flex-end"><button type="button" class="btn" id="tsPlay" aria-pressed="false">▶ 播放時間</button></div>
+          </div>
+          <div class="readout">
+            <div class="stat"><span>總電流 I</span><b id="tsI">—</b></div>
+            <div class="stat"><span>電容電流 iC</span><b id="tsIc">—</b></div>
+            <div class="stat"><span>電感電流 iL</span><b id="tsIl">—</b></div>
+            <div class="stat"><span>電容電壓 vC</span><b id="tsVc">—</b></div>
+            <div class="stat hl"><span>目前階段</span><b id="tsKind">—</b></div>
+          </div>
         </div>
       </div>
     </div>
@@ -928,6 +950,98 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     wrap('rlc5Svg', 230, g, 396);
   }
   hook(dRLC5, ['rlcE', 'rlcR1', 'rlcR2'], ['rlcMode']);
+
+  // ---- 7-1 / 7-2: play the t/τ slider from 0 to 5τ ----
+  [['rcT', 'rcPlay'], ['rlT', 'rlPlay']].forEach(([sid, bid]) => {
+    let on = false, last = 0, raf = 0, u = 0; const lbl = $(bid).textContent;
+    const tick = ts => { const t = ts / 1000, dt = Math.min(0.05, Math.max(0, t - last)); last = t; u += dt * 0.8;
+      if (u > 5.6) u = 0; // hold briefly at 5τ, then start over
+      $(sid).value = Math.min(5, u); $(sid).dispatchEvent(new Event('input')); raf = on ? requestAnimationFrame(tick) : 0; };
+    $(bid).onclick = () => { on = !on; $(bid).textContent = on ? '⏸ 暫停' : lbl; $(bid).setAttribute('aria-pressed', on);
+      if (on) { u = +$(sid).value >= 5 ? 0 : +$(sid).value; last = performance.now() / 1000; if (!raf) raf = requestAnimationFrame(tick); } };
+  });
+
+  // canvas helpers (this script block has its own scope)
+  const dark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const pal = () => dark()
+    ? { fg: '#E7EBF3', muted: '#A7B2C6', line: '#2B3A5C', amber: '#F2A541', blue: '#7FAEFF', ok: '#5FD39A', bad: '#FF8A80', bg: '#111B31' }
+    : { fg: '#1B2540', muted: '#566176', line: '#DAD2BF', amber: '#D97706', blue: '#2F6FDB', ok: '#1F7A4D', bad: '#B3261E', bg: '#ECE8DC' };
+  const fit = cv => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = cv.clientWidth || +cv.getAttribute('width'), h = cv.clientHeight || +cv.getAttribute('height');
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return { ctx, w, h };
+  };
+  // ---- 7-3 time sweep: solve the E–R1–(C ∥ (R2 + L)) network and show C, L moving between short and open ----
+  const tsC = 1000e-6, tsL = 40e-3; let tsU = 0, tsPlay = false, tsLast = 0, tsRaf = 0;
+  document.querySelectorAll('#t5RTbl tr').forEach(tr => { const c = tr.children[2]; if (c) c.dataset.c = 'mid'; });
+  function tsSolve() { // RK4 on vC, iL from rest; returns samples over 0..T (T ≈ 6 time constants of the slowest mode)
+    const E = num('rlcE'), R1 = num('rlcR1'), R2 = num('rlcR2');
+    const a11 = -1 / (R1 * tsC), a12 = -1 / tsC, a21 = 1 / tsL, a22 = -R2 / tsL, tr = a11 + a22, det = a11 * a22 - a12 * a21, disc = tr * tr - 4 * det;
+    const slow = disc >= 0 ? -(tr + Math.sqrt(disc)) / 2 : -tr / 2, Ts = 5 / slow, T = Ts * 1.25, N = 600, h = T / N;
+    const f = (v, i) => [(E - v) / (R1 * tsC) - i / tsC, (v - R2 * i) / tsL];
+    const out = []; let v = 0, i = 0;
+    for (let n = 0; n <= N; n++) { const I = (E - v) / R1; out.push({ t: n * h, v, iL: i, I, iC: I - i });
+      const k1 = f(v, i), k2 = f(v + h / 2 * k1[0], i + h / 2 * k1[1]), k3 = f(v + h / 2 * k2[0], i + h / 2 * k2[1]), k4 = f(v + h * k3[0], i + h * k3[1]);
+      v += h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); i += h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]); }
+    return { out, T, Ts, E, R1, R2 };
+  }
+  function drawTs() {
+    const c = pal(), S = tsSolve(), { out, T, Ts, E, R1, R2 } = S, n = Math.round(Math.min(1, tsU) * (out.length - 1)), o = out[n], t = o.t;
+    const k = n === 0 ? 'init' : t >= Ts ? 'steady' : 'mid', K = { init: c.amber, mid: c.blue, steady: c.ok }, kc = K[k];
+    $('tsFOut').textContent = ` ${(t * 1000).toFixed(1)} ms` + (n === 0 ? '（0⁺）' : '');
+    $('tsI').textContent = o.I.toFixed(2) + ' A'; $('tsIc').textContent = o.iC.toFixed(2) + ' A'; $('tsIl').textContent = o.iL.toFixed(2) + ' A'; $('tsVc').textContent = o.v.toFixed(2) + ' V';
+    $('tsKind').textContent = { init: 't = 0⁺ 剛閉合', mid: '過渡期間', steady: '穩態（t ≥ 5τ）' }[k]; $('tsKind').style.color = kc;
+    document.querySelectorAll('#t5RTbl [data-c]').forEach(x => x.classList.toggle('on', x.dataset.c === k));
+    // (1) currents against time
+    { const { ctx, w, h } = fit($('tsXCv')); ctx.clearRect(0, 0, w, h);
+      const pl = 44, pr = 16, pt = 34, pb = 30, pw = w - pl - pr, ph = h - pt - pb, ymax = 1.12 * E / R1, ymin = -0.08 * ymax;
+      const xs = tt => pl + pw * tt / T, ys = v => pt + ph * (ymax - v) / (ymax - ymin), xS = xs(Ts);
+      ctx.globalAlpha = 0.12; ctx.fillStyle = c.blue; ctx.fillRect(pl, pt, xS - pl, ph); ctx.fillStyle = c.ok; ctx.fillRect(xS, pt, w - pr - xS, ph); ctx.globalAlpha = 1;
+      ctx.strokeStyle = c.amber; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(pl + 1.5, pt); ctx.lineTo(pl + 1.5, h - pb); ctx.stroke();
+      ctx.strokeStyle = c.fg; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, h - pb); ctx.moveTo(pl, ys(0)); ctx.lineTo(w - pr, ys(0)); ctx.stroke();
+      [['I', c.fg, 3], ['iC', c.blue, 2.5], ['iL', c.bad, 2.5]].forEach(([key, col, wd]) => { ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.beginPath();
+        out.forEach((q, j) => j ? ctx.lineTo(xs(q.t), ys(q[key])) : ctx.moveTo(xs(q.t), ys(q[key]))); ctx.stroke(); });
+      ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'center';
+      [[(pl + xS) / 2, c.blue, '過渡期間'], [(xS + w - pr) / 2, c.ok, '穩態']].forEach(([cx2, col, tt]) => { const tw = ctx.measureText(tt).width;
+        ctx.globalAlpha = 0.85; ctx.fillStyle = c.bg; ctx.fillRect(cx2 - tw / 2 - 4, pt + 2, tw + 8, 17); ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.fillText(tt, cx2, pt + 14); });
+      ctx.textAlign = 'left'; let lx = pl;
+      [[c.fg, '總電流 I'], [c.blue, 'iC'], [c.bad, 'iL']].forEach(([col, nm]) => { ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(lx, 13); ctx.lineTo(lx + 16, 13); ctx.stroke(); ctx.fillText(nm, lx + 20, 17); lx += 34 + ctx.measureText(nm).width; });
+      ctx.fillStyle = c.muted; ctx.font = '11px Space Grotesk, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('A', pl - 6, pt + 4); ctx.fillText('0', pl - 6, ys(0) + 4);
+      ctx.fillStyle = c.amber; ctx.font = 'bold 11px Space Grotesk, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('0⁺', pl, h - 12);
+      ctx.fillStyle = c.ok; ctx.textAlign = 'center'; const l5 = `5τ ≈ ${(Ts * 1000).toFixed(0)} ms`; ctx.fillText(l5, xS, h - 12); const l5r = xS + ctx.measureText(l5).width / 2;
+      ctx.fillStyle = c.muted; ctx.font = '11px Space Grotesk, sans-serif'; ctx.textAlign = 'right'; const lT = `${(T * 1000).toFixed(0)} ms`; if (l5r < w - pr - ctx.measureText(lT).width - 8) ctx.fillText(lT, w - pr, h - 12); // end label only when it clears the 5τ label
+      const xf = xs(t); ctx.strokeStyle = kc; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xf, pt + 20); ctx.lineTo(xf, h - pb); ctx.stroke();
+      [['I', c.fg], ['iC', c.blue], ['iL', c.bad]].forEach(([key, col]) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xf, ys(o[key]), 5, 0, 7); ctx.fill(); });
+    }
+    // (2) equivalent-resistance gauges: short circuit ←→ open circuit
+    { const { ctx, w, h } = fit($('tsGCv')); ctx.clearRect(0, 0, w, h);
+      const R0 = R1 + R2, pos = Req => Req === Infinity ? 1 : 2 / Math.PI * Math.atan(Req / R0); // 0 = short, 1 = open
+      const vL = o.v - R2 * o.iL, rC = o.iC > 1e-9 ? o.v / o.iC : Infinity, rL = o.iL > 1e-9 ? Math.max(0, vL) / o.iL : Infinity;
+      const gx = 74, gw = w - gx - 74;
+      [[c.blue, 'C', pos(rC), rC, 'C：短路 → 開路'], [c.bad, 'L', pos(rL), rL, 'L：開路 → 短路']].forEach(([col, nm, pv, rq, cap], j) => {
+        const y = 52 + j * 66;
+        ctx.fillStyle = c.muted; ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(cap, gx, y - 22);
+        const grd = ctx.createLinearGradient(gx, 0, gx + gw, 0); grd.addColorStop(0, c.line); grd.addColorStop(1, c.line);
+        ctx.fillStyle = grd; ctx.fillRect(gx, y - 4, gw, 8);
+        ctx.fillStyle = c.muted; ctx.font = '11px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('短路', gx - 14, y + 4); ctx.textAlign = 'left'; ctx.fillText('開路', gx + gw + 14, y + 4);
+        const px = gx + gw * pv; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(px, y - 6); ctx.lineTo(px - 8, y - 18); ctx.lineTo(px + 8, y - 18); ctx.fill();
+        ctx.beginPath(); ctx.arc(px, y, 7, 0, 7); ctx.fill();
+        ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = pv > 0.8 ? 'right' : 'left';
+        ctx.fillText(rq === Infinity ? `${nm} ≈ ∞（開路）` : rq < 0.05 ? `${nm} ≈ 0 Ω（短路）` : `${nm} 等效 ≈ ${rq.toFixed(1)} Ω`, px + (pv > 0.8 ? -12 : 12), y + 22);
+      });
+    }
+  }
+  function tsTick(ts) {
+    const t = ts / 1000, dt = Math.min(0.05, Math.max(0, t - tsLast)); tsLast = t;
+    tsU += dt / 7; if (tsU > 1.08) tsU = 0; // hold briefly in steady state, then start over
+    $('tsF').value = Math.min(1, tsU); drawTs(); tsRaf = tsPlay ? requestAnimationFrame(tsTick) : 0;
+  }
+  $('tsF').addEventListener('input', () => { tsU = +$('tsF').value; drawTs(); });
+  ['rlcE', 'rlcR1', 'rlcR2'].forEach(id => $(id).addEventListener('input', drawTs));
+  $('tsPlay').onclick = () => { tsPlay = !tsPlay; $('tsPlay').textContent = tsPlay ? '⏸ 暫停' : '▶ 播放時間'; $('tsPlay').setAttribute('aria-pressed', tsPlay);
+    if (tsPlay) { if (tsU >= 1) tsU = 0; tsLast = performance.now() / 1000; if (!tsRaf) tsRaf = requestAnimationFrame(tsTick); } };
+  drawTs(); window.addEventListener('resize', drawTs);
 
 })();
 </script>
