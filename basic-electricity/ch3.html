@@ -113,6 +113,16 @@ input[type="range"] { width: 100%; }
 .stat.ok b { color: var(--ok); }
 .stat.bad b { color: var(--bad); }
 .note { font-size: 15px; color: var(--muted); }
+.zones { display: grid; gap: 8px; }
+.zone { background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.zone b { display: block; font-size: 16px; } .zone span { font-size: 14px; color: var(--muted); }
+.zone.hi { border-left-color: var(--bad); } .zone.hi b { color: var(--bad); }
+.zone.mt { border-left-color: var(--ok); } .zone.mt b { color: var(--ok); }
+.zone.lo { border-left-color: var(--blue); } .zone.lo b { color: var(--blue); }
+.zone.on { outline: 3px solid currentColor; outline-offset: -1px; }
+.zone.hi.on { color: var(--bad); } .zone.mt.on { color: var(--ok); } .zone.lo.on { color: var(--blue); }
+.zone.on span { color: var(--fg); }
+.sub-lab { border-top: 1px dashed var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 14px; }
 .bigline { font-family: var(--font-num); font-size: clamp(19px, 2.8vw, 24px); font-weight: 700; overflow-wrap: anywhere; }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .seg button, .btn { font: inherit; font-size: 15px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 6px 14px; }
@@ -530,6 +540,12 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <li>因此中間元件（檢流計或電阻）可視為<strong>開路</strong>或<strong>短路</strong>，不必做 Y–△ 轉換！</li>
         <li>平衡時總電阻直接簡化為 <strong>(R₁ + Rs) // (R₂ + Rx)</strong>。</li>
       </ul>
+      <p><strong>Rs 由小調到大，電橋會經過三種狀態：</strong>左節點（R₁ 與 Rs 之間）電位 V左 = E·Rs/(R₁+Rs) 隨 Rs 上升，右節點電位 V右 = E·Rx/(R₂+Rx) 不變，兩者比高低就決定檢流計往哪邊偏。</p>
+      <div class="zones" id="brZones">
+        <div class="zone lo" data-z="lo"><b>Rs 太小（R₂·Rs &lt; R₁·Rx）：指針偏一側</b><span>V左 &lt; V右，檢流計電流<strong>由右節點流向左節點</strong>；Rs 越小偏得越多。</span></div>
+        <div class="zone mt" data-z="mt"><b>Rs = (R₁/R₂)·Rx：電橋平衡</b><span>V左 = V右，<strong>IG = 0</strong>，指針歸零；此時中間支路可視為開路或短路，Rx = (R₂/R₁)·Rs。</span></div>
+        <div class="zone hi" data-z="hi"><b>Rs 太大（R₂·Rs &gt; R₁·Rx）：指針偏另一側</b><span>V左 &gt; V右，檢流計電流<strong>反向，由左節點流向右節點</strong>；Rs 越大偏得越多。</span></div>
+      </div>
     </div>
     <div class="lab">
       <div class="lab-title"><h3>惠斯登電橋調平衡實驗</h3><span>調整 Rs 讓檢流計指針歸零（預設課本例題 3-29）</span></div>
@@ -555,6 +571,22 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <div class="stat"><span>等效電阻 Rab</span><b id="brRab">5.25 Ω</b></div>
       </div>
       <p class="note" id="brHow"></p>
+      <div class="sub-lab" id="bzLab">
+        <div class="lab-title"><h3>Rs 掃描：太小 → 平衡 → 太大</h3><span>拖曳 Rs 或按「掃描」</span></div>
+        <p class="note" id="bzNote">沿用上方的 R₁、R₂、Rx（E = 12 V、檢流計內阻 10 Ω），橫軸為對數刻度，正中央就是平衡點。V左、V右 為拿掉檢流計時兩節點的電位。</p>
+        <canvas id="bzXCv" height="220" style="height:220px" aria-label="檢流計電流 IG 與左右節點電位隨 Rs 變化圖，依 Rs 標出三種狀態"></canvas>
+        <canvas id="bzPhCv" height="170" style="height:170px" aria-label="左右節點電位高低比較與檢流計指針"></canvas>
+        <div class="controls">
+          <div class="field"><label for="bzF">Rs <output id="bzFOut" class="num"></output></label><input type="range" id="bzF" min="-2" max="2" step="0.01" value="-1"></div>
+          <div class="field" style="justify-content:flex-end"><button type="button" class="btn" id="bzPlay" aria-pressed="false">▶ 掃描</button></div>
+        </div>
+        <div class="readout">
+          <div class="stat"><span>左節點 V左</span><b id="bzVa">—</b></div>
+          <div class="stat"><span>右節點 V右</span><b id="bzVb">—</b></div>
+          <div class="stat"><span>檢流計 IG</span><b id="bzIG">—</b></div>
+          <div class="stat hl"><span>電橋狀態</span><b id="bzKind">—</b></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -1468,7 +1500,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       : bal
         ? `R₁ × Rx = ${plain(R1 * Rx, 1)}，R₂ × Rs = ${plain(R2 * Rs, 1)}，兩對邊乘積相等！中間檢流計可視為開路，Rab = (${R1}+${plain(Rs, 1)}) // (${R2}+${plain(Rx, 1)}) = ${ohms(Rab)}。`
         : `目前 R₁ × Rx = ${plain(R1 * Rx, 1)}，R₂ × Rs = ${plain(R2 * Rs, 1)}，試著將 Rs 調到 ${plain(R1 * Rx / R2, 2)} Ω 讓檢流計歸零。`;
-    brArgs = [R1, R2, Rs, Rx, IG, bal, Va, Vb]; drawBridge(brLast);
+    brArgs = [R1, R2, Rs, Rx, IG, bal, Va, Vb]; drawBridge(brLast); drawBz();
   }
   function drawBridge(t) {
     if (!brArgs) return;
@@ -1846,6 +1878,73 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     };
     qf.appendChild(b);
   });
+
+  // ---------- 3-7 Rs sweep: too small / balanced / too large (log axis, s = log2(Rs / Rs at balance)) ----------
+  var bzS = -1, bzOn = false, bzLast = 0, bzRaf = 0, bzDir = 1; // var: renderBridge() may call drawBz() before this block runs
+  function drawBz() {
+    if (!$('bzXCv')) return;
+    const C = { fg: tok('--fg'), muted: tok('--muted'), ok: tok('--ok'), bad: tok('--bad'), blue: tok('--blue'), acc: tok('--accent'), bg: tok('--sunk'), surf: tok('--surface') };
+    const lab = $('bzLab'); lab.style.opacity = brHidden ? 0.45 : 1; $('bzF').disabled = $('bzPlay').disabled = brHidden;
+    $('bzNote').textContent = brHidden ? '「隱藏 Rx 考考你」進行中，掃描圖會洩漏答案，先暫停使用；對完答案或回到例題後即可再用。'
+      : '沿用上方的 R₁、R₂、Rx（E = 12 V、檢流計內阻 10 Ω），橫軸為對數刻度，正中央就是平衡點。V左、V右 為拿掉檢流計時兩節點的電位。';
+    const R1 = Math.max(1, +$('brR1').value || 1), R2 = Math.max(1, +$('brR2').value || 1), Rx = brHidden ? brSecretRx : Math.max(0.5, +$('brRx').value || 0.5), E = 12;
+    const Rs0 = R1 * Rx / R2, s = Math.abs(bzS) < 0.02 ? 0 : bzS, Rs = Rs0 * 2 ** s, o = solveBridge(E, R1, R2, Rs, Rx, 10), VL = v => E * v / (R1 + v), Vl = VL(Rs), Vr = E * Rx / (R2 + Rx); // V左/V右: node potentials with G removed
+    const IGat = v => solveBridge(E, R1, R2, Rs0 * 2 ** v, Rx, 10).IG * 1e3, Im = Math.max(Math.abs(IGat(-2)), Math.abs(IGat(2))) * 1.15 || 1;
+    const k = s === 0 ? 'mt' : s < 0 ? 'lo' : 'hi', K = { lo: C.blue, mt: C.ok, hi: C.bad }, kc = K[k], ig = s === 0 ? 0 : o.IG * 1e3;
+    $('bzFOut').textContent = brHidden ? '' : ` ${plain(Rs, 2)} Ω（${s === 0 ? '平衡值' : '平衡值 × ' + (2 ** s).toFixed(2)}）`;
+    $('bzVa').textContent = Vl.toFixed(2) + ' V'; $('bzVb').textContent = Vr.toFixed(2) + ' V';
+    $('bzIG').textContent = (ig > 0 ? '+' : '') + ig.toFixed(1) + ' mA';
+    $('bzKind').textContent = { lo: 'Rs 太小：IG 右 → 左', mt: '平衡：IG = 0', hi: 'Rs 太大：IG 左 → 右' }[k]; $('bzKind').style.color = kc;
+    document.querySelectorAll('#brZones .zone').forEach(z => z.classList.toggle('on', !brHidden && z.dataset.z === k));
+    // (1) IG (left axis, ±mA) and node potentials V左, V右 (right axis, 0…12 V)
+    { const cv = $('bzXCv'), { ctx, w, h } = fit(cv, 220); ctx.clearRect(0, 0, w, h);
+      const pl = 44, pr = 40, pt = 34, pb = 30, pw = w - pl - pr, ph = h - pt - pb;
+      const xs = v => pl + pw * (v + 2) / 4, yI = i => pt + ph * (0.5 - i / (2 * Im)), yV = v => pt + ph * (1 - v / E);
+      ctx.globalAlpha = 0.13; [[-2, -0.02, 'lo'], [0.02, 2, 'hi']].forEach(([a, b, kk]) => { ctx.fillStyle = K[kk]; ctx.fillRect(xs(a), pt, xs(b) - xs(a), ph); }); ctx.globalAlpha = 1;
+      ctx.strokeStyle = C.ok; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(xs(0), pt); ctx.lineTo(xs(0), h - pb); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = C.fg; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, h - pb); ctx.lineTo(w - pr, h - pb); ctx.lineTo(w - pr, pt); ctx.moveTo(pl, yI(0)); ctx.lineTo(w - pr, yI(0)); ctx.stroke();
+      const curve = (fn, col, wd, dash) => { ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.setLineDash(dash || []); ctx.beginPath(); for (let j = 0; j <= 300; j++) { const v = -2 + 4 * j / 300, y = fn(v); j ? ctx.lineTo(xs(v), y) : ctx.moveTo(xs(v), y); } ctx.stroke(); ctx.setLineDash([]); };
+      curve(v => yV(VL(Rs0 * 2 ** v)), C.blue, 2, [6, 4]); curve(() => yV(Vr), C.bad, 2, [6, 4]); curve(v => yI(IGat(v)), C.fg, 3);
+      ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'center';
+      [[-1, 'Rs 太小', 'lo'], [1, 'Rs 太大', 'hi']].forEach(([v, t, kk]) => { const tw = ctx.measureText(t).width; ctx.globalAlpha = 0.85; ctx.fillStyle = C.bg; ctx.fillRect(xs(v) - tw / 2 - 4, pt + 2, tw + 8, 17); ctx.globalAlpha = 1; ctx.fillStyle = K[kk]; ctx.fillText(t, xs(v), pt + 14); });
+      ctx.textAlign = 'left'; let lx = pl; const nm3 = w > 480 ? ['檢流計 IG', 'V左（右軸）', 'V右（右軸）'] : ['IG', 'V左', 'V右'];
+      [[C.fg, nm3[0], []], [C.blue, nm3[1], [6, 4]], [C.bad, nm3[2], [6, 4]]].forEach(([col, nm, d]) => { ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 2.5; ctx.setLineDash(d); ctx.beginPath(); ctx.moveTo(lx, 13); ctx.lineTo(lx + 16, 13); ctx.stroke(); ctx.setLineDash([]); ctx.fillText(nm, lx + 20, 17); lx += 34 + ctx.measureText(nm).width; });
+      ctx.fillStyle = C.muted; ctx.font = '11px Space Grotesk, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('0', pl - 6, yI(0) + 4); ctx.fillText('mA', pl - 6, pt + 8);
+      ctx.textAlign = 'left'; ctx.fillText('12 V', w - pr + 5, pt + 8); ctx.fillText('0', w - pr + 5, h - pb + 4);
+      ctx.textAlign = 'center'; [[-2, '¼'], [-1, '½'], [0, '平衡'], [1, '2 倍'], [2, '4 倍']].forEach(([v, t]) => { ctx.fillStyle = v === 0 ? C.ok : C.muted; ctx.fillText(t, Math.min(w - pr - 12, Math.max(pl + 12, xs(v))), h - 12); });
+      const xf = xs(s); ctx.strokeStyle = kc; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xf, pt + 20); ctx.lineTo(xf, h - pb); ctx.stroke();
+      [[yI(ig), C.fg], [yV(Vl), C.blue], [yV(Vr), C.bad]].forEach(([y, col]) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xf, y, 5, 0, 7); ctx.fill(); });
+    }
+    // (2) potential columns for the two middle nodes with the galvanometer between them
+    { const cv = $('bzPhCv'), { ctx, w, h } = fit(cv, 170); ctx.clearRect(0, 0, w, h);
+      const cx = w / 2, colW = 34, gap = Math.min(150, w * 0.3), xL = cx - gap, xR = cx + gap, base = 140, top = 26, hh = base - top, yv = v => base - hh * v / E;
+      [[xL, Vl, C.blue, 'V左'], [xR, Vr, C.bad, 'V右']].forEach(([x, v, col, nm]) => {
+        ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.strokeRect(x - colW / 2, top, colW, hh);
+        ctx.fillStyle = col; ctx.globalAlpha = 0.8; ctx.fillRect(x - colW / 2 + 1, yv(v), colW - 2, base - yv(v)); ctx.globalAlpha = 1;
+        ctx.fillStyle = C.fg; ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${nm} ${v.toFixed(2)} V`, x, base + 20); });
+      ctx.strokeStyle = C.muted; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(xL + colW / 2, yv(Vl)); ctx.lineTo(xR - colW / 2, yv(Vl)); ctx.stroke(); ctx.setLineDash([]);
+      // galvanometer dial
+      const gy = 92, gr = 30; ctx.fillStyle = C.surf; ctx.strokeStyle = kc; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, gy, gr, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 1; for (let j = -3; j <= 3; j++) { const a = -Math.PI / 2 + j * 0.3; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (gr - 4), gy + Math.sin(a) * (gr - 4)); ctx.lineTo(cx + Math.cos(a) * (gr - 9), gy + Math.sin(a) * (gr - 9)); ctx.stroke(); }
+      const ang = -Math.PI / 2 + 0.9 * Math.max(-1, Math.min(1, ig / Im * 1.15)); ctx.strokeStyle = kc; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, gy + 10); ctx.lineTo(cx + Math.cos(ang) * (gr - 6), gy + 10 + Math.sin(ang) * (gr - 6)); ctx.stroke();
+      ctx.fillStyle = C.fg; ctx.font = 'bold 12px Space Grotesk, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('G', cx, gy + 24);
+      // IG arrow between the columns, from the higher node to the lower
+      ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.fillStyle = kc;
+      if (k === 'mt') ctx.fillText('V左 = V右 → IG = 0', cx, 22);
+      else { const d = k === 'hi' ? 1 : -1, ay = 42, a0 = cx - d * 46, a1 = cx + d * 46; ctx.strokeStyle = kc; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(a0, ay); ctx.lineTo(a1, ay); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(a1 + d * 6, ay); ctx.lineTo(a1 - d * 4, ay - 6); ctx.lineTo(a1 - d * 4, ay + 6); ctx.fill();
+        ctx.fillText(`IG ${Math.abs(ig).toFixed(1)} mA（${k === 'hi' ? '左 → 右' : '右 → 左'}）`, cx, 22); }
+    }
+  }
+  function bzTick(ts) { const t = ts / 1000, dt = Math.min(0.05, Math.max(0, t - bzLast)); bzLast = t;
+    const sp = 0.55 * (0.25 + 0.75 * Math.min(1, Math.abs(bzS) / 0.5)); // slow down near balance
+    bzS += bzDir * dt * sp; if (bzS > 2) { bzS = 2; bzDir = -1; } if (bzS < -2) { bzS = -2; bzDir = 1; }
+    $('bzF').value = bzS; drawBz(); bzRaf = bzOn && !brHidden ? requestAnimationFrame(bzTick) : 0;
+    if (!bzRaf && bzOn) { bzOn = false; $('bzPlay').textContent = '▶ 掃描'; $('bzPlay').setAttribute('aria-pressed', false); } }
+  $('bzF').addEventListener('input', () => { bzS = +$('bzF').value; drawBz(); });
+  $('bzPlay').onclick = () => { bzOn = !bzOn; $('bzPlay').textContent = bzOn ? '⏸ 暫停' : '▶ 掃描'; $('bzPlay').setAttribute('aria-pressed', bzOn);
+    if (bzOn) { bzLast = performance.now() / 1000; if (!bzRaf) bzRaf = requestAnimationFrame(bzTick); } };
+  drawBz();
 
   // ---------- nav, resize, theme ----------
   const links = [...document.querySelectorAll('.chapnav a')];
