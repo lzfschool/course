@@ -110,6 +110,16 @@ input[type="range"] { width: 100%; accent-color: var(--blue); }
 .stat.ok b { color: var(--ok); }
 .stat.bad b { color: var(--bad); }
 .note { font-size: 15px; color: var(--muted); }
+.zones { display: grid; gap: 8px; }
+.zone { background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.zone b { display: block; font-size: 16px; } .zone span { font-size: 14px; color: var(--muted); }
+.zone.up { border-left-color: var(--bad); } .zone.up b { color: var(--bad); }
+.zone.flat { border-left-color: var(--ok); } .zone.flat b { color: var(--ok); }
+.zone.down { border-left-color: var(--blue); } .zone.down b { color: var(--blue); }
+.zone.on { outline: 3px solid currentColor; outline-offset: -1px; }
+.zone.up.on { color: var(--bad); } .zone.flat.on { color: var(--ok); } .zone.down.on { color: var(--blue); }
+.zone.on span { color: var(--fg); }
+.sub-lab { border-top: 1px dashed var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 14px; }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .seg button, .btn { font: inherit; font-size: 15px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 6px 14px; }
 .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
@@ -384,6 +394,12 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <li><strong>佛萊明右手定則（發電機）</strong>：拇指運動方向 v、食指磁場 B、中指感應電勢 e。</li>
         <li>直流穩態時 Δi/Δt = 0，理想電感兩端感應電壓為 0 V（視為短路）。</li>
       </ul>
+      <p><strong>電感的感應電壓只看電流「怎麼變」，不看電流多大：</strong>e = L × Δi/Δt。電流增加、不變、減少，分別對應三種狀態。</p>
+      <div class="zones" id="faZones">
+        <div class="zone up" data-z="up"><b>電流增加（Δi/Δt &gt; 0）：儲能</b><span>感應電勢<strong>反抗電流增加</strong>，極性與電源相對（電流流入端為 +）；磁場建立，儲能 W = ½LI² 上升。</span></div>
+        <div class="zone flat" data-z="flat"><b>電流不變（Δi/Δt = 0）：視同短路</b><span>不論電流多大，感應電勢都是 <strong>0 V</strong>；儲能維持不變。這就是直流穩態時電感視同短路的原因。</span></div>
+        <div class="zone down" data-z="down"><b>電流減少（Δi/Δt &lt; 0）：釋能</b><span>感應電勢<strong>反向</strong>，想維持原電流（電流流出端為 +）；磁場能量釋放回電路，W 下降。</span></div>
+      </div>
     </div>
     <div class="lab">
       <div class="lab-title"><h3>電磁感應計算台</h3><span>切換三種感應公式（預設課本選擇第 16、19 題）</span></div>
@@ -402,6 +418,23 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <div class="stat hl"><span>感應電勢 e</span><b id="faOut">20 V</b></div>
       </div>
       <p class="note" id="faHow"></p>
+      <div class="sub-lab">
+        <div class="lab-title"><h3>電流變化掃描：增加 → 不變 → 減少</h3><span>拖曳時間或按「播放」</span></div>
+        <p class="note">取 L = 1 H，電流在 0.6 秒內由 0 升到 2 A、維持 0.5 秒、再於 0.6 秒內降回 0。</p>
+        <canvas id="lzXCv" height="220" style="height:220px" aria-label="電流 i 與感應電壓 e 隨時間變化圖，依時間標出儲能、不變、釋能三段"></canvas>
+        <canvas id="lzPhCv" height="170" style="height:170px" aria-label="電感線圈的電流方向、感應電勢極性與儲能量"></canvas>
+        <div class="controls">
+          <div class="field"><label for="lzF">時間 t <output id="lzFOut" class="num"></output></label><input type="range" id="lzF" min="0" max="2" step="0.005" value="0.3"></div>
+          <div class="field" style="justify-content:flex-end"><button type="button" class="btn" id="lzPlay" aria-pressed="false">▶ 播放</button></div>
+        </div>
+        <div class="readout">
+          <div class="stat"><span>電流 i</span><b id="lzI">—</b></div>
+          <div class="stat"><span>Δi/Δt</span><b id="lzD">—</b></div>
+          <div class="stat"><span>感應電勢 e = L·Δi/Δt</span><b id="lzE">—</b></div>
+          <div class="stat"><span>儲能 W = ½Li²</span><b id="lzW">—</b></div>
+          <div class="stat hl"><span>電感狀態</span><b id="lzKind">—</b></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -825,13 +858,78 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     ef.appendChild(b);
   });
 
+  // ---------- 6-5 current-change sweep: rising / steady / falling ----------
+  const lzL = 1, lzIm = 2, lzT = 2, lzSeg = [0.1, 0.7, 1.2, 1.8]; // i: 0 until 0.1 s, ramps to 2 A by 0.7 s, holds to 1.2 s, back to 0 by 1.8 s
+  let lzU = 0.3, lzOn = false, lzLast = 0, lzRaf = 0, lzPh = 0;
+  const lzAt = t => { const [a, b, c2, d] = lzSeg, up = lzIm / (b - a), dn = lzIm / (d - c2);
+    if (t < a) return { i: 0, di: 0 }; if (t < b) return { i: up * (t - a), di: up }; if (t < c2) return { i: lzIm, di: 0 }; if (t < d) return { i: lzIm - dn * (t - c2), di: -dn }; return { i: 0, di: 0 }; };
+  function drawLz() {
+    const C = { fg: tok('--fg'), muted: tok('--muted'), line: tok('--line'), ok: tok('--ok'), bad: tok('--bad'), blue: tok('--blue'), acc: tok('--accent'), bg: tok('--sunk') };
+    const o = lzAt(lzU), k = o.di > 0 ? 'up' : o.di < 0 ? 'down' : 'flat', K = { up: C.bad, flat: C.ok, down: C.blue }, kc = K[k], e = lzL * o.di, W = 0.5 * lzL * o.i * o.i;
+    $('lzFOut').textContent = ` ${lzU.toFixed(2)} s`;
+    $('lzI').textContent = o.i.toFixed(2) + ' A'; $('lzD').textContent = (o.di > 0 ? '+' : '') + o.di.toFixed(2) + ' A/s';
+    $('lzE').textContent = (e > 0 ? '+' : '') + e.toFixed(2) + ' V'; $('lzW').textContent = W.toFixed(2) + ' J';
+    $('lzKind').textContent = { up: '儲能（反抗增加）', flat: o.i > 0 ? '電流不變：e = 0（視同短路）' : '無電流：e = 0', down: '釋能（反抗減少）' }[k]; $('lzKind').style.color = kc;
+    document.querySelectorAll('#faZones .zone').forEach(z => z.classList.toggle('on', z.dataset.z === k));
+    // (1) i(t) and e(t)
+    { const cv = $('lzXCv'), { ctx, w, h } = fit(cv, 220); ctx.clearRect(0, 0, w, h);
+      const pl = 44, pr = 16, pt = 34, pb = 30, pw = w - pl - pr, ph = h - pt - pb, ymax = 4, ymin = -4;
+      const xs = t => pl + pw * t / lzT, ys = v => pt + ph * (ymax - v) / (ymax - ymin);
+      const runs = [[0, lzSeg[0], 'flat'], [lzSeg[0], lzSeg[1], 'up'], [lzSeg[1], lzSeg[2], 'flat'], [lzSeg[2], lzSeg[3], 'down'], [lzSeg[3], lzT, 'flat']];
+      ctx.globalAlpha = 0.13; runs.forEach(([a, b, kk]) => { ctx.fillStyle = K[kk]; ctx.fillRect(xs(a), pt, xs(b) - xs(a), ph); }); ctx.globalAlpha = 1;
+      ctx.strokeStyle = C.fg; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, h - pb); ctx.moveTo(pl, ys(0)); ctx.lineTo(w - pr, ys(0)); ctx.stroke();
+      const curve = (fn, col, wd) => { ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.beginPath(); for (let j = 0; j <= 400; j++) { const t = lzT * j / 400; j ? ctx.lineTo(xs(t), ys(fn(t))) : ctx.moveTo(xs(t), ys(fn(t))); } ctx.stroke(); };
+      curve(t => lzAt(t).i, C.fg, 3); curve(t => lzL * lzAt(t).di, C.acc, 2.5);
+      ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'center';
+      [[runs[1], '儲能'], [runs[2], '不變'], [runs[3], '釋能']].forEach(([[a, b, kk], t]) => { const cx2 = (xs(a) + xs(b)) / 2, tw = ctx.measureText(t).width;
+        ctx.globalAlpha = 0.85; ctx.fillStyle = C.bg; ctx.fillRect(cx2 - tw / 2 - 4, pt + 2, tw + 8, 17); ctx.globalAlpha = 1; ctx.fillStyle = K[kk]; ctx.fillText(t, cx2, pt + 14); });
+      ctx.textAlign = 'left'; let lx = pl;
+      [[C.fg, '電流 i（A）'], [C.acc, '感應電勢 e（V）']].forEach(([col, nm]) => { ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(lx, 13); ctx.lineTo(lx + 16, 13); ctx.stroke(); ctx.fillText(nm, lx + 20, 17); lx += 34 + ctx.measureText(nm).width; });
+      ctx.fillStyle = C.muted; ctx.font = '11px Space Grotesk, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('0', pl - 6, ys(0) + 4); ctx.fillText('+4', pl - 6, ys(4) + 8); ctx.fillText('−4', pl - 6, ys(-4));
+      ctx.textAlign = 'left'; ctx.fillText('0 s', pl, h - 12); ctx.textAlign = 'right'; ctx.fillText(`${lzT} s`, w - pr, h - 12);
+      const xf = xs(lzU); ctx.strokeStyle = kc; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xf, pt + 20); ctx.lineTo(xf, h - pb); ctx.stroke();
+      [[o.i, C.fg], [e, C.acc]].forEach(([v, col]) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xf, ys(v), 5, 0, 7); ctx.fill(); });
+    }
+    // (2) coil with current flow, induced polarity and stored energy
+    { const cv = $('lzPhCv'), { ctx, w, h } = fit(cv, 170); ctx.clearRect(0, 0, w, h);
+      const eW = Math.min(120, w * 0.26), x0 = 30, x1 = w - eW - 40, cy = 78, nT = 5, cw = (x1 - x0 - 60) / nT, cx0 = x0 + 30;
+      ctx.strokeStyle = C.fg; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x0, cy); ctx.lineTo(cx0, cy);
+      for (let j = 0; j < nT; j++) ctx.arc(cx0 + cw * (j + 0.5), cy, cw / 2, Math.PI, 0, false);
+      ctx.lineTo(x1, cy); ctx.stroke();
+      ctx.fillStyle = C.fg; [x0, x1].forEach(x => { ctx.beginPath(); ctx.arc(x, cy, 4, 0, 7); ctx.fill(); });
+      // current dots move left → right with speed ∝ i
+      if (o.i > 0.01) { ctx.fillStyle = C.fg; const n = 8, sp = (lzPh % 1);
+        for (let j = 0; j < n; j++) { const x = x0 + ((j + sp) / n) * (x1 - x0); ctx.globalAlpha = 0.35 + 0.65 * o.i / lzIm; ctx.beginPath(); ctx.arc(x, cy + 22, 3.5, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
+        ctx.strokeStyle = ctx.fillStyle = C.fg; ctx.lineWidth = 1.6; const ay = cy + 36, ax = (x0 + x1) / 2; ctx.beginPath(); ctx.moveTo(ax - 24, ay); ctx.lineTo(ax + 18, ay); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ax + 24, ay); ctx.lineTo(ax + 15, ay - 5); ctx.lineTo(ax + 15, ay + 5); ctx.fill();
+        ctx.font = 'bold 12px Space Grotesk, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(`i = ${o.i.toFixed(2)} A`, ax + 30, ay + 4); }
+      ctx.font = 'bold 18px Space Grotesk, sans-serif'; ctx.textAlign = 'center';
+      if (k !== 'flat') { const lp = k === 'up' ? '+' : '−', rp = k === 'up' ? '−' : '+'; ctx.fillStyle = kc; ctx.fillText(lp, x0, cy - 16); ctx.fillText(rp, x1, cy - 16);
+        ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.fillText(`e = ${Math.abs(e).toFixed(2)} V（${k === 'up' ? '反抗增加' : '反抗減少'}）`, (x0 + x1) / 2, 22); }
+      else { ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.fillStyle = kc; ctx.fillText('e = 0（無極性）', (x0 + x1) / 2, 22); }
+      // energy bar
+      const bx = w - eW - 10, by = 30, bh = 100, fr = W / (0.5 * lzL * lzIm * lzIm);
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2; ctx.strokeRect(bx + eW / 2 - 14, by, 28, bh);
+      ctx.fillStyle = kc; ctx.globalAlpha = 0.8; ctx.fillRect(bx + eW / 2 - 13, by + bh * (1 - fr) + 1, 26, bh * fr - 2 > 0 ? bh * fr - 2 : 0); ctx.globalAlpha = 1;
+      ctx.fillStyle = C.muted; ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('磁場儲能', bx + eW / 2, by - 8);
+      ctx.fillStyle = C.fg; ctx.fillText(`W = ${W.toFixed(2)} J`, bx + eW / 2, by + bh + 20);
+    }
+  }
+  function lzTick(ts) { const t = ts / 1000, dt = Math.min(0.05, Math.max(0, t - lzLast)); lzLast = t;
+    lzU += dt * 0.5; if (lzU > lzT) lzU = 0; lzPh += dt * (lzAt(lzU).i / lzIm) * 1.2;
+    $('lzF').value = lzU; drawLz(); lzRaf = lzOn ? requestAnimationFrame(lzTick) : 0; }
+  $('lzF').addEventListener('input', () => { lzU = +$('lzF').value; drawLz(); });
+  $('lzPlay').onclick = () => { lzOn = !lzOn; $('lzPlay').textContent = lzOn ? '⏸ 暫停' : '▶ 播放'; $('lzPlay').setAttribute('aria-pressed', lzOn);
+    if (lzOn) { lzLast = performance.now() / 1000; if (!lzRaf) lzRaf = requestAnimationFrame(lzTick); } };
+  drawLz();
+
   // ---------- nav, resize, theme ----------
   const links = [...document.querySelectorAll('.chapnav a')];
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-40% 0px -55% 0px' });
   document.querySelectorAll('main section').forEach(s => io.observe(s));
-  function redrawStatic() { renderForce(); if (reduce) loop(0); }
+  function redrawStatic() { renderForce(); drawLz(); if (reduce) loop(0); }
   function refit() { heroC = fit(hero, (hero.clientWidth || 420) * 10 / 16); fcC = fit(fcCv, 145); redrawStatic(); }
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(refit, 120); });
   new MutationObserver(redrawStatic).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
