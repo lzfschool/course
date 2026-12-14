@@ -112,6 +112,16 @@ input[type="range"] { width: 100%; accent-color: var(--blue); }
 .stat.ok b { color: var(--ok); }
 .stat.bad b { color: var(--bad); }
 .note { font-size: 15px; color: var(--muted); }
+.zones { display: grid; gap: 8px; }
+.zone { background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.zone b { display: block; font-size: 16px; } .zone span { font-size: 14px; color: var(--muted); }
+.zone.hi { border-left-color: var(--bad); } .zone.hi b { color: var(--bad); }
+.zone.mt { border-left-color: var(--ok); } .zone.mt b { color: var(--ok); }
+.zone.lo { border-left-color: var(--blue); } .zone.lo b { color: var(--blue); }
+.zone.on { outline: 3px solid currentColor; outline-offset: -1px; }
+.zone.hi.on { color: var(--bad); } .zone.mt.on { color: var(--ok); } .zone.lo.on { color: var(--blue); }
+.zone.on span { color: var(--fg); }
+.sub-lab { border-top: 1px dashed var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 14px; }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .seg button, .btn { font: inherit; font-size: 15px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 6px 14px; }
 .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
@@ -371,6 +381,12 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <li>複雜電路求最大功率：<strong>先求 ETh 與 RTh</strong>，再套用 Pmax 公式。</li>
         <li>若改成調整「內阻 r」而 RL 固定，則內阻 <strong>r = 0 Ω</strong> 時 RL 功率最大（例題 4-14 練習 19 的經典陷阱！）。</li>
       </ul>
+      <p><strong>負載 RL 由小變大，電路會經過三種狀態：</strong>以 RL = RTh 為分界，功率先升後降，效率則一路上升。</p>
+      <div class="zones" id="mpZones">
+        <div class="zone lo" data-z="lo"><b>RL &lt; RTh：電流大、效率低</b><span>電流 I = ETh/(RTh+RL) 大，但負載電壓小；<strong>內阻 RTh 吃掉的功率比負載多</strong>，η &lt; 50%。RL → 0 時接近短路，PL → 0。</span></div>
+        <div class="zone mt" data-z="mt"><b>RL = RTh：匹配，功率最大</b><span>負載與內阻平分功率，<strong>PL = Pmax = ETh²/(4RTh)</strong>，η 正好 50%。通訊、音響電路追求的就是這一點。</span></div>
+        <div class="zone hi" data-z="hi"><b>RL &gt; RTh：效率高、功率小</b><span>電流變小，大部分電壓落在負載上，<strong>η &gt; 50%</strong>；但 PL 隨 RL 增大而下降，RL → ∞ 時接近開路，PL → 0。電力系統走的是這一側。</span></div>
+      </div>
     </div>
     <div class="lab">
       <div class="lab-title"><h3>功率曲線與效率實驗台</h3><span>預設為課本例題 4-15（p.163）：ETh = 8 V，RTh = 2 Ω</span></div>
@@ -391,6 +407,23 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <div class="stat"><span>傳輸效率 η</span><b id="mpEta">50%</b></div>
       </div>
       <p class="note" id="mpHow"></p>
+      <div class="sub-lab">
+        <div class="lab-title"><h3>負載掃描：RL 由 RTh/4 → 4RTh</h3><span>拖曳 RL 或按「掃描」</span></div>
+        <p class="note">沿用上方的 ETh 與 RTh，橫軸為對數刻度，正中央就是 RL = RTh。</p>
+        <canvas id="mzXCv" height="220" style="height:220px" aria-label="負載功率 PL、內阻損耗與效率 η 隨 RL 變化圖，依 RL 標出三種狀態"></canvas>
+        <canvas id="mzPhCv" height="170" style="height:170px" aria-label="電源供給功率分配給內阻與負載的比例條"></canvas>
+        <div class="controls">
+          <div class="field"><label for="mzF">負載 RL <output id="mzFOut" class="num"></output></label><input type="range" id="mzF" min="-2" max="2" step="0.01" value="-1"></div>
+          <div class="field" style="justify-content:flex-end"><button type="button" class="btn" id="mzPlay" aria-pressed="false">▶ 掃描</button></div>
+        </div>
+        <div class="readout">
+          <div class="stat"><span>電流 I</span><b id="mzI">—</b></div>
+          <div class="stat"><span>負載功率 PL</span><b id="mzPL">—</b></div>
+          <div class="stat"><span>內阻損耗 PRTh</span><b id="mzPR">—</b></div>
+          <div class="stat"><span>效率 η</span><b id="mzEta">—</b></div>
+          <div class="stat hl"><span>目前狀態</span><b id="mzKind">—</b></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -1311,13 +1344,71 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     ef.appendChild(b);
   });
 
+  // ---------- 4-5 load sweep: RL from RTh/4 to 4RTh (log axis, s = log2(RL/RTh)) ----------
+  let mzS = -1, mzOn = false, mzLast = 0, mzRaf = 0, mzDir = 1;
+  function drawMz() {
+    const C = { fg: tok('--fg'), muted: tok('--muted'), ok: tok('--ok'), bad: tok('--bad'), blue: tok('--blue'), acc: tok('--accent'), bg: tok('--sunk') };
+    const E = Math.max(0.1, +$('mpE').value || 0.1), Rth = Math.max(0.5, +$('mpR').value || 0.5);
+    const s = Math.abs(mzS) < 0.02 ? 0 : mzS, RL = Rth * 2 ** s, I = E / (Rth + RL), PL = I * I * RL, PR = I * I * Rth, Pm = E * E / (4 * Rth), eta = RL / (Rth + RL);
+    const k = s === 0 ? 'mt' : s < 0 ? 'lo' : 'hi', K = { lo: C.blue, mt: C.ok, hi: C.bad }, kc = K[k];
+    $('mzFOut').textContent = ` ${plain(RL, 2)} Ω（${s === 0 ? '= RTh' : (RL / Rth).toFixed(2) + ' RTh'}）`;
+    $('mzI').textContent = plain(I, 3) + ' A'; $('mzPL').textContent = plain(PL, 3) + ' W'; $('mzPR').textContent = plain(PR, 3) + ' W'; $('mzEta').textContent = (eta * 100).toFixed(1) + '%';
+    $('mzKind').textContent = { lo: 'RL < RTh：效率 < 50%', mt: 'RL = RTh：功率最大', hi: 'RL > RTh：效率 > 50%' }[k]; $('mzKind').style.color = kc;
+    document.querySelectorAll('#mpZones .zone').forEach(z => z.classList.toggle('on', z.dataset.z === k));
+    // (1) PL, PRTh (left axis, W) and η (right axis, %) against log RL
+    { const cv = $('mzXCv'), { ctx, w, h } = fit(cv, 220); ctx.clearRect(0, 0, w, h);
+      const pl = 44, pr = 44, pt = 34, pb = 30, pw = w - pl - pr, ph = h - pt - pb, Pt = 0.72 * E * E / Rth; // top of power axis: P_RTh peaks at 0.64·E²/RTh (RL = RTh/4)
+      const xs = v => pl + pw * (v + 2) / 4, yP = p => pt + ph * (1 - p / Pt), yE = f => pt + ph * (1 - f);
+      ctx.globalAlpha = 0.13; [[-2, -0.02, 'lo'], [0.02, 2, 'hi']].forEach(([a, b, kk]) => { ctx.fillStyle = K[kk]; ctx.fillRect(xs(a), pt, xs(b) - xs(a), ph); }); ctx.globalAlpha = 1;
+      ctx.strokeStyle = C.ok; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(xs(0), pt); ctx.lineTo(xs(0), h - pb); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = C.fg; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, h - pb); ctx.lineTo(w - pr, h - pb); ctx.lineTo(w - pr, pt); ctx.stroke();
+      const curve = (fn, col, wd, dash) => { ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.setLineDash(dash || []); ctx.beginPath(); for (let j = 0; j <= 300; j++) { const v = -2 + 4 * j / 300, y = fn(Rth * 2 ** v); j ? ctx.lineTo(xs(v), y) : ctx.moveTo(xs(v), y); } ctx.stroke(); ctx.setLineDash([]); };
+      curve(r => yP(E * E * r / (Rth + r) ** 2), C.fg, 3); curve(r => yP(E * E * Rth / (Rth + r) ** 2), C.muted, 2, [6, 4]); curve(r => yE(r / (Rth + r)), C.acc, 2.5);
+      ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'center';
+      [[-1, 'RL < RTh', 'lo'], [1, 'RL > RTh', 'hi']].forEach(([v, t, kk]) => { const tw = ctx.measureText(t).width; ctx.globalAlpha = 0.85; ctx.fillStyle = C.bg; ctx.fillRect(xs(v) - tw / 2 - 4, pt + 2, tw + 8, 17); ctx.globalAlpha = 1; ctx.fillStyle = K[kk]; ctx.fillText(t, xs(v), pt + 14); });
+      ctx.textAlign = 'left'; let lx = pl; const nm3 = w > 480 ? ['負載 PL', '內阻損耗 PRTh', '效率 η（右軸）'] : ['PL', 'PRTh', 'η'];
+      [[C.fg, nm3[0], []], [C.muted, nm3[1], [6, 4]], [C.acc, nm3[2], []]].forEach(([col, nm, d]) => { ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 2.5; ctx.setLineDash(d); ctx.beginPath(); ctx.moveTo(lx, 13); ctx.lineTo(lx + 16, 13); ctx.stroke(); ctx.setLineDash([]); ctx.fillText(nm, lx + 20, 17); lx += 34 + ctx.measureText(nm).width; });
+      ctx.fillStyle = C.muted; ctx.font = '11px Space Grotesk, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('0', pl - 6, h - pb + 4); ctx.fillText('W', pl - 6, pt + 8);
+      ctx.textAlign = 'left'; ctx.fillText('100%', w - pr + 5, pt + 8); ctx.fillText('50%', w - pr + 5, yE(0.5) + 4); ctx.fillText('0', w - pr + 5, h - pb + 4);
+      ctx.textAlign = 'center'; [[-2, '¼RTh'], [-1, '½RTh'], [0, 'RTh'], [1, '2RTh'], [2, '4RTh']].forEach(([v, t]) => { ctx.fillStyle = v === 0 ? C.ok : C.muted; ctx.fillText(t, Math.min(w - pr - 14, Math.max(pl + 14, xs(v))), h - 12); });
+      const xf = xs(s); ctx.strokeStyle = kc; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xf, pt + 20); ctx.lineTo(xf, h - pb); ctx.stroke();
+      [[yP(PL), C.fg], [yP(PR), C.muted], [yE(eta), C.acc]].forEach(([y, col]) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xf, y, 5, 0, 7); ctx.fill(); });
+    }
+    // (2) where the supplied power goes: P = E·I split into PRTh and PL, plus PL against Pmax
+    { const cv = $('mzPhCv'), { ctx, w, h } = fit(cv, 170); ctx.clearRect(0, 0, w, h);
+      const bx = 18, bw = w - 36, P = PR + PL, Pfull = 4 * Pm; // P at RL → 0 equals E²/RTh = 4·Pmax
+      ctx.font = 'bold 12px Space Grotesk, Noto Sans TC, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = C.fg;
+      ctx.fillText(`電源供給 P = ETh·I = ${plain(P, 2)} W`, bx, 20);
+      const y1 = 30, bh = 30, wR = bw * PR / Pfull, wL = bw * PL / Pfull;
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.strokeRect(bx, y1, bw, bh);
+      ctx.fillStyle = C.muted; ctx.globalAlpha = 0.55; ctx.fillRect(bx, y1, wR, bh); ctx.globalAlpha = 0.85; ctx.fillStyle = kc; ctx.fillRect(bx + wR, y1, wL, bh); ctx.globalAlpha = 1;
+      ctx.fillStyle = C.fg; ctx.textAlign = 'center';
+      if (wR > 52) ctx.fillText(`內阻 ${Math.round(100 * PR / P)}%`, bx + wR / 2, y1 + 20);
+      if (wL > 52) ctx.fillText(`負載 ${Math.round(100 * PL / P)}%`, bx + wR + wL / 2, y1 + 20);
+      ctx.textAlign = 'left'; ctx.fillStyle = C.fg; ctx.fillText(`負載功率 PL 與最大值 Pmax = ${plain(Pm, 2)} W 比較`, bx, 96);
+      const y2 = 106; ctx.strokeStyle = C.muted; ctx.strokeRect(bx, y2, bw, bh);
+      ctx.fillStyle = kc; ctx.globalAlpha = 0.85; ctx.fillRect(bx, y2, bw * PL / Pm, bh); ctx.globalAlpha = 1;
+      ctx.fillStyle = C.fg; ctx.textAlign = 'center'; ctx.fillText(`${Math.round(100 * PL / Pm)}%`, bx + Math.max(24, bw * PL / Pm / 2), y2 + 20);
+      ctx.fillStyle = C.muted; ctx.font = '11px Space Grotesk, Noto Sans TC, sans-serif'; ctx.fillText(`I = ${plain(I, 3)} A　VL = ${plain(I * RL, 2)} V`, w / 2, h - 10);
+    }
+  }
+  function mzTick(ts) { const t = ts / 1000, dt = Math.min(0.05, Math.max(0, t - mzLast)); mzLast = t;
+    const sp = 0.55 * (0.25 + 0.75 * Math.min(1, Math.abs(mzS) / 0.5)); // slow down near RL = RTh
+    mzS += mzDir * dt * sp; if (mzS > 2) { mzS = 2; mzDir = -1; } if (mzS < -2) { mzS = -2; mzDir = 1; }
+    $('mzF').value = mzS; drawMz(); mzRaf = mzOn ? requestAnimationFrame(mzTick) : 0; }
+  $('mzF').addEventListener('input', () => { mzS = +$('mzF').value; drawMz(); });
+  ['mpE', 'mpR'].forEach(id => $(id).addEventListener('input', drawMz)); ['mpEx15', 'mpEx14'].forEach(id => $(id).addEventListener('click', drawMz));
+  $('mzPlay').onclick = () => { mzOn = !mzOn; $('mzPlay').textContent = mzOn ? '⏸ 暫停' : '▶ 掃描'; $('mzPlay').setAttribute('aria-pressed', mzOn);
+    if (mzOn) { mzLast = performance.now() / 1000; if (!mzRaf) mzRaf = requestAnimationFrame(mzTick); } };
+  drawMz();
+
   // ---------- nav, resize, theme ----------
   const links = [...document.querySelectorAll('.chapnav a')];
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-40% 0px -55% 0px' });
   document.querySelectorAll('main section').forEach(s => io.observe(s));
-  function redrawStatic() { renderNodal(); renderMesh(); renderSuper(); renderTh(); renderMaxP(); renderNorton(); renderConv(); if (reduce) loop(0); }
+  function redrawStatic() { renderNodal(); renderMesh(); renderSuper(); renderTh(); renderMaxP(); renderNorton(); renderConv(); drawMz(); if (reduce) loop(0); }
   function refit() {
     heroC = fit(hero, (hero.clientWidth || 420) * 10 / 16);
     ndC = fit(ndCv, 210); msC = fit(msCv, 205); mpC = fit(mpCv, 230);
