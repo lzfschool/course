@@ -95,6 +95,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .cdiag .emI { fill: var(--bad); stroke: var(--sunk); stroke-width: .8; } .cdiag .emI.bk { opacity: .3; }
 .cdiag .emB { fill: none; stroke: var(--blue); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .cdiag .emR { fill: none; stroke: var(--blue); stroke-width: 1.4; }
+.cdiag text.hl { paint-order: stroke; stroke: var(--sunk); stroke-width: 4px; stroke-linejoin: round; }
 .emnote { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .emnote span { flex: 1 1 240px; }
 .lab canvas { width: 100%; display: block; border-radius: 10px; background: var(--sunk); }
 .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
@@ -423,6 +424,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <button type="button" data-m="flux" aria-pressed="false">線圈 e = N ΔΦ/Δt</button>
         <button type="button" data-m="blv" aria-pressed="false">導線 e = Bℓv sinθ</button>
       </div>
+      <p class="note emnote"><button type="button" class="btn" id="faAnim" aria-pressed="false">▶ 播放磁生電動畫</button><span id="faStage" aria-live="polite"></span></p>
       <div class="controls">
         <div class="field"><label for="faA" id="faAL">電感 L（H）</label><input type="number" id="faA" value="1" step="any"></div>
         <div class="field"><label for="faB" id="faBL">電流變化 Δi（A）</label><input type="number" id="faB" value="2" step="any"></div>
@@ -804,12 +806,13 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
 
   // ---------- 6-5 Faraday ----------
   let faMode = 'ind';
+  const faAn = { on: false, ph: 0, t: 0, q: 0, v: 0, off: 0, last: 0, raf: 0, key: '' }; // ph: 0 change, 1 hold, 2 change back, 3 hold
   [...$('faMode').children].forEach(b => b.onclick = () => {
     faMode = b.dataset.m; [...$('faMode').children].forEach(x => x.setAttribute('aria-pressed', x === b));
     if (faMode === 'ind') { $('faAL').textContent = '電感 L（H）'; $('faBL').textContent = '電流變化 Δi（A）'; $('faCL').textContent = '時間 Δt（秒）'; $('faA').value = 1; $('faB').value = 2; $('faC').value = 0.1; }
     else if (faMode === 'flux') { $('faAL').textContent = '匝數 N（匝）'; $('faBL').textContent = '磁通變化 ΔΦ（mWb）'; $('faCL').textContent = '時間 Δt（秒）'; $('faA').value = 1000; $('faB').value = 100; $('faC').value = 1; }
     else { $('faAL').textContent = '磁通密度 B（T）'; $('faBL').textContent = '導體長度 ℓ（m）'; $('faCL').textContent = '垂直速度 v（m/s）'; $('faA').value = 0.1; $('faB').value = 0.5; $('faC').value = 10; }
-    renderFa();
+    faReset(); renderFa();
   });
   function renderFa() {
     const a = +$('faA').value || 0, b = +$('faB').value || 0, c = +$('faC').value || 1;
@@ -837,20 +840,92 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
                                 : `<line class="fx2" x1="96" y1="88" x2="266" y2="88"/>` + AR(268, 88, 1, 0, 'ahr') + T(282, 96, 'Φ′（感應）', 'r', 'start');
         g += T(180, 22, `N = ${a} 匝，ΔΦ = ${b} mWb（${c} 秒內）`);
         g += PL('120,102 120,150 162,150') + PL('240,102 240,150 198,150') + `<circle cx="180" cy="150" r="18" class="w"/>` + T(180, 155, 'V');
-        g += T(206, 140, `e = ${plain(Math.abs(e), 3)} V`, 'r', 'start');
+        g += T(252, 140, `e = ${plain(Math.abs(e), 3)} V`, 'r', 'start'); if (sg !== 0) g += PM(150, 136, !inc) + PM(210, 136, inc);
         g += T(180, 190, sg > 0 ? '楞次定律：Φ 增加 → 感應磁通 Φ′ 與 Φ 反向' : sg < 0 ? '楞次定律：Φ 減少 → 感應磁通 Φ′ 與 Φ 同向（補充減少）' : '磁通不變 → 沒有感應電勢', 's');
       } else {
         g += PL('40,45 330,45') + PL('40,145 330,145') + PL('40,45 40,70') + zigV(40, 70, 50) + PL('40,120 40,145') + T(26, 100, 'R', '', 'end');
-        [80, 120, 160, 300].forEach(x => [72, 97, 122].forEach(y => { g += T(x, y + 5, '×', 'b'); }));
+        [80, 120, 160, 315].forEach(x => [72, 97, 122].forEach(y => { g += T(x, y + 5, '×', 'b'); }));
         g += `<line x1="220" y1="36" x2="220" y2="154" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>`;
-        g += c >= 0 ? `<line class="w" x1="232" y1="95" x2="266" y2="95"/>` + AR(268, 95, 1, 0) : `<line class="w" x1="266" y1="95" x2="234" y2="95"/>` + AR(232, 95, -1, 0); g += T(254, 84, `v = ${Math.abs(c)} m/s`);
+        g += c >= 0 ? `<line class="w" x1="232" y1="95" x2="266" y2="95"/>` + AR(268, 95, 1, 0) : `<line class="w" x1="266" y1="95" x2="234" y2="95"/>` + AR(232, 95, -1, 0); g += T(264, 84, `v = ${Math.abs(c)} m/s`);
         g += T(180, 26, `B = ${a} T（× 垂直穿入紙面）`, 'b') + T(220, 172, `ℓ = ${b} m`);
         if (sg !== 0) { const u = sg > 0 ? 1 : -1; g += AR(210, 100, 0, -u) + PM(206, 58, u > 0) + PM(206, 134, u < 0) + AR(130, 45, -u, 0) + AR(130, 145, u, 0) + AR(26, 72, 0, u) + T(130, 168, 'I', '', 'middle'); }
         g += T(232, 128, `e = ${plain(Math.abs(e), 3)} V`, 'r', 'start');
         g += T(180, 194, `佛萊明右手定則：拇指 v 向${c >= 0 ? '右' : '左'}、食指 B 入紙 → 中指 e 向${sg >= 0 ? '上' : '下'}`, 's');
       }
-      $('faSvg').innerHTML = svgWrap(h, g); }
+      if (faAn.on) paintFa(); else { $('faSvg').innerHTML = svgWrap(h, g); $('faStage').textContent = faIdle[faMode]; } }
   }
+  // ---------- magnetism -> electricity animation: something has to change (phases 0 and 2) before an emf appears ----------
+  const faIdle = { ind: '按播放看電流變化 → 磁通變化 → 感應電勢；電流不變時，感應電勢就消失。', flux: '按播放看磁鐵靠近、停住、遠離線圈時，電壓表與感應電流（紅點）怎麼變。', blv: '按播放看導線在磁場中移動，切割磁力線（×）產生感應電流（紅點）。' };
+  const faTxt = {
+    ind: { up: '① 電流增加：磁通 Φ 跟著增加，線圈產生感應電勢反抗增加，電流流入端為 +。', top: '② 電流不變：雖然有電流也有磁通，但磁通沒有變化，e = 0 V。', down: '③ 電流減少：磁通 Φ 減少，感應電勢反向，想維持原來的電流，電流流入端為 −。', low: '④ 電流停在 0 A：沒有變化，e = 0 V。' },
+    flux: { up: '① 磁鐵靠近：穿過線圈的 Φ 增加，感應電流產生反方向的 Φ′ 來抵抗，電壓表偏轉。', top: '② 磁鐵停住：Φ 雖然很大但沒有變化，沒有感應電流，電壓表歸零。', down: '③ 磁鐵遠離：Φ 減少，感應電流反向，產生同方向的 Φ′ 來補充，電壓表反向偏轉。', low: '④ 磁鐵停在遠處：Φ 沒有變化，e = 0 V。' },
+    blv: { up: '① 導線向右切割磁力線：迴路面積變大，Φ 增加。右手定則：拇指 v 向右、食指 B 入紙，中指 e 向上。', top: '② 導線停住：沒有切割磁力線，e = 0 V，電流消失。', down: '③ 導線向左切割磁力線：e 變成向下，感應電流反向。', low: '④ 導線停住：沒有切割磁力線，e = 0 V。' } };
+  const faNone = '目前的數值沒有產生變化，所以沒有感應電勢。請輸入不是 0 的數值。';
+  function faVals() { const a = +$('faA').value || 0, b = +$('faB').value || 0, c = +$('faC').value || 1; const x = faMode === 'blv' ? a * b * c : a * b / c * (faMode === 'flux' ? 1e-3 : 1);
+    return { a, b, c, E: Math.abs(x), rev: (faMode === 'blv' ? c : b) < 0 }; }
+  function faReset() { const r = faVals().rev; Object.assign(faAn, { ph: r ? 2 : 0, t: 0, q: r ? 1 : 0, v: 0, off: 0, key: '' }); }
+  const faRun = (p, gap, off, back, op) => { let g = ''; off = ((off % gap) + gap) % gap; // evenly spaced dots along an open path
+    for (let d = off; d < p.len; d += gap) { const q = emAt(p, d); g += `<circle class="emI${back && back.has(q.k) ? ' bk' : ''}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="3"/>`; } return `<g opacity="${op.toFixed(2)}">${g}</g>`; };
+  const faH = (x, y, t, c, an = 'middle') => T(x, y, t, (c || '') + ' hl', an);
+  const faPM = (x, y, plus) => T(x, y + 5, plus ? '+' : '−', 'r pm hl');
+  function paintFa() {
+    const V = faVals(), st = faAn, q = faMode === 'ind' && !V.b ? 0 : st.q, v = st.v, live = V.E > 0 ? Math.abs(v) : 0, sg = v > 0 ? 1 : v < 0 ? -1 : 0, on = live > .3, E = on ? V.E : 0;
+    const key = V.E > 0 ? ['up', 'top', 'down', 'low'][st.ph] : 'none', tx = key === 'none' ? faNone : faTxt[faMode][key];
+    if (st.key !== faMode + key) { st.key = faMode + key; $('faStage').textContent = tx; }
+    let g = ''; const eTxt = `e = ${plain(E, 3)} V`;
+    if (faMode === 'ind') {
+      const I = Math.abs(V.b), r = 70 / 8, pts = [[50, 72], [50, 40], [250, 40], [250, 65]];
+      for (let k = 0; k < 4; k++) for (let j = 1; j <= 8; j++) { const w = -Math.PI / 2 + Math.PI * j / 8; pts.push([250 + r * Math.cos(w), 65 + r * (2 * k + 1) + r * Math.sin(w)]); }
+      pts.push([250, 160], [50, 160], [50, 108]);
+      [[14, 44], [22, 50], [30, 56]].forEach(([rx, ry], k) => { const o = Math.max(0, Math.min(1, q * 3 - k)); g += `<ellipse class="fx" cx="250" cy="100" rx="${rx}" ry="${ry}" opacity="${o.toFixed(2)}"/>`; });
+      g += PL('50,72 50,40 250,40 250,65') + humpV(250, 65, 4, 70) + PL('250,135 250,160 50,160 50,108') + `<circle cx="50" cy="90" r="18" class="w"/>` + T(50, 95, 'i(t)', 's');
+      g += T(150, 28, `i = ${plain(I * q, 2)} A`) + `<rect x="100" y="92" width="80" height="10" rx="3" fill="none" stroke="var(--muted)"/><rect x="100" y="92" width="${(80 * q).toFixed(1)}" height="10" rx="3" fill="var(--bad)"/>` + T(140, 84, '電流大小', 's');
+      g += T(140, 122, sg > 0 ? '增加中 ▲' : sg < 0 ? '減少中 ▼' : '不變', 's') + T(250, 28, 'Φ', 'b');
+      if (q > .02) g += faRun(emPath(pts), 24, st.off, null, Math.min(1, .25 + q));
+      if (on) g += faPM(206, 60, sg > 0) + faPM(206, 140, sg < 0);
+      g += faH(288, 96, eTxt, 'r', 'start') + T(288, 114, `L = ${V.a} H`, 's', 'start');
+      g += T(180, 188, on ? (sg > 0 ? 'Δi > 0 → e 反抗增加' : 'Δi < 0 → e 反抗減少') : 'Δi = 0 → e = 0 V', 's');
+    } else if (faMode === 'flux') {
+      const n = Math.max(4, Math.min(10, Math.round(V.a / 125))), dx = 120 / n, m = 60 * q, c = [[162, 150], [120, 150], [120, 102]], bk = new Set(); let fr = '', b = '';
+      for (let k = 0; k < n; k++) { const x = 120 + k * dx; fr += `M${x} 102L${x + dx / 2} 58`; b += `M${x + dx / 2} 58L${x + dx} 102`; c.push([x + dx / 2, 58]); bk.add(c.length - 1); c.push([x + dx, 102]); }
+      c.push([240, 150], [198, 150]);
+      g += `<path class="cb" d="${b}"/>`;
+      [0, -7, 7, -14, 14].forEach((o, k) => { const op = Math.max(0, Math.min(1, .35 + q * 5 - k)), x0 = 79 + m; if (op > 0) g += `<g opacity="${op.toFixed(2)}"><path class="fx" d="M${x0} ${80 + o * .7} C${x0 + 40} ${80 + o} 230 ${80 + o} 264 ${80 + o * 1.5}"/>${k < 3 ? AR(266, 80 + o * 1.5, 1, 0, 'ahb') : ''}</g>`; });
+      g += `<g transform="translate(${m.toFixed(1)},0)"><rect x="18" y="68" width="30" height="24" fill="#9DB9E8"/><rect x="48" y="68" width="30" height="24" fill="#E0A09A"/><text x="33" y="85" text-anchor="middle" style="fill:#14213D">S</text><text x="63" y="85" text-anchor="middle" style="fill:#14213D">N</text></g>`;
+      g += `<path class="cf" d="${fr}"/>`;
+      if (on) g += `<line class="dim" x1="${33 + m - 18 * sg}" y1="52" x2="${33 + m + 12 * sg}" y2="52"/>` + AR(33 + m + 14 * sg, 52, sg, 0, 'ahm') + faH(Math.min(60, 40 + m), 42, sg > 0 ? '磁鐵靠近' : '磁鐵遠離', 's'); else g += faH(Math.min(60, 40 + m), 48, '磁鐵停住', 's');
+      g += T(282, 84, 'Φ', 'b', 'start') + T(180, 20, `N = ${V.a} 匝，ΔΦ = ${plain(Math.abs(V.b), 3)} mWb`);
+      g += PL('120,102 120,150 162,150') + PL('240,102 240,150 198,150') + `<circle cx="180" cy="150" r="18" class="w"/>`;
+      { const w = (sg * live * 42) * Math.PI / 180; g += `<line x1="180" y1="162" x2="${(180 + 24 * Math.sin(w)).toFixed(1)}" y2="${(162 - 24 * Math.cos(w)).toFixed(1)}" stroke="var(--bad)" stroke-width="2" stroke-linecap="round"/><circle cx="180" cy="162" r="2.5" class="dot"/>` + T(180, 180, '電壓表', 's'); }
+      if (on) { g += `<line x1="${180 + 24 * sg}" y1="118" x2="${180 - 16 * sg}" y2="118" stroke="var(--bad)" stroke-width="4"/>` + AR(180 - 21 * sg, 118, -sg, 0, 'ahr') + T(222, 123, 'Φ′', 'r') + faPM(150, 136, sg < 0) + faPM(210, 136, sg > 0); }
+      if (live > .02) g += faRun(emPath(c), 24, st.off, bk, live);
+      g += T(252, 140, eTxt, 'r', 'start') + T(180, 195, on ? (sg > 0 ? 'Φ 增加 → Φ′ 與 Φ 反向' : 'Φ 減少 → Φ′ 與 Φ 同向') : 'ΔΦ = 0 → e = 0 V', 's');
+    } else {
+      const x = 130 + 135 * q, x0 = st.ph < 2 ? 130 : 265, z = [[x, 145], [x, 45], [40, 45], [40, 70]];
+      for (let k = 0; k < 6; k++) z.push([40 + (k % 2 ? -8 : 8), 70 + 50 / 6 * (k + .5)]); z.push([40, 120], [40, 145], [x, 145]);
+      if (Math.abs(x - x0) > 1) g += `<rect x="${Math.min(x, x0).toFixed(1)}" y="45" width="${Math.abs(x - x0).toFixed(1)}" height="100" fill="var(--blue)" opacity=".13"/>`;
+      g += PL('40,45 330,45') + PL('40,145 330,145') + PL('40,45 40,70') + zigV(40, 70, 50) + PL('40,120 40,145') + T(26, 100, 'R', '', 'end');
+      [80, 115, 150, 185, 220, 255, 290, 325].forEach(u => [66, 96, 126].forEach(y => { g += T(u, y + 5, '×', 'b'); }));
+      g += `<line x1="${x}" y1="36" x2="${x}" y2="154" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>`;
+      if (live > .02) g += faRun(emPath(sg > 0 ? z : z.slice().reverse()), 24, st.off, null, live);
+      if (on) g += `<line class="w" x1="${x + 12 * sg}" y1="95" x2="${x + 34 * sg}" y2="95"/>` + AR(x + 36 * sg, 95, sg, 0) + AR(x - 11 * sg, 100, 0, -sg, 'ahr') + faPM(x - 14, 58, sg > 0) + faPM(x - 14, 132, sg < 0);
+      g += faH(x + 12, 80, on ? `v = ${Math.abs(V.c)} m/s` : 'v = 0', '', 'start') + faH(x + 12, 128, eTxt, 'r', 'start');
+      g += T(180, 26, `B = ${V.a} T（× 垂直穿入紙面）`, 'b') + T(x, 172, `ℓ = ${V.b} m`) + T(180, 194, on ? `藍色區域是掃過的面積，Φ ${sg > 0 ? '增加' : '減少'}中` : '沒有切割磁力線 → e = 0 V', 's');
+    }
+    $('faSvg').innerHTML = svgWrap(200, g);
+  }
+  function faTick(ts) {
+    const st = faAn, t = ts / 1000, dt = Math.min(.05, Math.max(0, t - st.last)); st.last = t;
+    if (faVals().E > 0) { const mv = st.ph % 2 === 0, D = mv ? 4 : 2.6, r = .12; st.t += dt; const u = Math.min(1, st.t / D);
+      if (mv) { const k = u < r ? u / r : u > 1 - r ? (1 - u) / r : 1, d = st.ph ? -1 : 1; st.v = d * k; // quick start and stop, steady speed between
+        const p = (u < r ? u * u / (2 * r) : u > 1 - r ? 1 - r - (1 - u) * (1 - u) / (2 * r) : u - r / 2) / (1 - r); st.q = st.ph ? 1 - p : p; } else st.v = 0;
+      st.off += dt * (faMode === 'ind' ? 60 * st.q : 45 * Math.abs(st.v)) * 1;
+      if (u >= 1) { if (mv) st.q = st.ph ? 0 : 1; st.v = 0; st.t = 0; st.ph = (st.ph + 1) % 4; if (st.ph % 2 === 0 && faMode !== 'ind') st.off = 0; } }
+    else st.v = 0;
+    if (st.on) paintFa(); st.raf = st.on ? requestAnimationFrame(faTick) : 0;
+  }
+  $('faAnim').onclick = () => { const st = faAn; st.on = !st.on; $('faAnim').textContent = st.on ? '■ 停止磁生電動畫' : '▶ 播放磁生電動畫'; $('faAnim').setAttribute('aria-pressed', st.on);
+    if (st.on) { faReset(); st.last = performance.now() / 1000; if (!st.raf) st.raf = requestAnimationFrame(faTick); } renderFa(); };
   ['faA', 'faB', 'faC'].forEach(id => $(id).addEventListener('input', renderFa)); renderFa();
 
   // ---------- quiz (25 questions, 5 per section, eAC10122 pages p.226-274) ----------
