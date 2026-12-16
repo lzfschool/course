@@ -432,58 +432,47 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   </section>
 
   <!-- 課堂練習 -->
-  <section class="band gutter full" id="quiz">
+  <section class="band gutter fullband" id="quiz">
     <div class="wrap">
-      <div class="copy">
-        <p class="eyebrow">即時檢測 · 課堂練習</p>
-        <h2>60 題課堂與課本練習（含課本節末、章末習題與 7-1～7-3）</h2>
-        <p>先自己心算或畫等效電路，再點「顯示答案」核對步驟。</p>
+      <div class="head">
+        <div><p class="eyebrow">課堂練習</p><h2>動手算算看</h2><p class="note">共 60 題，可依小節篩選；每題先自己算，再按「顯示答案」。</p></div>
+        <div class="seg"><button type="button" class="btn" id="qAll">顯示目前題目的答案</button><button type="button" class="btn" id="qNone">全部隱藏</button></div>
       </div>
-      <div class="row" style="justify-content:space-between;margin:18px 0 14px">
-        <div class="seg" id="qFilter" role="group" aria-label="依小節篩選"></div>
-        <div class="row"><button type="button" class="btn" id="qAll">全部顯示</button><button type="button" class="btn" id="qNone">全部隱藏</button></div>
-      </div>
+      <div class="seg" id="qFilter" role="group" aria-label="依小節篩選" style="margin-bottom:16px"></div>
       <div class="quiz" id="quizList"></div>
     </div>
   </section>
 
   <!-- 歷屆統測 -->
-  <section class="band gutter full" id="exam">
+  <section class="band gutter fullband" id="exam">
     <div class="wrap">
-      <div class="copy">
-        <p class="eyebrow">實戰演練 · 歷屆統測</p>
-        <h2>12 題統測精選（105–115 學年度）</h2>
-        <p>收錄 105～115 學年度四技二專統一入學測驗，電機與電子群專業科目（一）直流暫態相關試題，附官方電路圖與分步驟逐選項詳解。</p>
+      <div class="head">
+        <div><p class="eyebrow">歷屆統測</p><h2>統測考過這些</h2><p class="note">105～115 學年度四技二專統一入學測驗，電機與電子群專業科目（一）中與本章相關的 12 題，可依年度區間篩選；先自己作答，再按「顯示答案」。</p></div>
+        <div class="seg"><button type="button" class="btn" id="exAll">全部顯示答案</button><button type="button" class="btn" id="exNone">全部隱藏</button></div>
       </div>
-      <div class="row" style="justify-content:space-between;margin:18px 0 14px">
-        <div class="seg" id="exFilter" role="group" aria-label="依年度篩選統測題"></div>
-        <div class="row"><button type="button" class="btn" id="exAll">全部顯示</button><button type="button" class="btn" id="exNone">全部隱藏</button></div>
-      </div>
+      <div class="seg" id="exFilter" role="group" aria-label="依年度篩選統測題" style="margin-bottom:16px"></div>
       <div class="quiz exam" id="examList"></div>
     </div>
   </section>
 
   <!-- 公式總表 -->
-  <section class="band gutter full" id="sheet">
+  <section class="band gutter fullband" id="sheet">
     <div class="wrap">
-      <div class="copy">
-        <p class="eyebrow">考前速查 · 公式與避雷</p>
-        <h2>第 7 章公式總表與 4 大避雷</h2>
+      <div class="head"><div><p class="eyebrow">考前速查 · 公式與避雷</p><h2>第 7 章公式總表與 4 大避雷</h2></div></div>
+      <div class="sumgrid">
+        <div class="sum"><b>τ = RTh × C</b><span>RC 時間常數（秒）</span></div>
+        <div class="sum"><b>τ = L ÷ RTh</b><span>RL 時間常數（秒）</span></div>
+        <div class="sum"><b>vC(t) = E(1 − e<sup>−t/τ</sup>)</b><span>RC 充電電壓（1τ = 0.632E）</span></div>
+        <div class="sum"><b>vC(t) = E · e<sup>−t/τ</sup></b><span>RC 放電電壓（1τ = 0.368E）</span></div>
+        <div class="sum"><b>iL(t) = (E/R)(1 − e<sup>−t/τ</sup>)</b><span>RL 儲能電流（5τ 達穩態）</span></div>
+        <div class="sum"><b>vL(t) = E · e<sup>−t/τ</sup></b><span>RL 儲能電感電壓</span></div>
       </div>
-      <div class="sheet-grid" style="margin-top:20px">
-        <div class="sheet-card"><b>τ = RTh × C</b><span>RC 時間常數（秒）</span></div>
-        <div class="sheet-card"><b>τ = L ÷ RTh</b><span>RL 時間常數（秒）</span></div>
-        <div class="sheet-card"><b>vC(t) = E(1 − e<sup>−t/τ</sup>)</b><span>RC 充電電壓（1τ = 0.632E）</span></div>
-        <div class="sheet-card"><b>vC(t) = E · e<sup>−t/τ</sup></b><span>RC 放電電壓（1τ = 0.368E）</span></div>
-        <div class="sheet-card"><b>iL(t) = (E/R)(1 − e<sup>−t/τ</sup>)</b><span>RL 儲能電流（5τ 達穩態）</span></div>
-        <div class="sheet-card"><b>vL(t) = E · e<sup>−t/τ</sup></b><span>RL 儲能電感電壓</span></div>
-      </div>
-      <div class="pitfalls" style="margin-top:16px">
-        <div class="pit"><b>避雷 1：RC 與 RL 的 R 位置相反</b><p>RC 是 τ = R × C（R 愈大愈慢）；RL 是 τ = L ÷ R（R 愈大愈快），千萬別寫成 L × R！</p></div>
-        <div class="pit"><b>避雷 2：多顆電阻要先算戴維寧 RTh</b><p>不是把所有電阻直接相加！一定要將電源除能，從 C 或 L 兩端看入求 RTh。</p></div>
-        <div class="pit"><b>避雷 3：0.632 vs 0.368 別搞混</b><p>上升曲線 1τ 到 63.2%；下降曲線 1τ 剩 36.8%。充電時 vC 上升、vR 下降。</p></div>
-        <div class="pit"><b>避雷 4：開關切換瞬間電感反向高壓</b><p>切離電源瞬間 iL 方向與大小不變，流經放電電阻常造成與原標示相反的負電壓（如 113-10）。</p></div>
-      </div>
+      <ul class="pitfalls">
+        <li><strong>避雷 1：RC 與 RL 的 R 位置相反</strong><br>RC 是 τ = R × C（R 愈大愈慢）；RL 是 τ = L ÷ R（R 愈大愈快），千萬別寫成 L × R！</li>
+        <li><strong>避雷 2：多顆電阻要先算戴維寧 RTh</strong><br>不是把所有電阻直接相加！一定要將電源除能，從 C 或 L 兩端看入求 RTh。</li>
+        <li><strong>避雷 3：0.632 vs 0.368 別搞混</strong><br>上升曲線 1τ 到 63.2%；下降曲線 1τ 剩 36.8%。充電時 vC 上升、vR 下降。</li>
+        <li><strong>避雷 4：開關切換瞬間電感反向高壓</strong><br>切離電源瞬間 iL 方向與大小不變，流經放電電阻常造成與原標示相反的負電壓（如 113-10）。</li>
+      </ul>
     </div>
   </section>
 </main>
@@ -815,15 +804,15 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     const d = document.createElement('div'); d.className = 'q'; d.dataset.sec = sec;
     const imgHtml = fig ? `<img class="fig" src="${fig[0]}" width="${fig[1]}" alt="課本練習題電路圖">` : '';
     const srcHtml = src ? `<p class="src">${src}</p>` : '';
-    d.innerHTML = `<p><span class="qn">Q${i + 1}</span><span class="qs">${sec}</span>${q}</p>${imgHtml}${srcHtml}` +
+    d.innerHTML = `<p><span class="qn">${i + 1}</span><span class="qs">${sec}</span>${q}</p>${imgHtml}${srcHtml}` +
       `<button type="button" class="btn" aria-expanded="false" aria-controls="qa${i}">顯示答案</button>` +
       `<div class="ans" id="qa${i}" hidden><b>${ans}</b><span class="how">${how}</span></div>`;
     const b = d.querySelector('button'), a = d.querySelector('.ans');
     const set = s => { a.hidden = !s; b.setAttribute('aria-expanded', s); b.textContent = s ? '隱藏答案' : '顯示答案'; };
-    b.onclick = () => set(a.hidden); qCards.push(set); qBox.appendChild(d);
+    b.onclick = () => set(a.hidden); qCards.push({ d, set }); qBox.appendChild(d);
   });
-  $('qAll').onclick = () => qCards.forEach(s => s(true));
-  $('qNone').onclick = () => qCards.forEach(s => s(false));
+  $('qAll').onclick = () => qCards.filter(c => !c.d.hidden).forEach(c => c.set(true));
+  $('qNone').onclick = () => qCards.filter(c => !c.d.hidden).forEach(c => c.set(false));
   const secs = ['全部', ...new Set(QS.map(x => x[0]))];
   secs.forEach((sec, idx) => {
     const b = document.createElement('button'); b.type = 'button';
@@ -850,12 +839,12 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       `<div class="ans" id="ex${i}" hidden><b>答案 (${ans})</b><span class="how">${how}</span></div>`;
     const b = d.querySelector('button'), a = d.querySelector('.ans'), ok = d.querySelector(`li[data-k="${ans}"]`);
     const set = s => { a.hidden = !s; ok.classList.toggle('ok', s); b.setAttribute('aria-expanded', s); b.textContent = s ? '隱藏答案' : '顯示答案'; };
-    b.onclick = () => set(a.hidden); exCards.push(set); exBox.appendChild(d);
+    b.onclick = () => set(a.hidden); exCards.push({ d, set }); exBox.appendChild(d);
   });
-  $('exAll').onclick = () => exCards.forEach(s => s(true));
-  $('exNone').onclick = () => exCards.forEach(s => s(false));
+  $('exAll').onclick = () => exCards.filter(c => !c.d.hidden).forEach(c => c.set(true));
+  $('exNone').onclick = () => exCards.filter(c => !c.d.hidden).forEach(c => c.set(false));
   const nNew = EX.filter(e => +e[0].split('-')[0] >= 111).length, nOld = EX.length - nNew;
-  [['all', `全部（${EX.length} 題）`], ['new', `111–115 學年度（${nNew} 題）`], ['old', `105–110 學年度（${nOld} 題）`]].forEach(([k, lbl], idx) => {
+  [['all', `全部（${EX.length}）`], ['new', `111–115 學年度（${nNew}）`], ['old', `105–110 學年度（${nOld}）`]].forEach(([k, lbl], idx) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = lbl; b.setAttribute('aria-pressed', idx === 0);
     b.onclick = () => {
       $('exFilter').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));

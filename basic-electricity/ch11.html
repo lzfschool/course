@@ -384,47 +384,47 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   </section>
 
   <!-- 練習 -->
-  <section class="band gutter full" id="quiz">
+  <section class="band gutter fullband" id="quiz">
     <div class="wrap">
-      <div class="copy"><p class="eyebrow">即時檢測 · 課堂練習</p><h2>63 題課堂與課本練習（含課本節末、章末習題與 11-1～11-3）</h2><p>對比串聯與並聯諧振的對偶特性、頻寬與實際串並聯計算。</p></div>
-      <div class="row" style="justify-content:space-between;margin:18px 0 14px">
-        <div class="seg" id="qFilter" role="group" aria-label="依小節篩選"></div>
-        <div class="row"><button type="button" class="btn" id="qAll">全部顯示</button><button type="button" class="btn" id="qNone">全部隱藏</button></div>
+      <div class="head">
+        <div><p class="eyebrow">課堂練習</p><h2>動手算算看</h2><p class="note">共 63 題，可依小節篩選；每題先自己算，再按「顯示答案」。</p></div>
+        <div class="seg"><button type="button" class="btn" id="qAll">顯示目前題目的答案</button><button type="button" class="btn" id="qNone">全部隱藏</button></div>
       </div>
+      <div class="seg" id="qFilter" role="group" aria-label="依小節篩選" style="margin-bottom:16px"></div>
       <div class="quiz" id="quizList"></div>
     </div>
   </section>
 
   <!-- 統測 -->
-  <section class="band gutter full" id="exam">
+  <section class="band gutter fullband" id="exam">
     <div class="wrap">
-      <div class="copy"><p class="eyebrow">實戰演練 · 歷屆統測</p><h2>12 題統測精選（105–115 學年度）</h2><p>收錄 105～115 學年度諧振電路歷屆試題，附官方電路圖與分步驟逐選項詳解。</p></div>
-      <div class="row" style="justify-content:space-between;margin:18px 0 14px">
-        <div class="seg" id="exFilter" role="group" aria-label="依年度篩選統測題"></div>
-        <div class="row"><button type="button" class="btn" id="exAll">全部顯示</button><button type="button" class="btn" id="exNone">全部隱藏</button></div>
+      <div class="head">
+        <div><p class="eyebrow">歷屆統測</p><h2>統測考過這些</h2><p class="note">105～115 學年度四技二專統一入學測驗，電機與電子群專業科目（一）中與本章相關的 12 題，可依年度區間篩選；先自己作答，再按「顯示答案」。</p></div>
+        <div class="seg"><button type="button" class="btn" id="exAll">全部顯示答案</button><button type="button" class="btn" id="exNone">全部隱藏</button></div>
       </div>
+      <div class="seg" id="exFilter" role="group" aria-label="依年度篩選統測題" style="margin-bottom:16px"></div>
       <div class="quiz exam" id="examList"></div>
     </div>
   </section>
 
   <!-- 總表 -->
-  <section class="band gutter full" id="sheet">
+  <section class="band gutter fullband" id="sheet">
     <div class="wrap">
-      <div class="copy"><p class="eyebrow">考前速查 · 公式與避雷</p><h2>第 11 章公式總表與 4 大避雷</h2></div>
-      <div class="sheet-grid" style="margin-top:20px">
-        <div class="sheet-card"><b>f₀ = 1 / (2π√LC)</b><span>串聯與理想並聯諧振頻率</span></div>
-        <div class="sheet-card"><b>f₀ = f·√(XC / XL)</b><span>已知某頻率電抗求諧振頻率</span></div>
-        <div class="sheet-card"><b>Qs = (1/R)√(L/C)</b><span>串聯品質因數（VL=VC=QsV）</span></div>
-        <div class="sheet-card"><b>Qp = R√(C/L)</b><span>並聯品質因數（IL=IC=QpI）</span></div>
-        <div class="sheet-card"><b>BW = f₀ / Q</b><span>頻寬（串聯 R/2πL、並聯 1/2πRC）</span></div>
-        <div class="sheet-card"><b>Z₀ = L / (R·C)</b><span>實際 RL 並聯 C 諧振阻抗</span></div>
+      <div class="head"><div><p class="eyebrow">考前速查 · 公式與避雷</p><h2>第 11 章公式總表與 4 大避雷</h2></div></div>
+      <div class="sumgrid">
+        <div class="sum"><b>f₀ = 1 / (2π√LC)</b><span>串聯與理想並聯諧振頻率</span></div>
+        <div class="sum"><b>f₀ = f·√(XC / XL)</b><span>已知某頻率電抗求諧振頻率</span></div>
+        <div class="sum"><b>Qs = (1/R)√(L/C)</b><span>串聯品質因數（VL=VC=QsV）</span></div>
+        <div class="sum"><b>Qp = R√(C/L)</b><span>並聯品質因數（IL=IC=QpI）</span></div>
+        <div class="sum"><b>BW = f₀ / Q</b><span>頻寬（串聯 R/2πL、並聯 1/2πRC）</span></div>
+        <div class="sum"><b>Z₀ = L / (R·C)</b><span>實際 RL 並聯 C 諧振阻抗</span></div>
       </div>
-      <div class="pitfalls" style="margin-top:16px">
-        <div class="pit"><b>避雷 1：串聯與並聯的 Q、Z、I 全部相反</b><p>串聯 R 愈小 Q 愈大、諧振 I 最大；並聯 R 愈大 Q 愈大、諧振 Z 最大、I 最小。</p></div>
-        <div class="pit"><b>避雷 2：f < f₀ 的電感性／電容性也相反</b><p>f < f₀ 時：串聯呈電容性（XC 大），並聯呈電感性（IL 大），考題最愛互換考（110-49）。</p></div>
-        <div class="pit"><b>避雷 3：ω₀（rad/s）與 f₀（Hz）差 2π 倍</b><p>1/√(LC) 算出的是角頻率 ω₀，題目問 Hz 時務必除以 2π（115-15）。</p></div>
-        <div class="pit"><b>避雷 4：Q 愈大頻寬愈「窄」，不是愈寬</b><p>BW = f₀ / Q 成反比！Q 愈高代表曲線愈尖瘦，選擇性愈佳（112-17）。</p></div>
-      </div>
+      <ul class="pitfalls">
+        <li><strong>避雷 1：串聯與並聯的 Q、Z、I 全部相反</strong><br>串聯 R 愈小 Q 愈大、諧振 I 最大；並聯 R 愈大 Q 愈大、諧振 Z 最大、I 最小。</li>
+        <li><strong>避雷 2：f < f₀ 的電感性／電容性也相反</strong><br>f < f₀ 時：串聯呈電容性（XC 大），並聯呈電感性（IL 大），考題最愛互換考（110-49）。</li>
+        <li><strong>避雷 3：ω₀（rad/s）與 f₀（Hz）差 2π 倍</strong><br>1/√(LC) 算出的是角頻率 ω₀，題目問 Hz 時務必除以 2π（115-15）。</li>
+        <li><strong>避雷 4：Q 愈大頻寬愈「窄」，不是愈寬</strong><br>BW = f₀ / Q 成反比！Q 愈高代表曲線愈尖瘦，選擇性愈佳（112-17）。</li>
+      </ul>
     </div>
   </section>
 </main>
@@ -852,15 +852,15 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     const d = document.createElement('div'); d.className = 'q'; d.dataset.sec = sec;
     const imgHtml = fig ? `<img class="fig" src="${fig[0]}" width="${fig[1]}" alt="課本練習題電路圖">` : '';
     const srcHtml = src ? `<p class="src">${src}</p>` : '';
-    d.innerHTML = `<p><span class="qn">Q${i + 1}</span><span class="qs">${sec}</span>${q}</p>${imgHtml}${srcHtml}` +
+    d.innerHTML = `<p><span class="qn">${i + 1}</span><span class="qs">${sec}</span>${q}</p>${imgHtml}${srcHtml}` +
       `<button type="button" class="btn" aria-expanded="false" aria-controls="qa${i}">顯示答案</button>` +
       `<div class="ans" id="qa${i}" hidden><b>${ans}</b><span class="how">${how}</span></div>`;
     const b = d.querySelector('button'), a = d.querySelector('.ans');
     const set = s => { a.hidden = !s; b.setAttribute('aria-expanded', s); b.textContent = s ? '隱藏答案' : '顯示答案'; };
-    b.onclick = () => set(a.hidden); qCards.push(set); qBox.appendChild(d);
+    b.onclick = () => set(a.hidden); qCards.push({ d, set }); qBox.appendChild(d);
   });
-  $('qAll').onclick = () => qCards.forEach(s => s(true));
-  $('qNone').onclick = () => qCards.forEach(s => s(false));
+  $('qAll').onclick = () => qCards.filter(c => !c.d.hidden).forEach(c => c.set(true));
+  $('qNone').onclick = () => qCards.filter(c => !c.d.hidden).forEach(c => c.set(false));
   ['全部', ...new Set(QS.map(x => x[0]))].forEach((sec, idx) => {
     const b = document.createElement('button'); b.type = 'button';
     b.textContent = sec === '全部' ? `全部（${QS.length}）` : `${sec}（${QS.filter(x => x[0] === sec).length}）`; b.setAttribute('aria-pressed', idx === 0);
@@ -884,12 +884,12 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       `<div class="ans" id="ex${i}" hidden><b>答案 (${ans})</b><span class="how">${how}</span></div>`;
     const b = d.querySelector('button'), a = d.querySelector('.ans'), ok = d.querySelector(`li[data-k="${ans}"]`);
     const set = s => { a.hidden = !s; ok.classList.toggle('ok', s); b.setAttribute('aria-expanded', s); b.textContent = s ? '隱藏答案' : '顯示答案'; };
-    b.onclick = () => set(a.hidden); exCards.push(set); exBox.appendChild(d);
+    b.onclick = () => set(a.hidden); exCards.push({ d, set }); exBox.appendChild(d);
   });
-  $('exAll').onclick = () => exCards.forEach(s => s(true));
-  $('exNone').onclick = () => exCards.forEach(s => s(false));
+  $('exAll').onclick = () => exCards.filter(c => !c.d.hidden).forEach(c => c.set(true));
+  $('exNone').onclick = () => exCards.filter(c => !c.d.hidden).forEach(c => c.set(false));
   const nNew = EX.filter(e => +e[0].split('-')[0] >= 111).length, nOld = EX.length - nNew;
-  [['all', `全部（${EX.length} 題）`], ['new', `111–115 學年度（${nNew} 題）`], ['old', `105–110 學年度（${nOld} 題）`]].forEach(([k, lbl], idx) => {
+  [['all', `全部（${EX.length}）`], ['new', `111–115 學年度（${nNew}）`], ['old', `105–110 學年度（${nOld}）`]].forEach(([k, lbl], idx) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = lbl; b.setAttribute('aria-pressed', idx === 0);
     b.onclick = () => {
       $('exFilter').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));

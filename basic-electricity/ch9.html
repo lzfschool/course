@@ -400,47 +400,47 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   </section>
 
   <!-- 練習 -->
-  <section class="band gutter full" id="quiz">
+  <section class="band gutter fullband" id="quiz">
     <div class="wrap">
-      <div class="copy"><p class="eyebrow">即時檢測 · 課堂練習</p><h2>61 題課堂與課本練習（含課本節末、章末習題與 9-1～9-8）</h2><p>涵蓋電抗計算、RLC 串並聯阻抗、電流相量與串並聯化簡。</p></div>
-      <div class="row" style="justify-content:space-between;margin:18px 0 14px">
-        <div class="seg" id="qFilter" role="group" aria-label="依小節篩選"></div>
-        <div class="row"><button type="button" class="btn" id="qAll">全部顯示</button><button type="button" class="btn" id="qNone">全部隱藏</button></div>
+      <div class="head">
+        <div><p class="eyebrow">課堂練習</p><h2>動手算算看</h2><p class="note">共 61 題，可依小節篩選；每題先自己算，再按「顯示答案」。</p></div>
+        <div class="seg"><button type="button" class="btn" id="qAll">顯示目前題目的答案</button><button type="button" class="btn" id="qNone">全部隱藏</button></div>
       </div>
+      <div class="seg" id="qFilter" role="group" aria-label="依小節篩選" style="margin-bottom:16px"></div>
       <div class="quiz" id="quizList"></div>
     </div>
   </section>
 
   <!-- 統測 -->
-  <section class="band gutter full" id="exam">
+  <section class="band gutter fullband" id="exam">
     <div class="wrap">
-      <div class="copy"><p class="eyebrow">實戰演練 · 歷屆統測</p><h2>12 題統測精選（105–115 學年度）</h2><p>收錄 105～115 學年度基本交流電路歷屆試題，附官方電路圖與分步驟逐選項詳解。</p></div>
-      <div class="row" style="justify-content:space-between;margin:18px 0 14px">
-        <div class="seg" id="exFilter" role="group" aria-label="依年度篩選統測題"></div>
-        <div class="row"><button type="button" class="btn" id="exAll">全部顯示</button><button type="button" class="btn" id="exNone">全部隱藏</button></div>
+      <div class="head">
+        <div><p class="eyebrow">歷屆統測</p><h2>統測考過這些</h2><p class="note">105～115 學年度四技二專統一入學測驗，電機與電子群專業科目（一）中與本章相關的 12 題，可依年度區間篩選；先自己作答，再按「顯示答案」。</p></div>
+        <div class="seg"><button type="button" class="btn" id="exAll">全部顯示答案</button><button type="button" class="btn" id="exNone">全部隱藏</button></div>
       </div>
+      <div class="seg" id="exFilter" role="group" aria-label="依年度篩選統測題" style="margin-bottom:16px"></div>
       <div class="quiz exam" id="examList"></div>
     </div>
   </section>
 
   <!-- 總表 -->
-  <section class="band gutter full" id="sheet">
+  <section class="band gutter fullband" id="sheet">
     <div class="wrap">
-      <div class="copy"><p class="eyebrow">考前速查 · 公式與避雷</p><h2>第 9 章公式總表與 4 大避雷</h2></div>
-      <div class="sheet-grid" style="margin-top:20px">
-        <div class="sheet-card"><b>XL = 2πfL（+jXL）</b><span>電感抗（V 超前 I 90°）</span></div>
-        <div class="sheet-card"><b>XC = 1/(2πfC)（−jXC）</b><span>電容抗（I 超前 V 90°）</span></div>
-        <div class="sheet-card"><b>Z = R + j(XL − XC)</b><span>RLC 串聯總阻抗</span></div>
-        <div class="sheet-card"><b>Vs = √(VR² + (VL−VC)²)</b><span>串聯電壓相量合成</span></div>
-        <div class="sheet-card"><b>Is = √(IR² + (IC−IL)²)</b><span>並聯電流相量合成</span></div>
-        <div class="sheet-card"><b>jX // (−jX) = ∞</b><span>等值感抗與容抗並聯成開路</span></div>
+      <div class="head"><div><p class="eyebrow">考前速查 · 公式與避雷</p><h2>第 9 章公式總表與 4 大避雷</h2></div></div>
+      <div class="sumgrid">
+        <div class="sum"><b>XL = 2πfL（+jXL）</b><span>電感抗（V 超前 I 90°）</span></div>
+        <div class="sum"><b>XC = 1/(2πfC)（−jXC）</b><span>電容抗（I 超前 V 90°）</span></div>
+        <div class="sum"><b>Z = R + j(XL − XC)</b><span>RLC 串聯總阻抗</span></div>
+        <div class="sum"><b>Vs = √(VR² + (VL−VC)²)</b><span>串聯電壓相量合成</span></div>
+        <div class="sum"><b>Is = √(IR² + (IC−IL)²)</b><span>並聯電流相量合成</span></div>
+        <div class="sum"><b>jX // (−jX) = ∞</b><span>等值感抗與容抗並聯成開路</span></div>
       </div>
-      <div class="pitfalls" style="margin-top:16px">
-        <div class="pit"><b>避雷 1：交流電壓／電流不可直接代數相加</b><p>VR = 60 V 與 VC = 80 V 串聯，總電壓是 √(60²+80²) = 100 V，不是 140 V！</p></div>
-        <div class="pit"><b>避雷 2：並聯時 XL > XC 反而是電容性！</b><p>串聯看電抗大者勝（XL > XC 感性）；並聯看電流大者勝（XL > XC ⇒ IL < IC，容性）。</p></div>
-        <div class="pit"><b>避雷 3：1 / (jX) = −j / X 符號易錯</b><p>分母的 j 移到分子一定變號！所以純電感並聯電流 I<sub>L</sub> = V/(jX<sub>L</sub>) 是 −j（落後 90°）。</p></div>
-        <div class="pit"><b>避雷 4：jX 與 −jX 並聯不是短路而是開路</b><p>分母 jX + (−jX) = 0，阻抗無窮大，外迴路電流為 0，但內部電感電容各自仍有電流（105-45）！</p></div>
-      </div>
+      <ul class="pitfalls">
+        <li><strong>避雷 1：交流電壓／電流不可直接代數相加</strong><br>VR = 60 V 與 VC = 80 V 串聯，總電壓是 √(60²+80²) = 100 V，不是 140 V！</li>
+        <li><strong>避雷 2：並聯時 XL > XC 反而是電容性！</strong><br>串聯看電抗大者勝（XL > XC 感性）；並聯看電流大者勝（XL > XC ⇒ IL < IC，容性）。</li>
+        <li><strong>避雷 3：1 / (jX) = −j / X 符號易錯</strong><br>分母的 j 移到分子一定變號！所以純電感並聯電流 I<sub>L</sub> = V/(jX<sub>L</sub>) 是 −j（落後 90°）。</li>
+        <li><strong>避雷 4：jX 與 −jX 並聯不是短路而是開路</strong><br>分母 jX + (−jX) = 0，阻抗無窮大，外迴路電流為 0，但內部電感電容各自仍有電流（105-45）！</li>
+      </ul>
     </div>
   </section>
 </main>
@@ -805,15 +805,15 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     const d = document.createElement('div'); d.className = 'q'; d.dataset.sec = sec;
     const imgHtml = fig ? `<img class="fig" src="${fig[0]}" width="${fig[1]}" alt="課本練習題電路圖">` : '';
     const srcHtml = src ? `<p class="src">${src}</p>` : '';
-    d.innerHTML = `<p><span class="qn">Q${i + 1}</span><span class="qs">${sec}</span>${q}</p>${imgHtml}${srcHtml}` +
+    d.innerHTML = `<p><span class="qn">${i + 1}</span><span class="qs">${sec}</span>${q}</p>${imgHtml}${srcHtml}` +
       `<button type="button" class="btn" aria-expanded="false" aria-controls="qa${i}">顯示答案</button>` +
       `<div class="ans" id="qa${i}" hidden><b>${ans}</b><span class="how">${how}</span></div>`;
     const b = d.querySelector('button'), a = d.querySelector('.ans');
     const set = s => { a.hidden = !s; b.setAttribute('aria-expanded', s); b.textContent = s ? '隱藏答案' : '顯示答案'; };
-    b.onclick = () => set(a.hidden); qCards.push(set); qBox.appendChild(d);
+    b.onclick = () => set(a.hidden); qCards.push({ d, set }); qBox.appendChild(d);
   });
-  $('qAll').onclick = () => qCards.forEach(s => s(true));
-  $('qNone').onclick = () => qCards.forEach(s => s(false));
+  $('qAll').onclick = () => qCards.filter(c => !c.d.hidden).forEach(c => c.set(true));
+  $('qNone').onclick = () => qCards.filter(c => !c.d.hidden).forEach(c => c.set(false));
   ['全部', ...new Set(QS.map(x => x[0]))].forEach((sec, idx) => {
     const b = document.createElement('button'); b.type = 'button';
     b.textContent = sec === '全部' ? `全部（${QS.length}）` : `${sec}（${QS.filter(x => x[0] === sec).length}）`; b.setAttribute('aria-pressed', idx === 0);
@@ -837,12 +837,12 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       `<div class="ans" id="ex${i}" hidden><b>答案 (${ans})</b><span class="how">${how}</span></div>`;
     const b = d.querySelector('button'), a = d.querySelector('.ans'), ok = d.querySelector(`li[data-k="${ans}"]`);
     const set = s => { a.hidden = !s; ok.classList.toggle('ok', s); b.setAttribute('aria-expanded', s); b.textContent = s ? '隱藏答案' : '顯示答案'; };
-    b.onclick = () => set(a.hidden); exCards.push(set); exBox.appendChild(d);
+    b.onclick = () => set(a.hidden); exCards.push({ d, set }); exBox.appendChild(d);
   });
-  $('exAll').onclick = () => exCards.forEach(s => s(true));
-  $('exNone').onclick = () => exCards.forEach(s => s(false));
+  $('exAll').onclick = () => exCards.filter(c => !c.d.hidden).forEach(c => c.set(true));
+  $('exNone').onclick = () => exCards.filter(c => !c.d.hidden).forEach(c => c.set(false));
   const nNew = EX.filter(e => +e[0].split('-')[0] >= 111).length, nOld = EX.length - nNew;
-  [['all', `全部（${EX.length} 題）`], ['new', `111–115 學年度（${nNew} 題）`], ['old', `105–110 學年度（${nOld} 題）`]].forEach(([k, lbl], idx) => {
+  [['all', `全部（${EX.length}）`], ['new', `111–115 學年度（${nNew}）`], ['old', `105–110 學年度（${nOld}）`]].forEach(([k, lbl], idx) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = lbl; b.setAttribute('aria-pressed', idx === 0);
     b.onclick = () => {
       $('exFilter').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));

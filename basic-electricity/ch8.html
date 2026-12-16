@@ -389,47 +389,47 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   </section>
 
   <!-- 練習 -->
-  <section class="band gutter full" id="quiz">
+  <section class="band gutter fullband" id="quiz">
     <div class="wrap">
-      <div class="copy"><p class="eyebrow">即時檢測 · 課堂練習</p><h2>74 題課堂與課本練習（含課本節末、章末習題與 8-1～8-5）</h2><p>涵蓋波形有效值、發電機頻率、相位轉換與相量運算。</p></div>
-      <div class="row" style="justify-content:space-between;margin:18px 0 14px">
-        <div class="seg" id="qFilter" role="group" aria-label="依小節篩選"></div>
-        <div class="row"><button type="button" class="btn" id="qAll">全部顯示</button><button type="button" class="btn" id="qNone">全部隱藏</button></div>
+      <div class="head">
+        <div><p class="eyebrow">課堂練習</p><h2>動手算算看</h2><p class="note">共 74 題，可依小節篩選；每題先自己算，再按「顯示答案」。</p></div>
+        <div class="seg"><button type="button" class="btn" id="qAll">顯示目前題目的答案</button><button type="button" class="btn" id="qNone">全部隱藏</button></div>
       </div>
+      <div class="seg" id="qFilter" role="group" aria-label="依小節篩選" style="margin-bottom:16px"></div>
       <div class="quiz" id="quizList"></div>
     </div>
   </section>
 
   <!-- 統測 -->
-  <section class="band gutter full" id="exam">
+  <section class="band gutter fullband" id="exam">
     <div class="wrap">
-      <div class="copy"><p class="eyebrow">實戰演練 · 歷屆統測</p><h2>12 題統測精選（105–115 學年度）</h2><p>收錄 105～115 學年度四技二專統一入學測驗交流電相關試題，附官方波形圖與分步驟逐選項解析。</p></div>
-      <div class="row" style="justify-content:space-between;margin:18px 0 14px">
-        <div class="seg" id="exFilter" role="group" aria-label="依年度篩選統測題"></div>
-        <div class="row"><button type="button" class="btn" id="exAll">全部顯示</button><button type="button" class="btn" id="exNone">全部隱藏</button></div>
+      <div class="head">
+        <div><p class="eyebrow">歷屆統測</p><h2>統測考過這些</h2><p class="note">105～115 學年度四技二專統一入學測驗，電機與電子群專業科目（一）中與本章相關的 12 題，可依年度區間篩選；先自己作答，再按「顯示答案」。</p></div>
+        <div class="seg"><button type="button" class="btn" id="exAll">全部顯示答案</button><button type="button" class="btn" id="exNone">全部隱藏</button></div>
       </div>
+      <div class="seg" id="exFilter" role="group" aria-label="依年度篩選統測題" style="margin-bottom:16px"></div>
       <div class="quiz exam" id="examList"></div>
     </div>
   </section>
 
   <!-- 公式總表 -->
-  <section class="band gutter full" id="sheet">
+  <section class="band gutter fullband" id="sheet">
     <div class="wrap">
-      <div class="copy"><p class="eyebrow">考前速查 · 公式與避雷</p><h2>第 8 章公式總表與 4 大避雷</h2></div>
-      <div class="sheet-grid" style="margin-top:20px">
-        <div class="sheet-card"><b>f = P·N / 120</b><span>發電機頻率（Hz）</span></div>
-        <div class="sheet-card"><b>ω = 2πf = 2π/T</b><span>角頻率（rad/s）</span></div>
-        <div class="sheet-card"><b>Vrms = Vm / √2</b><span>正弦波有效值（0.707 Vm）</span></div>
-        <div class="sheet-card"><b>Vav = 2Vm / π</b><span>正弦波半週平均值（0.636 Vm）</span></div>
-        <div class="sheet-card"><b>cos θ = sin(θ + 90°)</b><span>餘弦轉正弦公式</span></div>
-        <div class="sheet-card"><b>R∠θ = R(cosθ + j sinθ)</b><span>極座標 ⇄ 直角座標</span></div>
+      <div class="head"><div><p class="eyebrow">考前速查 · 公式與避雷</p><h2>第 8 章公式總表與 4 大避雷</h2></div></div>
+      <div class="sumgrid">
+        <div class="sum"><b>f = P·N / 120</b><span>發電機頻率（Hz）</span></div>
+        <div class="sum"><b>ω = 2πf = 2π/T</b><span>角頻率（rad/s）</span></div>
+        <div class="sum"><b>Vrms = Vm / √2</b><span>正弦波有效值（0.707 Vm）</span></div>
+        <div class="sum"><b>Vav = 2Vm / π</b><span>正弦波半週平均值（0.636 Vm）</span></div>
+        <div class="sum"><b>cos θ = sin(θ + 90°)</b><span>餘弦轉正弦公式</span></div>
+        <div class="sum"><b>R∠θ = R(cosθ + j sinθ)</b><span>極座標 ⇄ 直角座標</span></div>
       </div>
-      <div class="pitfalls" style="margin-top:16px">
-        <div class="pit"><b>避雷 1：有效值計算負電壓平方變正！</b><p>算 Vrms 時 (−4 V)² = +16，千萬別寫成 −16（107-41 經典陷阱選項）。</p></div>
-        <div class="pit"><b>避雷 2：sin / cos 與負號沒統一就比相位</b><p>比較相位前務必全部轉成「正幅值 sin」或全部轉成「正幅值 cos」。</p></div>
-        <div class="pit"><b>避雷 3：忘記把有效值乘以 √2 寫成時域式</b><p>已知有效值 10 A 寫成 i(t) 時，前面峰值必須是 10√2，不可直接寫 10（115-11）。</p></div>
-        <div class="pit"><b>避雷 4：頻率 f 與角頻率 ω 搞混</b><p>100 Hz 的 ω 是 200π rad/s，不是 100 rad/s！看到 377t 就是 60 Hz、314t 就是 50 Hz。</p></div>
-      </div>
+      <ul class="pitfalls">
+        <li><strong>避雷 1：有效值計算負電壓平方變正！</strong><br>算 Vrms 時 (−4 V)² = +16，千萬別寫成 −16（107-41 經典陷阱選項）。</li>
+        <li><strong>避雷 2：sin / cos 與負號沒統一就比相位</strong><br>比較相位前務必全部轉成「正幅值 sin」或全部轉成「正幅值 cos」。</li>
+        <li><strong>避雷 3：忘記把有效值乘以 √2 寫成時域式</strong><br>已知有效值 10 A 寫成 i(t) 時，前面峰值必須是 10√2，不可直接寫 10（115-11）。</li>
+        <li><strong>避雷 4：頻率 f 與角頻率 ω 搞混</strong><br>100 Hz 的 ω 是 200π rad/s，不是 100 rad/s！看到 377t 就是 60 Hz、314t 就是 50 Hz。</li>
+      </ul>
     </div>
   </section>
 </main>
@@ -773,15 +773,15 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     const d = document.createElement('div'); d.className = 'q'; d.dataset.sec = sec;
     const imgHtml = fig ? `<img class="fig" src="${fig[0]}" width="${fig[1]}" alt="課本練習題電路圖">` : '';
     const srcHtml = src ? `<p class="src">${src}</p>` : '';
-    d.innerHTML = `<p><span class="qn">Q${i + 1}</span><span class="qs">${sec}</span>${q}</p>${imgHtml}${srcHtml}` +
+    d.innerHTML = `<p><span class="qn">${i + 1}</span><span class="qs">${sec}</span>${q}</p>${imgHtml}${srcHtml}` +
       `<button type="button" class="btn" aria-expanded="false" aria-controls="qa${i}">顯示答案</button>` +
       `<div class="ans" id="qa${i}" hidden><b>${ans}</b><span class="how">${how}</span></div>`;
     const b = d.querySelector('button'), a = d.querySelector('.ans');
     const set = s => { a.hidden = !s; b.setAttribute('aria-expanded', s); b.textContent = s ? '隱藏答案' : '顯示答案'; };
-    b.onclick = () => set(a.hidden); qCards.push(set); qBox.appendChild(d);
+    b.onclick = () => set(a.hidden); qCards.push({ d, set }); qBox.appendChild(d);
   });
-  $('qAll').onclick = () => qCards.forEach(s => s(true));
-  $('qNone').onclick = () => qCards.forEach(s => s(false));
+  $('qAll').onclick = () => qCards.filter(c => !c.d.hidden).forEach(c => c.set(true));
+  $('qNone').onclick = () => qCards.filter(c => !c.d.hidden).forEach(c => c.set(false));
   ['全部', ...new Set(QS.map(x => x[0]))].forEach((sec, idx) => {
     const b = document.createElement('button'); b.type = 'button';
     b.textContent = sec === '全部' ? `全部（${QS.length}）` : `${sec}（${QS.filter(x => x[0] === sec).length}）`; b.setAttribute('aria-pressed', idx === 0);
@@ -805,12 +805,12 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       `<div class="ans" id="ex${i}" hidden><b>答案 (${ans})</b><span class="how">${how}</span></div>`;
     const b = d.querySelector('button'), a = d.querySelector('.ans'), ok = d.querySelector(`li[data-k="${ans}"]`);
     const set = s => { a.hidden = !s; ok.classList.toggle('ok', s); b.setAttribute('aria-expanded', s); b.textContent = s ? '隱藏答案' : '顯示答案'; };
-    b.onclick = () => set(a.hidden); exCards.push(set); exBox.appendChild(d);
+    b.onclick = () => set(a.hidden); exCards.push({ d, set }); exBox.appendChild(d);
   });
-  $('exAll').onclick = () => exCards.forEach(s => s(true));
-  $('exNone').onclick = () => exCards.forEach(s => s(false));
+  $('exAll').onclick = () => exCards.filter(c => !c.d.hidden).forEach(c => c.set(true));
+  $('exNone').onclick = () => exCards.filter(c => !c.d.hidden).forEach(c => c.set(false));
   const nNew = EX.filter(e => +e[0].split('-')[0] >= 111).length, nOld = EX.length - nNew;
-  [['all', `全部（${EX.length} 題）`], ['new', `111–115 學年度（${nNew} 題）`], ['old', `105–110 學年度（${nOld} 題）`]].forEach(([k, lbl], idx) => {
+  [['all', `全部（${EX.length}）`], ['new', `111–115 學年度（${nNew}）`], ['old', `105–110 學年度（${nOld}）`]].forEach(([k, lbl], idx) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = lbl; b.setAttribute('aria-pressed', idx === 0);
     b.onclick = () => {
       $('exFilter').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));

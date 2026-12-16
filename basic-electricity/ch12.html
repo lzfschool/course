@@ -339,47 +339,47 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   </section>
 
   <!-- 練習 -->
-  <section class="band gutter full" id="quiz">
+  <section class="band gutter fullband" id="quiz">
     <div class="wrap">
-      <div class="copy"><p class="eyebrow">即時檢測 · 課堂練習</p><h2>49 題課堂與課本練習（含課本節末、章末習題與 12-1～12-3）</h2><p>涵蓋單相三線式、三相 Y/Δ 換算、二瓦特計法與用電安全急救。</p></div>
-      <div class="row" style="justify-content:space-between;margin:18px 0 14px">
-        <div class="seg" id="qFilter" role="group" aria-label="依小節篩選"></div>
-        <div class="row"><button type="button" class="btn" id="qAll">全部顯示</button><button type="button" class="btn" id="qNone">全部隱藏</button></div>
+      <div class="head">
+        <div><p class="eyebrow">課堂練習</p><h2>動手算算看</h2><p class="note">共 49 題，可依小節篩選；每題先自己算，再按「顯示答案」。</p></div>
+        <div class="seg"><button type="button" class="btn" id="qAll">顯示目前題目的答案</button><button type="button" class="btn" id="qNone">全部隱藏</button></div>
       </div>
+      <div class="seg" id="qFilter" role="group" aria-label="依小節篩選" style="margin-bottom:16px"></div>
       <div class="quiz" id="quizList"></div>
     </div>
   </section>
 
   <!-- 統測 -->
-  <section class="band gutter full" id="exam">
+  <section class="band gutter fullband" id="exam">
     <div class="wrap">
-      <div class="copy"><p class="eyebrow">實戰演練 · 歷屆統測</p><h2>12 題統測精選（105–115 學年度）</h2><p>收錄 105～115 學年度交流電源與安全歷屆試題，附官方電路圖與分步驟逐選項詳解。</p></div>
-      <div class="row" style="justify-content:space-between;margin:18px 0 14px">
-        <div class="seg" id="exFilter" role="group" aria-label="依年度篩選統測題"></div>
-        <div class="row"><button type="button" class="btn" id="exAll">全部顯示</button><button type="button" class="btn" id="exNone">全部隱藏</button></div>
+      <div class="head">
+        <div><p class="eyebrow">歷屆統測</p><h2>統測考過這些</h2><p class="note">105～115 學年度四技二專統一入學測驗，電機與電子群專業科目（一）中與本章相關的 12 題，可依年度區間篩選；先自己作答，再按「顯示答案」。</p></div>
+        <div class="seg"><button type="button" class="btn" id="exAll">全部顯示答案</button><button type="button" class="btn" id="exNone">全部隱藏</button></div>
       </div>
+      <div class="seg" id="exFilter" role="group" aria-label="依年度篩選統測題" style="margin-bottom:16px"></div>
       <div class="quiz exam" id="examList"></div>
     </div>
   </section>
 
   <!-- 總表 -->
-  <section class="band gutter full" id="sheet">
+  <section class="band gutter fullband" id="sheet">
     <div class="wrap">
-      <div class="copy"><p class="eyebrow">考前速查 · 公式與避雷</p><h2>第 12 章公式總表與 4 大避雷</h2></div>
-      <div class="sheet-grid" style="margin-top:20px">
-        <div class="sheet-card"><b>Y 接：VL = √3 VP</b><span>線電流等於相電流（IL = IP）</span></div>
-        <div class="sheet-card"><b>Δ 接：IL = √3 IP</b><span>線電壓等於相電壓（VL = VP）</span></div>
-        <div class="sheet-card"><b>PT = √3 VL IL cosθ</b><span>Y／Δ 通用三相總實功率</span></div>
-        <div class="sheet-card"><b>PΔ = 3 PY</b><span>同阻抗同線電壓下 Δ 功率 3 倍</span></div>
-        <div class="sheet-card"><b>1φ3W 平衡 IN = 0</b><span>線損僅為 1φ2W 的 1/4</span></div>
-        <div class="sheet-card"><b>C 類火災：乾粉／CO₂</b><span>高感度 ELCB ≤ 30 mA</span></div>
+      <div class="head"><div><p class="eyebrow">考前速查 · 公式與避雷</p><h2>第 12 章公式總表與 4 大避雷</h2></div></div>
+      <div class="sumgrid">
+        <div class="sum"><b>Y 接：VL = √3 VP</b><span>線電流等於相電流（IL = IP）</span></div>
+        <div class="sum"><b>Δ 接：IL = √3 IP</b><span>線電壓等於相電壓（VL = VP）</span></div>
+        <div class="sum"><b>PT = √3 VL IL cosθ</b><span>Y／Δ 通用三相總實功率</span></div>
+        <div class="sum"><b>PΔ = 3 PY</b><span>同阻抗同線電壓下 Δ 功率 3 倍</span></div>
+        <div class="sum"><b>1φ3W 平衡 IN = 0</b><span>線損僅為 1φ2W 的 1/4</span></div>
+        <div class="sum"><b>C 類火災：乾粉／CO₂</b><span>高感度 ELCB ≤ 30 mA</span></div>
       </div>
-      <div class="pitfalls" style="margin-top:16px">
-        <div class="pit"><b>避雷 1：題目問「總功率」還是「每相功率」？</b><p>統測最愛給線電壓線電流算完總功率後，最後問「每相消耗功率」（須除以 3，如 110-50）！</p></div>
-        <div class="pit"><b>避雷 2：Y 接別直接拿線電壓除以相阻抗！</b><p>Y 接務必先算 VP = VL / √3，才能用 IP = VP / |ZY|（114-18、111-17）。</p></div>
-        <div class="pit"><b>避雷 3：Δ 接線電流角度落後相電流 30°</b><p>求相電流 Iab = Vab/Z 後，線電流 IA 大小要乘 √3、角度要再減 30°（109-50）。</p></div>
-        <div class="pit"><b>避雷 4：中性線不可裝開關或保險絲</b><p>中性線斷開會讓兩側負載串聯分 220 V，小功率電器瞬間過壓燒毀！</p></div>
-      </div>
+      <ul class="pitfalls">
+        <li><strong>避雷 1：題目問「總功率」還是「每相功率」？</strong><br>統測最愛給線電壓線電流算完總功率後，最後問「每相消耗功率」（須除以 3，如 110-50）！</li>
+        <li><strong>避雷 2：Y 接別直接拿線電壓除以相阻抗！</strong><br>Y 接務必先算 VP = VL / √3，才能用 IP = VP / |ZY|（114-18、111-17）。</li>
+        <li><strong>避雷 3：Δ 接線電流角度落後相電流 30°</strong><br>求相電流 Iab = Vab/Z 後，線電流 IA 大小要乘 √3、角度要再減 30°（109-50）。</li>
+        <li><strong>避雷 4：中性線不可裝開關或保險絲</strong><br>中性線斷開會讓兩側負載串聯分 220 V，小功率電器瞬間過壓燒毀！</li>
+      </ul>
     </div>
   </section>
 </main>
@@ -667,15 +667,15 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     const d = document.createElement('div'); d.className = 'q'; d.dataset.sec = sec;
     const imgHtml = fig ? `<img class="fig" src="${fig[0]}" width="${fig[1]}" alt="課本練習題電路圖">` : '';
     const srcHtml = src ? `<p class="src">${src}</p>` : '';
-    d.innerHTML = `<p><span class="qn">Q${i + 1}</span><span class="qs">${sec}</span>${q}</p>${imgHtml}${srcHtml}` +
+    d.innerHTML = `<p><span class="qn">${i + 1}</span><span class="qs">${sec}</span>${q}</p>${imgHtml}${srcHtml}` +
       `<button type="button" class="btn" aria-expanded="false" aria-controls="qa${i}">顯示答案</button>` +
       `<div class="ans" id="qa${i}" hidden><b>${ans}</b><span class="how">${how}</span></div>`;
     const b = d.querySelector('button'), a = d.querySelector('.ans');
     const set = s => { a.hidden = !s; b.setAttribute('aria-expanded', s); b.textContent = s ? '隱藏答案' : '顯示答案'; };
-    b.onclick = () => set(a.hidden); qCards.push(set); qBox.appendChild(d);
+    b.onclick = () => set(a.hidden); qCards.push({ d, set }); qBox.appendChild(d);
   });
-  $('qAll').onclick = () => qCards.forEach(s => s(true));
-  $('qNone').onclick = () => qCards.forEach(s => s(false));
+  $('qAll').onclick = () => qCards.filter(c => !c.d.hidden).forEach(c => c.set(true));
+  $('qNone').onclick = () => qCards.filter(c => !c.d.hidden).forEach(c => c.set(false));
   ['全部', ...new Set(QS.map(x => x[0]))].forEach((sec, idx) => {
     const b = document.createElement('button'); b.type = 'button';
     b.textContent = sec === '全部' ? `全部（${QS.length}）` : `${sec}（${QS.filter(x => x[0] === sec).length}）`; b.setAttribute('aria-pressed', idx === 0);
@@ -699,12 +699,12 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       `<div class="ans" id="ex${i}" hidden><b>答案 (${ans})</b><span class="how">${how}</span></div>`;
     const b = d.querySelector('button'), a = d.querySelector('.ans'), ok = d.querySelector(`li[data-k="${ans}"]`);
     const set = s => { a.hidden = !s; ok.classList.toggle('ok', s); b.setAttribute('aria-expanded', s); b.textContent = s ? '隱藏答案' : '顯示答案'; };
-    b.onclick = () => set(a.hidden); exCards.push(set); exBox.appendChild(d);
+    b.onclick = () => set(a.hidden); exCards.push({ d, set }); exBox.appendChild(d);
   });
-  $('exAll').onclick = () => exCards.forEach(s => s(true));
-  $('exNone').onclick = () => exCards.forEach(s => s(false));
+  $('exAll').onclick = () => exCards.filter(c => !c.d.hidden).forEach(c => c.set(true));
+  $('exNone').onclick = () => exCards.filter(c => !c.d.hidden).forEach(c => c.set(false));
   const nNew = EX.filter(e => +e[0].split('-')[0] >= 111).length, nOld = EX.length - nNew;
-  [['all', `全部（${EX.length} 題）`], ['new', `111–115 學年度（${nNew} 題）`], ['old', `105–110 學年度（${nOld} 題）`]].forEach(([k, lbl], idx) => {
+  [['all', `全部（${EX.length}）`], ['new', `111–115 學年度（${nNew}）`], ['old', `105–110 學年度（${nOld}）`]].forEach(([k, lbl], idx) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = lbl; b.setAttribute('aria-pressed', idx === 0);
     b.onclick = () => {
       $('exFilter').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
