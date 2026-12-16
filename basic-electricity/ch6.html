@@ -89,12 +89,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .cdiag text { font-family: var(--font-num); font-size: 13px; font-weight: 600; fill: var(--fg); }
 .cdiag text.s { font-family: var(--font-body); font-size: 12px; font-weight: 500; fill: var(--muted); }
 .cdiag text.b { fill: var(--blue); } .cdiag text.r { fill: var(--bad); } .cdiag text.o { fill: var(--accent); }
+.cdiag text.k { fill: var(--ok); }
 .cdiag text.pm { font-size: 15px; font-weight: 700; }
 .cdiag .ah { fill: var(--fg); } .cdiag .ahb { fill: var(--blue); } .cdiag .ahr { fill: var(--bad); } .cdiag .ahm { fill: var(--muted); }
 .cdiag .dot { fill: var(--fg); }
 .cdiag .emI { fill: var(--bad); stroke: var(--sunk); stroke-width: .8; } .cdiag .emI.bk { opacity: .3; }
 .cdiag .emB { fill: none; stroke: var(--blue); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .cdiag .emR { fill: none; stroke: var(--blue); stroke-width: 1.4; }
+.cdiag .rod { fill: none; stroke: var(--amber); stroke-width: 6; stroke-linecap: round; }
 .cdiag text.hl { paint-order: stroke; stroke: var(--sunk); stroke-width: 4px; stroke-linejoin: round; }
 .emnote { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .emnote span { flex: 1 1 240px; }
 .lab canvas { width: 100%; display: block; border-radius: 10px; background: var(--sunk); }
@@ -380,7 +382,8 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <button type="button" data-d="opp" aria-pressed="true">電流反向（相斥）</button>
         <button type="button" data-d="same" aria-pressed="false">電流同向（相吸）</button>
       </div>
-      <canvas id="fcCv" height="145" aria-label="兩平行載流導線相吸或相斥動畫" role="img"></canvas>
+      <div class="cdiag" id="fcSvg" role="img" aria-label="兩條平行載流導線的電流方向與受力方向"></div>
+      <p class="note emnote"><button type="button" class="btn" id="fcAnim" aria-pressed="false">▶ 播放導線受力動畫</button><span id="fcStage" aria-live="polite"></span></p>
       <div class="controls">
         <div class="field"><label for="fcI1">I₁（A）</label><input type="number" id="fcI1" value="50" min="0" step="10"></div>
         <div class="field"><label for="fcI2">I₂（A）</label><input type="number" id="fcI2" value="100" min="0" step="10"></div>
@@ -392,6 +395,30 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <div class="stat" id="fcStateBox"><span>受力方向</span><b id="fcState">互相排斥</b></div>
       </div>
       <p class="note" id="fcHow"></p>
+      <div class="sub-lab">
+        <div class="lab-title"><h3>磁場中的單導線受力</h3><span>預設課本選擇第 15 題（p.272）：B = 5 T、I = 10 A、ℓ = 1 m</span></div>
+        <div class="seg" id="swB" role="group" aria-label="磁場方向">
+          <button type="button" data-v="-1" aria-pressed="true">磁場穿入紙面 ×</button>
+          <button type="button" data-v="1" aria-pressed="false">磁場穿出紙面 ⊙</button>
+        </div>
+        <div class="seg" id="swI" role="group" aria-label="電流方向">
+          <button type="button" data-v="1" aria-pressed="true">電流向上</button>
+          <button type="button" data-v="-1" aria-pressed="false">電流向下</button>
+        </div>
+        <div class="cdiag" id="swSvg" role="img" aria-label="載流導線放在磁場中，標示磁場、電流與受力方向"></div>
+        <p class="note emnote"><button type="button" class="btn" id="swAnim" aria-pressed="false">▶ 播放導線受力動畫</button><span id="swStage" aria-live="polite"></span></p>
+        <div class="controls">
+          <div class="field"><label for="swBv">磁通密度 B（T）</label><input type="number" id="swBv" value="5" min="0" step="0.5"></div>
+          <div class="field"><label for="swIv">電流 I（A）</label><input type="number" id="swIv" value="10" min="0" step="1"></div>
+          <div class="field"><label for="swL">導線長 ℓ（m）</label><input type="number" id="swL" value="1" min="0" step="0.1"></div>
+          <div class="field"><label for="swT">導線與磁場夾角 θ（°）</label><input type="number" id="swT" value="90" min="0" max="90" step="15"></div>
+        </div>
+        <div class="readout">
+          <div class="stat hl"><span>作用力大小 F</span><b id="swF">50 N</b></div>
+          <div class="stat"><span>受力方向</span><b id="swDir">向左</b></div>
+        </div>
+        <p class="note" id="swHow"></p>
+      </div>
     </div>
   </div>
 </section>
@@ -778,10 +805,41 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     return { lo, hi }; });
 
   // ---------- 6-4 parallel wire force ----------
-  const fcCv = $('fcCv'); let fcC = fit(fcCv, 145);
+  // player: render(null) draws the still figure, render({t, si}) draws one animation frame
+  function frPlayer(id, render) {
+    const st = { on: false, t: 0, si: 0, last: 0, raf: 0 }, btn = $(id + 'Anim');
+    st.draw = () => { const o = render(st.on ? st : null); if ($(id + 'Stage').textContent !== o.txt) $(id + 'Stage').textContent = o.txt; $(id + 'Svg').innerHTML = o.svg; };
+    const tick = ts => { const t = ts / 1000, dt = Math.min(.05, Math.max(0, t - st.last)); st.last = t; st.t += dt; st.si += 42 * dt; if (st.on) st.draw(); st.raf = st.on ? requestAnimationFrame(tick) : 0; };
+    btn.onclick = () => { st.on = !st.on; btn.textContent = st.on ? '■ 停止導線受力動畫' : '▶ 播放導線受力動畫'; btn.setAttribute('aria-pressed', st.on);
+      if (st.on) { st.t = st.si = 0; st.last = performance.now() / 1000; if (!st.raf) st.raf = requestAnimationFrame(tick); } st.draw(); };
+    return st;
+  }
+  const frDots = (p, gap, off) => { let g = ''; for (let d = ((off % gap) + gap) % gap; d < p.len; d += gap) { const q = emAt(p, d); g += `<circle class="emI" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="3"/>`; } return g; };
+  const frMark = (x, y, out) => out ? `<circle class="emR" cx="${x}" cy="${y}" r="4.5"/><circle class="ahb" cx="${x}" cy="${y}" r="1.6"/>` : `<path class="emR" style="stroke-width:1.8" d="M${x - 3.5} ${y - 3.5}l7 7M${x + 3.5} ${y - 3.5}l-7 7"/>`;
+  const frArrow = (x, y, dx, dy, len) => `<line x1="${x}" y1="${y}" x2="${x + dx * len}" y2="${y + dy * len}" stroke="var(--bad)" stroke-width="4"/>` + AR(x + dx * (len + 5), y + dy * (len + 5), dx, dy, 'ahr');
   let fcDir = 'opp';
+  const fcAn = frPlayer('fc', st => {
+    const I1 = Math.max(0, +$('fcI1').value || 0), I2 = Math.max(0, +$('fcI2').value || 0), opp = fcDir === 'opp', zero = I1 * I2 === 0, s2 = opp ? -1 : 1;
+    const k = !st ? -1 : st.t < 3.5 ? 0 : st.t < 10 ? 1 : 2, y1 = 58, y2 = 118, u = k === 2 ? st.t - 10 : 0;
+    const bow = k === 2 && !zero ? (opp ? 11 : 8) * (1 - Math.exp(-1.6 * u) * Math.cos(5 * u)) : 0, b1 = opp ? -bow : bow, b2 = -b1; // ends are fixed, so the force bends the wires
+    const wire = (y, b) => Array.from({ length: 25 }, (_, j) => { const v = j / 24; return [44 + 272 * v, y + 4 * b * v * (1 - v)]; });
+    const w1 = wire(y1, b1), w2 = wire(y2, b2), P = w => w.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    let g = T(180, 18, `I₁ = ${I1} A ${I1 ? '→' : ''}`) + T(180, 168, `I₂ = ${I2} A ${I2 ? (opp ? '←' : '→') : ''}`);
+    if (k >= 1) { const o = Math.min(1, (st.t - 3.5) / .8) * (k === 2 ? 1 - .45 * Math.min(1, u) : 1);
+      const row = (y, out) => [66, 102, 138, 222, 258, 294].map(x => frMark(x, y - 17, out) + frMark(x, y + 17, out)).join('');
+      g += `<g opacity="${o.toFixed(2)}">${I2 ? row(y1, !opp) + T(26, y1 + 5, 'B₂', 'b') : ''}${I1 ? row(y2, false) + T(26, y2 + 5, 'B₁', 'b') : ''}</g>`; }
+    g += `<polyline class="rod" points="${P(w1)}"/><polyline class="rod" points="${P(w2)}"/>`;
+    if (!st) g += (I1 ? AR(90, y1, 1, 0) : '') + (I2 ? AR(opp ? 270 : 90, y2, s2, 0) : '');
+    else { if (I1) g += frDots(emPath(w1), 26, st.si * Math.max(.6, Math.min(1.6, I1 / 60))); if (I2) g += frDots(emPath(opp ? w2.slice().reverse() : w2), 26, st.si * Math.max(.6, Math.min(1.6, I2 / 60))); }
+    if (!zero && (k < 0 || k === 2)) { const d = opp ? -1 : 1, a1 = y1 + b1, a2 = y2 + b2, L = opp ? 14 : 9, c = opp ? 'var(--bad)' : 'var(--ok)', hd = (y, e) => `<line x1="180" y1="${y + e * 4}" x2="180" y2="${y + e * (4 + L * .6)}" stroke="${c}" stroke-width="4"/><polygon fill="${c}" points="180,${y + e * (6 + L)} 173,${y + e * (L - 4)} 187,${y + e * (L - 4)}"/>`;
+      g += hd(a1, d) + hd(a2, -d) + `${T(194, a1 + d * 16 + 5, 'F', opp ? 'r' : 'k', 'start')}${T(166, a2 - d * 16 + 5, 'F', opp ? 'r' : 'k', 'end')}</g>`; }
+    if (opp || k === 0 || k === 1) g += T(180, 92, `d = ${+$('fcD').value || 0} cm`, 's');
+    const w = opp ? '相反' : '相同', txt = !st ? '按播放看電流（紅點）如何產生磁場，再讓兩條導線互相推開或吸引。' : zero ? '有一條導線沒有電流，所以兩條導線之間沒有作用力。' :
+      [`① 兩條導線通電：紅點是電流，兩個電流的方向${w}。`, `② 電生磁（右手定則）：I₁ 的磁場 B₁ 在導線 2 的位置穿入紙面（×）；I₂ 的磁場 B₂ 在導線 1 的位置${opp ? '也穿入紙面（×）' : '穿出紙面（⊙）'}。`, `③ 左手定則：每條導線都在對方的磁場中受力，兩力大小相等、方向相反，所以兩導線互相${opp ? '排斥' : '吸引'}。`][k];
+    return { svg: svgWrap(176, g), txt };
+  });
   [...$('fcDir').children].forEach(b => b.onclick = () => {
-    fcDir = b.dataset.d; [...$('fcDir').children].forEach(x => x.setAttribute('aria-pressed', x === b)); renderForce();
+    fcDir = b.dataset.d; [...$('fcDir').children].forEach(x => x.setAttribute('aria-pressed', x === b)); if (fcAn.on) fcAn.t = Math.min(fcAn.t, 3.5); renderForce();
   });
   function renderForce() {
     const I1 = Math.max(0, +$('fcI1').value || 0), I2 = Math.max(0, +$('fcI2').value || 0);
@@ -792,17 +850,37 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     $('fcState').textContent = opp ? '互相排斥' : '互相吸引';
     $('fcStateBox').className = 'stat ' + (opp ? 'bad' : 'ok');
     $('fcHow').textContent = `F = (4π×10⁻⁷ × ${I1} × ${I2} × ${L}) ÷ (2π × ${plain(d, 3)}) = ${plain(F, 4)} N（電流${opp ? '方向相反 ⇒ 相斥' : '方向相同 ⇒ 相吸'}）。`;
-    const { ctx, w, h } = fcC; ctx.clearRect(0, 0, w, h);
-    const y1 = 42, y2 = h - 42;
-    ctx.strokeStyle = tok('--amber'); ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(40, y1); ctx.lineTo(w - 40, y1); ctx.stroke();
-    ctx.strokeStyle = tok('--blue'); ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(40, y2); ctx.lineTo(w - 40, y2); ctx.stroke();
-    ctx.fillStyle = tok('--fg'); ctx.font = "700 13px 'Space Grotesk', sans-serif"; ctx.textAlign = 'center';
-    ctx.fillText(`I₁ = ${I1} A  →`, w / 2, y1 - 12);
-    ctx.fillText(opp ? `←  I₂ = ${I2} A` : `I₂ = ${I2} A  →`, w / 2, y2 + 22);
-    ctx.fillStyle = opp ? tok('--bad') : tok('--ok'); ctx.font = "700 15px 'Noto Sans TC', sans-serif";
-    ctx.fillText(opp ? '↑ 相斥 ↓' : '↓ 相吸 ↑', w / 2, h / 2 + 5);
+    fcAn.draw();
   }
   ['fcI1', 'fcI2', 'fcL', 'fcD'].forEach(id => $(id).addEventListener('input', renderForce)); renderForce();
+
+  // ---------- 6-4 single wire in a field: F = B I l sin(theta), Fleming's left-hand rule ----------
+  let swBs = -1, swIs = 1; // field: -1 into / +1 out of the page; current: +1 up / -1 down
+  const swVal = () => { const B = Math.max(0, +$('swBv').value || 0), I = Math.max(0, +$('swIv').value || 0), L = Math.max(0, +$('swL').value || 0), th = Math.max(0, Math.min(90, +$('swT').value || 0));
+    return { B, I, L, th, F: B * I * L * Math.sin(th * Math.PI / 180), d: swBs * swIs }; }; // I up x B out = +x, so d is the sign of F along x
+  const swAn = frPlayer('sw', st => {
+    const V = swVal(), up = swIs > 0, out = swBs > 0, zero = V.F < 1e-9, T0 = 3.2, T1 = 6.6, T2 = 9.2, t = st ? st.t % T2 : 0, k = !st ? -1 : t < T0 ? 0 : t < T1 ? 1 : 2;
+    const w = k < 1 ? 0 : Math.min(1, (t - T0) / (T1 - T0)), mv = zero ? 0 : w < .85 ? w * w / .7225 * .88 : .88 + .12 * (1 - Math.pow(1 - (w - .85) / .15, 2)), x = 188 + V.d * 48 * mv, dir = V.d < 0 ? '左' : '右';
+    let g = T(204, 20, `B = ${V.B} T（${!V.th ? '與導線平行' : (out ? '⊙ 穿出' : '× 穿入') + '紙面' + (V.th < 90 ? '的分量' : '')}）`, 'b');
+    if (V.B && V.th) [92, 124, 156, 188, 220, 252, 284].forEach(a => [64, 95, 126].forEach(y => { g += frMark(a, y, out); }));
+    g += PL('84,45 334,45 334,90') + PL('84,145 334,145 334,100');
+    { const y = up ? 100 : 90, z = up ? 90 : 100; g += `<line class="w" x1="319" y1="${y}" x2="349" y2="${y}"/><line class="wt" x1="326" y1="${z}" x2="342" y2="${z}"/>` + PM(350, up ? 112 : 78, true, 'o') + PM(350, up ? 78 : 112, false, 'o'); }
+    g += `<line class="rod" x1="${x.toFixed(1)}" y1="38" x2="${x.toFixed(1)}" y2="152"/>`;
+    if (V.I) { if (st) { const p = up ? [[334, 100], [334, 145], [x, 145], [x, 45], [334, 45], [334, 90]] : [[334, 90], [334, 45], [x, 45], [x, 145], [334, 145], [334, 100]]; g += frDots(emPath(p), 25, st.si * Math.max(.6, Math.min(1.8, V.I / 10))); }
+      else g += AR(x, 72, 0, up ? -1 : 1); }
+    g += T(x, 170, `I = ${V.I} A ${V.I ? (up ? '↑' : '↓') : ''}`, '');
+    if (!zero && k !== 0) g += frArrow(x + V.d * 6, 95, V.d, 0, 26) + T(x + V.d * 36, 82, `F = ${plain(V.F, 3)} N`, 'r hl');
+    { const a = V.th * Math.PI / 180, c = 17 * Math.cos(a), n = 17 * Math.sin(a); // inset: angle between wire and field
+      g += T(36, 62, '夾角', 's') + `<line x1="12" y1="95" x2="52" y2="95" stroke="var(--blue)" stroke-width="1.8"/>` + AR(55, 95, 1, 0, 'ahb') + T(60, 86, 'B', 'b') + `<line x1="${(32 - c).toFixed(1)}" y1="${(95 + n).toFixed(1)}" x2="${(32 + c).toFixed(1)}" y2="${(95 - n).toFixed(1)}" stroke="var(--amber)" stroke-width="5" stroke-linecap="round"/>` + T(36, 132, `θ = ${V.th}°`, 's'); }
+    g += T(190, 194, zero ? 'F = 0，導線不會移動' : `左手定則：食指 B ${out ? '出紙' : '入紙'}、中指 I 向${up ? '上' : '下'} → 拇指 F 向${dir}`, 's');
+    const why = V.th === 0 && V.B * V.I * V.L ? '導線與磁場平行（θ = 0°，sinθ = 0），所以不受力。' : '目前沒有受力：B、I、ℓ 都要大於 0，導線才會受力。';
+    const txt = !st ? '按播放看通電的導線在磁場中被推動。' : zero ? why : [`① 通電：電流（紅點）${up ? '由下往上' : '由上往下'}流過導線，磁場${V.th < 90 ? `與導線夾 ${V.th}°，只有垂直導線的分量 B sinθ 會產生力` : `垂直${out ? '穿出' : '穿入'}紙面`}。`, `② 左手定則：食指指磁場、中指指電流，拇指所指就是受力方向，導線被推向${dir}方。這就是電動機轉動的原理。`, `③ F = BIℓ sinθ = ${plain(V.F, 3)} N。只把電流或磁場其中一個反向，受力方向就會相反。`][k];
+    return { svg: svgWrap(204, g), txt };
+  });
+  function renderSw() { const V = swVal(); $('swF').textContent = plain(V.F, 3) + ' N'; $('swDir').textContent = V.F < 1e-9 ? '不受力' : V.d < 0 ? '向左' : '向右';
+    $('swHow').textContent = `F = B × I × ℓ × sinθ = ${V.B} × ${V.I} × ${V.L} × sin${V.th}° = ${plain(V.F, 3)} N。`; swAn.draw(); }
+  [['swB', v => { swBs = v; }], ['swI', v => { swIs = v; }]].forEach(([id, set]) => [...$(id).children].forEach(b => b.onclick = () => { set(+b.dataset.v); [...$(id).children].forEach(x => x.setAttribute('aria-pressed', x === b)); swAn.t = 0; renderSw(); }));
+  ['swBv', 'swIv', 'swL', 'swT'].forEach(id => $(id).addEventListener('input', renderSw)); renderSw();
 
   // ---------- 6-5 Faraday ----------
   let faMode = 'ind';
@@ -1100,8 +1178,8 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-40% 0px -55% 0px' });
   document.querySelectorAll('main section').forEach(s => io.observe(s));
-  function redrawStatic() { renderForce(); drawLz(); if (reduce) loop(0); }
-  function refit() { heroC = fit(hero, (hero.clientWidth || 420) * 10 / 16); fcC = fit(fcCv, 145); redrawStatic(); }
+  function redrawStatic() { drawLz(); if (reduce) loop(0); }
+  function refit() { heroC = fit(hero, (hero.clientWidth || 420) * 10 / 16); redrawStatic(); }
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(refit, 120); });
   new MutationObserver(redrawStatic).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawStatic);
