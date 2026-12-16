@@ -283,6 +283,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <button type="button" data-m="pa" aria-pressed="false">並聯互助（−2M）</button>
         <button type="button" data-m="po" aria-pressed="false">並聯互消（+2M）</button>
       </div>
+      <p class="note emnote"><button type="button" class="btn" id="muAnim" aria-pressed="false">▶ 播放互感動畫</button><span id="muStage" aria-live="polite"></span></p>
       <div class="controls">
         <div class="field"><label for="muL1">L₁（H）</label><input type="number" id="muL1" value="5" min="0.1" step="0.5"></div>
         <div class="field"><label for="muL2">L₂（H）</label><input type="number" id="muL2" value="2" min="0.1" step="0.5"></div>
@@ -696,17 +697,71 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   // ---------- 6-2 mutual ----------
   let muMode = 'sa';
   [...$('muMode').children].forEach(b => b.onclick = () => {
-    muMode = b.dataset.m; [...$('muMode').children].forEach(x => x.setAttribute('aria-pressed', x === b)); renderMutual();
+    muMode = b.dataset.m; [...$('muMode').children].forEach(x => x.setAttribute('aria-pressed', x === b)); muAn.t = 0; renderMutual();
   });
+  // ---------- mutual-inductance animation: real windings on one axis, so the linking flux and its direction can be seen ----------
+  let muStill = '';
+  const MU_T = [3.5, 9, 14.5, 23];
+  const muAn = frPlayer('mu', st => {
+    if (!st) return { svg: muStill, txt: '按播放會換成實際繞線的圖：看兩線圈的磁通如何穿過對方，以及 2M 是怎麼來的。' };
+    const L1 = Math.max(0.1, +$('muL1').value || 0.1), L2 = Math.max(0.1, +$('muL2').value || 0.1), K = +$('muK').value, M = K * Math.sqrt(L1 * L2);
+    const ser = muMode[0] === 's', aid = muMode[1] === 'a', none = M < 1e-9, t = st.t % MU_T[3], k = MU_T.findIndex(e => t < e), since = j => Math.max(0, Math.min(1, (t - MU_T[j - 1]) / 1.2));
+    const p1 = k >= 1 ? emEase(since(1)) : 0, p2 = k >= 2 ? emEase(since(2)) : 0, yT = 76, yB = 108, n = 5, dx = 16;
+    // front strokes going down: flux to the right; the opposite winding (front strokes going up): flux to the left
+    const coil = (x0, rev) => { const pts = [], bk = []; let fr = '', ba = ''; for (let j = 0; j < n; j++) { const x = x0 + j * dx, d1 = `M${x} ${yT}L${x + 8} ${yB}`, d2 = `M${x + 8} ${yB}L${x + dx} ${yT}`; if (rev) { ba += d1; fr += d2; } else { fr += d1; ba += d2; }
+      pts.push([x, yT], [x + 8, yB]); bk.push(rev ? 0 : 1); } pts.push([x0 + n * dx, yT]); return { pts, rev, fr: `<path class="cf" d="${fr}"/>`, ba: `<path class="cb" d="${ba}"/>` }; };
+    const c1 = coil(70, false), c2 = coil(210, !aid);
+    const run = (parts, rate) => { const pts = [], bk = new Set(); parts.forEach(q => { if (q.pts) { q.pts.forEach((z, j) => { pts.push(z); if (j < q.pts.length - 1 && (j % 2 === 0) === q.rev) bk.add(pts.length - 1); }); } else pts.push(q); });
+      const p = emPath(pts); let h = ''; for (let d = (st.si * rate) % 24; d < p.len; d += 24) { const q = emAt(p, d); h += `<circle class="emI${bk.has(q.k) ? ' bk' : ''}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="3"/>`; } return h; };
+    const loop = (x1, x2, y1, y2, right, col, op) => { const r = 8, a = []; [[x2 - r, y1 + r, -90], [x2 - r, y2 - r, 0], [x1 + r, y2 - r, 90], [x1 + r, y1 + r, 180]].forEach(([cx, cy, w]) => { for (let j = 0; j <= 4; j++) { const z = (w + j * 22.5) * Math.PI / 180; a.push([cx + r * Math.cos(z), cy + r * Math.sin(z)]); } }); a.push(a[0]);
+      const p = emPath(right ? a : a.slice().reverse()), m = Math.max(4, Math.round(p.len / 46));
+      return `<g opacity="${op.toFixed(2)}"><polyline points="${a.map(z => z[0].toFixed(1) + ',' + z[1].toFixed(1)).join(' ')}" fill="none" style="stroke:${col}" stroke-width="1.5" stroke-dasharray="5 4"/>${emChev(p, m, st.si * .6).replace('class="emB"', `class="emB" style="stroke:${col}"`)}</g>`; };
+    const B = 'var(--blue)', G = 'var(--ok)', mo = none ? 0 : .4 + .6 * K, lo = K < 1 ? Math.min(1, .25 + 1.5 * (1 - K)) : 0;
+    let g = T(180, ser ? 24 : 18, `M = ${plain(M, 3)} H（K = ${plain(K, 2)}）`, 's') + c1.ba + c2.ba;
+    if (p1 && lo) g += loop(62, 158, 60, 84, false, B, lo * p1); // leakage: closes around its own coil only
+    if (p2 && lo) g += loop(202, 298, 60, 84, !aid, G, lo * p2);
+    if (p1 && mo) g += loop(40, 320, 88, 136, true, B, mo * p1);
+    if (p2 && mo) g += loop(50, 310, 98, 126, aid, G, mo * p2);
+    g += c1.fr + c2.fr;
+    const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="4" class="dot"/>`;
+    if (ser) g += PL('28,76 70,76') + PL('150,76 210,76') + PL('290,76 332,76') + dot(28, 76) + dot(332, 76) + T(28, 98, 'A') + T(332, 98, 'B') + T(44, 64, 'I →');
+    else g += PL('28,34 210,34 210,76') + PL('70,34 70,76') + PL('150,76 150,156') + PL('28,156 290,156 290,76') + dot(28, 34) + dot(28, 156) + T(18, 39, 'A', '', 'end') + T(18, 161, 'B', '', 'end') + T(56, 52, 'I₁', '', 'end') + T(197, 52, 'I₂', '', 'end');
+    g += `<circle cx="80" cy="66" r="4.5" class="dot"/><circle cx="${aid ? 220 : 280}" cy="66" r="4.5" class="dot"/>` + T(110, 54, `L₁ = ${L1} H`, 'hl') + T(250, 54, `L₂ = ${L2} H`, 'hl');
+    if (p1 && mo) g += T(p2 ? 168 : 180, 117, 'Φ₁', 'b hl'); if (p2 && mo) g += T(193, 117, 'Φ₂', 'k hl');
+    if (ser) g += run([[28, 76], c1, c2, [332, 76]], 1);
+    else g += run([[28, 34], [70, 34], c1, [150, 156], [28, 156]], 1) + run([[210, 34], c2, [290, 156], [150, 156]], 1) + run([[70, 34], [210, 34]], 1);
+    const box = (x, y, w, h, fill, t, extra = '') => w < .5 ? '' : `<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${h}" fill="${fill}" ${extra}/>` + (t && w > 24 ? `<text x="${(x + w / 2).toFixed(1)}" y="${y + 13}" text-anchor="middle" style="fill:${extra ? 'var(--bad)' : '#14213D'}">${t}</text>` : '');
+    if (ser) { // bar: L1 + L2, then one M for each linking flux
+      const f = 250 / Math.pow(Math.sqrt(L1) + Math.sqrt(L2), 2), x0 = 55, e = x0 + (L1 + L2) * f, m = M * f, y = 148;
+      g += box(x0, y, L1 * f, 17, '#F3B562', 'L₁') + box(x0 + L1 * f, y, L2 * f, 17, '#F8DDB0', 'L₂');
+      if (aid) g += box(e, y, m * p1, 17, '#9DB9E8', '+M') + box(e + m, y, m * p2, 17, '#A9D6B8', '+M');
+      else { const cut = (x, w, c) => box(x, y, w, 17, 'var(--sunk)', '−M', `stroke="${c}" stroke-width="1.4" stroke-dasharray="4 3"`); g += cut(e - m * p1, m * p1, B) + cut(e - m - m * p2, m * p2, G); }
+      const now = L1 + L2 + (aid ? 1 : -1) * M * (k >= 2 ? 2 : k), sg = aid ? '+' : '−';
+      g += T(180, 185, k === 0 || none ? `L₁ + L₂ = ${plain(L1 + L2, 3)} H` : k === 1 ? `L₁ + L₂ ${sg} M = ${plain(now, 3)} H` : `LT = L₁ + L₂ ${sg} 2M = ${plain(now, 3)} H`, 'o');
+    } else {
+      const d = L1 + L2 + (aid ? -2 : 2) * M, LT = d > 1e-6 ? (L1 * L2 - M * M) / d : (Math.min(L1, L2) + M) / 2, L0 = L1 * L2 / (L1 + L2), f = 150 / Math.min(L1, L2), u = k === 3 ? emEase(since(3)) : 0;
+      g += T(76, 182, '沒有互感', 's', 'end') + box(84, 172, L0 * f, 11, '#F3B562', '') + T(90 + L0 * f, 182, `${plain(L0, 3)} H`, 's', 'start');
+      if (k === 3) g += T(76, 204, '有互感', 's', 'end') + box(84, 194, LT * f * u, 11, aid ? '#9DB9E8' : '#A9D6B8', '') + T(90 + LT * f * u, 204, `LT = ${plain(LT, 3)} H`, 'o', 'start');
+    }
+    const rvs = !ser && aid && M > Math.min(L1, L2) + 1e-9, W = L1 >= L2 ? ['₂', '₁'] : ['₁', '₂'];
+    let txt;
+    if (k === 0) txt = ser ? '① 通電：同一個電流 I（紅點）依序流過 L₁ 和 L₂。' + (aid ? '兩線圈繞向相同，電流都由打點端流入。' : 'L₂ 繞向相反，電流由打點端流入 L₁，卻由非打點端流入 L₂。')
+      : `① 通電：電流由 A 分成 I₁、I₂ 流過兩線圈。${rvs ? `紅點是公式所設的方向；目前 M 大於 L${W[0]}，L${W[1]} 的電流實際上會反向。` : aid ? '兩線圈繞向相同，都由打點端流入。' : 'L₂ 繞向相反，由非打點端流入。'}`;
+    else if (none) txt = `K = 0：兩線圈的磁通各自繞回自己，沒有穿過對方，所以 M = 0，${ser ? 'LT = L₁ + L₂' : 'LT = L₁L₂ ÷ (L₁ + L₂)'}，和電阻的算法相同。`;
+    else if (k === 1) txt = `② L₁ 產生磁通 Φ₁（藍），其中 ${plain(K * 100, 0)}% 穿過 L₂，這就是互感。${ser ? `L₂ 因此${aid ? '多' : '少'}了一個 M。` : ''}${K < 1 ? '沒穿過 L₂ 的小圈是漏磁。' : '全部穿過，沒有漏磁。'}`;
+    else if (k === 2) txt = `③ L₂ 也產生磁通 Φ₂（綠），穿過 L₁，方向與 Φ₁ ${aid ? '相同' : '相反'}。${ser ? `L₁ 也${aid ? '多' : '少'}了一個 M，所以總共是 ${aid ? '+' : '−'}2M。` : ''}`;
+    else { txt = ser ? `④ 串聯${aid ? '互助：兩磁通同方向，互相加強' : '互消：兩磁通反方向，互相抵消'}，LT = L₁ + L₂ ${aid ? '+' : '−'} 2M。` : `④ 並聯${aid ? '互助：兩磁通同方向，分母用 −2M' : '互消：兩磁通反方向，分母用 +2M，總電感變小'}。LT = (L₁L₂ − M²) ÷ (L₁ + L₂ ${aid ? '−' : '+'} 2M)。`; }
+    return { svg: svgWrap(ser ? 196 : 220, g), txt };
+  }, '互感');
   function renderMutual() {
     const L1 = Math.max(0.1, +$('muL1').value || 0.1), L2 = Math.max(0.1, +$('muL2').value || 0.1), K = +$('muK').value;
     $('muKo').textContent = plain(K, 2);
     const Mmax = Math.sqrt(L1 * L2), M = K * Mmax;
     let LT, eq;
-    if (muMode === 'sa') { LT = L1 + L2 + 2 * M; eq = `串聯互助：LT = ${L1} + ${L2} + 2(${plain(M, 2)}) = ${plain(LT, 3)} H`; }
-    else if (muMode === 'so') { LT = L1 + L2 - 2 * M; eq = `串聯互消：LT = ${L1} + ${L2} − 2(${plain(M, 2)}) = ${plain(LT, 3)} H`; }
-    else if (muMode === 'pa') { const den = L1 + L2 - 2 * M; LT = den > 1e-6 ? (L1 * L2 - M * M) / den : 0; eq = `並聯互助：LT = (${plain(L1 * L2, 2)} − ${plain(M * M, 2)}) ÷ (${L1}+${L2} − 2×${plain(M, 2)}) = ${plain(LT, 3)} H`; }
-    else { const den = L1 + L2 + 2 * M; LT = (L1 * L2 - M * M) / den; eq = `並聯互消：LT = (${plain(L1 * L2, 2)} − ${plain(M * M, 2)}) ÷ (${L1}+${L2} + 2×${plain(M, 2)}) = ${plain(LT, 3)} H`; }
+    if (muMode === 'sa') { LT = L1 + L2 + 2 * M; eq = `串聯互助：LT = ${L1} + ${L2} + 2(${plain(M, 3)}) = ${plain(LT, 3)} H`; }
+    else if (muMode === 'so') { LT = L1 + L2 - 2 * M; eq = `串聯互消：LT = ${L1} + ${L2} − 2(${plain(M, 3)}) = ${plain(LT, 3)} H`; }
+    else if (muMode === 'pa') { const den = L1 + L2 - 2 * M; LT = den > 1e-6 ? (L1 * L2 - M * M) / den : (Math.min(L1, L2) + M) / 2; eq = `並聯互助：LT = (${plain(L1 * L2, 2)} − ${plain(M * M, 3)}) ÷ (${L1}+${L2} − 2×${plain(M, 3)}) = ${plain(LT, 3)} H${den > 1e-6 ? '' : '（兩線圈相同且 K = 1，分子分母都是 0，取極限得 LT = L）'}`; }
+    else { const den = L1 + L2 + 2 * M; LT = (L1 * L2 - M * M) / den; eq = `並聯互消：LT = (${plain(L1 * L2, 2)} − ${plain(M * M, 3)}) ÷ (${L1}+${L2} + 2×${plain(M, 3)}) = ${plain(LT, 3)} H`; }
     $('muM').textContent = plain(M, 3) + ' H'; $('muLT').textContent = plain(LT, 3) + ' H'; $('muMax').textContent = plain(Mmax, 3) + ' H';
     $('muHow').textContent = eq;
 
@@ -722,7 +777,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         g += T(110, 124, `L₁ = ${L1} H`) + T(250, 124, `L₂ = ${L2} H`);
         g += T(180, 156, aid ? '電流都由打點端流入 → 磁通互助 → +2M' : '電流一個由打點端、一個由非打點端流入 → 互消 → −2M', 's');
         g += T(180, 180, `LT = L₁ + L₂ ${aid ? '+' : '−'} 2M = ${plain(LT, 3)} H`, 'o');
-        $('muSvg').innerHTML = svgWrap(196, g);
+        muStill = svgWrap(196, g);
       } else {
         g += `<circle cx="28" cy="40" r="4" class="dot"/>` + T(16, 45, 'A', '', 'end') + `<circle cx="28" cy="160" r="4" class="dot"/>` + T(16, 165, 'B', '', 'end');
         g += PL('28,40 240,40') + PL('28,160 240,160');
@@ -734,8 +789,9 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         g += AR(64, 40, 1, 0) + T(64, 30, 'I') + AR(130, 52, 0, 1) + T(140, 56, 'I₁', '', 'start') + AR(240, 52, 0, 1) + T(250, 56, 'I₂', '', 'start');
         g += T(180, 184, aid ? '同為打點端接 A → 並聯互助：分母 −2M' : '打點端一上一下 → 並聯互消：分母 +2M', 's');
         g += T(180, 206, `LT = (L₁L₂ − M²) ÷ (L₁ + L₂ ${aid ? '−' : '+'} 2M) = ${plain(LT, 3)} H`, 'o');
-        $('muSvg').innerHTML = svgWrap(220, g);
+        muStill = svgWrap(220, g);
       } }
+    muAn.draw();
   }
   ['muL1', 'muL2', 'muK'].forEach(id => $(id).addEventListener('input', renderMutual)); renderMutual();
 
@@ -806,11 +862,11 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
 
   // ---------- 6-4 parallel wire force ----------
   // player: render(null) draws the still figure, render({t, si}) draws one animation frame
-  function frPlayer(id, render) {
+  function frPlayer(id, render, name = '導線受力') {
     const st = { on: false, t: 0, si: 0, last: 0, raf: 0 }, btn = $(id + 'Anim');
     st.draw = () => { const o = render(st.on ? st : null); if ($(id + 'Stage').textContent !== o.txt) $(id + 'Stage').textContent = o.txt; $(id + 'Svg').innerHTML = o.svg; };
     const tick = ts => { const t = ts / 1000, dt = Math.min(.05, Math.max(0, t - st.last)); st.last = t; st.t += dt; st.si += 42 * dt; if (st.on) st.draw(); st.raf = st.on ? requestAnimationFrame(tick) : 0; };
-    btn.onclick = () => { st.on = !st.on; btn.textContent = st.on ? '■ 停止導線受力動畫' : '▶ 播放導線受力動畫'; btn.setAttribute('aria-pressed', st.on);
+    btn.onclick = () => { st.on = !st.on; btn.textContent = st.on ? `■ 停止${name}動畫` : `▶ 播放${name}動畫`; btn.setAttribute('aria-pressed', st.on);
       if (st.on) { st.t = st.si = 0; st.last = performance.now() / 1000; if (!st.raf) st.raf = requestAnimationFrame(tick); } st.draw(); };
     return st;
   }
