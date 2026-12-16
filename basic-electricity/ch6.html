@@ -159,6 +159,10 @@ table.sym td.s { font-family: var(--font-num); font-size: 19px; font-weight: 700
 .exam .opts li.ok { background: var(--sunk); font-weight: 700; color: var(--ok); }
 .exam .yr { font-family: var(--font-num); font-size: 12px; background: var(--amber); color: #14213D; border-radius: 999px; padding: 1px 8px; margin-right: 6px; font-weight: 700; }
 .exam .fig, .q .fig { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 8px; padding: 8px; margin: 2px 0 4px; }
+.proof { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0 16px; margin-top: -6px; }
+.proof summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--accent); }
+.proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
+.proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
 .mfr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; margin: 2px .15em; font-size: .92em; }
 .mfr > span { display: block; padding: 0 .25em; white-space: nowrap; }
 .mfr > span:first-child { border-bottom: 1.2px solid currentColor; }
@@ -294,8 +298,38 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p class="formula">耦合係數 K = Φ₁₂ ÷ Φ₁ = Φ₂₁ ÷ Φ₂</p>
       <p>兩線圈共用同一個磁路，所以 <strong>M₁₂ = M₂₁ = M</strong>，再由 L₁、L₂ 與 K 可得：</p>
       <p class="formula">M = K × √(L₁ × L₂)（0 ≤ K ≤ 1）</p>
+      <details class="proof"><summary>證明：M = K√(L₁L₂)</summary>
+        <ol>
+          <li>寫出自感與互感的定義：<span class="eq">L₁ = <span class="mfr"><span>N₁Φ₁</span><span>I₁</span></span>，L₂ = <span class="mfr"><span>N₂Φ₂</span><span>I₂</span></span></span><span class="eq">M₁₂ = <span class="mfr"><span>N₂Φ₁₂</span><span>I₁</span></span>，M₂₁ = <span class="mfr"><span>N₁Φ₂₁</span><span>I₂</span></span></span></li>
+          <li>由耦合係數的定義 K = Φ₁₂ ÷ Φ₁ = Φ₂₁ ÷ Φ₂，得 Φ₁₂ = KΦ₁、Φ₂₁ = KΦ₂，代入：<span class="eq">M₁₂ = <span class="mfr"><span>N₂KΦ₁</span><span>I₁</span></span>，M₂₁ = <span class="mfr"><span>N₁KΦ₂</span><span>I₂</span></span></span></li>
+          <li>兩式相乘，再把 N₁Φ₁、N₂Φ₂ 各自配回 L₁、L₂：<span class="eq">M₁₂ × M₂₁ = K² × <span class="mfr"><span>N₁Φ₁</span><span>I₁</span></span> × <span class="mfr"><span>N₂Φ₂</span><span>I₂</span></span></span><span class="eq">M₁₂ × M₂₁ = K² L₁L₂</span></li>
+          <li>兩線圈共用同一磁路，公共磁通的磁阻 ℜ 相同，所以互感相同：<span class="eq">M₁₂ = <span class="mfr"><span>N₁N₂</span><span>ℜ</span></span> = M₂₁ = M</span></li>
+          <li>因此 M² = K² L₁L₂，開平方得：<span class="eq"><strong>M = K√(L₁L₂)</strong></span></li>
+          <li>公共磁通不會超過全部磁通，所以 0 ≤ K ≤ 1。K = 1 時 M 最大，Mmax = √(L₁L₂)。</li>
+        </ol>
+      </details>
       <p class="formula">串聯：LT = L₁ + L₂ ± 2M（互助 +，互消 −）</p>
-      <p class="formula">並聯：LT = (L₁L₂ − M²) ÷ (L₁ + L₂ ∓ 2M)</p>
+      <details class="proof"><summary>證明：串聯 LT = L₁ + L₂ ± 2M</summary>
+        <ol>
+          <li>串聯時兩線圈的電流相同，電流變化率都是 <span class="mfr"><span>Δi</span><span>Δt</span></span>。</li>
+          <li>每個線圈的電壓 = 自己的自感電壓 ± 對方引起的互感電壓（磁通同方向取 +，反方向取 −）：<span class="eq">e₁ = L₁<span class="mfr"><span>Δi</span><span>Δt</span></span> ± M<span class="mfr"><span>Δi</span><span>Δt</span></span></span><span class="eq">e₂ = L₂<span class="mfr"><span>Δi</span><span>Δt</span></span> ± M<span class="mfr"><span>Δi</span><span>Δt</span></span></span></li>
+          <li>串聯總電壓為兩者相加：<span class="eq">e = e₁ + e₂ = (L₁ + L₂ ± 2M)<span class="mfr"><span>Δi</span><span>Δt</span></span></span></li>
+          <li>換成一個等效電感時，e = LT<span class="mfr"><span>Δi</span><span>Δt</span></span>。兩式比較得：<span class="eq"><strong>LT = L₁ + L₂ ± 2M</strong></span></li>
+          <li>「2M」的由來：L₂ 受 L₁ 影響得一個 M，L₁ 受 L₂ 影響也得一個 M。</li>
+        </ol>
+      </details>
+      <p class="formula">並聯：LT = (L₁L₂ − M²) ÷ (L₁ + L₂ ∓ 2M)<span class="fseg">（互助 −，互消 +）</span></p>
+      <details class="proof"><summary>證明：並聯 LT = (L₁L₂ − M²) ÷ (L₁ + L₂ ∓ 2M)</summary>
+        <ol>
+          <li>並聯時兩線圈的電壓 e 相同。先看<strong>互助</strong>，並令：<span class="eq">x = <span class="mfr"><span>Δi₁</span><span>Δt</span></span>，y = <span class="mfr"><span>Δi₂</span><span>Δt</span></span></span><span class="eq">e = L₁x + My　…(1)</span><span class="eq">e = Mx + L₂y　…(2)</span></li>
+          <li>消去 y：(1) × L₂ − (2) × M<span class="eq">(L₂ − M)e = (L₁L₂ − M²)x</span><span class="eq">x = <span class="mfr"><span>(L₂ − M)e</span><span>L₁L₂ − M²</span></span></span></li>
+          <li>消去 x：(2) × L₁ − (1) × M<span class="eq">(L₁ − M)e = (L₁L₂ − M²)y</span><span class="eq">y = <span class="mfr"><span>(L₁ − M)e</span><span>L₁L₂ − M²</span></span></span></li>
+          <li>總電流 i = i₁ + i₂，所以總電流變化率是 x + y：<span class="eq">x + y = <span class="mfr"><span>(L₁ + L₂ − 2M)e</span><span>L₁L₂ − M²</span></span></span></li>
+          <li>等效電感 = 電壓 ÷ 總電流變化率：<span class="eq"><strong>LT = <span class="mfr"><span>e</span><span>x + y</span></span> = <span class="mfr"><span>L₁L₂ − M²</span><span>L₁ + L₂ − 2M</span></span></strong>（互助）</span></li>
+          <li><strong>互消</strong>時互感電壓反向，把上面的 M 全部換成 −M。M² 不變，−2M 變成 +2M：<span class="eq"><strong>LT = <span class="mfr"><span>L₁L₂ − M²</span><span>L₁ + L₂ + 2M</span></span></strong>（互消）</span></li>
+          <li>檢查：沒有互感（M = 0）時，與電阻並聯公式的形式相同。<span class="eq">LT = <span class="mfr"><span>L₁L₂</span><span>L₁ + L₂</span></span></span></li>
+        </ol>
+      </details>
       <ul>
         <li>無互感（M = 0）時，電感串並聯公式與<strong>電阻完全相同</strong>。</li>
         <li>互感最大值出現在完全耦合（K = 1）時：<strong>Mmax = √(L₁L₂)</strong>（105 統測第 37 題必考範圍！）。</li>
