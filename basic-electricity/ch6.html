@@ -97,6 +97,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .cdiag .emB { fill: none; stroke: var(--blue); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .cdiag .emR { fill: none; stroke: var(--blue); stroke-width: 1.4; }
 .cdiag .rod { fill: none; stroke: var(--amber); stroke-width: 6; stroke-linecap: round; }
+.cdiag .core { fill: var(--line); stroke: var(--muted); stroke-width: 1.2; }
+.cdiag .area { fill: var(--bad); opacity: .35; }
 .cdiag text.hl { paint-order: stroke; stroke: var(--sunk); stroke-width: 4px; stroke-linejoin: round; }
 .emnote { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .emnote span { flex: 1 1 240px; }
 .lab canvas { width: 100%; display: block; border-radius: 10px; background: var(--sunk); }
@@ -228,8 +230,11 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p class="eyebrow">6-1 電感器 &amp; 6-2.1 自感量</p>
       <h2>線圈匝數加倍，電感量變為 4 倍</h2>
       <p>電感器能<strong>抑制電流突變</strong>、濾波與抗電磁干擾，將能量儲存在磁場中，單位為<strong>亨利（H）</strong>。</p>
+      <p><strong>自感的觀念：</strong>線圈通電流 I 產生磁通 Φ，這些磁通又穿過線圈<strong>自己</strong>的 N 匝，形成磁交鏈 NΦ。每 1 安培電流能產生多少磁交鏈，就是自感量 L。</p>
       <p class="formula">L = N × Φ ÷ I = μ × N² × A ÷ ℓ（亨利 H）</p>
       <ul>
+        <li>μ 導磁係數、A 截面積越大，L 越大；<strong>磁路長度 ℓ 越長，L 越小</strong>。</li>
+        <li>只有一個線圈時<strong>只有自感</strong>；旁邊還有另一個線圈，才會有互感。</li>
         <li>同一磁路結構下，電感量 <strong>L 與匝數 N 的平方成正比</strong>（L ∝ N²）。</li>
         <li>1 韋伯（Wb）= <strong>10⁸ 磁力線（Maxwell）</strong>。</li>
       </ul>
@@ -256,6 +261,16 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <div class="stat ok"><span>磁力線數</span><b id="slMax">5 × 10⁵ 線</b></div>
       </div>
       <p class="note" id="slHow"></p>
+      <div class="sub-lab">
+        <div class="lab-title"><h3>三種形狀的線圈，自感道理相同</h3><span>對照課本圖 6-3</span></div>
+        <div class="seg" id="csMode" role="group" aria-label="線圈形狀">
+          <button type="button" data-m="rod" aria-pressed="true">螺管狀線圈</button>
+          <button type="button" data-m="ring" aria-pressed="false">圓環狀線圈</button>
+          <button type="button" data-m="core" aria-pressed="false">變壓器線圈</button>
+        </div>
+        <div class="cdiag" id="csSvg" role="img" aria-label="線圈形狀圖，標示電流、磁通、磁路長度與截面積"></div>
+        <p class="note emnote"><button type="button" class="btn" id="csAnim" aria-pressed="false">▶ 播放自感動畫</button><span id="csStage" aria-live="polite"></span></p>
+      </div>
     </div>
   </div>
 </section>
@@ -266,6 +281,18 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     <div class="copy">
       <p class="eyebrow">6-2 互感與串並聯等效電感</p>
       <h2>串聯加減 2M，並聯分母減加 2M</h2>
+      <p><strong>互感的觀念：</strong>線圈 1 通電產生磁通 Φ₁，其中一部分穿過<strong>另一個</strong>線圈，使兩線圈互相影響，這就是互感 M。</p>
+      <p class="formula">Φ₁ = Φ₁₁ + Φ₁₂</p>
+      <ul>
+        <li><strong>Φ₁₁ 漏磁通</strong>：線圈 1 產生，沒有穿過線圈 2。</li>
+        <li><strong>Φ₁₂ 公共磁通</strong>：線圈 1 產生，經鐵心穿過線圈 2。</li>
+        <li>線圈 2 通電時同理：Φ₂ = Φ₂₂ + Φ₂₁。</li>
+      </ul>
+      <p class="formula">M₁₂ = N₂ × Φ₁₂ ÷ I₁</p>
+      <p class="formula">M₂₁ = N₁ × Φ₂₁ ÷ I₂</p>
+      <p class="note">記法：下標從分母往分子唸，1、2、12；2、1、21。</p>
+      <p class="formula">耦合係數 K = Φ₁₂ ÷ Φ₁ = Φ₂₁ ÷ Φ₂</p>
+      <p>兩線圈共用同一個磁路，所以 <strong>M₁₂ = M₂₁ = M</strong>，再由 L₁、L₂ 與 K 可得：</p>
       <p class="formula">M = K × √(L₁ × L₂)（0 ≤ K ≤ 1）</p>
       <p class="formula">串聯：LT = L₁ + L₂ ± 2M（互助 +，互消 −）</p>
       <p class="formula">並聯：LT = (L₁L₂ − M²) ÷ (L₁ + L₂ ∓ 2M)</p>
@@ -275,6 +302,27 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </ul>
     </div>
     <div class="lab">
+      <div class="lab-title"><h3>互感的觀念：磁通分布</h3><span>對照課本圖 6-4；預設線圈 1 為 100 匝、5 A、Φ₁ = 5 mWb，其中 4 mWb 穿過 200 匝的線圈 2</span></div>
+      <div class="seg" id="mcMode" role="group" aria-label="哪一個線圈通電">
+        <button type="button" data-m="1" aria-pressed="true">線圈 1 通電</button>
+        <button type="button" data-m="2" aria-pressed="false">線圈 2 通電</button>
+      </div>
+      <div class="cdiag" id="mcSvg" role="img" aria-label="鐵心上有線圈 1 與線圈 2，標示漏磁通與公共磁通"></div>
+      <p class="note emnote"><button type="button" class="btn" id="mcAnim" aria-pressed="false">▶ 播放磁通動畫</button><span id="mcStage" aria-live="polite"></span></p>
+      <div class="controls">
+        <div class="field"><label for="mcN1">線圈 1 匝數 N₁</label><input type="number" id="mcN1" value="100" min="1" step="50"></div>
+        <div class="field"><label for="mcN2">線圈 2 匝數 N₂</label><input type="number" id="mcN2" value="200" min="1" step="50"></div>
+        <div class="field"><label for="mcI" id="mcIl">電流 I₁（A）</label><input type="number" id="mcI" value="5" min="0.1" step="0.5"></div>
+        <div class="field"><label for="mcP">線圈 1 的 Φ₁（mWb）</label><input type="number" id="mcP" value="5" min="0.1" step="0.5"></div>
+        <div class="field"><label for="mcQ">其中 Φ₁₂（mWb）</label><input type="number" id="mcQ" value="4" min="0" step="0.5"></div>
+      </div>
+      <div class="readout">
+        <div class="stat"><span id="mcLl">自感 L₁</span><b id="mcL">0.1 H</b></div>
+        <div class="stat hl"><span id="mcMl">互感 M₁₂</span><b id="mcM">0.16 H</b></div>
+        <div class="stat ok"><span>耦合係數 K</span><b id="mcK">0.8</b></div>
+      </div>
+      <p class="note" id="mcHow"></p>
+      <div class="sub-lab">
       <div class="lab-title"><h3>互感串並聯計算器</h3><span>預設課本選擇第 4 題（p.271）：L₁ = 5 H、L₂ = 2 H、M = 3 H</span></div>
       <div class="cdiag" id="muSvg" role="img" aria-label="兩線圈串聯或並聯的打點接線圖與互感 M"></div>
       <div class="seg" id="muMode" role="group" aria-label="連接與耦合方式">
@@ -295,6 +343,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <div class="stat"><span>最大可能 Mmax</span><b id="muMax">3.162 H</b></div>
       </div>
       <p class="note" id="muHow"></p>
+      </div>
     </div>
   </div>
 </section>
@@ -693,6 +742,85 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     { const u = Math.max(0, st.t - sg[1].end), ang = -90 * Math.exp(-1.3 * u) * Math.cos(4.2 * u); // compass: points north (up) until the field turns it
       hi += `<g transform="translate(336,75)"><circle r="14" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.2"/><g transform="rotate(${ang.toFixed(1)})"><polygon points="11,0 0,-3.5 0,3.5" fill="var(--bad)"/><polygon points="-11,0 0,-3.5 0,3.5" fill="var(--muted)"/></g></g>` + T(336, 105, '指南針', 's'); }
     return { lo, hi }; });
+
+  // ---------- 6-2 concepts: self inductance (three coil shapes) and mutual inductance (two coils on one core) ----------
+  const cnDots = (pts, bk, si) => { const p = emPath(pts); let h = ''; for (let d = si % 22; d < p.len; d += 22) { const q = emAt(p, d); h += `<circle class="emI${bk.has(q.k) ? ' bk' : ''}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="3"/>`; } return h; };
+  const cnLoop = (pts, col, n, off, op, w = 1.6) => op <= 0 ? '' : `<g opacity="${op.toFixed(2)}"><polyline points="${pts.map(z => z[0].toFixed(1) + ',' + z[1].toFixed(1)).join(' ')}" fill="none" style="stroke:${col}" stroke-width="${w}" stroke-dasharray="5 4"/>${emChev(emPath(pts), n, off).replace('class="emB"', `class="emB" style="stroke:${col}"`)}</g>`;
+  // clockwise rounded rectangle, starting at the top right corner
+  const cnRect = (x1, x2, y1, y2, r = 8) => { const a = []; [[x2 - r, y1 + r, -90], [x2 - r, y2 - r, 0], [x1 + r, y2 - r, 90], [x1 + r, y1 + r, 180]].forEach(([cx, cy, w]) => { for (let j = 0; j <= 4; j++) { const z = (w + j * 22.5) * Math.PI / 180; a.push([cx + r * Math.cos(z), cy + r * Math.sin(z)]); } }); a.push(a[0]); return a; };
+  const cnCore = () => `<path class="core" fill-rule="evenodd" d="M90 30H270V180H90ZM124 64V146H236V64Z"/>`;
+  // coil on the left leg: the lead comes in at the upper left and crosses the front to the right, so the flux in the leg points up.
+  // The right-hand coil is the same one turned by 180 degrees (current in at the lower right, flux pointing down): both drive flux clockwise.
+  const cnCoil = right => { const f = ([x, y]) => right ? [360 - x, 213 - y] : [x, y], pts = [[12, 74]], bk = new Set(); let d = '';
+    for (let j = 0; j < 5; j++) { const a = f([86, 74 + 13 * j]), b = f([128, 80 + 13 * j]); pts.push([86, 74 + 13 * j], [128, 80 + 13 * j]); bk.add(pts.length - 1); d += `M${a}L${b}`; }
+    pts.push([86, 139], [12, 139]); const q = pts.map(f);
+    return { pts: q, bk, fr: `<path class="cf" d="${d}"/>`, lead: PL(q[0] + ' ' + q[1]) + PL(q[q.length - 2] + ' ' + q[q.length - 1]) }; };
+  let csMode = 'rod';
+  const csAn = frPlayer('cs', st => {
+    const m = csMode, t = st ? st.t % 14 : 99, k = !st ? -1 : t < 3.5 ? 0 : t < 8.5 ? 1 : 2, si = st ? st.si : 0, fl = !st ? 1 : k ? emEase((t - 3.5) / 1.2) : 0, B = 'var(--blue)', off = si * .6 + 12;
+    let g = '', pts = [], bk = new Set();
+    if (m === 'rod') {
+      let fr = '', ba = ''; pts = [[120, 190], [120, 118], [120, 80]]; bk.add(1); const n = 9, dx = 120 / n;
+      for (let j = 0; j < n; j++) { const x = 120 + j * dx; if (j) pts.push([x, 80]); pts.push([x + dx / 2, 120]); bk.add(pts.length - 1); fr += `M${x} 80L${x + dx / 2} 120`; }
+      pts.push([240, 80], [240, 118], [240, 190]); bk.add(pts.length - 3);
+      g += `<path class="core" d="M104 84H256V116H104Z"/><ellipse class="core" cx="104" cy="100" rx="7" ry="16"/><ellipse class="core" cx="256" cy="100" rx="7" ry="16"/><ellipse class="area" cx="256" cy="100" rx="7" ry="16"/>`;
+      g += PL('120,190 120,118') + PL('240,190 240,118') + `<path class="cf" d="${fr}"/>`;
+      const up = cnRect(84, 278, 44, 94, 20).reverse(), dn = cnRect(84, 278, 106, 156, 20);
+      g += cnLoop(up, B, 8, off, fl) + cnLoop(dn, B, 8, off, fl);
+      g += `<line class="dim" x1="112" y1="66" x2="248" y2="66"/>` + AR(109, 66, -1, 0, 'ahm') + AR(251, 66, 1, 0, 'ahm') + T(180, 70, 'ℓ', 'hl') + T(292, 104, '截面積 A', 'r', 'start') + (fl ? T(72, 104, 'Φ', 'b', 'end') : '') + T(180, 178, 'N 匝') + T(110, 184, 'I ↑', 'r', 'end');
+    } else if (m === 'ring') {
+      const P = (r, a) => [180 + r * Math.cos(a * Math.PI / 180), 98 + r * Math.sin(a * Math.PI / 180)]; let fr = ''; const a0 = P(76, 120), n = 12; pts = [[a0[0], 196]];
+      for (let j = 0; j < n; j++) { const a = P(76, 120 + 25 * j), b = P(40, 128 + 25 * j); pts.push(a, b); bk.add(pts.length - 1); fr += `M${a}L${b}`; }
+      const z = P(76, 420); pts.push(z, [z[0], 196]);
+      g += `<path class="core" fill-rule="evenodd" d="M108 98a72 72 0 1 0 144 0a72 72 0 1 0 -144 0ZM136 98a44 44 0 1 1 88 0a44 44 0 1 1 -88 0Z"/><ellipse class="area" cx="238" cy="98" rx="14" ry="5"/>`;
+      g += PL(`${a0[0]},196 ${a0}`) + PL(`${z[0]},196 ${z}`) + cnLoop(Array.from({ length: 61 }, (_, j) => P(58, j * 6)), B, 9, off, fl, 2) + `<path class="cf" d="${fr}"/>`;
+      g += (fl ? T(180, 94, 'Φ', 'b') : '') + T(180, 112, 'N 匝', 's') + T(262, 102, '截面積 A', 'r', 'start') + T(268, 46, '磁路長度 ℓ', '', 'start') + T(268, 62, '（環一圈）', 's', 'start') + T(132, 188, 'I ↑', 'r', 'end') + T(96, 102, '導磁係數 μ', 's', 'end');
+    } else {
+      const c = cnCoil(false); pts = c.pts; bk = c.bk;
+      g += cnCore() + `<rect class="area" x="236" y="98" width="34" height="12"/>`;
+      [100, 107, 114].forEach(x => { g += cnLoop(cnRect(x, 360 - x, x - 60, 270 - x), B, 5, off + (x - 100) * 4, fl); });
+      g += c.lead + c.fr + T(138, 111, 'N 匝', '', 'start') + (fl ? T(180, 84, 'Φ', 'b') : '') + T(280, 108, '截面積 A', 'r', 'start') + T(30, 64, 'I →', 'r') + T(180, 198, '磁路長度 ℓ：沿鐵心繞一圈', 's');
+    }
+    if (st) g += cnDots(pts, bk, si);
+    const w = { rod: '磁通由線圈右端出來，經過空氣回到左端。ℓ 取線圈的長度。', ring: '磁通沿著圓環繞一圈，幾乎都留在環內，漏磁很少。ℓ 是圓環一圈的長度。', core: '磁通沿著鐵心繞一圈。ℓ 是鐵心一圈的平均長度。' }[m];
+    const txt = !st ? w + '按播放看自感怎麼形成。' : ['① 通電：電流 I（紅點）一匝一匝流過線圈。', '② 電生磁：' + w, '③ 這些磁通也穿過線圈自己的每一匝，磁交鏈 = NΦ，所以自感 L = NΦ ÷ I。'][k];
+    return { svg: svgWrap(204, g), txt };
+  }, '自感');
+  [...$('csMode').children].forEach(b => b.onclick = () => { csMode = b.dataset.m; [...$('csMode').children].forEach(x => x.setAttribute('aria-pressed', x === b)); csAn.t = 0; csAn.draw(); });
+  csAn.draw();
+
+  let mcMode = 1;
+  const mcVal = () => { const N1 = Math.max(1, +$('mcN1').value || 1), N2 = Math.max(1, +$('mcN2').value || 1), I = Math.max(.001, +$('mcI').value || .001), p = Math.max(.001, +$('mcP').value || .001), q = Math.max(0, Math.min(p, +$('mcQ').value || 0)), one = mcMode === 1, r = one ? 1 : N2 / N1;
+    // same core and same current: the flux is proportional to the turns of the coil that carries the current
+    const P = p * r, Q = q * r, Na = one ? N1 : N2, Nb = one ? N2 : N1; return { I, P, Q, Na, Nb, K: q / p, L: Na * P / 1e3 / I, M: Nb * Q / 1e3 / I, s: one ? ['₁', '₁₁', '₁₂', '₂'] : ['₂', '₂₂', '₂₁', '₁'] }; };
+  const mcAn = frPlayer('mc', st => {
+    const V = mcVal(), one = mcMode === 1, [a, aa, ab, b] = V.s, A = one ? '1' : '2', O = one ? '2' : '1', t = st ? st.t % 20 : 99, k = !st ? -1 : t < 3.5 ? 0 : t < 8 ? 1 : t < 13.5 ? 2 : 3, si = st ? st.si : 0, off = si * .6 + 10;
+    const col = one ? 'var(--blue)' : 'var(--ok)', cc = one ? 'b' : 'k', fl = !st ? 1 : k ? emEase((t - 3.5) / 1.2) : 0, n = V.K <= 0 ? 0 : V.K >= 1 ? 5 : Math.max(1, Math.min(4, Math.round(5 * V.K))), lk = 5 - n;
+    const c1 = cnCoil(false), c2 = cnCoil(true), f = ([x, y]) => one ? [x, y] : [360 - x, 210 - y];
+    let g = cnCore(); // five lines stand for the whole flux of the energised coil; the outer ones leak, the rest reach the other coil
+    for (let j = 0; j < 5; j++) { const x = 97 + 5 * j;
+      if (j < lk) g += cnLoop(cnRect(76 - 7 * j, x, 62 - 3 * j, 148 + 3 * j).reverse().map(f), col, 3, off, fl * (k === 3 ? .35 : 1));
+      else g += cnLoop(cnRect(x, 360 - x, x - 60, 270 - x), col, 5, off + j * 25, fl); }
+    g += c1.lead + c2.lead + c1.fr + c2.fr;
+    if (k === 1) g += `<rect x="${one ? 80 : 226}" y="68" width="54" height="77" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
+    if (k === 3 && n) g += `<rect x="${one ? 226 : 80}" y="68" width="54" height="77" rx="6" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
+    g += T(138, 111, 'N₁', '', 'start') + T(222, 111, 'N₂', '', 'end') + T(40, 192, '線圈 1', one ? '' : 's') + T(320, 192, '線圈 2', one ? 's' : '') + T(276, 174, '鐵心', 's', 'start');
+    g += one ? T(26, 66, 'I₁ →', 'r') : T(334, 156, '← I₂', 'r');
+    if (fl > .5) { if (n) g += T(180, 84, `Φ${ab}`, cc); if (lk) g += T(one ? 70 - 7 * lk : 290 + 7 * lk, 111, `Φ${aa}`, cc, one ? 'end' : 'start'); }
+    g += T(180, 18, `Φ${a} = Φ${aa} + Φ${ab} = ${plain(V.P - V.Q, 3)} + ${plain(V.Q, 3)} = ${plain(V.P, 3)} mWb`, cc);
+    g += T(180, 200, k === 1 ? `L${a} = N${a}Φ${a} ÷ I${a} = ${plain(V.L, 4)} H` : k === 3 || k < 0 ? `M${ab} = N${b}Φ${ab} ÷ I${a} = ${plain(V.M, 4)} H` : k === 2 ? `K = Φ${ab} ÷ Φ${a} = ${plain(V.K, 3)}` : '', 'o');
+    if (st) { const c = one ? c1 : c2; g += cnDots(c.pts, c.bk, si); }
+    const txt = [`按播放看線圈 ${A} 的磁通如何分成漏磁通和公共磁通。虛線的條數只是示意。`, `① 線圈 ${A} 通電：電流 I${a}（紅點）流過 N${a} 匝，線圈 ${O} 沒有通電。`, `② 自感：線圈 ${A} 產生磁通 Φ${a}，穿過自己的 N${a} 匝，所以 L${a} = N${a}Φ${a} ÷ I${a}。`,
+      V.K <= 0 ? `③ 目前磁通全部是漏磁通 Φ${aa}，沒有穿過線圈 ${O}，K = 0。` : V.K >= 1 ? `③ 目前磁通全部沿鐵心穿過線圈 ${O}，沒有漏磁通，K = 1，稱為完全耦合。` : `③ 磁通分成兩部分：Φ${aa} 從空氣繞回自己，是漏磁通；Φ${ab} 沿鐵心穿過線圈 ${O}，是公共磁通。`,
+      n ? `④ 互感：Φ${ab} 穿過線圈 ${O} 的 N${b} 匝，所以 M${ab} = N${b}Φ${ab} ÷ I${a}。I${a} 變化時，線圈 ${O} 就會產生感應電勢，這是變壓器的原理。` : `④ 沒有磁通穿過線圈 ${O}，所以互感 M${ab} = 0。`][k + 1];
+    return { svg: svgWrap(208, g), txt };
+  }, '磁通');
+  function renderMc() { const V = mcVal(), [a, aa, ab, b] = V.s, one = mcMode === 1;
+    $('mcIl').textContent = `電流 I${a}（A）`; $('mcLl').textContent = `自感 L${a}`; $('mcMl').textContent = `互感 M${ab}`; $('mcL').textContent = plain(V.L, 4) + ' H'; $('mcM').textContent = plain(V.M, 4) + ' H'; $('mcK').textContent = plain(V.K, 3);
+    const other = V.K > 0 ? `${one ? '切到「線圈 2 通電」' : '切回「線圈 1 通電」'}，互感算出來一樣是 ${plain(V.M, 4)} H。` : '';
+    $('mcHow').textContent = `${one ? '' : `同一個鐵心、同樣的電流，磁通與匝數成正比，所以 Φ₂ = ${plain(V.P, 3)} mWb、Φ₂₁ = ${plain(V.Q, 3)} mWb。`}M${ab} = ${V.Nb} × ${plain(V.Q, 3)}×10⁻³ ÷ ${V.I} = ${plain(V.M, 4)} H。${other}`; mcAn.draw(); }
+  [...$('mcMode').children].forEach(b => b.onclick = () => { mcMode = +b.dataset.m; [...$('mcMode').children].forEach(x => x.setAttribute('aria-pressed', x === b)); mcAn.t = 0; renderMc(); });
+  ['mcN1', 'mcN2', 'mcI', 'mcP', 'mcQ'].forEach(id => $(id).addEventListener('input', renderMc)); renderMc();
 
   // ---------- 6-2 mutual ----------
   let muMode = 'sa';
