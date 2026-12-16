@@ -419,8 +419,38 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p class="eyebrow">6-3 磁的基本概念與磁路</p>
       <h2>磁路也有歐姆定律：磁通 = 磁動勢 ÷ 磁阻</h2>
       <p class="formula"><span class="fseg">ℱ = N × I（安匝 AT）</span>　　<span class="fseg">H = N × I ÷ ℓ（AT/m）</span></p>
+      <details class="proof"><summary>證明：H = NI ÷ ℓ</summary>
+        <ol>
+          <li><strong>定義</strong>磁動勢：磁通是由電流產生的。一匝線圈的作用是 I，N 匝同方向疊加，就是 N 倍：<span class="eq">ℱ = N × I</span></li>
+          <li><strong>安培環路定律</strong>（實驗得到的定律）：沿磁力線走一圈，「磁場強度 × 長度」的總和等於這一圈所包圍的總電流。線圈 N 匝，每匝的電流都穿過這一圈，所以總電流是 NI：<span class="eq">H₁ℓ₁ + H₂ℓ₂ + … = N × I</span></li>
+          <li>鐵心的材料和截面積處處相同時，H 處處相等，各段長度相加就是磁路全長 ℓ：<span class="eq">H × ℓ = N × I</span></li>
+          <li>兩邊除以 ℓ：<span class="eq"><strong>H = <span class="mfr"><span>N × I</span><span>ℓ</span></span> = <span class="mfr"><span>ℱ</span><span>ℓ</span></span></strong></span></li>
+          <li>意義：H 是每公尺磁路分到的安匝數，所以單位是 AT/m。</li>
+        </ol>
+      </details>
       <p class="formula">B = Φ ÷ A = μ × H（Wb/m² 或 T）</p>
+      <details class="proof"><summary>說明：B = Φ ÷ A = μH 的由來</summary>
+        <ol>
+          <li>B = Φ ÷ A 是<strong>定義</strong>：單位面積垂直通過多少磁通，就叫磁通密度。<span class="eq">B = <span class="mfr"><span>Φ</span><span>A</span></span></span></li>
+          <li>B = μH 是<strong>由實驗歸納</strong>的關係，不是推導出來的。同一種材料中 H 越大，B 就越大，兩者的比值定義為導磁係數 μ：<span class="eq">μ = <span class="mfr"><span>B</span><span>H</span></span>　⇒　<strong>B = μH</strong></span></li>
+          <li>以真空為基準，材料的導磁能力是真空的 μr 倍：<span class="eq">μ = μr × μ₀，B = μr μ₀ H</span></li>
+          <li>用單位檢查 μ × H（這裡分子的 H 是亨利，1 H = 1 Wb/A）：<span class="eq"><span class="mfr"><span>H</span><span>m</span></span> × <span class="mfr"><span>A</span><span>m</span></span> = <span class="mfr"><span>Wb/A</span><span>m</span></span> × <span class="mfr"><span>A</span><span>m</span></span> = <span class="mfr"><span>Wb</span><span>m²</span></span></span></li>
+          <li>注意：鐵心接近<strong>磁飽和</strong>時 μ 會變小，B 不再和 H 成正比。課本計算題都把 μ 當成定值。</li>
+        </ol>
+      </details>
       <p class="formula"><span class="fseg">ℜ = ℓ ÷ (μ × A)</span>　　<span class="fseg">Φ = ℱ ÷ ℜ（Wb）</span></p>
+      <details class="proof"><summary>證明：Φ = ℱ ÷ ℜ，ℜ = ℓ ÷ (μA)</summary>
+        <ol>
+          <li>由磁通密度的定義 B = Φ ÷ A，得：<span class="eq">Φ = B × A</span></li>
+          <li>代入 B = μH：<span class="eq">Φ = μ × H × A</span></li>
+          <li>再代入 H = NI ÷ ℓ：<span class="eq">Φ = <span class="mfr"><span>μ × N × I × A</span><span>ℓ</span></span></span></li>
+          <li>把分子的 μA 移到分母，整理成「磁動勢 ÷ 某個量」：<span class="eq">Φ = <span class="mfr"><span>N × I</span><span>ℓ ÷ (μA)</span></span></span></li>
+          <li>分子就是磁動勢 ℱ。分母越大，磁通越小，有阻礙磁通的作用，所以定義為<strong>磁阻</strong>：<span class="eq"><strong>ℜ = <span class="mfr"><span>ℓ</span><span>μ × A</span></span></strong>，<strong>Φ = <span class="mfr"><span>ℱ</span><span>ℜ</span></span></strong></span></li>
+          <li>和電路歐姆定律對照，形式完全相同：<span class="eq">I = <span class="mfr"><span>E</span><span>R</span></span>，R = <span class="mfr"><span>ρℓ</span><span>A</span></span></span><span class="eq">ℱ ↔ E，Φ ↔ I，ℜ ↔ R，μ ↔ 1/ρ（導電係數）</span></li>
+          <li>用磁路計算台的預設值檢查，兩種算法結果相同：<span class="eq">ℱ = 500 × 2 = 1000 AT，ℜ = 2500 AT/Wb</span><span class="eq">Φ = <span class="mfr"><span>1000</span><span>2500</span></span> = 0.4 Wb</span><span class="eq">Φ = B × A = 5 × 0.08 = 0.4 Wb</span></li>
+          <li>延伸：把 Φ = NI ÷ ℜ 代入自感的定義，就得到 6-2 的電感公式，也說明了 L 為什麼和 N² 成正比：<span class="eq">L = <span class="mfr"><span>NΦ</span><span>I</span></span> = <span class="mfr"><span>N²</span><span>ℜ</span></span> = <span class="mfr"><span>μN²A</span><span>ℓ</span></span></span></li>
+        </ol>
+      </details>
       <ul>
         <li>真空導磁係數 <strong>μ₀ = 4π × 10⁻⁷ H/m</strong>；鐵磁性物質（鐵、鎳、鈷）μr ≫ 1。</li>
         <li>注意 <strong>B = μH</strong>（不是 H = μB！課本選擇第 8 題常考陷阱）。</li>
