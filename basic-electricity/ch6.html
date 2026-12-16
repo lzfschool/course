@@ -826,8 +826,8 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     const w1 = wire(y1, b1), w2 = wire(y2, b2), P = w => w.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
     let g = T(180, 18, `I₁ = ${I1} A ${I1 ? '→' : ''}`) + T(180, 168, `I₂ = ${I2} A ${I2 ? (opp ? '←' : '→') : ''}`);
     if (k >= 1) { const o = Math.min(1, (st.t - 3.5) / .8) * (k === 2 ? 1 - .45 * Math.min(1, u) : 1);
-      const row = (y, out) => [66, 102, 138, 222, 258, 294].map(x => frMark(x, y - 17, out) + frMark(x, y + 17, out)).join('');
-      g += `<g opacity="${o.toFixed(2)}">${I2 ? row(y1, !opp) + T(26, y1 + 5, 'B₂', 'b') : ''}${I1 ? row(y2, false) + T(26, y2 + 5, 'B₁', 'b') : ''}</g>`; }
+      const row = (y, right) => [66, 102, 138, 222, 258, 294].map(x => frMark(x, y - 17, right) + frMark(x, y + 17, !right)).join(''); // each wire's own field (right-hand rule): current to the right = out of the page above, into it below
+      g += `<g opacity="${o.toFixed(2)}">${I1 ? row(y1, true) + T(26, y1 + 5, 'B₁', 'b') : ''}${I2 ? row(y2, !opp) + T(26, y2 + 5, 'B₂', 'b') : ''}</g>`; }
     g += `<polyline class="rod" points="${P(w1)}"/><polyline class="rod" points="${P(w2)}"/>`;
     if (!st) g += (I1 ? AR(90, y1, 1, 0) : '') + (I2 ? AR(opp ? 270 : 90, y2, s2, 0) : '');
     else { if (I1) g += frDots(emPath(w1), 26, st.si * Math.max(.6, Math.min(1.6, I1 / 60))); if (I2) g += frDots(emPath(opp ? w2.slice().reverse() : w2), 26, st.si * Math.max(.6, Math.min(1.6, I2 / 60))); }
@@ -835,7 +835,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       g += hd(a1, d) + hd(a2, -d) + `${T(194, a1 + d * 16 + 5, 'F', opp ? 'r' : 'k', 'start')}${T(166, a2 - d * 16 + 5, 'F', opp ? 'r' : 'k', 'end')}</g>`; }
     if (opp || k === 0 || k === 1) g += T(180, 92, `d = ${+$('fcD').value || 0} cm`, 's');
     const w = opp ? '相反' : '相同', txt = !st ? '按播放看電流（紅點）如何產生磁場，再讓兩條導線互相推開或吸引。' : zero ? '有一條導線沒有電流，所以兩條導線之間沒有作用力。' :
-      [`① 兩條導線通電：紅點是電流，兩個電流的方向${w}。`, `② 電生磁（右手定則）：I₁ 的磁場 B₁ 在導線 2 的位置穿入紙面（×）；I₂ 的磁場 B₂ 在導線 1 的位置${opp ? '也穿入紙面（×）' : '穿出紙面（⊙）'}。`, `③ 左手定則：每條導線都在對方的磁場中受力，兩力大小相等、方向相反，所以兩導線互相${opp ? '排斥' : '吸引'}。`][k];
+      [`① 兩條導線通電：紅點是電流，兩個電流的方向${w}。`, `② 電生磁（右手定則）：I₁ 向右，導線 1 的上方磁場穿出紙面（⊙）、下方穿入（×）；I₂ 向${opp ? '左，導線 2 的上方穿入（×）、下方穿出（⊙）' : '右，導線 2 也是上方穿出（⊙）、下方穿入（×）'}。`, `③ 兩導線之間的磁場${opp ? '方向相同而增強，外側減弱，導線被推向外側，所以互相排斥' : '方向相反而減弱，外側增強，導線被推向中間，所以互相吸引'}。兩力大小相等、方向相反。`][k];
     return { svg: svgWrap(176, g), txt };
   });
   [...$('fcDir').children].forEach(b => b.onclick = () => {
