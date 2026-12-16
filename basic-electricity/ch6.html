@@ -356,6 +356,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <h2>電流加倍，磁場儲能變 4 倍</h2>
       <p class="formula">W = ½ L I²（焦耳 J）</p>
       <ul>
+        <li>電流<strong>增加</strong>時，能量存入磁場；電流<strong>不變</strong>時，儲能保持不變；電流<strong>減少</strong>時，能量送回電路。</li>
         <li>與電容儲能 ½CV² 對偶：電感儲能與<strong>電流平方</strong>成正比。</li>
         <li>若線圈匝數增為 2 倍（L 變 4 倍），同電流下儲能也變為 <strong>4 倍</strong>（課本選擇第 6 題）。</li>
       </ul>
@@ -363,6 +364,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     <div class="lab">
       <div class="lab-title"><h3>電感儲能計算器</h3><span>預設 112 統測第 9 題：12 mH + 8 mH 串聯通 20 A</span></div>
       <div class="cdiag" id="ieSvg" role="img" aria-label="直流電流源供電給電感，磁場儲能長條圖"></div>
+      <p class="note emnote"><button type="button" class="btn" id="ieAnim" aria-pressed="false">▶ 播放儲能動畫</button><span id="ieStage" aria-live="polite"></span></p>
       <div class="controls">
         <div class="field"><label for="ieL">總電感 L（mH）</label><input type="number" id="ieL" value="20" min="0.1" step="1"></div>
         <div class="field"><label for="ieI">直流電流 I <output id="ieIo" class="num">20 A</output></label><input type="range" id="ieI" min="0" max="40" step="1" value="20"></div>
@@ -924,6 +926,30 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   ['muL1', 'muL2', 'muK'].forEach(id => $(id).addEventListener('input', renderMutual)); renderMutual();
 
   // ---------- 6-2 energy ----------
+  let ieStill = '';
+  // animation: current rises (energy stored), holds (energy kept), falls (energy returned), rests at zero
+  const ieAn = frPlayer('ie', st => {
+    if (!st) return { svg: ieStill, txt: '按播放看電流增加、不變、減少時，磁場裡的能量怎麼變。' };
+    const Lm = Math.max(0.1, +$('ieL').value || 0.1), I = +$('ieI').value, W = .5 * Lm * 1e-3 * I * I, E = [5, 8.5, 13.5, 15.5], t = st.t % E[3], k = E.findIndex(e => t < e);
+    const q = k === 0 ? t / 5 : k === 1 ? 1 : k === 2 ? 1 - (t - 8.5) / 5 : 0, u = k === 2 ? (t - 8.5) / 5 : 0;
+    const run = k === 0 ? 2.5 * q * q : k === 1 ? t - 2.5 : 6 + 5 * (u - u * u / 2), sg = k === 0 ? 1 : k === 2 ? -1 : 0, r = 70 / 8; // run = current integrated over time, so the dots speed up and slow down with it
+    const pts = [[50, 72], [50, 30], [290, 30], [290, 55]]; for (let a = 0; a < 4; a++) for (let j = 1; j <= 8; j++) { const w = -Math.PI / 2 + Math.PI * j / 8; pts.push([290 + r * Math.cos(w), 55 + r * (2 * a + 1) + r * Math.sin(w)]); } pts.push([290, 125], [290, 150], [50, 150], [50, 108]);
+    let g = PL('50,72 50,30 290,30 290,55') + humpV(290, 55, 4, 70) + PL('290,125 290,150 50,150 50,108') + `<circle cx="50" cy="90" r="18" class="w"/><line class="w" x1="50" y1="100" x2="50" y2="82"/>` + AR(50, 80, 0, -1) + T(40, 176, '電流源', 's');
+    if (I > 0) [[14, 38], [21, 46], [28, 54], [35, 62]].forEach(([rx, ry], j) => { const o = Math.max(0, Math.min(1, q * 4 - j)); if (o) g += `<ellipse class="fx" cx="290" cy="90" rx="${rx}" ry="${ry}" opacity="${o.toFixed(2)}"/>`; });
+    g += (I * q > .02 ? T(338, 46, '磁場', 'b') : '') + T(248, 84, 'L', 'o', 'end') + T(248, 100, `${plain(Lm, 1)} mH`, 's', 'end') + T(160, 20, `i = ${plain(I * q, 1)} A`);
+    // W-i curve: half the current holds only a quarter of the energy
+    const X = v => 92 + 96 * v, Y = v => 134 - 66 * v, cur = n => Array.from({ length: 25 }, (_, j) => { const v = n * j / 24; return X(v).toFixed(1) + ',' + Y(v * v).toFixed(1); }).join(' ');
+    g += `<path d="M92 60V134H196" fill="none" stroke="var(--muted)" stroke-width="1.2"/>` + T(200, 138, 'i', 's', 'start') + T(86, 66, 'W', 's', 'end') + T(128, 54, `W = ${plain(W * q * q, 3)} J`, 'o hl', 'start');
+    if (I > 0) { g += `<line x1="${X(q).toFixed(1)}" y1="134" x2="${X(q).toFixed(1)}" y2="${Y(q * q).toFixed(1)}" stroke="var(--amber)" stroke-width="7"/><polyline points="${cur(1)}" fill="none" stroke="var(--accent)" stroke-width="1.8"/>`;
+      g += `<path d="M${X(.5)} 134V${Y(.25)}H92" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>` + T(97, 112, '¼W', 's', 'start') + T(X(.5), 146, '½I', 's hl') + T(X(1), 146, 'I', 's hl');
+      g += `<circle cx="${X(q).toFixed(1)}" cy="${Y(q * q).toFixed(1)}" r="4.5" fill="var(--accent)"/>`;
+      if (q > .02) g += `<g opacity="${Math.min(1, .25 + q).toFixed(2)}">${frDots(emPath(pts), 24, run * 55)}</g>`;
+      if (sg) { const a = [[96, 168], [262, 168]], p = emPath(sg > 0 ? a : a.reverse()); let d = ''; for (let j = 0; j < 6; j++) { const z = emAt(p, (st.si * .9 + j * p.len / 6) % p.len); d += `M${(z.x - 5 * sg).toFixed(1)} 162l${6 * sg} 6l${-6 * sg} 6`; }
+        g += `<path d="${d}" fill="none" stroke="var(--amber)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` + T(304, 45, sg > 0 ? '+' : '−', 'r pm hl') + T(304, 146, sg > 0 ? '−' : '+', 'r pm hl'); } }
+    g += T(180, 196, I <= 0 ? 'I = 0 → W = 0 J' : ['能量：電源 → 磁場（儲能）', '電流不變 → 電感電壓 0 V，儲能保持不變', '能量：磁場 → 電路（釋能）', '電流為 0 → 磁場消失，儲能為 0 J'][k], 's');
+    const txt = I <= 0 ? '目前電流是 0 A，沒有磁場，也沒有儲能。請把電流調大。' : [`① 電流增加：磁場變強，能量存入磁場。注意曲線：電流到一半時，儲能只有 ¼。`, `② 電流維持 ${I} A：電感兩端電壓為 0 V，不再吸收能量，但磁場還在，儲能保持 ${plain(W, 3)} J。`, '③ 電流減少：磁場變弱，電感電壓反向，把儲存的能量送回電路。', '④ 電流降到 0 A：磁場消失，能量全部放完。電感只儲存能量，理想電感不消耗能量。'][k];
+    return { svg: svgWrap(206, g), txt };
+  }, '儲能');
   function renderIndE() {
     const L = Math.max(0.1, +$('ieL').value || 0.1) * 1e-3, I = +$('ieI').value;
     $('ieIo').textContent = I + ' A';
@@ -942,7 +968,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       g += `<rect x="86" y="96" width="130" height="16" rx="4" fill="none" stroke="var(--line)" stroke-width="1.5"/><rect x="86" y="96" width="${(130 * fr).toFixed(1)}" height="16" rx="4" fill="var(--amber)"/>`;
       g += T(151, 84, `W = ½LI² = ${plain(W, 3)} J`, 'o') + T(86, 128, '0', 's', 'start') + T(216, 128, `40 A：${plain(Wmax, 2)} J`, 's', 'end');
       g += T(180, 196, '直流穩態：電感兩端電壓 0 V（視為短路），能量存在磁場中', 's');
-      $('ieSvg').innerHTML = svgWrap(206, g); }
+      ieStill = svgWrap(206, g); ieAn.draw(); }
   }
   ['ieL', 'ieI'].forEach(id => $(id).addEventListener('input', renderIndE)); renderIndE();
 
