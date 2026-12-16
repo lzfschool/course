@@ -205,7 +205,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <div class="hero-stats">
         <div><b>5</b><span>節課本內容</span></div>
         <div><b>6</b><span>個互動實驗</span></div>
-        <div><b>63</b><span>題課堂練習</span></div>
+        <div><b>57</b><span>題課堂練習</span></div>
       </div>
     </div>
     <canvas id="heroCv" aria-label="色碼電阻動畫：電荷沿導線通過電阻" role="img"></canvas>
@@ -219,7 +219,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     <a href="#ohm"><b>2-3</b>歐姆定律</a>
     <a href="#temp"><b>2-4</b>溫度係數</a>
     <a href="#joule"><b>2-5</b>焦耳定律</a>
-    <a href="#quiz"><b>練習</b>63 題</a>
+    <a href="#quiz"><b>練習</b>57 題</a>
     <a href="#exam"><b>統測</b>11 題</a>
     <a href="#summary"><b>總結</b>公式</a>
   </div>
@@ -464,7 +464,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
 <section class="band gutter fullband" id="quiz">
   <div class="wrap">
     <div class="head">
-      <div><p class="eyebrow">課堂練習</p><h2>動手算算看</h2><p class="note">共 63 題，可依小節篩選；每題先自己算，再按「顯示答案」。</p></div>
+      <div><p class="eyebrow">課堂練習</p><h2>動手算算看</h2><p class="note">共 57 題，可依小節篩選；每題先自己算，再按「顯示答案」。</p></div>
       <div class="seg"><button type="button" class="btn" id="qzAll">顯示目前題目的答案</button><button type="button" class="btn" id="qzNone">全部隱藏</button></div>
     </div>
     <div class="seg" id="qzFilter" role="group" aria-label="依小節篩選" style="margin-bottom:16px"></div>
@@ -978,32 +978,26 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     ['2-5', '電熱器接 200 V、電流 10 A，使用 10 分鐘產生多少焦耳？', '1.2 × 10⁶ J', 'W = V × I × t = 200 × 10 × 600', '課本 p.75　章末問答第 5 題'],
     ['2-5', '20 Ω 電阻通 5 A、3 分鐘，熱量為多少焦耳？多少卡？', '90 000 J；21 600 cal', 'W = I²R × t = 5² × 20 × 180；H = 0.24 × W', '課本 p.69　2-5 節末填充第 3 題'],
   
-    ["課本習題", "影響導體電阻大小的因素，除了導體長度及截面積外，尚有哪些因素？ (A) 溫度及電導係數 (B) 電壓及電導係數 (C) 材料及電流 (D) 溫度及電流。", "(A) 溫度及電導係數", "答案為 (A) 溫度及電導係數。", "課本章末選擇 第 1 題"],
-    ["課本習題", "材質均勻的導線，在恆溫時，其電導值與導線的關係為何? (A) 長度成正比，截面積成正比 (B) 長度成正比，截面積成反比 (C) 長度成反比，截面積成正比 (D) 長度成反比，截面積成反比。", "(C) 長度成反比，截面積成正比", "G=σ A ℓ。", "課本章末選擇 第 2 題"],
-    ["課本習題", "大多數家庭所使用的實心銅電線直徑為1.63mm，求出此種直徑的 實心銅電線50m 的電阻值？（銅的電阻率為1.724×10–8Ω/m）", "(A)", "答案為 (A)。", "課本章末選擇 第 3 題"],
-    ["課本習題", "413Ω (B) 0.523Ω (C) 0.769Ω (D) 0.913Ω。", "(A)", "R=ρ ℓ A =1.724×10–8× 50 π×( )2 1.63×10–3 2 =0.413Ω", "課本章末選擇 第 0 題"],
-    ["課本習題", "以相同材料製作之a、b 兩導線，已知a 的截面積為b 的2 倍，a 的長 度為b 的4 倍，則a 導線與b 導線電阻值之比為何？ (A) 2：1 (B) 4：1 (C) 1：2 (D) 1：4。", "(A) 2：1", "R=ρ ℓ A ，Aa=2Ab，ℓa=4ℓb，∴Ra=ρ ℓa Aa =ρ 4ℓb 2Ab =2Rb， 故Ra Rb = 2 1 。", "課本章末選擇 第 4 題"],
-    ["課本習題", "有一導線的電阻值為2.5Ω，在體積不變之條件下將它均勻拉長，使 其長度變為原來之1.2 倍，則導線拉長後之電阻值為何？", "(B)", "答案為 (B)。", "課本章末選擇 第 5 題"],
-    ["課本習題", "0Ω (B) 3.6Ω (C) 4.2Ω (D) 4.8Ω。", "(A)", "體積= 截面積× 長度，ℓ2=1.2ℓ1，則A2= 1 1.2 A1， 故R2=ρ ℓ2 A2 =ρ 1.2ℓ1 A1 1 1.2 =1.2×1.2ρ ℓ1 A1 =1.44R1=1.44×2.5=3.6Ω。", "課本章末選擇 第 3 題"],
-    ["課本習題", "以色碼來表示電阻值的電阻器，通常為何？ (A) 水泥電阻 (B) 線繞電阻 (C) 晶片電阻 (D) 碳質電阻。", "(D) 碳質電阻", "答案為 (D) 碳質電阻。", "課本章末選擇 第 6 題"],
-    ["課本習題", "有一色碼電阻其顏色為「橙橙棕金」，若用三用電錶量測其電阻值， 則合理量測讀值為何？ (A) 230Ω (B) 320Ω (C) 2.3kΩ (D) 3.2kΩ。", "(B) 320Ω", "「橙橙棕金」，R=33×101Ω±5%， 最大值為330+330×0.05=346.5Ω， 最小值為330–330×0.05=313.5Ω，只有選項(B) 符合。", "課本章末選擇 第 7 題"],
-    ["課本習題", "某電阻色碼之電阻範圍為950Ω 至1050Ω 之間，則其色環依序為何？ (A) 棕黑紅金 (B) 白綠黑金 (C) 棕黑黑銀 (D) 棕黑黑白。", "(A) 棕黑紅金", "(950+1050)/2=1000，得其值為1000±50Ω，或1000±5%Ω 故其色碼為︰棕黑紅金。", "課本章末選擇 第 8 題"],
-    ["課本習題", "有一個1kΩ 的標準電阻器，當輸入電壓為12V 時，其電流為何？ (A) 12mA (B) 1.2mA (C) 0.12A (D) 1.2A。", "(A) 12mA", "I= V R = 12 1k =12mA", "課本章末選擇 第 9 題"],
-    ["課本習題", "在電路中，有4A 的電流流過一個5Ω 的電阻，試求電阻消耗的電 功率為何？ (A) 20W (B) 40W (C) 80W (D) 100W。", "(C) 80W", "P=I 2×R=42×5=80W", "課本章末選擇 第 10 題"],
-    ["課本習題", "將15V 的電壓加在一色碼電阻上，若此色碼電阻上之色碼依序為 紅、黑、橙、金，則下列何者為此電阻中可能流過之最大電流？ (A) 789μA (B) 889μA (C) 999μA (D) 1099μA。", "(A) 789μA", "紅、黑、橙、金的電阻，其阻值為20×103±5%。 Rmin=20k×(1–0.05)=19kΩ Imax= V Rmin = 15 19k =0.789mA=789μA", "課本章末選擇 第 11 題"],
-    ["課本習題", "將 5 V 之直流電壓源串接於一個五環色碼電阻，若此色碼電阻的色 環由第一環至第五環顏色依序為「紅綠黑黑棕」，則電阻可能消耗 的最大功率約為何？", "(C)", "答案為 (C)。", "課本章末選擇 第 12 題"],
-    ["課本習題", "01 W (B) 0.05 W (C) 0.1 W (D) 0.4 W。", "(A)", "「紅綠黑黑棕」的電阻值= 250 × 10 0 ± 1%，最小電阻值= 250 − (250 × 0.01) = 247.5 Ω 電阻最小時，其消耗功率最大，P = V 2 R = 5 2 247.5 = 0.1 W", "課本章末選擇 第 0 題"],
-    ["課本習題", "已知圖(1) 為相同材質的導體，量得圖(1)(a) 的電流為6A，則圖(1) (b) 的電流應為何？ (A)1A (B)3A (C)12A (D) 無法得知。 圖(1) (a) (b)", "(B) 3A", "R=ρ ℓ A ，ℓb=2ℓa，Rb=2Ra，電流和電阻成反比， 故Ib=( 1 2 )Ia=3A", "課本章末選擇 第 13 題", ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAScAAADNBAMAAAAI3KsiAAAAMFBMVEX+/v7m5ubY2NiHh4d4eHgpKSlGRka8vLxTU1OZmZnHx8dqamo3Nzenp6cAAAAAAACTXBS4AAAE6ElEQVR42u3d72ubVRQH8JMnWdMkLSSz4lYnZJG6HypkG3UO+yKFsla3F0lL16VbILpYC3sz26y3VQtR1EZUmI4oFF9E2RACQiadLaRCsUWdblCFsOH2x3hvukRDanql1/Mcy/lCU+iL5JPznOfe+9ymTwE4HM7OyQFSGodfPbqPhAmZrPfOBuW3aaCEav0jl5Tl+sVaJ4SaAM8ogCvjotXilkR1XfqGFsobBehxRGihnLLFUy4/LdQe+TVyxNwQEzTxLDdkWw2Ze4++vImjJ9+Ze8UcKmeiEebBAbNJc+fyqyYK1S/ue/1F2G0I5eox8CTdw8NxgDceMzXL9J40V/QvDT1Rez67WYdgJbPpTw9BCmCdGKpUkqPLMVooOTHEN+YIQqi74EhAQ6nsRVlJcCegoVT2otIvwbWFfEOp7G70v6086lBfI1xs/LYFqr5U89bzRxHKdH9xC1Rdqa6OLfTVMjCmkur7DzKw1hxVV6rP7328P1DN7oLKVwHz6Tx5NAPapZqHvR8g9NS7+S0OX12pZKM7CJx99aUiMiRU2psiyhMmiPqrVJRQtVJNoKE01s9XgWA8YYqqjVIdvJ3Fyve6pXKfWU4dQ8pyUbNUXf2zayGkHFjVLFVWiO4JLFUuqFUqKyHE1LdYqKciWqVyzQkxOYqFOhTTOgHbjgshbmGhQne0xqqb0iSW0FAlrbHqI4XqRkM90EK9v3hCiMuvB5DSpbW7OXTqnhBvfYKF2qfzSworkV66K6Z7sVB7dMYEd+LCwJx4820sVIfOROP5KT1+R6RfxkLt1dm+dc6JyYtiMoaFeiKqszErB/QZMYOG6tRB+RbVODU7iLWEs3TmmdZ+IRYwUTqv1CJR54UYxUI5/hl1rbYTcvpiaWkYE3Wu+soNo+gXpWqWx7NZTBScffjC3zWMop/ZdvigevhcTVCq0T8UYhC9p5qi7BoSmqE2xqmZGBbKq4OS04xCRbFQ7qgGyvOaQk2uoG0VJDVQ7hGFSqMtXR7JaKDUZZ9AXOQ9HtFAQVyhbFgON0WlFArxwiGvg3pOoXL7sVBl0EFdrlyMYpkCA1qoXeqyfRX/sr0pyqfWw2gbHM/GtFBeOSZMv4OFOljUQsG47PPfsVDlvB7q+nHxK5bp8BrooTznTq9ibcT2JDVRMHV7DCsXQBdlTxjFKEYxilGMYhSjGMUoRjGKUYxiFKMYxShGMYpRjGIUoxjFKEYxilGMYhSjGLXjUEH1YNFCOSofF5tiFKN2POrBDxLl+pEWqjyoUOcZZQ9qe395VkOZ+LR8LbnhbaWK2taTNKAc9lcqYPgeiUZ6ynQY9S9QU69IlHOMhidkbO5jFKOooryFgigU8gCVwXjjPlqdlbuN2XgHWysUKoRCwU0mLL/9h0/mcKFSMkI9pVZD8dmeIjlUFKwr1FAtxYftTgn16LoXyKXs76CHWi7F6aGG4FNyJu8o5MmhnCvb3jQzHzUi9FJDXQ/D00VqLXWqr690CTgcDofzv4/DX5CPxNYJsx3q/4I8ScrkDoNCWaSm5H1+qNzB9AQl1AsAq5bsqGf8hFC3JOrmGT/sukLH5B0B+DlYjkBLhg6qXd5rbBV8UWhdoYPyDCqUJ6ZcxCrVHgUfoUq5RxTKmYHWJKGzL6FQbXloixBCLci7/724KLde6F0lczgczfwJ1CVtqGU5UQ8AAAAASUVORK5CYII=", 192]],
-    ["課本習題", "金屬導體因為溫度升高，而使電阻增大，絕緣體若因溫度超過限度， 溫升將使絕緣電阻值？ (A) 急降 (B) 急升 (C) 稍降 (D) 稍升。", "(A) 急降", "溫度升高超過限度時，會使絕緣電阻值急降，絕緣能力變差。", "課本章末選擇 第 14 題"],
-    ["課本習題", "某導體在100°C 時之電阻為15Ω，在20°C 時之電阻為5Ω，則該導 體在20°C 時的電阻溫度係數為多少°C–1 ？", "(D)", "答案為 (D)。", "課本章末選擇 第 15 題"],
-    ["課本習題", "25 (B) 0.05 (C) 0.005 (D) 0.025。", "(A)", "15 5 = |T0|+100 |T0|+20 ∴T0=20°C，α20= 1 T0+t = 1 20+20 =0.025", "課本章末選擇 第 0 題"],
-    ["課本習題", "使1 公克的水溫度升高1°C，其所需電能多少焦耳？", "(C)", "答案為 (C)。", "課本章末選擇 第 16 題"],
-    ["課本習題", "24 (B) 1 (C) 4.2 (D) 3.6×106。", "(A)", "使1 克的純水，在一標準大氣壓力之下，溫度升高1°C 稱為1 卡， 又1 卡=4.185 焦耳=4.2 焦耳。", "課本章末選擇 第 0 題"],
-    ["課本習題", "電壓、電流、電阻、電荷及時間分別以V、I、R、Q 及t 表示，下 列何者不是電能的表示式？ (A) I 2Rt (B) V 2 R t (C) VI Q t (D) QV。", "(C) VI Q t", "V=IR，P=VI，I= Q t ，故，W=Pt=I 2Rt= V 2 R t=VIt=VQ， 沒有VI Q t。", "課本章末選擇 第 17 題"],
-    ["課本習題", "設電鍋的電阻為5Ω，通以10A 之電流，試問電鍋每秒產生之熱量 為何？ (A) 50 卡 (B) 120 卡 (C) 250 卡 (D) 500 卡。", "(B) 120 卡", "H=0.24I 2Rt=0.24×102×5×1=120 卡。", "課本章末選擇 第 18 題"],
-    ["課本習題", "一個3V、1000mAh 之電池，接上100Ω 之電阻，此電阻之額定功 率為1/2W，請問1 小時後共消耗多少電能？ (A) 324 焦耳 (B) 1800 焦耳 (C) 3600 焦耳 (D) 10800 焦耳。", "(A) 324 焦耳", "W=Pt= V 2 R t= 32 100 ×60×60=324 焦耳。", "課本章末選擇 第 19 題"],
-    ["課本習題", "有一1kW 的電熱水器，內裝有10 公升的水，加熱10 分鐘，求水 溫上升為何？", "(C)", "答案為 (C)。", "課本章末選擇 第 20 題"],
-    ["課本習題", "2°C (B) 10.6°C (C) 14.4°C (D) 18.9°C。", "(A)", "H=ms∆T=0.24Pt ∆T= 0.24Pt ms = 0.24×1000×10×60 10000×1 =14.4°C。", "課本章末選擇 第 6 題"]
+    ["課本習題", "影響導體電阻大小的因素，除了導體長度及截面積外，尚有哪些因素？<br>(A) 溫度及電導係數 (B) 電壓及電導係數 (C) 材料及電流 (D) 溫度及電流。", "(A) 溫度及電導係數", "答案為 (A) 溫度及電導係數。", "課本章末選擇 第 1 題"],
+    ["課本習題", "材質均勻的導線，在恆溫時，其電導值與導線的關係為何?<br>(A) 長度成正比，截面積成正比 (B) 長度成正比，截面積成反比 (C) 長度成反比，截面積成正比 (D) 長度成反比，截面積成反比。", "(C) 長度成反比，截面積成正比", "G=σ A ℓ。", "課本章末選擇 第 2 題"],
+    ["課本習題", "大多數家庭所使用的實心銅電線直徑為1.63mm，求出此種直徑的 實心銅電線50m 的電阻值？（銅的電阻率為1.724×10–8Ω/m）<br>(A) 0.413Ω (B) 0.523Ω (C) 0.769Ω (D) 0.913Ω。", "(A) 0.413Ω", "R=ρ ℓ A =1.724×10–8× 50 π×( )2 1.63×10–3 2 =0.413Ω", "課本章末選擇 第 3 題"],
+    ["課本習題", "以相同材料製作之a、b 兩導線，已知a 的截面積為b 的2 倍，a 的長 度為b 的4 倍，則a 導線與b 導線電阻值之比為何？<br>(A) 2：1 (B) 4：1 (C) 1：2 (D) 1：4。", "(A) 2：1", "R=ρ ℓ A ，Aa=2Ab，ℓa=4ℓb，∴Ra=ρ ℓa Aa =ρ 4ℓb 2Ab =2Rb， 故Ra Rb = 2 1 。", "課本章末選擇 第 4 題"],
+    ["課本習題", "有一導線的電阻值為2.5Ω，在體積不變之條件下將它均勻拉長，使 其長度變為原來之1.2 倍，則導線拉長後之電阻值為何？<br>(A) 3.0Ω (B) 3.6Ω (C) 4.2Ω (D) 4.8Ω。", "(B) 3.6Ω", "體積= 截面積× 長度，ℓ2=1.2ℓ1，則A2= 1 1.2 A1， 故R2=ρ ℓ2 A2 =ρ 1.2ℓ1 A1 1 1.2 =1.2×1.2ρ ℓ1 A1 =1.44R1=1.44×2.5=3.6Ω。", "課本章末選擇 第 5 題"],
+    ["課本習題", "以色碼來表示電阻值的電阻器，通常為何？<br>(A) 水泥電阻 (B) 線繞電阻 (C) 晶片電阻 (D) 碳質電阻。", "(D) 碳質電阻", "答案為 (D) 碳質電阻。", "課本章末選擇 第 6 題"],
+    ["課本習題", "有一色碼電阻其顏色為「橙橙棕金」，若用三用電錶量測其電阻值， 則合理量測讀值為何？<br>(A) 230Ω (B) 320Ω (C) 2.3kΩ (D) 3.2kΩ。", "(B) 320Ω", "「橙橙棕金」，R=33×101Ω±5%， 最大值為330+330×0.05=346.5Ω， 最小值為330–330×0.05=313.5Ω，只有選項(B) 符合。", "課本章末選擇 第 7 題"],
+    ["課本習題", "某電阻色碼之電阻範圍為950Ω 至1050Ω 之間，則其色環依序為何？<br>(A) 棕黑紅金 (B) 白綠黑金 (C) 棕黑黑銀 (D) 棕黑黑白。", "(A) 棕黑紅金", "(950+1050)/2=1000，得其值為1000±50Ω，或1000±5%Ω 故其色碼為︰棕黑紅金。", "課本章末選擇 第 8 題"],
+    ["課本習題", "有一個1kΩ 的標準電阻器，當輸入電壓為12V 時，其電流為何？<br>(A) 12mA (B) 1.2mA (C) 0.12A (D) 1.2A。", "(A) 12mA", "I= V R = 12 1k =12mA", "課本章末選擇 第 9 題"],
+    ["課本習題", "在電路中，有4A 的電流流過一個5Ω 的電阻，試求電阻消耗的電 功率為何？<br>(A) 20W (B) 40W (C) 80W (D) 100W。", "(C) 80W", "P=I 2×R=42×5=80W", "課本章末選擇 第 10 題"],
+    ["課本習題", "將15V 的電壓加在一色碼電阻上，若此色碼電阻上之色碼依序為 紅、黑、橙、金，則下列何者為此電阻中可能流過之最大電流？<br>(A) 789μA (B) 889μA (C) 999μA (D) 1099μA。", "(A) 789μA", "紅、黑、橙、金的電阻，其阻值為20×103±5%。 Rmin=20k×(1–0.05)=19kΩ Imax= V Rmin = 15 19k =0.789mA=789μA", "課本章末選擇 第 11 題"],
+    ["課本習題", "將 5 V 之直流電壓源串接於一個五環色碼電阻，若此色碼電阻的色 環由第一環至第五環顏色依序為「紅綠黑黑棕」，則電阻可能消耗 的最大功率約為何？<br>(A) 0.01 W (B) 0.05 W (C) 0.1 W (D) 0.4 W。", "(C) 0.1 W", "「紅綠黑黑棕」的電阻值= 250 × 10 0 ± 1%，最小電阻值= 250 − (250 × 0.01) = 247.5 Ω 電阻最小時，其消耗功率最大，P = V 2 R = 5 2 247.5 = 0.1 W", "課本章末選擇 第 12 題"],
+    ["課本習題", "已知圖(1) 為相同材質的導體，量得圖(1)(a) 的電流為6A，則圖(1) (b) 的電流應為何？<br>(A)1A (B)3A (C)12A (D) 無法得知。 圖(1) (a) (b)", "(B) 3A", "R=ρ ℓ A ，ℓb=2ℓa，Rb=2Ra，電流和電阻成反比， 故Ib=( 1 2 )Ia=3A", "課本章末選擇 第 13 題", ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAScAAADNBAMAAAAI3KsiAAAAMFBMVEX+/v7m5ubY2NiHh4d4eHgpKSlGRka8vLxTU1OZmZnHx8dqamo3Nzenp6cAAAAAAACTXBS4AAAE6ElEQVR42u3d72ubVRQH8JMnWdMkLSSz4lYnZJG6HypkG3UO+yKFsla3F0lL16VbILpYC3sz26y3VQtR1EZUmI4oFF9E2RACQiadLaRCsUWdblCFsOH2x3hvukRDanql1/Mcy/lCU+iL5JPznOfe+9ymTwE4HM7OyQFSGodfPbqPhAmZrPfOBuW3aaCEav0jl5Tl+sVaJ4SaAM8ogCvjotXilkR1XfqGFsobBehxRGihnLLFUy4/LdQe+TVyxNwQEzTxLDdkWw2Ze4++vImjJ9+Ze8UcKmeiEebBAbNJc+fyqyYK1S/ue/1F2G0I5eox8CTdw8NxgDceMzXL9J40V/QvDT1Rez67WYdgJbPpTw9BCmCdGKpUkqPLMVooOTHEN+YIQqi74EhAQ6nsRVlJcCegoVT2otIvwbWFfEOp7G70v6086lBfI1xs/LYFqr5U89bzRxHKdH9xC1Rdqa6OLfTVMjCmkur7DzKw1hxVV6rP7328P1DN7oLKVwHz6Tx5NAPapZqHvR8g9NS7+S0OX12pZKM7CJx99aUiMiRU2psiyhMmiPqrVJRQtVJNoKE01s9XgWA8YYqqjVIdvJ3Fyve6pXKfWU4dQ8pyUbNUXf2zayGkHFjVLFVWiO4JLFUuqFUqKyHE1LdYqKciWqVyzQkxOYqFOhTTOgHbjgshbmGhQne0xqqb0iSW0FAlrbHqI4XqRkM90EK9v3hCiMuvB5DSpbW7OXTqnhBvfYKF2qfzSworkV66K6Z7sVB7dMYEd+LCwJx4820sVIfOROP5KT1+R6RfxkLt1dm+dc6JyYtiMoaFeiKqszErB/QZMYOG6tRB+RbVODU7iLWEs3TmmdZ+IRYwUTqv1CJR54UYxUI5/hl1rbYTcvpiaWkYE3Wu+soNo+gXpWqWx7NZTBScffjC3zWMop/ZdvigevhcTVCq0T8UYhC9p5qi7BoSmqE2xqmZGBbKq4OS04xCRbFQ7qgGyvOaQk2uoG0VJDVQ7hGFSqMtXR7JaKDUZZ9AXOQ9HtFAQVyhbFgON0WlFArxwiGvg3pOoXL7sVBl0EFdrlyMYpkCA1qoXeqyfRX/sr0pyqfWw2gbHM/GtFBeOSZMv4OFOljUQsG47PPfsVDlvB7q+nHxK5bp8BrooTznTq9ibcT2JDVRMHV7DCsXQBdlTxjFKEYxilGMYhSjGMUoRjGKUYxiFKMYxShGMYpRjGIUoxjFKEYxilGMYhSjGLXjUEH1YNFCOSofF5tiFKN2POrBDxLl+pEWqjyoUOcZZQ9qe395VkOZ+LR8LbnhbaWK2taTNKAc9lcqYPgeiUZ6ynQY9S9QU69IlHOMhidkbO5jFKOooryFgigU8gCVwXjjPlqdlbuN2XgHWysUKoRCwU0mLL/9h0/mcKFSMkI9pVZD8dmeIjlUFKwr1FAtxYftTgn16LoXyKXs76CHWi7F6aGG4FNyJu8o5MmhnCvb3jQzHzUi9FJDXQ/D00VqLXWqr690CTgcDofzv4/DX5CPxNYJsx3q/4I8ScrkDoNCWaSm5H1+qNzB9AQl1AsAq5bsqGf8hFC3JOrmGT/sukLH5B0B+DlYjkBLhg6qXd5rbBV8UWhdoYPyDCqUJ6ZcxCrVHgUfoUq5RxTKmYHWJKGzL6FQbXloixBCLci7/724KLde6F0lczgczfwJ1CVtqGU5UQ8AAAAASUVORK5CYII=", 192]],
+    ["課本習題", "金屬導體因為溫度升高，而使電阻增大，絕緣體若因溫度超過限度， 溫升將使絕緣電阻值？<br>(A) 急降 (B) 急升 (C) 稍降 (D) 稍升。", "(A) 急降", "溫度升高超過限度時，會使絕緣電阻值急降，絕緣能力變差。", "課本章末選擇 第 14 題"],
+    ["課本習題", "某導體在100°C 時之電阻為15Ω，在20°C 時之電阻為5Ω，則該導 體在20°C 時的電阻溫度係數為多少°C–1 ？<br>(A) 0.25 (B) 0.05 (C) 0.005 (D) 0.025。", "(D) 0.025", "15 5 = |T0|+100 |T0|+20 ∴T0=20°C，α20= 1 T0+t = 1 20+20 =0.025", "課本章末選擇 第 15 題"],
+    ["課本習題", "使1 公克的水溫度升高1°C，其所需電能多少焦耳？<br>(A) 0.24 (B) 1 (C) 4.2 (D) 3.6×106。", "(C) 4.2", "使1 克的純水，在一標準大氣壓力之下，溫度升高1°C 稱為1 卡， 又1 卡=4.185 焦耳=4.2 焦耳。", "課本章末選擇 第 16 題"],
+    ["課本習題", "電壓、電流、電阻、電荷及時間分別以V、I、R、Q 及t 表示，下 列何者不是電能的表示式？<br>(A) I 2Rt (B) V 2 R t (C) VI Q t (D) QV。", "(C) VI Q t", "V=IR，P=VI，I= Q t ，故，W=Pt=I 2Rt= V 2 R t=VIt=VQ， 沒有VI Q t。", "課本章末選擇 第 17 題"],
+    ["課本習題", "設電鍋的電阻為5Ω，通以10A 之電流，試問電鍋每秒產生之熱量 為何？<br>(A) 50 卡 (B) 120 卡 (C) 250 卡 (D) 500 卡。", "(B) 120 卡", "H=0.24I 2Rt=0.24×102×5×1=120 卡。", "課本章末選擇 第 18 題"],
+    ["課本習題", "一個3V、1000mAh 之電池，接上100Ω 之電阻，此電阻之額定功 率為1/2W，請問1 小時後共消耗多少電能？<br>(A) 324 焦耳 (B) 1800 焦耳 (C) 3600 焦耳 (D) 10800 焦耳。", "(A) 324 焦耳", "W=Pt= V 2 R t= 32 100 ×60×60=324 焦耳。", "課本章末選擇 第 19 題"],
+    ["課本習題", "有一1kW 的電熱水器，內裝有10 公升的水，加熱10 分鐘，求水 溫上升為何？<br>(A) 6.2°C (B) 10.6°C (C) 14.4°C (D) 18.9°C。", "(C) 14.4°C", "H=ms∆T=0.24Pt ∆T= 0.24Pt ms = 0.24×1000×10×60 10000×1 =14.4°C。", "課本章末選擇 第 20 題"]
   ];
 
   const SECS = [...new Set(QZ.map(q => q[0]))];
