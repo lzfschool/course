@@ -485,7 +485,29 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p class="eyebrow">6-4 電磁效應（電生磁）</p>
       <h2>同向電流相吸，反向電流相斥</h2>
       <p class="formula">單導線受力：F = B × I × ℓ × sinθ（牛頓 N）</p>
+      <details class="proof"><summary>證明：F = BIℓ sinθ</summary>
+        <ol>
+          <li>起點是<strong>實驗定律</strong>（磁力定律）：電荷 Q 以速度 v 垂直切過磁場 B 時，受到的力是：<span class="eq">F = Q × v × B</span></li>
+          <li>導線中的電流就是移動的電荷。設電荷總量 Q 在時間 t 內走完導線長 ℓ：<span class="eq">I = <span class="mfr"><span>Q</span><span>t</span></span>，v = <span class="mfr"><span>ℓ</span><span>t</span></span></span></li>
+          <li>把 Q × v 換成電流與導線長度：<span class="eq">Q × v = (I × t) × <span class="mfr"><span>ℓ</span><span>t</span></span> = I × ℓ</span></li>
+          <li>代回第 1 步，得到導線與磁場<strong>垂直</strong>時的受力：<span class="eq">F = B × I × ℓ</span></li>
+          <li>導線與磁場夾 θ 角時，把 B 分解成兩個分量。平行導線的分量 B cosθ 不產生力，只有垂直導線的分量 B sinθ 有作用：<span class="eq">F = (B sinθ) × I × ℓ</span><span class="eq"><strong>F = B × I × ℓ × sinθ</strong></span></li>
+          <li>檢查：θ = 90° 時 sinθ = 1，受力最大；θ = 0° 時 sinθ = 0，不受力。用單導線實驗台的預設值：<span class="eq">F = 5 × 10 × 1 × sin90° = 50 N</span></li>
+        </ol>
+      </details>
       <p class="formula">平行雙導線：F = (μ₀ × I₁ × I₂ × ℓ) ÷ (2π × d)</p>
+      <details class="proof"><summary>證明：F = μ₀I₁I₂ℓ ÷ (2πd)</summary>
+        <ol>
+          <li>先求導線 1 在導線 2 的位置產生的磁場。以導線 1 為圓心、d 為半徑畫一圈，磁力線長 2πd，包圍的電流是 I₁。由安培環路定律：<span class="eq">H₁ × 2πd = I₁</span><span class="eq">H₁ = <span class="mfr"><span>I₁</span><span>2πd</span></span></span></li>
+          <li>空氣的導磁係數約等於 μ₀，由 B = μH：<span class="eq">B₁ = μ₀H₁ = <span class="mfr"><span>μ₀I₁</span><span>2πd</span></span></span></li>
+          <li>B₁ 與導線 2 垂直（θ = 90°），代入單導線受力公式，長 ℓ 的導線 2 受力：<span class="eq">F = B₁ × I₂ × ℓ = <strong><span class="mfr"><span>μ₀I₁I₂ℓ</span><span>2πd</span></span></strong></span></li>
+          <li>反過來求導線 1 的受力，結果相同，所以兩力大小相等、方向相反：<span class="eq">F = B₂ × I₁ × ℓ = <span class="mfr"><span>μ₀I₂</span><span>2πd</span></span> × I₁ × ℓ</span></li>
+          <li>方向：設 I₁ 向右，用右手定則，下方導線 2 處的 B₁ 穿入紙面。再用左手定則：<span class="eq">I₂ 向右（同向）→ 導線 2 受力向上 → <strong>相吸</strong></span><span class="eq">I₂ 向左（反向）→ 導線 2 受力向下 → <strong>相斥</strong></span></li>
+          <li>把 μ₀ = 4π × 10⁻⁷ 代入，可化簡成方便計算的形式：<span class="eq">F = 2 × 10⁻⁷ × <span class="mfr"><span>I₁I₂ℓ</span><span>d</span></span></span></li>
+          <li>用 115 統測第 9 題檢查（50 A、100 A、50 m、0.2 m）：<span class="eq">F = 2 × 10⁻⁷ × <span class="mfr"><span>50 × 100 × 50</span><span>0.2</span></span> = 0.25 N</span></li>
+          <li>適用條件：導線又長又直，而且長度 ℓ 遠大於距離 d。</li>
+        </ol>
+      </details>
       <ul>
         <li><strong>安培右手定則</strong>：拇指指電流方向，四指彎曲方向即磁場方向。</li>
         <li><strong>佛萊明左手定則（電動機）</strong>：食指磁場 B、中指電流 I、拇指受力 F。</li>
