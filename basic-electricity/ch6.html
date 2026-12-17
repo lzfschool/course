@@ -389,6 +389,18 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p class="eyebrow">6-2.5 電感器儲能</p>
       <h2>電流加倍，磁場儲能變 4 倍</h2>
       <p class="formula">W = ½ L I²（焦耳 J）</p>
+      <details class="proof"><summary>證明：W = ½LI²</summary>
+        <ol>
+          <li>讓電流在時間 t 內從 0 均勻增加到 I，電流變化率是 I ÷ t，所以電感電壓固定為：<span class="eq">e = L<span class="mfr"><span>Δi</span><span>Δt</span></span> = L × <span class="mfr"><span>I</span><span>t</span></span></span></li>
+          <li>電流由 0 均勻升到 I，平均電流是一半：<span class="eq">平均電流 = <span class="mfr"><span>0 + I</span><span>2</span></span> = <span class="mfr"><span>I</span><span>2</span></span></span></li>
+          <li>存入的能量 = 電壓 × 平均電流 × 時間：<span class="eq">W = e × <span class="mfr"><span>I</span><span>2</span></span> × t = <span class="mfr"><span>L × I</span><span>t</span></span> × <span class="mfr"><span>I</span><span>2</span></span> × t</span></li>
+          <li>時間 t 互相消去：<span class="eq"><strong>W = ½LI²</strong></span></li>
+          <li>結果裡沒有 t，表示儲能只看<strong>最後的電流</strong>，和升得快或慢無關。</li>
+          <li>電流不是均勻上升時也成立。每增加一小段 Δi，存入的能量是：<span class="eq">ΔW = e × i × Δt = L<span class="mfr"><span>Δi</span><span>Δt</span></span> × i × Δt = L × i × Δi</span></li>
+          <li>把每一小段加起來，就是底為 I、高為 LI 的三角形面積：<span class="eq">W = <span class="mfr"><span>1</span><span>2</span></span> × I × LI = ½LI²</span></li>
+          <li>用 112 統測第 9 題檢查（12 mH + 8 mH 串聯，20 A）：<span class="eq">W = ½ × 0.02 × 20² = 4 J</span></li>
+        </ol>
+      </details>
       <ul>
         <li>電流<strong>增加</strong>時，能量存入磁場；電流<strong>不變</strong>時，儲能保持不變；電流<strong>減少</strong>時，能量送回電路。</li>
         <li>與電容儲能 ½CV² 對偶：電感儲能與<strong>電流平方</strong>成正比。</li>
@@ -568,7 +580,29 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p class="eyebrow">6-5 電磁感應（磁生電）</p>
       <h2>磁通有變化才有感應電勢，方向永遠反抗變化</h2>
       <p class="formula"><span class="fseg">法拉第定律：e = N × (ΔΦ ÷ Δt)</span>　　<span class="fseg">自感：e = L × (Δi ÷ Δt)</span></p>
+      <details class="proof"><summary>證明：e = NΔΦ/Δt 與 e = LΔi/Δt</summary>
+        <ol>
+          <li><strong>法拉第定律是實驗定律</strong>，不是推導出來的：一匝線圈的感應電勢，等於磁通每秒的變化量。<span class="eq">每匝 e = <span class="mfr"><span>ΔΦ</span><span>Δt</span></span></span></li>
+          <li>N 匝線圈等於 N 個相同的電源串聯，電勢相加：<span class="eq"><strong>e = N × <span class="mfr"><span>ΔΦ</span><span>Δt</span></span></strong></span></li>
+          <li>再推自感電勢。由自感的定義 L = NΦ ÷ i，得：<span class="eq">N × Φ = L × i</span></li>
+          <li>L 固定時，兩邊的變化量也相等：<span class="eq">N × ΔΦ = L × Δi</span></li>
+          <li>兩邊除以 Δt，左邊正是第 2 步的 e：<span class="eq">e = N × <span class="mfr"><span>ΔΦ</span><span>Δt</span></span> = <strong>L × <span class="mfr"><span>Δi</span><span>Δt</span></span></strong></span></li>
+          <li>這兩式算的是<strong>大小</strong>，方向由楞次定律決定。有些書寫成 e = −NΔΦ/Δt，負號就是「反抗變化」的意思。</li>
+          <li>用計算台的預設值檢查：<span class="eq">線圈：e = 1000 × <span class="mfr"><span>0.1</span><span>1</span></span> = 100 V</span><span class="eq">電感：e = 1 × <span class="mfr"><span>2</span><span>0.1</span></span> = 20 V</span></li>
+        </ol>
+      </details>
       <p class="formula">導體切割磁力線：e = B × ℓ × v × sinθ（伏特 V）</p>
+      <details class="proof"><summary>證明：e = Bℓv sinθ</summary>
+        <ol>
+          <li>長 ℓ 的導線在兩條軌道上以速度 v 移動，與磁場垂直。在 Δt 時間內移動的距離是：<span class="eq">Δx = v × Δt</span></li>
+          <li>導線掃過的面積（動畫中的藍色區域）：<span class="eq">ΔA = ℓ × Δx = ℓ × v × Δt</span></li>
+          <li>迴路的磁通因此改變：<span class="eq">ΔΦ = B × ΔA = B × ℓ × v × Δt</span></li>
+          <li>迴路只有一匝（N = 1），代入法拉第定律，Δt 消去：<span class="eq">e = <span class="mfr"><span>ΔΦ</span><span>Δt</span></span> = <span class="mfr"><span>B × ℓ × v × Δt</span><span>Δt</span></span> = B × ℓ × v</span></li>
+          <li>速度與磁場夾 θ 角時，只有垂直磁場的分量 v sinθ 會切割磁力線：<span class="eq"><strong>e = B × ℓ × v × sinθ</strong></span></li>
+          <li>檢查：θ = 90° 時 e 最大；θ = 0° 時導線順著磁力線移動，沒有切割，e = 0。用計算台的預設值：<span class="eq">e = 0.1 × 0.5 × 10 × sin90° = 0.5 V</span></li>
+          <li>用能量守恆驗證（θ = 90°）：導線有電流 I 時，磁場對它的阻力是 6-4 的 F = BIℓ。外力推動導線的功率，正好等於產生的電功率：<span class="eq">F × v = B × I × ℓ × v = e × I</span></li>
+        </ol>
+      </details>
       <ul>
         <li><strong>楞次定律</strong>：感應電流產生的磁場，永遠<strong>反抗原本磁通的增加或減少</strong>。</li>
         <li><strong>佛萊明右手定則（發電機）</strong>：拇指運動方向 v、食指磁場 B、中指感應電勢 e。</li>
