@@ -156,6 +156,10 @@ table.sym td.s { font-family: var(--font-num); font-size: 19px; font-weight: 700
 .exam .opts li.ok { background: var(--sunk); font-weight: 700; color: var(--ok); }
 .exam .yr { font-family: var(--font-num); font-size: 12px; background: var(--amber); color: #14213D; border-radius: 999px; padding: 1px 8px; margin-right: 6px; font-weight: 700; }
 .exam .fig, .q .fig { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 8px; padding: 8px; margin: 2px 0 4px; }
+.proof { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0 16px; margin-top: -6px; }
+.proof summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--accent); }
+.proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
+.proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
 .mfr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; margin: 2px .15em; font-size: .92em; }
 .mfr > span { display: block; padding: 0 .25em; white-space: nowrap; }
 .mfr > span:first-child { border-bottom: 1.2px solid currentColor; }
@@ -237,6 +241,36 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>XL 隨頻率線性上升，XC 隨頻率反比下降</h2>
         <p>拉動頻率 f 滑桿，觀察 <strong>XL = 2πfL</strong> 與 <strong>XC = 1/(2πfC)</strong> 的交叉點——那就是電抗完全抵消的位置！</p>
         <div class="formula"><span class="fseg">XL = ωL = 2πfL（V 超前 I 90°）</span>｜ <span class="fseg">XC = 1/(ωC)（I 超前 V 90°）</span></div>
+        <details class="proof"><summary>先備：sin ωt 的變化率是 ω&nbsp;cos&nbsp;ωt</summary>
+          <ol>
+            <li>一點在半徑為 1 的圓上，以角速度 ω 逆時針轉動，縱座標就是 sin ωt。</li>
+            <li>在很短的 Δt 內，這一點沿圓弧走了：<span class="eq">弧長 = 半徑 × 角度 = ω × Δt</span></li>
+            <li>行進方向與半徑垂直，所以其中<strong>垂直方向</strong>的移動量是：<span class="eq">Δ(sin ωt) = ω × Δt × cos ωt</span></li>
+            <li>兩邊除以 Δt：<span class="eq"><strong><span class="mfr"><span>Δ(sin ωt)</span><span>Δt</span></span> = ω&nbsp;cos&nbsp;ωt = ω sin(ωt + 90°)</strong></span></li>
+            <li>所以正弦波的變化率仍是同頻率的正弦波，大小變成 ω 倍，相位<strong>超前 90°</strong>。下面兩個證明都會用到。</li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：X<sub>L</sub> = ωL = 2πfL，V 超前 I 90°</summary>
+          <ol>
+            <li>設通過電感的電流是：<span class="eq">i = I<sub>m</sub> sin ωt</span></li>
+            <li>電感電壓由電流的變化率決定（第 6 章）：<span class="eq">v = L × <span class="mfr"><span>Δi</span><span>Δt</span></span> = L × I<sub>m</sub> × ω&nbsp;cos&nbsp;ωt</span><span class="eq">v = ωLI<sub>m</sub> sin(ωt + 90°)</span></li>
+            <li>比較 v 與 i 的相位，<strong>v 超前 i 90°</strong>。</li>
+            <li>比較大小，電壓峰值是：<span class="eq">V<sub>m</sub> = ωL × I<sub>m</sub></span></li>
+            <li>電抗就是電壓與電流大小的比值，單位是 Ω：<span class="eq"><strong>X<sub>L</sub></strong> = <span class="mfr"><span>V<sub>m</sub></span><span>I<sub>m</sub></span></span> = <strong>ωL = 2πfL</strong></span></li>
+            <li>超前 90° 就是乘上 j（8-5），所以用相量寫成：<span class="eq">V = jX<sub>L</sub> × I</span></li>
+            <li>用實驗台的預設值檢查（60 Hz、50 mH）：<span class="eq">X<sub>L</sub> = 377 × 0.05 = 18.85 Ω</span></li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：X<sub>C</sub> = 1/(ωC)，I 超前 V 90°</summary>
+          <ol>
+            <li>設電容兩端的電壓是：<span class="eq">v = V<sub>m</sub> sin ωt</span></li>
+            <li>由 Q = Cv，電流就是每秒流入的電荷：<span class="eq">i = <span class="mfr"><span>ΔQ</span><span>Δt</span></span> = C × <span class="mfr"><span>Δv</span><span>Δt</span></span> = C × V<sub>m</sub> × ω&nbsp;cos&nbsp;ωt</span><span class="eq">i = ωCV<sub>m</sub> sin(ωt + 90°)</span></li>
+            <li>比較相位，<strong>i 超前 v 90°</strong>。</li>
+            <li>比較大小：<span class="eq">I<sub>m</sub> = ωC × V<sub>m</sub></span><span class="eq"><strong>X<sub>C</sub></strong> = <span class="mfr"><span>V<sub>m</sub></span><span>I<sub>m</sub></span></span> = <strong><span class="mfr"><span>1</span><span>ωC</span></span> = <span class="mfr"><span>1</span><span>2πfC</span></span></strong></span></li>
+            <li>V 落後 I 90°，就是乘上 −j，所以用相量寫成：<span class="eq">V = −jX<sub>C</sub> × I</span></li>
+            <li>用實驗台的預設值檢查（60 Hz、100 μF）：<span class="eq">X<sub>C</sub> = <span class="mfr"><span>1</span><span>377 × 0.0001</span></span> = 26.53 Ω</span></li>
+          </ol>
+        </details>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>電抗頻率響應實驗台</h3><span>調整 f、L、C 觀察 XL 與 XC 消長</span></div>
@@ -265,6 +299,25 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>串聯電流相同，用阻抗三角形一次算完</h2>
         <p>先把 VL 與 VC 反相抵消，再與 VR 做畢氏定理：<strong>Vs = √(VR² + (VL − VC)²)</strong>！</p>
         <div class="formula"><span class="fseg">Z = R + j(XL − XC) ｜</span> <span class="fseg">|Z| = √(R² + (XL − XC)²) ｜</span> <span class="fseg">I = Vs / Z</span></div>
+        <details class="proof"><summary>證明：Z = R + j(X<sub>L</sub> − X<sub>C</sub>)</summary>
+          <ol>
+            <li>串聯電路各元件的電流 I 相同，以 I 為基準寫出各元件的電壓相量：<span class="eq">V<sub>R</sub> = I × R（同相）</span><span class="eq">V<sub>L</sub> = I × jX<sub>L</sub>（超前 90°）</span><span class="eq">V<sub>C</sub> = I × (−jX<sub>C</sub>)（落後 90°）</span></li>
+            <li>由 KVL，總電壓是三者的<strong>相量和</strong>：<span class="eq">V<sub>s</sub> = V<sub>R</sub> + V<sub>L</sub> + V<sub>C</sub></span></li>
+            <li>代入並提出 I：<span class="eq">V<sub>s</sub> = I × [R + j(X<sub>L</sub> − X<sub>C</sub>)]</span></li>
+            <li>阻抗的定義是 Z = V ÷ I：<span class="eq">Z = <span class="mfr"><span>V<sub>s</sub></span><span>I</span></span> = <strong>R + j(X<sub>L</sub> − X<sub>C</sub>)</strong></span><span class="eq">I = <span class="mfr"><span>V<sub>s</sub></span><span>Z</span></span></span></li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：|Z| = <span class="mrt">R² + (X<sub>L</sub> − X<sub>C</sub>)²</span>，<span class="mnb">V<sub>s</sub> = <span class="mrt">V<sub>R</sub>² + (V<sub>L</sub> − V<sub>C</sub>)²</span></span></summary>
+          <ol>
+            <li>V<sub>L</sub> 與 V<sub>C</sub> 方向相反，先抵消成一段 V<sub>L</sub> − V<sub>C</sub>。它和 V<sub>R</sub> 互相垂直，合成電壓是直角三角形的斜邊：<span class="eq"><strong>V<sub>s</sub> = <span class="mrt">V<sub>R</sub>² + (V<sub>L</sub> − V<sub>C</sub>)²</span></strong></span></li>
+            <li>代入 V<sub>R</sub> = IR、V<sub>L</sub> = IX<sub>L</sub>、V<sub>C</sub> = IX<sub>C</sub>，把 I 提到根號外：<span class="eq">V<sub>s</sub> = I × <span class="mrt">R² + (X<sub>L</sub> − X<sub>C</sub>)²</span></span></li>
+            <li>兩邊除以 I：<span class="eq"><strong>|Z| = <span class="mrt">R² + (X<sub>L</sub> − X<sub>C</sub>)²</span></strong></span></li>
+            <li>同一個三角形也能求出 V 超前 I 的角度：<span class="eq">tanθ = <span class="mfr"><span>X<sub>L</sub> − X<sub>C</sub></span><span>R</span></span></span></li>
+            <li>X<sub>L</sub> &gt; X<sub>C</sub> 時 θ 為正，是電感性；X<sub>L</sub> &lt; X<sub>C</sub> 時 θ 為負，是電容性；相等時 θ = 0°，是電阻性。</li>
+            <li>RC 串聯取 X<sub>L</sub> = 0，RL 串聯取 X<sub>C</sub> = 0：<span class="eq">RC：|Z| = <span class="mrt">R² + X<sub>C</sub>²</span></span><span class="eq">RL：|Z| = <span class="mrt">R² + X<sub>L</sub>²</span></span></li>
+            <li>用實驗台的預設值檢查（100 V，R = 6、X<sub>L</sub> = 14、X<sub>C</sub> = 6 Ω）：<span class="eq">|Z| = <span class="mrt">6² + 8²</span> = 10 Ω，I = 10 A</span><span class="eq">V<sub>R</sub> = 60 V，V<sub>L</sub> = 140 V，V<sub>C</sub> = 60 V</span><span class="eq">V<sub>s</sub> = <span class="mrt">60² + 80²</span> = 100 V</span></li>
+          </ol>
+        </details>
         <p><strong>串聯看「哪一個電抗大」：</strong>總電抗 X = XL − XC 的正負決定電路性質。XL = 2πfL 隨頻率<strong>上升</strong>、XC = 1/(2πfC) 隨頻率<strong>下降</strong>，所以同一個 RLC 串聯電路，頻率一變，性質也跟著變。</p>
         <div class="zones" id="serZones">
           <div class="zone c" data-z="c"><b>XL &lt; XC：電容性</b><span>X 為負，電流 I <strong>超前</strong>電壓 V（θ 為負）。頻率愈低愈偏電容性；純 RC 串聯（XL = 0）永遠是電容性。</span></div>
@@ -316,6 +369,25 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>並聯電壓相同，比較支路電流 IC 與 IL</h2>
         <p>並聯電路中 <strong>IC 超前電壓 90°、IL 落後電壓 90°</strong>，兩者反相先抵消，再與 IR 做畢氏定理：<strong>Is = √(IR² + (IC − IL)²)</strong>！注意：XL > XC 時反而 IC > IL，呈現<strong>電容性</strong>！</p>
         <div class="formula"><span class="fseg">Is = IR + j(IC − IL) ｜</span> <span class="fseg">|Is| = √(IR² + (IC − IL)²)</span></div>
+        <details class="proof"><summary>證明：I<sub>s</sub> = I<sub>R</sub> + j(I<sub>C</sub> − I<sub>L</sub>)</summary>
+          <ol>
+            <li>並聯電路各元件的電壓 V 相同，以 V 為基準寫出各支路電流：<span class="eq">電阻：<span class="mfr"><span>V</span><span>R</span></span>（同相）</span><span class="eq">電感：<span class="mfr"><span>V</span><span>jX<sub>L</sub></span></span> = −j<span class="mfr"><span>V</span><span>X<sub>L</sub></span></span>（落後 90°）</span><span class="eq">電容：<span class="mfr"><span>V</span><span>−jX<sub>C</sub></span></span> = +j<span class="mfr"><span>V</span><span>X<sub>C</sub></span></span>（超前 90°）</span></li>
+            <li>j 從分母移到分子要變號，因為分子、分母同乘 j：<span class="eq"><span class="mfr"><span>1</span><span>j</span></span> = <span class="mfr"><span>j</span><span>j²</span></span> = <span class="mfr"><span>j</span><span>−1</span></span> = −j</span></li>
+            <li>以 I<sub>R</sub>、I<sub>L</sub>、I<sub>C</sub> 代表各支路電流的大小：<span class="eq">I<sub>R</sub> = <span class="mfr"><span>V</span><span>R</span></span>，I<sub>L</sub> = <span class="mfr"><span>V</span><span>X<sub>L</sub></span></span>，I<sub>C</sub> = <span class="mfr"><span>V</span><span>X<sub>C</sub></span></span></span></li>
+            <li>由 KCL，總電流是三者的相量和：<span class="eq">I<sub>s</sub> = I<sub>R</sub> − jI<sub>L</sub> + jI<sub>C</sub></span><span class="eq"><strong>I<sub>s</sub> = I<sub>R</sub> + j(I<sub>C</sub> − I<sub>L</sub>)</strong></span></li>
+            <li>I<sub>C</sub> − I<sub>L</sub> 與 I<sub>R</sub> 互相垂直，用畢氏定理求大小：<span class="eq"><strong>|I<sub>s</sub>| = <span class="mrt">I<sub>R</sub>² + (I<sub>C</sub> − I<sub>L</sub>)²</span></strong></span></li>
+            <li>V 相同時，電抗愈大電流愈小。所以 X<sub>L</sub> &gt; X<sub>C</sub> 時 I<sub>L</sub> &lt; I<sub>C</sub>，總電流超前電壓，是<strong>電容性</strong>，和串聯相反。</li>
+            <li>用實驗台的預設值檢查（120 V，R = 20、X<sub>L</sub> = 15、X<sub>C</sub> = 30 Ω）：<span class="eq">I<sub>R</sub> = 6 A，I<sub>L</sub> = 8 A，I<sub>C</sub> = 4 A</span><span class="eq">I<sub>s</sub> = <span class="mrt">6² + (4 − 8)²</span> = 7.21 A</span><span class="eq">|Z| = <span class="mfr"><span>120</span><span>7.21</span></span> = 16.64 Ω</span></li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：Y = G + j(B<sub>C</sub> − B<sub>L</sub>)</summary>
+          <ol>
+            <li>導納是阻抗的倒數，也就是電流除以電壓：<span class="eq">Y = <span class="mfr"><span>1</span><span>Z</span></span> = <span class="mfr"><span>I<sub>s</sub></span><span>V</span></span></span></li>
+            <li>把上一個證明的 I<sub>s</sub> 每一項都除以 V：<span class="eq">Y = <span class="mfr"><span>1</span><span>R</span></span> + j(<span class="mfr"><span>1</span><span>X<sub>C</sub></span></span> − <span class="mfr"><span>1</span><span>X<sub>L</sub></span></span>)</span></li>
+            <li>令電導 G、電容納、電感納分別為各元件的倒數：<span class="eq">G = <span class="mfr"><span>1</span><span>R</span></span>，B<sub>C</sub> = <span class="mfr"><span>1</span><span>X<sub>C</sub></span></span>，B<sub>L</sub> = <span class="mfr"><span>1</span><span>X<sub>L</sub></span></span></span><span class="eq"><strong>Y = G + j(B<sub>C</sub> − B<sub>L</sub>)</strong></span></li>
+            <li>檢查：<span class="eq">Y = <span class="mfr"><span>1</span><span>20</span></span> + j(<span class="mfr"><span>1</span><span>30</span></span> − <span class="mfr"><span>1</span><span>15</span></span>)</span><span class="eq">Y = 0.05 − j0.0333 S</span><span class="eq">|Z| = <span class="mfr"><span>1</span><span>|Y|</span></span> = <span class="mfr"><span>1</span><span>0.0601</span></span> = 16.64 Ω（與上面相同）</span></li>
+          </ol>
+        </details>
         <p><strong>並聯看「哪一條支路電流大」：</strong>三個元件跨同一個電壓 V，IL = V/XL、IC = V/XC，電抗<strong>小</strong>的支路電流反而<strong>大</strong>，總電流就偏向那一邊，所以性質和串聯剛好相反。</p>
         <div class="zones" id="parZones">
           <div class="zone l" data-z="l"><b>XL &lt; XC（IL &gt; IC）：電感性</b><span>IL 勝出，總電流 Is <strong>落後</strong>電壓 V。頻率愈低，XL 愈小、IL 愈大，愈偏電感性。</span></div>
@@ -363,6 +435,25 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>由右往左逐層化簡：並聯算 (Z₁Z₂)/(Z₁+Z₂)</h2>
         <p>統測最愛考「電阻串聯（電感 // 電容）」或「電容串聯（電阻 // 電感）」的總阻抗化簡（如 115-13、114-14、105-45），實戰輸入參數直接看分步複數結果！</p>
         <div class="formula">Z_ab = R + (jXL // −jXC) = R + j·(XL·XC)/(XC − XL)</div>
+        <details class="proof"><summary>證明：兩阻抗並聯 Z = Z₁Z₂/(Z₁ + Z₂)</summary>
+          <ol>
+            <li>並聯時電壓 V 相同，總電流是兩支路的相量和：<span class="eq">I = <span class="mfr"><span>V</span><span>Z₁</span></span> + <span class="mfr"><span>V</span><span>Z₂</span></span></span></li>
+            <li>兩邊除以 V，再通分：<span class="eq"><span class="mfr"><span>1</span><span>Z</span></span> = <span class="mfr"><span>1</span><span>Z₁</span></span> + <span class="mfr"><span>1</span><span>Z₂</span></span> = <span class="mfr"><span>Z₁ + Z₂</span><span>Z₁Z₂</span></span></span></li>
+            <li>取倒數：<span class="eq"><strong>Z = <span class="mfr"><span>Z₁Z₂</span><span>Z₁ + Z₂</span></span></strong></span></li>
+            <li>形式和電阻並聯相同，但 Z 是複數，要用複數運算，不能只拿大小計算。</li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：Z<sub>ab</sub> = R + jX<sub>L</sub>X<sub>C</sub>/(X<sub>C</sub> − X<sub>L</sub>)</summary>
+          <ol>
+            <li>並聯部以 Z₁ = jX<sub>L</sub>、Z₂ = −jX<sub>C</sub> 代入並聯公式：<span class="eq">Z<sub>p</sub> = <span class="mfr"><span>jX<sub>L</sub> × (−jX<sub>C</sub>)</span><span>jX<sub>L</sub> − jX<sub>C</sub></span></span></span></li>
+            <li>分子的 j × (−j) = −j² = 1：<span class="eq">Z<sub>p</sub> = <span class="mfr"><span>X<sub>L</sub>X<sub>C</sub></span><span>j(X<sub>L</sub> − X<sub>C</sub>)</span></span></span></li>
+            <li>分母的 j 移到分子變成 −j，再把負號併入分母：<span class="eq">Z<sub>p</sub> = −j<span class="mfr"><span>X<sub>L</sub>X<sub>C</sub></span><span>X<sub>L</sub> − X<sub>C</sub></span></span> = j<span class="mfr"><span>X<sub>L</sub>X<sub>C</sub></span><span>X<sub>C</sub> − X<sub>L</sub></span></span></span></li>
+            <li>與 R 串聯，阻抗直接相加：<span class="eq"><strong>Z<sub>ab</sub> = R + j<span class="mfr"><span>X<sub>L</sub>X<sub>C</sub></span><span>X<sub>C</sub> − X<sub>L</sub></span></span></strong></span></li>
+            <li>令 X<sub>p</sub> = X<sub>L</sub>X<sub>C</sub>/(X<sub>C</sub> − X<sub>L</sub>)。X<sub>L</sub> &lt; X<sub>C</sub> 時分母為正，是電感性；X<sub>L</sub> &gt; X<sub>C</sub> 時分母為負，是電容性。</li>
+            <li>X<sub>L</sub> = X<sub>C</sub> 時分母為 0，Z<sub>p</sub> → ∞，並聯部相當於<strong>開路</strong>。這時 I<sub>L</sub> 與 I<sub>C</sub> 大小相等、方向相反，外迴路電流為 0，但 L、C 之間仍有電流來回流動。</li>
+            <li>用求解台的預設值檢查（R = 20、X<sub>L</sub> = 6、X<sub>C</sub> = 12 Ω）：<span class="eq">X<sub>p</sub> = <span class="mfr"><span>6 × 12</span><span>12 − 6</span></span> = 12 Ω</span><span class="eq">Z<sub>ab</sub> = 20 + j12 = 23.3∠31.0° Ω</span></li>
+          </ol>
+        </details>
         <p><strong>性質由並聯部 Xp = XL·XC/(XC − XL) 的正負決定：</strong>L、C 並聯時一樣是電抗小的支路電流大，所以 XL 較小時 Xp 為正（電感性），XC 較小時 Xp 為負（電容性）。串聯的 R 只會讓相角變小，不會改變正負。</p>
         <div class="zones" id="spZones">
           <div class="zone l" data-z="l"><b>XL &lt; XC：電感性</b><span>Xp 為正，總電流 I <strong>落後</strong>電壓 V。頻率愈低 XL 愈小，Xp 也愈小，電路愈接近純電阻 R。</span></div>
