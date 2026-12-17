@@ -155,6 +155,10 @@ table.sym td.s { font-family: var(--font-num); font-size: 19px; font-weight: 700
 .exam .opts li.ok { background: var(--sunk); font-weight: 700; color: var(--ok); }
 .exam .yr { font-family: var(--font-num); font-size: 12px; background: var(--amber); color: #14213D; border-radius: 999px; padding: 1px 8px; margin-right: 6px; font-weight: 700; }
 .exam .fig, .q .fig { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 8px; padding: 8px; margin: 2px 0 4px; }
+.proof { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0 16px; margin-top: -6px; }
+.proof summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--accent); }
+.proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
+.proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
 .mfr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; margin: 2px .15em; font-size: .92em; }
 .mfr > span { display: block; padding: 0 .25em; white-space: nowrap; }
 .mfr > span:first-child { border-bottom: 1.2px solid currentColor; }
@@ -240,6 +244,42 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>同一個峰值 Vm，不同波形的有效值差很多</h2>
         <p><strong>有效值（Vrms）</strong>代表等效直流發熱能力（均方根）；<strong>平均值（Vav）</strong>代表波形淨面積除以週期。切換 6 種常見波形直接比較！</p>
         <div class="formula"><span class="fseg">正弦波：Vrms = Vm/√2 ≈ 0.707&nbsp;Vm ｜</span> <span class="fseg">半週 Vav = 2Vm/π ≈ 0.636&nbsp;Vm</span></div>
+        <details class="proof"><summary>證明：正弦波 V<sub>rms</sub> = V<sub>m</sub>/<span class="mrt">2</span></summary>
+          <ol>
+            <li>有效值的定義：交流電與直流電在同一個電阻上，<strong>平均發熱功率相同</strong>時的直流電壓值。<span class="eq"><span class="mfr"><span>V<sub>rms</sub>²</span><span>R</span></span> = <span class="mfr"><span>v²</span><span>R</span></span> 的平均值</span></li>
+            <li>兩邊消去 R 再開根號，就是「先平方、再平均、再開根號」（均方根）：<span class="eq">V<sub>rms</sub> = <span class="mrt">v² 的平均值</span></span></li>
+            <li>正弦波 v = V<sub>m</sub> sinθ，平方後：<span class="eq">v² = V<sub>m</sub>² × sin²θ</span></li>
+            <li>接著求 sin²θ 在一個週期內的平均值。對任何角度都有：<span class="eq">sin²θ + cos²θ = 1</span></li>
+            <li>cos 波只是把 sin 波平移 90°，形狀完全相同，所以 sin²θ 和 cos²θ 的平均值相等。兩者相加是 1，各佔一半：<span class="eq">sin²θ 的平均值 = <span class="mfr"><span>1</span><span>2</span></span></span></li>
+            <li>代回第 2 步：<span class="eq">V<sub>rms</sub> = <span class="mrt">V<sub>m</sub>² × <span class="mfr"><span>1</span><span>2</span></span></span> = <strong><span class="mfr"><span>V<sub>m</sub></span><span><span class="mrt">2</span></span></span> ≈ 0.707 V<sub>m</sub></strong></span></li>
+            <li>用計算台的預設值檢查：<span class="eq">V<sub>rms</sub> = 0.707 × 100 = 70.7 V</span></li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：正弦波半週平均值 V<sub>av</sub> = 2V<sub>m</sub>/π</summary>
+          <ol>
+            <li>平均值 = 波形的面積 ÷ 底邊長度。正弦波整個週期的正負面積互相抵消，平均值是 0，所以取<strong>半週</strong>（底邊是 π）計算。<span class="eq">V<sub>av</sub> = <span class="mfr"><span>半週面積</span><span>π</span></span></span></li>
+            <li>先求 sinθ 的半週面積。想像一點沿半徑為 1 的圓轉動，走過一小段圓弧 Δθ（弧長 = 半徑 × 角度 = Δθ）。</li>
+            <li>圓弧的方向與半徑垂直，所以這一小段的<strong>水平移動量</strong>是：<span class="eq">水平移動量 = sinθ × Δθ</span></li>
+            <li>sinθ × Δθ 正好也是正弦波下方一條細長方形的面積（高 sinθ、寬 Δθ）。</li>
+            <li>θ 由 0 轉到 π，這一點從圓的最右邊走到最左邊，水平移動量的總和就是直徑：<span class="eq">sinθ 的半週面積 = 2</span></li>
+            <li>波高為 V<sub>m</sub> 時，面積放大 V<sub>m</sub> 倍：<span class="eq"><strong>V<sub>av</sub> = <span class="mfr"><span>2V<sub>m</sub></span><span>π</span></span> ≈ 0.636 V<sub>m</sub></strong></span></li>
+            <li>用計算台的預設值檢查：<span class="eq">V<sub>av</sub> = <span class="mfr"><span>2 × 100</span><span>3.1416</span></span> = 63.7 V</span></li>
+            <li>由兩個證明的結果，求正弦波的波形因數與波峰因數：<span class="eq">K<sub>f</sub> = <span class="mfr"><span>V<sub>rms</sub></span><span>V<sub>av</sub></span></span> = <span class="mfr"><span>0.707</span><span>0.636</span></span> = 1.11</span><span class="eq">K<sub>p</sub> = <span class="mfr"><span>V<sub>m</sub></span><span>V<sub>rms</sub></span></span> = <span class="mrt">2</span> = 1.414</span></li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：其他波形的有效值與平均值</summary>
+          <ol>
+            <li><strong>全波整流</strong>：把負半週翻成正的，平方後與正弦波完全相同，平均值就是半週的平均值。<span class="eq">V<sub>rms</sub> = <span class="mfr"><span>V<sub>m</sub></span><span><span class="mrt">2</span></span></span>，V<sub>av</sub> = <span class="mfr"><span>2V<sub>m</sub></span><span>π</span></span></span></li>
+            <li><strong>半波整流</strong>：一半時間為 0，所以 v² 的平均值減半，面積也減半。<span class="eq">V<sub>rms</sub> = <span class="mrt"><span class="mfr"><span>V<sub>m</sub>²</span><span>2</span></span> × <span class="mfr"><span>1</span><span>2</span></span></span> = <span class="mfr"><span>V<sub>m</sub></span><span>2</span></span></span><span class="eq">V<sub>av</sub> = <span class="mfr"><span>1</span><span>2</span></span> × <span class="mfr"><span>2V<sub>m</sub></span><span>π</span></span> = <span class="mfr"><span>V<sub>m</sub></span><span>π</span></span></span></li>
+            <li><strong>對稱方波</strong>：任何時刻大小都是 V<sub>m</sub>，平方後固定是 V<sub>m</sub>²。<span class="eq">V<sub>rms</sub> = V<sub>m</sub>，半週 V<sub>av</sub> = V<sub>m</sub></span></li>
+            <li><strong>脈波</strong>（導通比例 D）：只有 D 的時間是 V<sub>m</sub>，其餘時間是 0。<span class="eq">V<sub>rms</sub> = <span class="mrt">V<sub>m</sub>² × D</span> = V<sub>m</sub><span class="mrt">D</span></span><span class="eq">V<sub>av</sub> = V<sub>m</sub> × D</span></li>
+            <li><strong>三角波</strong>平均值：半週是底為 1、高為 V<sub>m</sub> 的三角形。<span class="eq">V<sub>av</sub> = <span class="mfr"><span>1</span><span>2</span></span> × 1 × V<sub>m</sub> = <span class="mfr"><span>V<sub>m</sub></span><span>2</span></span></span></li>
+            <li><strong>三角波</strong>有效值：波形由 0 直線上升到 V<sub>m</sub>，切成 n 等分，高度依序是 <span class="mfr"><span>1</span><span>n</span></span>V<sub>m</sub>、<span class="mfr"><span>2</span><span>n</span></span>V<sub>m</sub>…V<sub>m</sub>，求平方的平均：<span class="eq">v² 的平均 = V<sub>m</sub>² × <span class="mfr"><span>1² + 2² + … + n²</span><span>n³</span></span></span></li>
+            <li>分子用平方和公式，n 愈大，這個分數愈接近 1/3：<span class="eq"><span class="mfr"><span>n(n+1)(2n+1)</span><span>6n³</span></span> → <span class="mfr"><span>2</span><span>6</span></span> = <span class="mfr"><span>1</span><span>3</span></span></span><span class="eq">n = 10：0.385</span><span class="eq">n = 100：0.338</span><span class="eq">n = 1000：0.334</span></li>
+            <li>其他三段（下降與負半週）平方後形狀相同，所以：<span class="eq"><strong>V<sub>rms</sub> = <span class="mfr"><span>V<sub>m</sub></span><span><span class="mrt">3</span></span></span></strong></span></li>
+            <li>按計算台的波形按鈕檢查（V<sub>m</sub> = 100 V，D = 40%），依序是有效值、平均值：<span class="eq">全波 70.7 V、63.7 V</span><span class="eq">半波 50 V、31.8 V</span><span class="eq">方波 100 V、100 V</span><span class="eq">三角波 57.7 V、50 V</span><span class="eq">脈波 63.2 V、40 V</span></li>
+          </ol>
+        </details>
         <ul>
           <li><strong>波形因數 Kf = Vrms / Vav</strong>（正弦波 ≈ 1.11，方波 = 1）。</li>
           <li><strong>波峰因數 Kp = Vm / Vrms</strong>（正弦波 = √2 ≈ 1.414，三角波 = √3）。</li>
@@ -278,6 +318,17 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>極數 × 轉速 ÷ 120 = 頻率 f</h2>
         <p>同步發電機轉子每轉一圈掃過 P/2 對磁極，故頻率 <strong>f = P·N / 120</strong>，週期 <strong>T = 1/f</strong>，角頻率 <strong>ω = 2πf</strong>。</p>
         <div class="formula"><span class="fseg">f = P·N / 120 ｜</span> <span class="fseg">T = 1 / f ｜</span> <span class="fseg">ω = 2πf</span></div>
+        <details class="proof"><summary>證明：f = PN/120、T = 1/f、ω = 2πf</summary>
+          <ol>
+            <li>導體每經過<strong>一對磁極</strong>（一個 N 極加一個 S 極），感應電勢就完成一個完整週期。</li>
+            <li>P 極共有 P/2 對磁極，所以轉子每轉一圈產生：<span class="eq">每圈週期數 = <span class="mfr"><span>P</span><span>2</span></span></span></li>
+            <li>轉速 N 是每<strong>分鐘</strong>的轉數，換成每秒：<span class="eq">每秒轉數 = <span class="mfr"><span>N</span><span>60</span></span></span></li>
+            <li>頻率是每秒的週期數，兩者相乘：<span class="eq">f = <span class="mfr"><span>P</span><span>2</span></span> × <span class="mfr"><span>N</span><span>60</span></span> = <strong><span class="mfr"><span>P × N</span><span>120</span></span></strong></span></li>
+            <li>1 秒內有 f 個週期，每個週期的時間是：<span class="eq"><strong>T = <span class="mfr"><span>1</span><span>f</span></span></strong></span></li>
+            <li>每個週期的電機角是 2π（360°），角頻率是每秒轉過的角度：<span class="eq">ω = <span class="mfr"><span>2π</span><span>T</span></span> = <strong>2πf</strong></span></li>
+            <li>用預設值檢查（4 極、1800 rpm）：<span class="eq">f = <span class="mfr"><span>4 × 1800</span><span>120</span></span> = 60 Hz</span><span class="eq">T = <span class="mfr"><span>1</span><span>60</span></span> = 16.67 ms</span><span class="eq">ω = 2π × 60 = 377 rad/s</span></li>
+          </ol>
+        </details>
         <ul>
           <li>台灣市電 <strong>60 Hz</strong>：T = 16.67 ms，ω ≈ <strong>377 rad/s</strong>。</li>
           <li>歐陸／日本關東 <strong>50 Hz</strong>：T = 20 ms，ω ≈ <strong>314 rad/s</strong>。</li>
@@ -308,6 +359,16 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>先統一成「正幅值 sin」，再比初相角大小</h2>
         <p>比較兩同頻率波形相位時，<strong>絕對不可直接拿 sin 跟 cos 或帶負號的式子相減</strong>！先利用 <code>cos θ = sin(θ + 90°)</code>、<code>−sin θ = sin(θ ± 180°)</code> 統一後再比較。</p>
         <div class="formula"><span class="fseg">cos θ = sin(θ + 90°) ｜</span> <span class="fseg">−cos θ = sin(θ − 90°)</span></div>
+        <details class="proof"><summary>證明：cos θ = sin(θ + 90°)、−cos θ = sin(θ − 90°)</summary>
+          <ol>
+            <li>在半徑為 1 的圓上，角度 θ 對應的點座標是：<span class="eq">(x, y) = (cosθ, sinθ)</span><span class="eq">橫座標是 cos，縱座標是 sin</span></li>
+            <li>把這一點<strong>逆時針轉 90°</strong>，角度變成 θ + 90°，座標由 (x, y) 變成 (−y, x)：<span class="eq">新座標 = (−sinθ, cosθ)</span></li>
+            <li>新的縱座標就是 sin(θ + 90°)：<span class="eq"><strong>sin(θ + 90°) = cosθ</strong></span></li>
+            <li>改成<strong>順時針轉 90°</strong>，座標由 (x, y) 變成 (y, −x)，同樣看縱座標：<span class="eq"><strong>sin(θ − 90°) = −cosθ</strong></span></li>
+            <li><strong>轉 180°</strong>，座標變成 (−x, −y)，順轉或逆轉都到同一點：<span class="eq"><strong>sin(θ ± 180°) = −sinθ</strong></span></li>
+            <li>代入數字檢查 θ = 30°：<span class="eq">sin120° = 0.866 = cos30°</span><span class="eq">sin(−60°) = −0.866 = −cos30°</span><span class="eq">sin210° = −0.5 = −sin30°</span></li>
+          </ol>
+        </details>
         <ul>
           <li>波形在時間軸<strong>越靠左邊先出現峰值</strong>，代表相位越<strong>超前</strong>（初相角愈大）。</li>
         </ul>
@@ -358,6 +419,37 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>加減用直角座標，乘除用極座標！</h2>
         <p>把同頻率正弦波簡化成複數相量（大小通常取有效值，角度取初相角），交流電路的加減乘除就變成簡單的複數四則運算。</p>
         <div class="formula"><span class="fseg">R∠θ = R cosθ + j R sinθ ｜</span> <span class="fseg">(R₁∠θ₁)(R₂∠θ₂) = R₁R₂∠(θ₁+θ₂)</span></div>
+        <details class="proof"><summary>證明：R∠θ = R cosθ + j R sinθ</summary>
+          <ol>
+            <li>相量是長度 R、與實軸夾角 θ 的箭頭。由箭頭端點向實軸作垂線，得到斜邊為 R 的直角三角形。</li>
+            <li>鄰邊是實部，對邊是虛部：<span class="eq">cosθ = <span class="mfr"><span>a</span><span>R</span></span>，a = R cosθ</span><span class="eq">sinθ = <span class="mfr"><span>b</span><span>R</span></span>，b = R sinθ</span></li>
+            <li>虛軸方向用 j 標示，合起來：<span class="eq"><strong>R∠θ = a + jb = R cosθ + j R sinθ</strong></span></li>
+            <li>反過來由 a、b 求 R、θ，用畢氏定理與正切：<span class="eq">R = <span class="mrt">a² + b²</span>，tanθ = <span class="mfr"><span>b</span><span>a</span></span></span></li>
+            <li>tan<sup>−1</sup> 只能算出第一、四象限的角度。a 為負時，要再加或減 180°。</li>
+            <li>檢查 A = 3 + j4：<span class="eq">R = <span class="mrt">3² + 4²</span> = 5，θ = 53.1°</span></li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：(R₁∠θ₁)(R₂∠θ₂) = R₁R₂∠(θ₁+θ₂)</summary>
+          <ol>
+            <li>兩個相量都寫成直角座標：<span class="eq">R₁(cosθ₁ + j sinθ₁) × R₂(cosθ₂ + j sinθ₂)</span></li>
+            <li>逐項展開，並代入 j² = −1：<span class="eq">實部 = R₁R₂(cosθ₁cosθ₂ − sinθ₁sinθ₂)</span><span class="eq">虛部 = R₁R₂(sinθ₁cosθ₂ + cosθ₁sinθ₂)</span></li>
+            <li>括號內正是三角函數的和角公式：<span class="eq">實部 = R₁R₂ cos(θ₁ + θ₂)</span><span class="eq">虛部 = R₁R₂ sin(θ₁ + θ₂)</span></li>
+            <li>所以相乘就是<strong>大小相乘、角度相加</strong>：<span class="eq"><strong>R₁R₂∠(θ₁ + θ₂)</strong></span></li>
+            <li>除法是乘法的反運算。設 A ÷ B = R∠θ，則 R∠θ × B = A，比較大小與角度：<span class="eq">R × R₂ = R₁，θ + θ₂ = θ₁</span><span class="eq"><strong><span class="mfr"><span>R₁∠θ₁</span><span>R₂∠θ₂</span></span> = <span class="mfr"><span>R₁</span><span>R₂</span></span>∠(θ₁ − θ₂)</strong></span></li>
+            <li>特例：j = 1∠90°，所以乘上 j 就是<strong>逆時針轉 90°</strong>，大小不變。</li>
+            <li>用計算台的預設值檢查（A = 3 + j4，B = 4 − j3）：<span class="eq">直接展開：12 − j9 + j16 − j²12 = 24 + j7</span><span class="eq">極座標：5∠53.1° × 5∠−36.9° = 25∠16.3°</span><span class="eq">25∠16.3° = 24 + j7（兩者相同）</span><span class="eq">A ÷ B = 1∠90° = j</span></li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：同頻率的正弦波可以用相量相加</summary>
+          <ol>
+            <li>把相量 R∠θ 以角速度 ω 逆時針旋轉，時間 t 的角度是 ωt + θ，它在虛軸上的高度就是正弦波：<span class="eq">高度 = R sin(ωt + θ)</span></li>
+            <li>兩個相量頻率相同，旋轉時<strong>夾角不變</strong>，整個平行四邊形一起轉，所以合成相量也以 ω 旋轉。</li>
+            <li>向量相加時，高度（虛部）也直接相加，因此任何時刻都有：<span class="eq">A 的高度 + B 的高度 = (A + B) 的高度</span></li>
+            <li>所以兩個同頻率正弦波的和，仍是同頻率的正弦波，大小與相位由 A + B 決定。<strong>頻率不同時夾角會一直變，不能用相量相加。</strong></li>
+            <li>上面的 R 是峰值。有效值 = 峰值 ÷ <span class="mnb"><span class="mrt">2</span>，</span>等於所有相量同時縮小 <span class="mrt">2</span> 倍，相加關係不變，所以相量可直接用有效值計算。</li>
+            <li>用預設值檢查：<span class="eq">A + B = (3 + 4) + j(4 − 3) = 7 + j1 = 7.07∠8.1°</span></li>
+          </ol>
+        </details>
         <ul>
           <li><strong>加／減</strong>：轉成 <code>a + jb</code>，實部配實部、虛部配虛部。</li>
           <li><strong>乘／除</strong>：轉成 <code>R∠θ</code>，大小乘除、角度加減。</li>
