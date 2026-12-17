@@ -158,6 +158,10 @@ table.sym td.s { font-family: var(--font-num); font-size: 19px; font-weight: 700
 .exam .opts li.ok { background: var(--sunk); font-weight: 700; color: var(--ok); }
 .exam .yr { font-family: var(--font-num); font-size: 12px; background: var(--amber); color: #14213D; border-radius: 999px; padding: 1px 8px; margin-right: 6px; font-weight: 700; }
 .exam .fig, .q .fig { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 8px; padding: 8px; margin: 2px 0 4px; }
+.proof { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0 16px; margin-top: -6px; }
+.proof summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--accent); }
+.proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
+.proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
 .mfr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; margin: 2px .15em; font-size: .92em; }
 .mfr > span { display: block; padding: 0 .25em; white-space: nowrap; }
 .mfr > span:first-child { border-bottom: 1.2px solid currentColor; }
@@ -244,6 +248,30 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>電容電壓不能突變，時間常數 τ = R × C</h2>
         <p>充電時電容電壓從 0 指數上升至 E，經 <strong>1τ 達 63.2%</strong>、經 <strong>5τ 達 99.3%</strong> 視為穩態；放電時由 E 降至 0，經 1τ 剩 <strong>36.8%</strong>。</p>
         <div class="formula">τ = R × C ｜ 充電：vC = E(1 − e<sup>−t/τ</sup>) ｜ 放電：vC = E·e<sup>−t/τ</sup></div>
+        <details class="proof"><summary>證明：充電 v<sub>C</sub> = E(1 − e<sup>−t/τ</sup>)，τ = RC</summary>
+          <ol>
+            <li>充電迴路只有 E、R、C 串聯，由 KVL 得：<span class="eq">E = v<sub>R</sub> + v<sub>C</sub>，其中 v<sub>R</sub> = i × R</span></li>
+            <li>在很短的時間 Δt 內，流入電容的電荷是 ΔQ = i × Δt。由 Q = Cv<sub>C</sub>，電容電壓上升：<span class="eq">Δv<sub>C</sub> = <span class="mfr"><span>i × Δt</span><span>C</span></span> = <span class="mfr"><span>v<sub>R</sub> × Δt</span><span>R × C</span></span></span></li>
+            <li>E 固定不變，所以 v<sub>C</sub> 上升多少，v<sub>R</sub> 就下降多少：<span class="eq">Δv<sub>R</sub> = −Δv<sub>C</sub> = −v<sub>R</sub> × <span class="mfr"><span>Δt</span><span>RC</span></span></span></li>
+            <li>R × C 的單位剛好是秒，把它稱為<strong>時間常數 τ</strong>：<span class="eq">Ω × F = <span class="mfr"><span>V</span><span>A</span></span> × <span class="mfr"><span>A·s</span><span>V</span></span> = s，<strong>τ = R × C</strong></span></li>
+            <li>所以每過一小段 Δt，v<sub>R</sub> 都變成原來的同一個倍數：<span class="eq">新的 v<sub>R</sub> = v<sub>R</sub> × (1 − <span class="mfr"><span>Δt</span><span>τ</span></span>)</span></li>
+            <li>把時間 t 切成 n 小段（Δt = t/n），就連乘 n 次。切得愈細，結果愈接近 e<sup>−t/τ</sup>，這就是自然底數 e 的由來：<span class="eq">(1 − <span class="mfr"><span>t</span><span>nτ</span></span>)<sup>n</sup> → e<sup>−t/τ</sup></span></li>
+            <li>以 t = 1τ 驗算，可看到它趨近 e<sup>−1</sup> = 0.368：<span class="eq">n = 10：0.9<sup>10</sup> = 0.349</span><span class="eq">n = 100：0.99<sup>100</sup> = 0.366</span><span class="eq">n = 1000：0.999<sup>1000</sup> = 0.368</span></li>
+            <li>剛接通時 v<sub>C</sub> = 0，v<sub>R</sub> 從 E 開始衰減：<span class="eq">v<sub>R</sub> = E × e<sup>−t/τ</sup></span></li>
+            <li>代回第 1 步：<span class="eq">v<sub>C</sub> = E − v<sub>R</sub> = <strong>E(1 − e<sup>−t/τ</sup>)</strong></span></li>
+            <li>用實驗台的預設值檢查（50 V、10 kΩ、20 μF，t = 1τ）：<span class="eq">τ = 10 k × 20 μ = 0.2 s</span><span class="eq">v<sub>C</sub> = 50 × (1 − 0.368) = 31.6 V</span></li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：放電 v<sub>C</sub> = E·e<sup>−t/τ</sup></summary>
+          <ol>
+            <li>電容已充到 E，開關切到放電後，迴路裡只剩 R 與 C，電阻兩端的電壓就是電容電壓：<span class="eq">放電電流大小 i = <span class="mfr"><span>v<sub>C</sub></span><span>R</span></span></span></li>
+            <li>在 Δt 內流出的電荷是 i × Δt，電容電壓因此下降：<span class="eq">Δv<sub>C</sub> = −<span class="mfr"><span>i × Δt</span><span>C</span></span> = −v<sub>C</sub> × <span class="mfr"><span>Δt</span><span>RC</span></span> = −v<sub>C</sub> × <span class="mfr"><span>Δt</span><span>τ</span></span></span></li>
+            <li>這和充電證明第 3 步的 v<sub>R</sub> 是同一個規律：每一小段都乘上 (1 − Δt/τ)，所以同樣依 e<sup>−t/τ</sup> 衰減。</li>
+            <li>v<sub>C</sub> 從 E 開始：<span class="eq"><strong>v<sub>C</sub> = E × e<sup>−t/τ</sup></strong></span></li>
+            <li>放電電流的方向與充電時相反，大小為：<span class="eq">i = <span class="mfr"><span>E</span><span>R</span></span> × e<sup>−t/τ</sup></span></li>
+            <li>檢查（E = 50 V，t = 1τ）：<span class="eq">v<sub>C</sub> = 50 × 0.368 = 18.4 V</span></li>
+          </ol>
+        </details>
         <ul>
           <li><strong>剛接通（t = 0⁺）</strong>：未儲能電容視同<strong>短路</strong>（vC = 0），初始電流最大 E / R。</li>
           <li><strong>穩態（t ≥ 5τ）</strong>：電容充滿視同<strong>開路</strong>（iC = 0，vC = E）。</li>
@@ -292,6 +320,29 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>電感電流不能突變，時間常數 τ = L ÷ R</h2>
         <p>與 RC 剛好相反：RL 電路的 <strong>τ = L ÷ R 與電阻成反比</strong>！增大電阻反而讓電感更快達到穩態。</p>
         <div class="formula">τ = L ÷ R ｜ 儲能：iL = (E/R)(1 − e<sup>−t/τ</sup>) ｜ vL = E·e<sup>−t/τ</sup></div>
+        <details class="proof"><summary>證明：儲能 v<sub>L</sub> = E·e<sup>−t/τ</sup>，i<sub>L</sub> = (E/R)(1 − e<sup>−t/τ</sup>)，τ = L/R</summary>
+          <ol>
+            <li>儲能迴路只有 E、R、L 串聯，由 KVL 得：<span class="eq">E = v<sub>R</sub> + v<sub>L</sub>，其中 v<sub>R</sub> = i<sub>L</sub> × R</span></li>
+            <li>由第 6 章的 v<sub>L</sub> = LΔi/Δt，電流在 Δt 內增加：<span class="eq">Δi<sub>L</sub> = <span class="mfr"><span>v<sub>L</sub> × Δt</span><span>L</span></span></span></li>
+            <li>E 固定不變，所以 v<sub>R</sub> 上升多少，v<sub>L</sub> 就下降多少：<span class="eq">Δv<sub>L</sub> = −R × Δi<sub>L</sub> = −v<sub>L</sub> × <span class="mfr"><span>R × Δt</span><span>L</span></span></span></li>
+            <li>令 τ = L ÷ R，單位也是秒：<span class="eq"><span class="mfr"><span>H</span><span>Ω</span></span> = <span class="mfr"><span>V·s/A</span><span>V/A</span></span> = s</span><span class="eq">Δv<sub>L</sub> = −v<sub>L</sub> × <span class="mfr"><span>Δt</span><span>τ</span></span></span></li>
+            <li>每過一小段 Δt，v<sub>L</sub> 都乘上 (1 − Δt/τ)，和 7-1 充電證明的 v<sub>R</sub> 規律相同，所以依 e<sup>−t/τ</sup> 衰減。</li>
+            <li>剛接通時 i<sub>L</sub> = 0，R 沒有壓降，v<sub>L</sub> 從 E 開始：<span class="eq"><strong>v<sub>L</sub> = E × e<sup>−t/τ</sup></strong></span></li>
+            <li>代回第 1 步求電流：<span class="eq">i<sub>L</sub> = <span class="mfr"><span>E − v<sub>L</sub></span><span>R</span></span> = <strong><span class="mfr"><span>E</span><span>R</span></span>(1 − e<sup>−t/τ</sup>)</strong></span></li>
+            <li>為什麼 R 在分母？剛接通時電流的上升速度是 E/L，和 R 無關；但 R 愈大，穩態電流 E/R 愈小，要上升的量愈少，所以愈快到穩態。</li>
+            <li>用實驗台的預設值檢查（20 V、10 Ω、100 mH，t = 1τ）：<span class="eq">τ = 0.1 ÷ 10 = 10 ms</span><span class="eq">i<sub>L</sub> = 2 × (1 − 0.368) = 1.264 A</span><span class="eq">v<sub>L</sub> = 20 × 0.368 = 7.36 V</span></li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：釋能 i<sub>L</sub> = I₀·e<sup>−t/τ</sup></summary>
+          <ol>
+            <li>電感已有電流 I₀，切離電源後迴路裡只剩 L 與 R，由 KVL 得：<span class="eq">v<sub>L</sub> + i<sub>L</sub> × R = 0，v<sub>L</sub> = −i<sub>L</sub> × R</span></li>
+            <li>負號表示電感電壓的極性<strong>反過來</strong>，由電感繼續推動原方向的電流。</li>
+            <li>代入 Δi<sub>L</sub> = v<sub>L</sub>Δt/L：<span class="eq">Δi<sub>L</sub> = −i<sub>L</sub> × <span class="mfr"><span>R × Δt</span><span>L</span></span> = −i<sub>L</sub> × <span class="mfr"><span>Δt</span><span>τ</span></span></span></li>
+            <li>又是相同的規律。i<sub>L</sub> 不能突變，所以從 I₀ 開始衰減：<span class="eq"><strong>i<sub>L</sub> = I₀ × e<sup>−t/τ</sup></strong></span></li>
+            <li>電感電壓：<span class="eq">v<sub>L</sub> = −I₀ × R × e<sup>−t/τ</sup></span></li>
+            <li>若釋能前已達穩態（I₀ = E/R），而且釋能時的電阻仍是 R，一開始就是 −E。若釋能迴路的電阻較大，反向電壓會更高，這就是避雷 4 說的反向高壓。</li>
+          </ol>
+        </details>
         <ul>
           <li><strong>儲能瞬間（t = 0⁺）</strong>：未儲能電感視同<strong>開路</strong>（iL = 0，vL = E）。</li>
           <li><strong>穩態（t ≥ 5τ）</strong>：直流穩態下電感視同<strong>短路</strong>（vL = 0，iL = E / R）。</li>
@@ -340,6 +391,20 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>看到多顆電阻別慌：由 C 或 L 兩端看入算 RTh</h2>
         <p>統測幾乎每年都考「串並聯電阻＋電容或電感」的暫態方程式。只要先把電容（或電感）拿掉，對剩下電路求 <strong>ETh</strong> 與 <strong>RTh</strong>，瞬間退化成最單純的單迴路！</p>
         <div class="formula"><span class="fseg">ETh = E·R₂/(R₁+R₂) ｜</span> <span class="fseg">RTh = (R₁ // R₂) + R₃</span></div>
+        <details class="proof"><summary>證明：E<sub>Th</sub> = E·R₂/(R₁+R₂)，R<sub>Th</sub> = (R₁ // R₂) + R₃</summary>
+          <ol>
+            <li>設 R₁、R₂、R₃ 的接點為 A，電壓是 V<sub>A</sub>，經 R₃ 流向電容（或電感）的電流是 i。</li>
+            <li>在 A 點用 KCL，流入 = 流出：<span class="eq"><span class="mfr"><span>E − V<sub>A</sub></span><span>R₁</span></span> = <span class="mfr"><span>V<sub>A</sub></span><span>R₂</span></span> + i</span></li>
+            <li>兩邊乘以 R₁R₂ 並整理：<span class="eq">E × R₂ − i × R₁R₂ = V<sub>A</sub> × (R₁ + R₂)</span></li>
+            <li>解出 V<sub>A</sub>：<span class="eq">V<sub>A</sub> = <span class="mfr"><span>E × R₂</span><span>R₁ + R₂</span></span> − i × <span class="mfr"><span>R₁ × R₂</span><span>R₁ + R₂</span></span></span></li>
+            <li>再扣掉 R₃ 的壓降，就是電容（或電感）兩端的電壓 v：<span class="eq">v = V<sub>A</sub> − i × R₃</span><span class="eq">v = <span class="mfr"><span>E × R₂</span><span>R₁ + R₂</span></span> − i × [<span class="mfr"><span>R₁ × R₂</span><span>R₁ + R₂</span></span> + R₃]</span></li>
+            <li>「一個電源串聯一個電阻」的電路，兩端電壓是：<span class="eq">v = E<sub>Th</sub> − i × R<sub>Th</sub></span></li>
+            <li>兩式對任何 i 都要相同，逐項比較得：<span class="eq"><strong>E<sub>Th</sub> = <span class="mfr"><span>E × R₂</span><span>R₁ + R₂</span></span></strong></span><span class="eq"><strong>R<sub>Th</sub> = (R₁ // R₂) + R₃</strong></span></li>
+            <li>這也說明了化簡步驟：移開 C 或 L 時 i = 0，v 就是 E<sub>Th</sub>；電源短路（E = 0）時只剩電阻項，就是 R<sub>Th</sub>。</li>
+            <li>電路既然等於 E<sub>Th</sub> 串聯 R<sub>Th</sub>，7-1、7-2 的公式只要把 E 換成 E<sub>Th</sub>、R 換成 R<sub>Th</sub> 就能用：<span class="eq">τ = R<sub>Th</sub> × C 或 τ = <span class="mfr"><span>L</span><span>R<sub>Th</sub></span></span></span></li>
+            <li>用求解台的預設值檢查（60 V，60、30、20 kΩ，50 μF）：<span class="eq">E<sub>Th</sub> = 60 × <span class="mfr"><span>30</span><span>90</span></span> = 20 V</span><span class="eq">R<sub>Th</sub> = (60 // 30) + 20 = 20 + 20 = 40 kΩ</span><span class="eq">τ = 40 k × 50 μ = 2 s</span></li>
+          </ol>
+        </details>
         <ul>
           <li><strong>步驟 1</strong>：將 C 或 L 暫時移開，求開路電壓 ETh。</li>
           <li><strong>步驟 2</strong>：電壓源短路、電流源開路，求看入電阻 RTh。</li>
@@ -374,6 +439,28 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>一秒判讀 t = 0⁺ 與穩態 t → ∞</h2>
         <p>面對同時含 R、L、C 的直流電路，統測最愛問「開關剛閉合瞬間」與「長期閉合穩態」的電流與電壓——記住 <strong>L 與 C 的開路／短路剛好互調</strong>！</p>
         <div class="formula"><span class="fseg">t = 0⁺：C 短路、L 開路 ｜</span> <span class="fseg">t → ∞：C 開路、L 短路</span></div>
+        <details class="proof"><summary>證明：t = 0⁺ 時 C 短路、L 開路</summary>
+          <ol>
+            <li>電容電壓的變化量，由流入的電荷決定：<span class="eq">Δv<sub>C</sub> = <span class="mfr"><span>i<sub>C</sub> × Δt</span><span>C</span></span></span></li>
+            <li>電流被電阻限制，不會無限大。開關閉合的「瞬間」Δt → 0，所以 Δv<sub>C</sub> → 0，<strong>電容電壓不能突變</strong>。</li>
+            <li>原本未儲能，v<sub>C</sub> 仍是 0 V。有電流通過但兩端 0 V，和一條導線一樣：<strong>C 視為短路</strong>。</li>
+            <li>電感電流的變化量，由兩端電壓決定：<span class="eq">Δi<sub>L</sub> = <span class="mfr"><span>v<sub>L</sub> × Δt</span><span>L</span></span></span></li>
+            <li>電壓受電源限制，Δt → 0 時 Δi<sub>L</sub> → 0，<strong>電感電流不能突變</strong>。</li>
+            <li>原本未儲能，i<sub>L</sub> 仍是 0 A。有電壓但沒有電流，和斷線一樣：<strong>L 視為開路</strong>。</li>
+            <li>切換台預設值（24 V、R₁ = 4 Ω、R₂ = 8 Ω）：C 短路把 R₂ 那一路旁路掉，電流只受 R₁ 限制。<span class="eq">I = <span class="mfr"><span>24</span><span>4</span></span> = 6 A</span></li>
+            <li>若原本<strong>已儲能</strong>，同樣因為不能突變，C 要看成電壓為原值的電壓源，L 要看成電流為原值的電流源。</li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：t → ∞ 時 C 開路、L 短路</summary>
+          <ol>
+            <li>直流穩態的意思是電壓、電流都<strong>不再變化</strong>：<span class="eq">Δv<sub>C</sub> = 0，Δi<sub>L</sub> = 0</span></li>
+            <li>代入電容電流：<span class="eq">i<sub>C</sub> = C × <span class="mfr"><span>Δv<sub>C</sub></span><span>Δt</span></span> = 0</span></li>
+            <li>有電壓但沒有電流，<strong>C 視為開路</strong>。</li>
+            <li>代入電感電壓：<span class="eq">v<sub>L</sub> = L × <span class="mfr"><span>Δi<sub>L</sub></span><span>Δt</span></span> = 0</span></li>
+            <li>有電流但兩端 0 V，<strong>L 視為短路</strong>。</li>
+            <li>切換台預設值：電流只走 R₁ → R₂ → L，電容電壓等於 R₂ 的電壓。<span class="eq">I = i<sub>L</sub> = <span class="mfr"><span>24</span><span>4 + 8</span></span> = 2 A</span><span class="eq">v<sub>C</sub> = 2 × 8 = 16 V</span></li>
+          </ol>
+        </details>
         <ul>
           <li><strong>t = 0⁺（未儲能）</strong>：電容電壓 0 V（短路），電感電流 0 A（開路）。</li>
           <li><strong>t → ∞（直流穩態）</strong>：電容充飽不流電流（開路），電感無變化無壓降（短路）。</li>
