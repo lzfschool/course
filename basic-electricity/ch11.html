@@ -155,6 +155,10 @@ table.sym td.s { font-family: var(--font-num); font-size: 19px; font-weight: 700
 .exam .opts li.ok { background: var(--sunk); font-weight: 700; color: var(--ok); }
 .exam .yr { font-family: var(--font-num); font-size: 12px; background: var(--amber); color: #14213D; border-radius: 999px; padding: 1px 8px; margin-right: 6px; font-weight: 700; }
 .exam .fig, .q .fig { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 8px; padding: 8px; margin: 2px 0 4px; }
+.proof { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0 16px; margin-top: -6px; }
+.proof summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--accent); }
+.proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
+.proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
 .mfr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; margin: 2px .15em; font-size: .92em; }
 .mfr > span { display: block; padding: 0 .25em; white-space: nowrap; }
 .mfr > span:first-child { border-bottom: 1.2px solid currentColor; }
@@ -235,6 +239,37 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>諧振時 Z 最小、I 最大，且 VL = VC = Q·Vs！</h2>
         <p>調整電阻 R，觀察 <strong>R 愈小 → Q 愈大 → 響應曲線愈尖銳（BW 愈窄）</strong>，以及半功率點 0.707 Imax 的 f₁、f₂ 位置。</p>
         <div class="formula"><span class="fseg">f₀ = 1/(2π√LC) ｜</span> <span class="fseg">Qs = (1/R)√(L/C) ｜</span> <span class="fseg">BW = f₀/Qs = R/(2πL)</span></div>
+        <details class="proof"><summary>證明：f₀ = 1/(2π<span class="mrt">LC</span>)</summary>
+          <ol>
+            <li>串聯阻抗 Z = R + j(X<sub>L</sub> − X<sub>C</sub>)。諧振的定義是電抗完全抵消，V 與 I 同相：<span class="eq">X<sub>L</sub> = X<sub>C</sub></span></li>
+            <li>代入兩個電抗公式（第 9 章）：<span class="eq">ωL = <span class="mfr"><span>1</span><span>ωC</span></span></span></li>
+            <li>兩邊同乘 ω/L：<span class="eq">ω² = <span class="mfr"><span>1</span><span>LC</span></span>，ω₀ = <span class="mfr"><span>1</span><span><span class="mrt">LC</span></span></span></span></li>
+            <li>再由 ω = 2πf：<span class="eq"><strong>f₀ = <span class="mfr"><span>1</span><span>2π<span class="mrt">LC</span></span></span></strong></span></li>
+            <li>用實驗台的預設值檢查（25 mH、10 μF）：<span class="eq"><span class="mrt">LC</span> = <span class="mrt">0.025 × 0.00001</span> = 0.0005</span><span class="eq">f₀ = <span class="mfr"><span>1</span><span>2π × 0.0005</span></span> = 318.3 Hz</span></li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：Q<sub>s</sub> = (1/R)<span class="mrt">L/C</span>，V<sub>L</sub> = V<sub>C</sub> = Q<sub>s</sub>·V<sub>s</sub></summary>
+          <ol>
+            <li>諧振時電抗抵消，Z = R 最小，電流最大：<span class="eq">I = <span class="mfr"><span>V<sub>s</sub></span><span>R</span></span></span></li>
+            <li>電感電壓 = 電流 × 諧振時的感抗 X<sub>L0</sub>：<span class="eq">V<sub>L</sub> = <span class="mfr"><span>V<sub>s</sub></span><span>R</span></span> × X<sub>L0</sub> = <span class="mfr"><span>X<sub>L0</sub></span><span>R</span></span> × V<sub>s</sub></span></li>
+            <li>把放大倍數定義為品質因數 Q<sub>s</sub>。X<sub>C</sub> = X<sub>L</sub> 時 V<sub>C</sub> 也一樣大：<span class="eq"><strong>V<sub>L</sub> = V<sub>C</sub> = Q<sub>s</sub> × V<sub>s</sub></strong>，Q<sub>s</sub> = <span class="mfr"><span>X<sub>L0</sub></span><span>R</span></span></span></li>
+            <li>代入 ω₀ = 1/<span class="mrt">LC</span>：<span class="eq">X<sub>L0</sub> = ω₀L = <span class="mfr"><span>L</span><span><span class="mrt">LC</span></span></span> = <span class="mrt"><span class="mfr"><span>L</span><span>C</span></span></span></span><span class="eq"><strong>Q<sub>s</sub> = <span class="mfr"><span>1</span><span>R</span></span><span class="mrt"><span class="mfr"><span>L</span><span>C</span></span></span></strong></span></li>
+            <li>V<sub>L</sub> 與 V<sub>C</sub> 方向相反互相抵消，所以兩者可以都比電源電壓大很多。</li>
+            <li>用實驗台的預設值檢查（20 V、10 Ω）：<span class="eq"><span class="mrt"><span class="mfr"><span>L</span><span>C</span></span></span> = <span class="mrt">0.025 ÷ 0.00001</span> = 50 Ω</span><span class="eq">Q<sub>s</sub> = <span class="mfr"><span>50</span><span>10</span></span> = 5，V<sub>L</sub> = 5 × 20 = 100 V</span></li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：BW = f₀/Q<sub>s</sub> = R/(2πL)</summary>
+          <ol>
+            <li>半功率點是功率降為最大值一半的頻率。P = I²R，功率減半時電流變成 1/<span class="mrt">2</span> 倍，阻抗變成 <span class="mrt">2</span> 倍：<span class="eq">|Z| = <span class="mrt">2</span>R，<span class="mrt">R² + X²</span> = <span class="mrt">2R²</span></span></li>
+            <li>所以半功率點的電抗大小剛好等於 R。低頻端 ω₁ 是電容性，高頻端 ω₂ 是電感性：<span class="eq">ω₂L − <span class="mfr"><span>1</span><span>ω₂C</span></span> = R</span><span class="eq"><span class="mfr"><span>1</span><span>ω₁C</span></span> − ω₁L = R</span></li>
+            <li>兩式都可寫成同一個方程式。以 ω₂ 為例，兩邊乘以 ω/L 並移項：<span class="eq">ω² ∓ <span class="mfr"><span>R</span><span>L</span></span>ω − <span class="mfr"><span>1</span><span>LC</span></span> = 0（ω₂ 取 −，ω₁ 取 +）</span></li>
+            <li>用公式解取正根，兩個根號相同：<span class="eq">ω₂ = <span class="mfr"><span>R</span><span>2L</span></span> + <span class="mrt">(R/2L)² + 1/LC</span></span><span class="eq">ω₁ = −<span class="mfr"><span>R</span><span>2L</span></span> + <span class="mrt">(R/2L)² + 1/LC</span></span></li>
+            <li>相減時根號消去：<span class="eq">ω₂ − ω₁ = <span class="mfr"><span>R</span><span>L</span></span></span></li>
+            <li>除以 2π 換成赫芝：<span class="eq"><strong>BW = f₂ − f₁ = <span class="mfr"><span>R</span><span>2πL</span></span></strong></span></li>
+            <li>再把 R = ω₀L/Q<sub>s</sub> 代入：<span class="eq">BW = <span class="mfr"><span>ω₀L</span><span>Q<sub>s</sub> × 2πL</span></span> = <strong><span class="mfr"><span>f₀</span><span>Q<sub>s</sub></span></span></strong></span></li>
+            <li>R 愈小，頻寬愈窄、曲線愈尖銳。用實驗台的預設值檢查：<span class="eq">BW = <span class="mfr"><span>10</span><span>2π × 0.025</span></span> = 63.7 Hz = <span class="mfr"><span>318.3</span><span>5</span></span></span></li>
+          </ol>
+        </details>
         <p><strong>頻率改變時，電路的性質也跟著改變：</strong>XL = 2πfL 隨頻率<strong>上升</strong>，XC = 1/(2πfC) 隨頻率<strong>下降</strong>，兩條線在 f₀ 相交。總電抗 X = XL − XC 的正負，決定電路是電感性還是電容性。</p>
         <div class="zones" id="srZones">
           <div class="zone c" data-z="c"><b>f &lt; f₀：電容性</b><span>XC &gt; XL，X 為負；電流 I <strong>超前</strong>電壓 V（θ 為負）。頻率愈低，XC 愈大，Z 愈大，I 愈小。</span></div>
@@ -287,6 +322,28 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>諧振時 Z 最大、總電流最小，支路電流放大 Q 倍！</h2>
         <p>與串聯完全對偶：<strong>並聯時 R 愈大 → Qp 愈大 → 選擇性愈佳</strong>，且 f < f₀ 呈電感性、f > f₀ 呈電容性。</p>
         <div class="formula"><span class="fseg">Qp = R√(C/L) = R/XL0 ｜</span> <span class="fseg">BW = 1/(2πRC) ｜</span> <span class="fseg">IL = IC = Qp·Is</span></div>
+        <details class="proof"><summary>證明：並聯諧振的 f₀、Q<sub>p</sub> = R<span class="mrt">C/L</span>、I<sub>L</sub> = I<sub>C</sub> = Q<sub>p</sub>·I<sub>s</sub></summary>
+          <ol>
+            <li>R、L、C 並聯，以共同電壓 V 為基準，導納是（第 9 章）：<span class="eq">Y = <span class="mfr"><span>1</span><span>R</span></span> + j(ωC − <span class="mfr"><span>1</span><span>ωL</span></span>)</span></li>
+            <li>諧振時虛部為 0，條件和串聯相同，所以 f₀ 也相同：<span class="eq">ωC = <span class="mfr"><span>1</span><span>ωL</span></span>，f₀ = <span class="mfr"><span>1</span><span>2π<span class="mrt">LC</span></span></span></span></li>
+            <li>這時 Y = 1/R 最小，所以 Z = R <strong>最大</strong>。電流源 Is 全部流過 R：<span class="eq">V = I<sub>s</sub> × R</span></li>
+            <li>電感支路電流：<span class="eq">I<sub>L</sub> = <span class="mfr"><span>V</span><span>X<sub>L0</sub></span></span> = <span class="mfr"><span>R</span><span>X<sub>L0</sub></span></span> × I<sub>s</sub></span></li>
+            <li>把放大倍數定義為 Q<sub>p</sub>。I<sub>C</sub> 與 I<sub>L</sub> 大小相等、方向相反，只在 L、C 之間來回流動：<span class="eq"><strong>I<sub>L</sub> = I<sub>C</sub> = Q<sub>p</sub> × I<sub>s</sub></strong>，Q<sub>p</sub> = <span class="mfr"><span>R</span><span>X<sub>L0</sub></span></span></span></li>
+            <li>代入 X<sub>L0</sub> = <span class="mrt"><span class="mfr"><span>L</span><span>C</span></span></span>：<span class="eq"><strong>Q<sub>p</sub> = <span class="mfr"><span>R</span><span><span class="mrt"><span class="mfr"><span>L</span><span>C</span></span></span></span></span> = R<span class="mrt"><span class="mfr"><span>C</span><span>L</span></span></span></strong></span></li>
+            <li>和串聯相反：串聯的 R 在分母，並聯的 R 在分子，所以並聯時 R 愈大，Q 愈大。</li>
+            <li>用實驗台的預設值檢查（2 A、200 Ω、5 mH、20 μF）：<span class="eq">f₀ = <span class="mfr"><span>1</span><span>2π<span class="mrt">0.005 × 0.00002</span></span></span> = 503.3 Hz</span><span class="eq">Q<sub>p</sub> = 200 × <span class="mrt">0.00002 ÷ 0.005</span> = 200 × 0.0632 = 12.65</span><span class="eq">I<sub>L</sub> = 12.65 × 2 = 25.3 A</span></li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：並聯 BW = 1/(2πRC)</summary>
+          <ol>
+            <li>並聯時電壓 V = Is × |Z|，功率 V²/R 減半時，|Z| 變成 1/<span class="mrt">2</span> 倍，也就是 |Y| 變成 <span class="mrt">2</span> 倍：<span class="eq">|Y| = <span class="mrt">2</span> × <span class="mfr"><span>1</span><span>R</span></span></span></li>
+            <li>所以半功率點的虛部大小剛好等於 1/R：<span class="eq">ωC − <span class="mfr"><span>1</span><span>ωL</span></span> = ±<span class="mfr"><span>1</span><span>R</span></span></span></li>
+            <li>兩邊乘以 ω/C 並移項：<span class="eq">ω² ∓ <span class="mfr"><span>1</span><span>RC</span></span>ω − <span class="mfr"><span>1</span><span>LC</span></span> = 0</span></li>
+            <li>和串聯的方程式形式相同，只是 R/L 換成 1/(RC)。同樣用公式解，兩根相減時根號消去：<span class="eq">ω₂ − ω₁ = <span class="mfr"><span>1</span><span>RC</span></span></span></li>
+            <li>除以 2π：<span class="eq"><strong>BW = <span class="mfr"><span>1</span><span>2πRC</span></span></strong></span></li>
+            <li>也可寫成 BW = f₀/Q<sub>p</sub>，和串聯相同。用實驗台的預設值檢查：<span class="eq">BW = <span class="mfr"><span>1</span><span>2π × 200 × 0.00002</span></span> = 39.8 Hz = <span class="mfr"><span>503.3</span><span>12.65</span></span></span></li>
+          </ol>
+        </details>
         <p><strong>並聯看的是「哪一條支路電流大」：</strong>三個元件跨同一個電壓 V，IL = V/XL、IC = V/XC。電抗<strong>小</strong>的支路電流<strong>大</strong>，總電流就偏向那一邊，所以性質和串聯剛好相反。</p>
         <div class="zones" id="prZones">
           <div class="zone l" data-z="l"><b>f &lt; f₀：電感性</b><span>XL &lt; XC → IL &gt; IC；總電流 I <strong>落後</strong>電壓 V。頻率愈低，XL 愈小、IL 愈大，Z 愈小。</span></div>
@@ -339,6 +396,19 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>實際線圈（R 串 L）並聯 C：速記 Z₀ = L / (RC)</h2>
         <p>實際電感線圈一定帶有繞線電阻 R。當與電容 C 並聯諧振時，輸入端等效純電阻 <strong>Z₀ = L / (R·C)</strong>，且必須滿足 <strong>L > R²C</strong> 才能發生諧振！</p>
         <div class="formula"><span class="fseg">f₀ = (1/2π√LC)·√(1 − R²C/L) ｜</span> <span class="fseg">Z₀ = L / (R·C)</span></div>
+        <details class="proof"><summary>證明：f₀ = (1/2π<span class="mrt">LC</span>)·<span class="mrt">1 − R²C/L</span>、Z₀ = L/(RC)</summary>
+          <ol>
+            <li>線圈支路是 R 串聯 L，它的導納分子、分母同乘共軛 R − jωL：<span class="eq"><span class="mfr"><span>1</span><span>R + jωL</span></span> = <span class="mfr"><span>R − jωL</span><span>R² + ω²L²</span></span></span></li>
+            <li>再加上電容支路的導納 jωC，總導納是：<span class="eq">Y = <span class="mfr"><span>R</span><span>R² + ω²L²</span></span> + j(ωC − <span class="mfr"><span>ωL</span><span>R² + ω²L²</span></span>)</span></li>
+            <li>諧振時虛部為 0，兩邊消去 ω：<span class="eq">C = <span class="mfr"><span>L</span><span>R² + ω²L²</span></span>，R² + ω²L² = <span class="mfr"><span>L</span><span>C</span></span></span></li>
+            <li>解出 ω²，提出 1/(LC)：<span class="eq">ω² = <span class="mfr"><span>1</span><span>LC</span></span> − <span class="mfr"><span>R²</span><span>L²</span></span> = <span class="mfr"><span>1</span><span>LC</span></span>(1 − <span class="mfr"><span>R²C</span><span>L</span></span>)</span></li>
+            <li>開根號再除以 2π：<span class="eq"><strong>f₀ = <span class="mfr"><span>1</span><span>2π<span class="mrt">LC</span></span></span> × <span class="mrt">1 − R²C/L</span></strong></span></li>
+            <li>根號內必須為正，所以要有 <strong>L &gt; R²C</strong> 才能諧振。R 愈大，根號愈小，f₀ 就比理想值愈低。</li>
+            <li>諧振時只剩實部，代入第 3 步的 R² + ω²L² = L/C：<span class="eq">Y = <span class="mfr"><span>R</span><span>L/C</span></span> = <span class="mfr"><span>RC</span><span>L</span></span></span><span class="eq"><strong>Z₀ = <span class="mfr"><span>L</span><span>RC</span></span></strong></span></li>
+            <li>用計算台的預設值檢查（100 V、8 Ω、1 mH、10 μF）：<span class="eq"><span class="mfr"><span>R²C</span><span>L</span></span> = <span class="mfr"><span>64 × 0.00001</span><span>0.001</span></span> = 0.64</span><span class="eq">f₀ = <span class="mfr"><span>1</span><span>2π<span class="mrt">0.001 × 0.00001</span></span></span> × <span class="mrt">1 − 0.64</span> = 1591.5 × 0.6 = 954.9 Hz</span><span class="eq">Z₀ = <span class="mfr"><span>0.001</span><span>8 × 0.00001</span></span> = 12.5 Ω，I = <span class="mfr"><span>100</span><span>12.5</span></span> = 8 A</span></li>
+            <li>線圈 Q 值 = ω₀L ÷ R：<span class="eq">Q = <span class="mfr"><span>2π × 954.9 × 0.001</span><span>8</span></span> = <span class="mfr"><span>6</span><span>8</span></span> = 0.75</span></li>
+          </ol>
+        </details>
         <p><strong>性質判斷：</strong>線圈支路電流 I<sub>RL</sub> 落後 V 一個角度，可拆成「與 V 同相」和「落後 90° 的感性分量」兩部分；電容支路電流 I<sub>C</sub> 則超前 V 90°。比較<strong>感性分量</strong>和 <strong>I<sub>C</sub></strong> 哪個大，就知道電路的性質。</p>
         <div class="zones" id="spZones">
           <div class="zone l" data-z="l"><b>f &lt; f₀：電感性</b><span>頻率低，XL 小、XC 大 → 線圈電流的感性分量 &gt; I<sub>C</sub>；總電流 I <strong>落後</strong>電壓 V。</span></div>
