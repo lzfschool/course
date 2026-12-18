@@ -251,6 +251,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </ul>
       <p class="formula">G = 1 ÷ R（西門子 S）</p>
       <details class="proof"><summary>說明：G = 1 ÷ R</summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="電壓 V 接兩個並聯的電導 G1、G2"><path class="w" d="M60 40 L340 40"/><path class="w" d="M60 150 L340 150"/><path class="w" d="M60 40 L60 150"/><path class="w" d="M200 40 L200 150"/><path class="w" d="M340 40 L340 150"/><circle class="dot" cx="200" cy="40" r="4"/><circle class="dot" cx="200" cy="150" r="4"/><circle class="s" cx="60" cy="95" r="15"/><text class="pm" x="60" y="92" text-anchor="middle">+</text><text class="pm" x="60" y="106" text-anchor="middle">−</text><text x="39" y="100" text-anchor="end">V</text><rect class="r" x="192" y="75" width="16" height="40" rx="2"/><text x="214" y="100" text-anchor="start">G<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"> </tspan></text><rect class="r" x="332" y="75" width="16" height="40" rx="2"/><text x="354" y="100" text-anchor="start">G<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"> </tspan></text><path class="cu" d="M136 40 L125 35 L125 45 Z"/><text x="130" y="30" text-anchor="middle" class="cut">I</text><path class="cu" d="M200 66 L195 55 L205 55 Z"/><path class="cu" d="M340 66 L335 55 L345 55 Z"/><text x="214" y="64" text-anchor="start" class="cut">G<tspan dy="4" font-size="10">1</tspan><tspan dy="-4">V</tspan></text><text x="326" y="64" text-anchor="end" class="cut">G<tspan dy="4" font-size="10">2</tspan><tspan dy="-4">V</tspan></text><text x="200" y="172" text-anchor="middle" class="sm">並聯時 I = G₁V + G₂V = (G₁ + G₂)V，電導直接相加</text></svg>
         <ol>
           <li>電導是<strong>定義</strong>出來的量，不是推導的結果：電阻表示多難導電，電導就取它的倒數，表示多容易導電。</li>
           <li>代入 R = ρℓ/A，令電導係數 σ = 1/ρ：<span class="eq">G = <span class="mfr"><span>1</span><span>R</span></span> = <span class="mfr"><span>A</span><span>ρℓ</span></span> = σ × <span class="mfr"><span>A</span><span>ℓ</span></span></span></li>
@@ -343,6 +344,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </details>
       <p class="formula">P = VI = I²R = V² ÷ R</p>
       <details class="proof"><summary>證明：P = VI = I²R = V² ÷ R</summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="額定 220 V／100 W 的燈泡接在 110 V"><path class="w" d="M110 40 L290 40 L290 150 L110 150 L110 40"/><circle class="s" cx="110" cy="95" r="15"/><text class="pm" x="110" y="92" text-anchor="middle">+</text><text class="pm" x="110" y="106" text-anchor="middle">−</text><text x="89" y="100" text-anchor="end">110 V</text><circle class="s" style="stroke:var(--fg)" cx="290" cy="95" r="14"/><path class="co" d="M280 85 L300 105 M300 85 L280 105"/><text x="310" y="93" text-anchor="start" class="sm">220 V／100 W</text><text x="310" y="109" text-anchor="start" class="sm">R = 484 Ω</text><path class="cu" d="M206 40 L195 35 L195 45 Z"/><text x="200" y="30" text-anchor="middle" class="cut">I</text><text x="200" y="172" text-anchor="middle" class="sm">燈泡電阻 R 不變：P = 110² ÷ 484 = 25 W</text></svg>
         <ol>
           <li>電壓的定義是每庫侖電荷得到（或放出）的能量：1 V = 1 J/C。所以電荷 Q 通過電壓 V，能量是：<span class="eq">W = Q × V</span></li>
           <li>電流是每秒通過的電荷，t 秒內 Q = I × t：<span class="eq">W = V × I × t</span></li>
@@ -493,6 +495,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </details>
       <p class="formula">H = m × s × ΔT（cal）</p>
       <details class="proof"><summary>說明：H = m × s × ΔT（cal）</summary>
+        <svg class="pcir" viewBox="0 0 400 200" role="img" aria-label="電源接電熱器 R，電熱器泡在 1 公升水中"><rect x="230" y="60" width="140" height="95" rx="6" style="fill:color-mix(in srgb, var(--blue) 14%, transparent);stroke:var(--blue);stroke-width:1.5"/><path class="w" d="M110 40 L300 40 L300 75"/><path class="w" d="M300 135 L300 170 L110 170 L110 40"/><circle class="s" cx="110" cy="105" r="15"/><text class="pm" x="110" y="102" text-anchor="middle">+</text><text class="pm" x="110" y="116" text-anchor="middle">−</text><text x="89" y="110" text-anchor="end">V</text><rect class="r" x="292" y="85" width="16" height="40" rx="2"/><text x="314" y="110" text-anchor="start">R</text><text x="338" y="82" text-anchor="middle" class="sm">1 公升水</text><text x="338" y="140" text-anchor="middle" class="sm">20 → 100°C</text><path class="cu" d="M206 40 L195 35 L195 45 Z"/><text x="200" y="30" text-anchor="middle" class="cut">I</text><text x="200" y="193" text-anchor="middle" class="sm">電熱器 P = 1 kW 的熱全部被水吸收：0.24Pt = m s ΔT</text></svg>
         <ol>
           <li>比熱 s 的<strong>定義</strong>：1 g 的物質升高 1°C 需要的熱量（cal/g·°C）。水的比熱是 1。</li>
           <li>m 克升高 1°C 要 m × s 卡；升高 ΔT 度就再乘 ΔT：<span class="eq"><strong>H = m × s × ΔT</strong></span></li>
