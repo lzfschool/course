@@ -158,6 +158,10 @@ table.sym td.s { font-family: var(--font-num); font-size: 19px; font-weight: 700
 .exam .opts li.ok { background: var(--sunk); font-weight: 700; color: var(--ok); }
 .exam .yr { font-family: var(--font-num); font-size: 12px; background: var(--amber); color: #14213D; border-radius: 999px; padding: 1px 8px; margin-right: 6px; font-weight: 700; }
 .exam .fig, .q .fig { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 8px; padding: 8px; margin: 2px 0 4px; }
+.proof { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0 16px; margin-top: -6px; }
+.proof summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--accent); }
+.proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
+.proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
 .mfr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; margin: 2px .15em; font-size: .92em; }
 .mfr > span { display: block; padding: 0 .25em; white-space: nowrap; }
 .mfr > span:first-child { border-bottom: 1.2px solid currentColor; }
@@ -270,6 +274,17 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <h2>極板越大、距離越近、介電係數越高，電容越大</h2>
       <p>電容量 C 代表每 1 伏特電壓能儲存多少庫侖電荷，單位為<strong>法拉（F）</strong>。</p>
       <p class="formula"><span class="fseg">Q = C × V</span>　　<span class="fseg">C = ε × A ÷ d = ε₀ × εr × A ÷ d</span></p>
+      <details class="proof"><summary>證明：C = εA/d</summary>
+        <ol>
+          <li><strong>Q = CV 是電容量的定義</strong>：電壓每增加 1 V，極板上增加的電荷。<span class="eq">C = <span class="mfr"><span>Q</span><span>V</span></span></span></li>
+          <li>正極板帶 +Q，發出的電通量 Ψ = Q（5-3）。極板間距很小時，電通均勻分布在面積 A 上，邊緣效應可忽略：<span class="eq">D = <span class="mfr"><span>Ψ</span><span>A</span></span> = <span class="mfr"><span>Q</span><span>A</span></span></span></li>
+          <li>由 D = εE（5-3）求板間電場：<span class="eq">E = <span class="mfr"><span>D</span><span>ε</span></span> = <span class="mfr"><span>Q</span><span>εA</span></span></span></li>
+          <li>均勻電場中，兩板的電壓 = 電場 × 距離（5-3）：<span class="eq">V = E × d = <span class="mfr"><span>Q × d</span><span>εA</span></span></span></li>
+          <li>代回電容的定義，Q 消去：<span class="eq">C = <span class="mfr"><span>Q</span><span>V</span></span> = <strong><span class="mfr"><span>εA</span><span>d</span></span> = <span class="mfr"><span>ε₀ × ε<sub>r</sub> × A</span><span>d</span></span></strong></span></li>
+          <li>所以 C 只由結構決定，與加多少電壓無關。面積減半、距離加倍時：<span class="eq"><span class="mfr"><span>ε × A/2</span><span>2d</span></span> = <span class="mfr"><span>1</span><span>4</span></span> × <span class="mfr"><span>εA</span><span>d</span></span></span></li>
+          <li>用實驗台的預設值檢查（100 cm²、2 mm、空氣、100 V）：<span class="eq">C = <span class="mfr"><span>8.85 × 10⁻¹² × 0.01</span><span>0.002</span></span> = 44.25 pF</span><span class="eq">Q = 44.25 pF × 100 V = 4.425 nC</span><span class="eq">E = <span class="mfr"><span>100</span><span>0.002</span></span> = 50 kV/m</span></li>
+        </ol>
+      </details>
       <ul>
         <li>真空介電係數 <strong>ε₀ = 8.85 × 10⁻¹² F/m</strong>，相對介電係數 <strong>εr = ε ÷ ε₀</strong>（空氣 ≈ 1）。</li>
         <li>若面積減半且距離加倍，電容量變為原來的 <strong>1/4（0.25 倍）</strong>（111 統測第 8 題）。</li>
@@ -310,6 +325,26 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <h2>公式正好和電阻相反：並聯相加、串聯倒數和</h2>
       <p class="formula"><span class="fseg">並聯：CT = C₁ + C₂</span>　　<span class="fseg">耐壓 = min(V₁max, V₂max)</span></p>
       <p class="formula"><span class="fseg">串聯：CT = C₁C₂ ÷ (C₁ + C₂)</span>　　<span class="fseg">V₁ = E × C₂ ÷ (C₁ + C₂)</span></p>
+      <details class="proof"><summary>證明：並聯 C<sub>T</sub> = C<sub>1</sub> + C<sub>2</sub>，耐壓取最小值</summary>
+        <ol>
+          <li>並聯時兩個電容接在同一組端點上，電壓相同，都是 V：<span class="eq">Q<sub>1</sub> = C<sub>1</sub>V，Q<sub>2</sub> = C<sub>2</sub>V</span></li>
+          <li>電源送出的總電荷分給兩個電容：<span class="eq">Q<sub>T</sub> = Q<sub>1</sub> + Q<sub>2</sub> = (C<sub>1</sub> + C<sub>2</sub>)V</span></li>
+          <li>總電容 = 總電荷 ÷ 電壓：<span class="eq"><strong>C<sub>T</sub> = C<sub>1</sub> + C<sub>2</sub></strong></span></li>
+          <li>兩個電容承受同一個電壓，只要超過其中一個的耐壓就會損壞，所以總耐壓取兩者中<strong>較小</strong>的。</li>
+        </ol>
+      </details>
+      <details class="proof"><summary>證明：串聯 C<sub>T</sub> = C<sub>1</sub>C<sub>2</sub>/(C<sub>1</sub> + C<sub>2</sub>)，V<sub>1</sub> = EC<sub>2</sub>/(C<sub>1</sub> + C<sub>2</sub>)</summary>
+        <ol>
+          <li>串聯時，C<sub>1</sub> 的下極板和 C<sub>2</sub> 的上極板連在一起，與外界絕緣，原本不帶電。充電後一邊是 −Q、另一邊必為 +Q，總和仍為 0。所以兩個電容的<strong>電荷相同</strong>：<span class="eq">Q<sub>1</sub> = Q<sub>2</sub> = Q</span></li>
+          <li>由 KVL，兩個電壓相加等於電源電壓：<span class="eq">E = V<sub>1</sub> + V<sub>2</sub> = <span class="mfr"><span>Q</span><span>C<sub>1</sub></span></span> + <span class="mfr"><span>Q</span><span>C<sub>2</sub></span></span></span></li>
+          <li>兩邊除以 Q，左邊就是 1/CT：<span class="eq"><span class="mfr"><span>1</span><span>C<sub>T</sub></span></span> = <span class="mfr"><span>1</span><span>C<sub>1</sub></span></span> + <span class="mfr"><span>1</span><span>C<sub>2</sub></span></span> = <span class="mfr"><span>C<sub>1</sub> + C<sub>2</sub></span><span>C<sub>1</sub>C<sub>2</sub></span></span></span></li>
+          <li>取倒數：<span class="eq"><strong>C<sub>T</sub> = <span class="mfr"><span>C<sub>1</sub>C<sub>2</sub></span><span>C<sub>1</sub> + C<sub>2</sub></span></span></strong></span></li>
+          <li>分壓：V<sub>1</sub> = Q/C<sub>1</sub>，Q = E × C<sub>T</sub>：<span class="eq">V<sub>1</sub> = <span class="mfr"><span>E × C<sub>T</sub></span><span>C<sub>1</sub></span></span> = <strong>E × <span class="mfr"><span>C<sub>2</sub></span><span>C<sub>1</sub> + C<sub>2</sub></span></span></strong></span></li>
+          <li>分子是<strong>另一個</strong>電容，所以電容愈小，分到的電壓愈大。</li>
+          <li>耐壓：兩個電容的電荷相同，Q 不能超過任何一個的上限，所以取較小的 Q，再除以 CT：<span class="eq">總耐壓 = <span class="mfr"><span>min(C<sub>1</sub>V<sub>1max</sub>，C<sub>2</sub>V<sub>2max</sub>)</span><span>C<sub>T</sub></span></span></span></li>
+          <li>用模擬器的預設值檢查（4 μF/100 V、6 μF/50 V、E = 100 V）：<span class="eq">C<sub>T</sub> = <span class="mfr"><span>4 × 6</span><span>4 + 6</span></span> = 2.4 μF，Q = 240 μC</span><span class="eq">V<sub>1</sub> = 100 × <span class="mfr"><span>6</span><span>10</span></span> = 60 V，V<sub>2</sub> = 40 V</span><span class="eq">上限 400 μC 與 300 μC 取 300 μC：<span class="mfr"><span>300</span><span>2.4</span></span> = 125 V</span></li>
+        </ol>
+      </details>
       <ul>
         <li><strong>串聯分壓口訣</strong>：與電容量成<strong>反比</strong>——電容越小，分得的電壓越大！</li>
         <li><strong>串聯耐壓陷阱</strong>：不是把兩顆耐壓直接相加！串聯電荷相同，最大安全電荷取 <strong>Qmin = min(C₁V₁max, C₂V₂max)</strong>，總耐壓為 <strong>Qmin ÷ CT</strong>。</li>
@@ -351,6 +386,17 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <h2>電壓加倍，儲存的靜電能量變 4 倍</h2>
       <p>充電過程中電壓由 0 線性升至 V，平均電壓為 V/2，因此儲能是電荷與電壓乘積的一半。</p>
       <p class="formula">W = ½ C V² = ½ Q V = Q² ÷ (2C)（焦耳 J）</p>
+      <details class="proof"><summary>證明：W = ½CV² = ½QV = Q²/(2C)</summary>
+        <ol>
+          <li>電容由 0 充電到 V，過程中電壓 v 與電荷 q 成正比（q = Cv），電壓由 0 均勻升到 V。</li>
+          <li>把電荷一小份 Δq 送上極板，要做的功是 v × Δq。每一份都疊成 q–v 圖上的一條細長方形，加起來就是三角形面積（底 Q、高 V）：<span class="eq">W = <span class="mfr"><span>1</span><span>2</span></span> × Q × V</span></li>
+          <li>也可以說平均電壓是 V/2，搬運總電荷 Q：<span class="eq">W = Q × <span class="mfr"><span>V</span><span>2</span></span> = <strong>½QV</strong></span></li>
+          <li>代入 Q = CV：<span class="eq">W = ½ × CV × V = <strong>½CV²</strong></span></li>
+          <li>代入 V = Q/C：<span class="eq">W = ½ × Q × <span class="mfr"><span>Q</span><span>C</span></span> = <strong><span class="mfr"><span>Q²</span><span>2C</span></span></strong></span></li>
+          <li>電流與電壓的關係也由 q = Cv 而來：電流是每秒流入的電荷。<span class="eq">i = <span class="mfr"><span>Δq</span><span>Δt</span></span> = C × <span class="mfr"><span>Δv</span><span>Δt</span></span></span></li>
+          <li>用計算器的預設值檢查（100 μF、100 V）：<span class="eq">Q = 100 μF × 100 V = 10 mC</span><span class="eq">W = ½ × 0.0001 × 100² = 0.5 J</span></li>
+        </ol>
+      </details>
       <ul>
         <li>以定電流 I 充電 t 秒時，累積電荷 <strong>Q = I × t</strong>，可由 <strong>W = Q² ÷ (2C)</strong> 反推電容值（114 統測第 8 題）。</li>
       </ul>
@@ -401,8 +447,37 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p class="eyebrow">5-3 庫侖定律、電場強度與介質強度</p>
       <h2>距離加倍，靜電力變為原來的 1/4</h2>
       <p class="formula">F = k × |Q₁ × Q₂| ÷ d²（k = 9 × 10⁹ N·m²/C²）</p>
+      <details class="proof"><summary>說明：F = kQ₁Q₂/d² 與 k = 9 × 10⁹</summary>
+        <ol>
+          <li><strong>庫侖定律是實驗定律</strong>，由庫侖用扭秤量測得到，不是推導出來的。下面說明公式的形式為什麼合理。</li>
+          <li>電荷的電力線向四面八方均勻射出，在距離 d 處平均分布在球面上，球面面積是 4πd²。距離加倍，面積變 4 倍，電力線的密度變 1/4：<span class="eq">F ∝ <span class="mfr"><span>1</span><span>d²</span></span></span></li>
+          <li>力和兩個電荷的大小都成正比，在真空中寫成：<span class="eq">F = <span class="mfr"><span>1</span><span>4πε₀</span></span> × <span class="mfr"><span>Q₁Q₂</span><span>d²</span></span></span></li>
+          <li>代入 ε₀ = 8.85 × 10⁻¹²：<span class="eq">k = <span class="mfr"><span>1</span><span>4π × 8.85 × 10⁻¹²</span></span> ≈ 9 × 10⁹ N·m²/C²</span></li>
+          <li>用互動台的預設值檢查（30 μC、60 μC、3 m）：<span class="eq">F = 9 × 10⁹ × <span class="mfr"><span>30 × 10⁻⁶ × 60 × 10⁻⁶</span><span>3²</span></span> = 1.8 N</span></li>
+        </ol>
+      </details>
       <p class="formula">E = F ÷ Q = k × Q ÷ d² = V ÷ d（V/m 或 N/C）</p>
+      <details class="proof"><summary>證明：E = F/Q = kQ/d² = V/d</summary>
+        <ol>
+          <li><strong>E = F/Q 是電場的定義</strong>：在該點放一個正電荷 q，每 1 庫侖受到的力。</li>
+          <li>點電荷 Q 對距離 d 處的 q 施力 kQq/d²，除以 q：<span class="eq">E = <span class="mfr"><span>kQq/d²</span><span>q</span></span> = <strong><span class="mfr"><span>kQ</span><span>d²</span></span></strong></span></li>
+          <li>兩平行板間是均勻電場。把 q 從負極板推到正極板，力 qE 固定，移動距離 d，作功：<span class="eq">W = F × d = qE × d</span></li>
+          <li>電壓的定義是每庫侖的功 V = W/q：<span class="eq">V = E × d，<strong>E = <span class="mfr"><span>V</span><span>d</span></span></strong></span></li>
+          <li>所以電場的單位 N/C 和 V/m 相同。用互動台的預設值檢查（30 μC、3 m）：<span class="eq">E = 9 × 10⁹ × <span class="mfr"><span>30 × 10⁻⁶</span><span>3²</span></span> = 30 kN/C</span></li>
+        </ol>
+      </details>
       <p class="formula"><span class="fseg">D = Ψ ÷ A = ε × E（C/m²）</span>　　<span class="fseg">Vb = Eb × d</span></p>
+      <details class="proof"><summary>證明：D = εE，Vb = Eb × d</summary>
+        <ol>
+          <li><strong>電通量 Ψ</strong> 的定義：電荷 Q 發出的電通量就等於 Q（庫侖）。電通密度是每單位面積通過的電通：<span class="eq">D = <span class="mfr"><span>Ψ</span><span>A</span></span></span></li>
+          <li>以點電荷為例，距離 d 處的球面面積是 4πd²：<span class="eq">D = <span class="mfr"><span>Q</span><span>4πd²</span></span></span></li>
+          <li>同一點的電場（k 改用 1/(4πε)，介質中把 ε₀ 換成 ε）：<span class="eq">E = <span class="mfr"><span>Q</span><span>4πεd²</span></span></span></li>
+          <li>兩式相比，4πd² 消去：<span class="eq"><strong>D = ε × E</strong></span></li>
+          <li>D 只看電荷，與介質無關；E 在介質中會變小。</li>
+          <li>介質強度 Eb 是材料能承受的最大電場。由 E = V/d，厚度 d 的材料能承受的電壓：<span class="eq"><strong>Vb = Eb × d</strong></span></li>
+          <li>例：空氣約 30 kV/cm，間隙 2 mm = 0.2 cm：<span class="eq">Vb = 30 kV/cm × 0.2 cm = 6 kV</span></li>
+        </ol>
+      </details>
       <ul>
         <li>電力線由<strong>正電荷出發、終止於負電荷</strong>，永不相交。</li>
         <li><strong>介質強度 Eb</strong> 是絕緣材料能承受的最大電場，超過就會崩潰擊穿（如空氣約 30 kV/cm）。</li>
@@ -434,6 +509,17 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <h2>金屬球內部電場為 0，但電位處處等於表面電位</h2>
       <p>電位是<strong>純量</strong>（只有大小、無方向），無窮遠處定為 0 V。把電荷 Q 從 B 移至 A 所需作功 <strong>W = Q × (VA − VB)</strong>。</p>
       <p class="formula">V = W ÷ Q = k × Q ÷ r（伏特 V）</p>
+      <details class="proof"><summary>證明：V = kQ/r，金屬球內電位處處等於 kQ/R</summary>
+        <ol>
+          <li>電位的定義：把試驗電荷 q 從無窮遠處（0 V）搬到該點所做的功，除以 q。困難在於 Q 對 q 的力 kQq/r² 會隨距離改變。</li>
+          <li>把路徑切成很多小段。從 r<sub>1</sub> 推到較近的 r<sub>2</sub>，距離很短，平均力可取 kQq/(r<sub>1</sub>r<sub>2</sub>)：<span class="eq">ΔW = <span class="mfr"><span>kQq</span><span>r<sub>1</sub>r<sub>2</sub></span></span> × (r<sub>1</sub> − r<sub>2</sub>) = kQq(<span class="mfr"><span>1</span><span>r<sub>2</sub></span></span> − <span class="mfr"><span>1</span><span>r<sub>1</sub></span></span>)</span></li>
+          <li>把各小段相加，中間的項一正一負互相抵消，只剩頭尾：<span class="eq">W = kQq(<span class="mfr"><span>1</span><span>r</span></span> − <span class="mfr"><span>1</span><span>∞</span></span>) = <span class="mfr"><span>kQq</span><span>r</span></span></span></li>
+          <li>除以 q：<span class="eq"><strong>V = <span class="mfr"><span>W</span><span>q</span></span> = <span class="mfr"><span>kQ</span><span>r</span></span></strong></span></li>
+          <li><strong>金屬球內部 E = 0</strong>：導體內有自由電子，只要內部有電場，電子就會移動，直到電荷都分布在表面、內部電場為 0 才靜止。</li>
+          <li>球外的電場和電荷集中在球心時相同，所以表面電位是 kQ/R。從表面往內移動，E = 0 不需要做功，電位不變：<span class="eq">球內 V = <span class="mfr"><span>kQ</span><span>R</span></span></span></li>
+          <li>用分布圖的預設值檢查（R = 20 cm、Q = 4 nC，在表面）：<span class="eq">V = <span class="mfr"><span>9 × 10⁹ × 4 × 10⁻⁹</span><span>0.2</span></span> = 180 V</span><span class="eq">E = <span class="mfr"><span>9 × 10⁹ × 4 × 10⁻⁹</span><span>0.2²</span></span> = 900 V/m</span></li>
+        </ol>
+      </details>
       <ul>
         <li>孤立帶電金屬球（半徑 R）：<strong>球內（r &lt; R）</strong>電場 E = 0，電位 <strong>V = kQ ÷ R（處處相等）</strong>。</li>
         <li><strong>球外（r ≥ R）</strong>視同電荷集中於球心：<strong>E = kQ ÷ r²</strong>、<strong>V = kQ ÷ r</strong>。</li>
