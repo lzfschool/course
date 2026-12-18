@@ -234,12 +234,30 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <h2>粗短電阻小，細長電阻大</h2>
       <p>電阻是電荷在物體中移動時受到的阻力，單位歐姆 Ω。影響電阻的三個因素：截面積、長度、材料的電阻係數。</p>
       <p class="formula">R = ρ × ℓ ÷ A</p>
+      <details class="proof"><summary>證明：R = ρ × ℓ ÷ A</summary>
+        <svg class="pcir" viewBox="0 0 400 150" role="img" aria-label="左：三段導體串聯，長度 3 倍電阻 3 倍；右：三條並聯，面積 3 倍電阻變 1/3"><path class="w" d="M15 60 L30 60"/><rect class="r" x="30" y="47" width="40" height="26" rx="2"/><rect class="r" x="70" y="47" width="40" height="26" rx="2"/><rect class="r" x="110" y="47" width="40" height="26" rx="2"/><path class="w" d="M150 60 L165 60"/><path class="cu" d="M28 60 L17 55 L17 65 Z"/><text x="90" y="38" text-anchor="middle">長度 3ℓ：3 段串聯</text><text x="90" y="102" text-anchor="middle" class="cut">R × 3</text><path class="w" d="M225 30 L225 104"/><path class="w" d="M305 30 L305 104"/><path class="w" d="M215 67 L225 67"/><path class="w" d="M305 67 L315 67"/><path class="w" d="M225 30 L245 30"/><rect class="r" x="245" y="17" width="40" height="26" rx="2"/><path class="w" d="M285 30 L305 30"/><path class="w" d="M225 67 L245 67"/><rect class="r" x="245" y="54" width="40" height="26" rx="2"/><path class="w" d="M285 67 L305 67"/><path class="w" d="M225 104 L245 104"/><rect class="r" x="245" y="91" width="40" height="26" rx="2"/><path class="w" d="M285 104 L305 104"/><path class="cu" d="M224 67 L213 62 L213 72 Z"/><text x="265" y="138" text-anchor="middle" class="cut">面積 3A：3 條並聯，R ÷ 3</text><text x="90" y="138" text-anchor="middle" class="sm">每一小塊都是同樣的導體</text></svg>
+        <ol>
+          <li>把導體想成許多一模一樣的小塊。同樣的小塊<strong>串聯</strong> n 段，長度變 n 倍；由串聯電阻相加（3-1），電阻也變 n 倍：<span class="eq">R ∝ ℓ</span></li>
+          <li>同樣的小塊<strong>並聯</strong> n 條，截面積變 n 倍；n 個相同電阻並聯（3-3），電阻變成 1/n：<span class="eq">R ∝ <span class="mfr"><span>1</span><span>A</span></span></span></li>
+          <li>兩個關係合起來，R 與 ℓ/A 成正比。比例常數只和材料有關，叫電阻係數 ρ：<span class="eq"><strong>R = ρ × <span class="mfr"><span>ℓ</span><span>A</span></span></strong></span><span class="eq">ρ 就是長 1 m、截面積 1 m² 的導體的電阻，單位 Ω·m</span></li>
+          <li><strong>體積不變拉長 n 倍</strong>：體積 = ℓ × A 不變，長度變 n 倍時截面積變 1/n：<span class="eq">R' = ρ × <span class="mfr"><span>nℓ</span><span>A/n</span></span> = n² × R</span></li>
+          <li>用計算器的預設值檢查（鋁 ρ = 2.83 × 10⁻⁸ Ω·m，2000 m，14 mm²）：<span class="eq">R = 2.83 × 10⁻⁸ × <span class="mfr"><span>2000</span><span>14 × 10⁻⁶</span></span> = 4.043 Ω</span></li>
+        </ol>
+      </details>
       <ul>
         <li>截面積 A 越大（越粗）電阻越小；長度 ℓ 越長電阻越大。</li>
         <li>體積不變拉長 n 倍：截面積變 1/n，<strong>電阻變 n² 倍</strong>。</li>
         <li>單位先換成 SI：1 mm² = 10⁻⁶ m²。</li>
       </ul>
       <p class="formula">G = 1 ÷ R（西門子 S）</p>
+      <details class="proof"><summary>說明：G = 1 ÷ R</summary>
+        <ol>
+          <li>電導是<strong>定義</strong>出來的量，不是推導的結果：電阻表示多難導電，電導就取它的倒數，表示多容易導電。</li>
+          <li>代入 R = ρℓ/A，令電導係數 σ = 1/ρ：<span class="eq">G = <span class="mfr"><span>1</span><span>R</span></span> = <span class="mfr"><span>A</span><span>ρℓ</span></span> = σ × <span class="mfr"><span>A</span><span>ℓ</span></span></span></li>
+          <li>並聯時電導直接相加（3-3 的 1/R<sub>T</sub> = 1/R<sub>1</sub> + 1/R<sub>2</sub> + …），所以並聯電路常用電導計算。</li>
+          <li>用計算器的預設值檢查：<span class="eq">G = <span class="mfr"><span>1</span><span>4.043</span></span> = 0.2473 S</span></li>
+        </ol>
+      </details>
       <h3 style="font-size:18px">本章符號怎麼唸</h3>
       <p class="note">按喇叭可聽英文發音（需要瀏覽器支援語音）。</p>
       <div class="symwrap" id="symTbl"></div>
@@ -313,7 +331,27 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p class="eyebrow">2-3 歐姆定律</p>
       <h2>電流與電壓成正比，與電阻成反比</h2>
       <p class="formula"><span class="fseg">I = V ÷ R</span>　　<span class="fseg">V = IR</span>　　<span class="fseg">R = V ÷ I</span></p>
+      <details class="proof"><summary>說明：歐姆定律 I = V ÷ R</summary>
+        <svg class="pcir" viewBox="0 0 400 175" role="img" aria-label="電壓 V 接電阻 R，電流 I"><path class="w" d="M100 40 L300 40 L300 140 L100 140 L100 40"/><circle class="s" cx="100" cy="90" r="15"/><text class="pm" x="100" y="87" text-anchor="middle">+</text><text class="pm" x="100" y="101" text-anchor="middle">−</text><text x="79" y="95" text-anchor="end">V</text><rect class="r" x="292" y="70" width="16" height="40" rx="2"/><text x="314" y="95" text-anchor="start">R</text><path class="cu" d="M206 40 L195 35 L195 45 Z"/><text x="200" y="30" text-anchor="middle" class="cut">I</text><text x="200" y="168" text-anchor="middle" class="sm">電壓 V 加在電阻 R 兩端，流過電流 I</text></svg>
+        <ol>
+          <li>歐姆定律是<strong>實驗定律</strong>：對同一個金屬導體（溫度不變）加不同的電壓，量到的電流與電壓成正比，V–I 圖是一條通過原點的直線。</li>
+          <li>直線的斜率固定，把 V ÷ I 這個比值定義為電阻：<span class="eq"><strong>R = V ÷ I</strong></span></li>
+          <li>同一個式子移項，就得到另外兩種寫法：<span class="eq"><strong>V = I × R</strong>，<strong>I = V ÷ R</strong></span></li>
+          <li>電壓固定時 I 與 R 成反比；電阻固定時 V 與 I 成正比，所以 V–I 圖上電阻愈大，直線愈平（I 愈小）。</li>
+          <li>用 V–I 實驗台的預設值檢查（12 V、6 Ω）：<span class="eq">I = <span class="mfr"><span>12</span><span>6</span></span> = 2 A</span></li>
+        </ol>
+      </details>
       <p class="formula">P = VI = I²R = V² ÷ R</p>
+      <details class="proof"><summary>證明：P = VI = I²R = V² ÷ R</summary>
+        <ol>
+          <li>電壓的定義是每庫侖電荷得到（或放出）的能量：1 V = 1 J/C。所以電荷 Q 通過電壓 V，能量是：<span class="eq">W = Q × V</span></li>
+          <li>電流是每秒通過的電荷，t 秒內 Q = I × t：<span class="eq">W = V × I × t</span></li>
+          <li>功率是每秒的能量，除以 t：<span class="eq"><strong>P = W ÷ t = V × I</strong></span></li>
+          <li>代入歐姆定律 V = IR 或 I = V/R：<span class="eq">P = (IR) × I = <strong>I²R</strong></span><span class="eq">P = V × <span class="mfr"><span>V</span><span>R</span></span> = <strong><span class="mfr"><span>V²</span><span>R</span></span></strong></span></li>
+          <li>燈泡的額定值固定了 V 與 P，所以內阻 R = V²/P。接在別的電壓時，R 不變，P 與 V² 成正比。</li>
+          <li>用實驗台的預設值檢查：<span class="eq">12 V、6 Ω：P = 12 × 2 = 2² × 6 = 12²/6 = 24 W</span><span class="eq">220 V／100 W 燈泡：R = <span class="mfr"><span>220²</span><span>100</span></span> = 484 Ω</span><span class="eq">接 110 V：P = <span class="mfr"><span>110²</span><span>484</span></span> = 25 W（電壓 0.5 倍，功率 0.25 倍）</span></li>
+        </ol>
+      </details>
       <ul>
         <li>電阻固定時，V–I 圖是一條直線，斜率就是電阻。</li>
         <li>電壓固定時，電阻越大電流越小。</li>
@@ -361,6 +399,25 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p><strong>定義</strong>：物質溫度每升高 1°C 所增加的電阻值，與原來電阻值的比值，叫該物質在原來溫度時的電阻溫度係數 α，單位 1/°C（°C⁻¹）。</p>
       <p class="formula">α₁ = (ΔR ÷ Δt) ÷ R₁<br>　 = [(R₂ − R₁) ÷ (t₂ − t₁)] ÷ R₁</p>
       <p class="formula">R₂ = R₁ × [1 + α₁ × (t₂ − t₁)]</p>
+      <details class="proof"><summary>證明：R<sub>2</sub> = R<sub>1</sub> × [1 + α<sub>1</sub> × (t<sub>2</sub> − t<sub>1</sub>)]</summary>
+        <ol>
+          <li>α<sub>1</sub> 是<strong>定義</strong>：溫度每升高 1°C 增加的電阻，再除以原來的電阻 R<sub>1</sub>：<span class="eq">α<sub>1</sub> = <span class="mfr"><span>ΔR ÷ Δt</span><span>R<sub>1</sub></span></span> = <span class="mfr"><span>(R<sub>2</sub> − R<sub>1</sub>) ÷ (t<sub>2</sub> − t<sub>1</sub>)</span><span>R<sub>1</sub></span></span></span></li>
+          <li>兩邊乘以 (t<sub>2</sub> − t<sub>1</sub>) 與 R<sub>1</sub>：<span class="eq">R<sub>2</sub> − R<sub>1</sub> = R<sub>1</sub> × α<sub>1</sub> × (t<sub>2</sub> − t<sub>1</sub>)</span></li>
+          <li>把 R<sub>1</sub> 移到右邊並提出：<span class="eq"><strong>R<sub>2</sub> = R<sub>1</sub> × [1 + α<sub>1</sub> × (t<sub>2</sub> − t<sub>1</sub>)]</strong></span></li>
+          <li>用實驗台的預設值檢查（10 Ω、25.5°C → 51.5°C，α<sub>1</sub> = 1/260）：<span class="eq">R<sub>2</sub> = 10 × (1 + <span class="mfr"><span>26</span><span>260</span></span>) = 10 × 1.1 = 11 Ω</span></li>
+        </ol>
+      </details>
+      <details class="proof"><summary>證明：特殊值（T<sub>0</sub>、α<sub>0</sub>、α<sub>t</sub> 與比例式）</summary>
+        <svg class="pcir" viewBox="0 0 400 200" role="img" aria-label="電阻對溫度的直線，延長線在 T₀ 處電阻為 0"><path class="w" d="M25 150 L385 150"/><path class="w" d="M130 150 L130 15"/><path class="w" style="stroke:var(--blue);stroke-width:3" d="M40 150 L370 11"/><path class="w" style="stroke:var(--line);stroke-dasharray:4 4" d="M230 150 L230 70"/><path class="w" style="stroke:var(--line);stroke-dasharray:4 4" d="M320 150 L320 32"/><path class="w" style="stroke:var(--line);stroke-dasharray:4 4" d="M130 70 L230 70 M130 32 L320 32"/><circle class="dot" cx="40" cy="150" r="4"/><circle class="dot" cx="230" cy="70.2" r="4"/><circle class="dot" cx="320" cy="32.400000000000006" r="4"/><text x="40" y="168" text-anchor="middle">T₀</text><text x="130" y="168" text-anchor="middle">0°C</text><text x="230" y="168" text-anchor="middle">t<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"> </tspan></text><text x="320" y="168" text-anchor="middle">t<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"> </tspan></text><text x="124" y="75.2" text-anchor="end">R<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"> </tspan></text><text x="124" y="37.400000000000006" text-anchor="end">R<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"> </tspan></text><text x="138" y="22" text-anchor="start">R</text><text x="380" y="142" text-anchor="end">t</text><path class="w" style="stroke:var(--amber)" d="M40 182 L230 182"/><text x="135" y="196" text-anchor="middle" class="sm">|T₀| + t₁</text><path class="w" style="stroke:var(--ok)" d="M245 70 L245 150"/><text x="250" y="125" text-anchor="start" class="sm">R₁</text></svg>
+        <ol>
+          <li>金屬的電阻對溫度是一條直線，延長後在絕對溫度 T<sub>0</sub> 處電阻為 0。直線上任一點的電阻，與它到 T<sub>0</sub> 的水平距離成正比（相似三角形）：<span class="eq">R ∝ (|T<sub>0</sub>| + t)</span></li>
+          <li>所以兩個溫度的電阻比：<span class="eq"><strong><span class="mfr"><span>R<sub>2</sub></span><span>R<sub>1</sub></span></span> = <span class="mfr"><span>|T<sub>0</sub>| + t<sub>2</sub></span><span>|T<sub>0</sub>| + t<sub>1</sub></span></span></strong></span></li>
+          <li>直線的斜率 ΔR/Δt 是固定的，等於 R<sub>1</sub> ÷ (|T<sub>0</sub>| + t<sub>1</sub>)。代入 α 的定義：<span class="eq">α<sub>1</sub> = <span class="mfr"><span>1</span><span>R<sub>1</sub></span></span> × <span class="mfr"><span>R<sub>1</sub></span><span>|T<sub>0</sub>| + t<sub>1</sub></span></span> = <strong><span class="mfr"><span>1</span><span>|T<sub>0</sub>| + t<sub>1</sub></span></span></strong></span></li>
+          <li>t<sub>1</sub> = 0°C 時：<span class="eq"><strong>α<sub>0</sub> = <span class="mfr"><span>1</span><span>|T<sub>0</sub>|</span></span></strong>，所以 |T<sub>0</sub>| = 1/α<sub>0</sub>，t°C 時 α<sub>t</sub> = <span class="mfr"><span>1</span><span>1/α<sub>0</sub> + t</span></span></span></li>
+          <li>溫度愈高，分母愈大，所以同一材料的 α 隨溫度升高而<strong>變小</strong>。</li>
+          <li>用實驗台的預設值檢查（軟銅 T<sub>0</sub> = −234.5°C）：<span class="eq">R<sub>2</sub> = 10 × <span class="mfr"><span>234.5 + 51.5</span><span>234.5 + 25.5</span></span> = 10 × <span class="mfr"><span>286</span><span>260</span></span> = 11 Ω</span><span class="eq">α<sub>1</sub> = <span class="mfr"><span>1</span><span>260</span></span> = 0.003846，α<sub>0</sub> = <span class="mfr"><span>1</span><span>234.5</span></span> = 0.00426</span></li>
+        </ol>
+      </details>
       <h3 style="font-size:18px">特殊值</h3>
       <div class="symwrap">
         <table class="sym">
@@ -416,8 +473,33 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <h2>電流越大，熱量以平方增加</h2>
       <p>電流流過電阻產生的熱量，與電流平方、電阻、通電時間成正比。</p>
       <p class="formula">H = I²Rt = Pt = V²t ÷ R（J）</p>
+      <details class="proof"><summary>證明：H = I²Rt = Pt = V²t ÷ R</summary>
+        <svg class="pcir" viewBox="0 0 400 175" role="img" aria-label="電壓 V 接電阻 R，電阻發熱 H"><path class="w" d="M100 40 L300 40 L300 140 L100 140 L100 40"/><circle class="s" cx="100" cy="90" r="15"/><text class="pm" x="100" y="87" text-anchor="middle">+</text><text class="pm" x="100" y="101" text-anchor="middle">−</text><text x="79" y="95" text-anchor="end">V</text><rect class="r" x="292" y="70" width="16" height="40" rx="2"/><text x="314" y="95" text-anchor="start">R</text><path class="cu" d="M206 40 L195 35 L195 45 Z"/><text x="200" y="30" text-anchor="middle" class="cut">I</text><text x="326" y="82" text-anchor="start" class="cut">發熱</text><text x="326" y="100" text-anchor="start" class="cut">H</text><text x="200" y="168" text-anchor="middle" class="sm">電阻把電能全部轉成熱能：H = W = P × t</text></svg>
+        <ol>
+          <li>電流流過電阻時，電源送來的電能全部變成熱能。t 秒內的電能 = 功率 × 時間：<span class="eq"><strong>H = P × t</strong>（單位 J）</span></li>
+          <li>代入 P = I²R 與 P = V²/R：<span class="eq"><strong>H = I²Rt = <span class="mfr"><span>V²t</span><span>R</span></span></strong></span></li>
+          <li>電阻固定時 H 與 I² 成正比，所以電流加倍，熱量變成 4 倍。</li>
+          <li>用電熱器的預設值檢查（220 V、10 Ω、60 秒）：<span class="eq">I = <span class="mfr"><span>220</span><span>10</span></span> = 22 A，P = 22² × 10 = 4840 W</span><span class="eq">H = 4840 × 60 = 290400 J</span></li>
+        </ol>
+      </details>
       <p class="formula">H = 0.24 × I²Rt（cal）</p>
+      <details class="proof"><summary>說明：H = 0.24 × I²Rt（cal）</summary>
+        <ol>
+          <li>焦耳由實驗量得：產生 1 卡熱量需要約 4.2 J 的能量（熱功當量），這是<strong>實驗值</strong>：<span class="eq">1 cal ≈ 4.2 J</span></li>
+          <li>兩邊除以 4.2：<span class="eq">1 J = <span class="mfr"><span>1</span><span>4.2</span></span> cal ≈ 0.24 cal</span></li>
+          <li>所以焦耳數乘上 0.24 就是卡數：<span class="eq"><strong>H = 0.24 × I²Rt</strong>（cal）</span></li>
+          <li>用電熱器的預設值檢查：<span class="eq">H = 0.24 × 290400 = 69696 cal</span></li>
+        </ol>
+      </details>
       <p class="formula">H = m × s × ΔT（cal）</p>
+      <details class="proof"><summary>說明：H = m × s × ΔT（cal）</summary>
+        <ol>
+          <li>比熱 s 的<strong>定義</strong>：1 g 的物質升高 1°C 需要的熱量（cal/g·°C）。水的比熱是 1。</li>
+          <li>m 克升高 1°C 要 m × s 卡；升高 ΔT 度就再乘 ΔT：<span class="eq"><strong>H = m × s × ΔT</strong></span></li>
+          <li>和電熱 H = 0.24Pt 相等，就能求加熱時間：<span class="eq">t = <span class="mfr"><span>m × s × ΔT</span><span>0.24 × P</span></span></span></li>
+          <li>用預設值檢查（1 公升水 = 1000 g，20 → 100°C，1 kW）：<span class="eq">H = 1000 × 1 × 80 = 80000 cal</span><span class="eq">t = <span class="mfr"><span>80000</span><span>0.24 × 1000</span></span> = 333 秒（5 分 33 秒）</span></li>
+        </ol>
+      </details>
       <ul>
         <li>1 卡 ≈ 4.2 J；1 J = 0.24 卡；1 BTU = 252 卡 = 1055 J。</li>
         <li>水的比熱 s = 1 cal/g·°C；1 公升水 = 1000 g。</li>
@@ -480,6 +562,27 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
 .exam .opts li.ok { background: var(--sunk); font-weight: 700; color: var(--ok); }
 .exam .yr { font-family: var(--font-num); font-size: 12px; background: var(--amber); color: #14213D; border-radius: 999px; padding: 1px 8px; margin-right: 6px; font-weight: 700; }
 .exam .fig, .q .fig { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 8px; padding: 8px; margin: 2px 0 4px; }
+.proof { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0 16px; margin-top: -6px; }
+.proof summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--accent); }
+.proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
+.proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
+.proof .pcir { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 0 12px; }
+.pcir .w { stroke: var(--muted); stroke-width: 2; fill: none; }
+.pcir .r { fill: var(--surface); stroke: var(--fg); stroke-width: 1.6; }
+.pcir .s { fill: var(--surface); stroke: var(--amber); stroke-width: 2; }
+.pcir .bx { fill: var(--sunk); stroke: var(--line); stroke-width: 1.5; }
+.pcir text { fill: var(--fg); font-size: 13px; font-family: var(--font-num); }
+.pcir .pm { fill: var(--amber); font-weight: 700; font-size: 13px; }
+.pcir .sm { fill: var(--muted); font-size: 11px; }
+.pcir .dot { fill: var(--fg); }
+.pcir .t { fill: var(--surface); stroke: var(--fg); stroke-width: 1.6; }
+.pcir .la { stroke: var(--blue); stroke-width: 2; fill: none; } .pcir .lat { fill: var(--blue); }
+.pcir .lb { stroke: var(--ok); stroke-width: 2; fill: none; } .pcir .lbt { fill: var(--ok); }
+.pcir .cu { fill: var(--bad); } .pcir .cut { fill: var(--bad); font-size: 12px; }
+.pcir .bg { fill: var(--surface); stroke: none; }
+.pcir .c { stroke: var(--fg); stroke-width: 2.6; fill: none; }
+.pcir .co { stroke: var(--fg); stroke-width: 2; fill: none; }
+.pcir .x { fill: var(--bad); font-size: 22px; font-weight: 700; }
 .mfr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; margin: 2px .15em; font-size: .92em; }
 .mfr > span { display: block; padding: 0 .25em; white-space: nowrap; }
 .mfr > span:first-child { border-bottom: 1.2px solid currentColor; }
