@@ -159,6 +159,23 @@ table.sym td.s { font-family: var(--font-num); font-size: 19px; font-weight: 700
 .proof summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--accent); }
 .proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
 .proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
+.proof .pcir { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 0 12px; }
+.pcir .w { stroke: var(--muted); stroke-width: 2; fill: none; }
+.pcir .r { fill: var(--surface); stroke: var(--fg); stroke-width: 1.6; }
+.pcir .s { fill: var(--surface); stroke: var(--amber); stroke-width: 2; }
+.pcir .bx { fill: var(--sunk); stroke: var(--line); stroke-width: 1.5; }
+.pcir text { fill: var(--fg); font-size: 13px; font-family: var(--font-num); }
+.pcir .pm { fill: var(--amber); font-weight: 700; font-size: 13px; }
+.pcir .sm { fill: var(--muted); font-size: 11px; }
+.pcir .dot { fill: var(--fg); }
+.pcir .t { fill: var(--surface); stroke: var(--fg); stroke-width: 1.6; }
+.pcir .la { stroke: var(--blue); stroke-width: 2; fill: none; } .pcir .lat { fill: var(--blue); }
+.pcir .lb { stroke: var(--ok); stroke-width: 2; fill: none; } .pcir .lbt { fill: var(--ok); }
+.pcir .cu { fill: var(--bad); } .pcir .cut { fill: var(--bad); font-size: 12px; }
+.pcir .bg { fill: var(--surface); stroke: none; }
+.pcir .c { stroke: var(--fg); stroke-width: 2.6; fill: none; }
+.pcir .co { stroke: var(--fg); stroke-width: 2; fill: none; }
+.pcir .x { fill: var(--bad); font-size: 22px; font-weight: 700; }
 .mfr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; margin: 2px .15em; font-size: .92em; }
 .mfr > span { display: block; padding: 0 .25em; white-space: nowrap; }
 .mfr > span:first-child { border-bottom: 1.2px solid currentColor; }
@@ -240,6 +257,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p>調整電阻 R，觀察 <strong>R 愈小 → Q 愈大 → 響應曲線愈尖銳（BW 愈窄）</strong>，以及半功率點 0.707 Imax 的 f₁、f₂ 位置。</p>
         <div class="formula"><span class="fseg">f₀ = 1/(2π√LC) ｜</span> <span class="fseg">Qs = (1/R)√(L/C) ｜</span> <span class="fseg">BW = f₀/Qs = R/(2πL)</span></div>
         <details class="proof"><summary>證明：f₀ = 1/(2π<span class="mrt">LC</span>)</summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="RLC 串聯諧振電路"><path class="w" d="M60 40 L340 40 L340 150 L60 150 L60 40"/><circle class="s" cx="60" cy="95" r="15"/><path class="w" style="stroke:var(--amber)" d="M51 95 q4.5 -10 9 0 t9 0"/><text x="39" y="100" text-anchor="end">V<tspan dy="4" font-size="10">s</tspan><tspan dy="-4"> </tspan></text><rect class="r" x="128" y="32" width="44" height="16" rx="2"/><text x="150" y="26" text-anchor="middle">R</text><rect class="bg" x="233" y="28" width="44" height="14"/><path class="co" d="M233 40 a5.5 5.5 0 0 1 11 0 a5.5 5.5 0 0 1 11 0 a5.5 5.5 0 0 1 11 0 a5.5 5.5 0 0 1 11 0"/><text x="255" y="26" text-anchor="middle">L</text><rect class="bg" x="328" y="90" width="24" height="10"/><path class="c" d="M328 91 L352 91 M328 99 L352 99"/><text x="322" y="100" text-anchor="end">C</text><path class="cu" d="M104 40 L93 35 L93 45 Z"/><text x="98" y="30" text-anchor="middle" class="cut">I</text><text x="200" y="172" text-anchor="middle" class="sm">諧振：X<tspan dy="4" font-size="10">L</tspan><tspan dy="-4"> = X</tspan><tspan dy="4" font-size="10">C</tspan><tspan dy="-4">，Z = R</tspan></text></svg>
           <ol>
             <li>串聯阻抗 Z = R + j(X<sub>L</sub> − X<sub>C</sub>)。諧振的定義是電抗完全抵消，V 與 I 同相：<span class="eq">X<sub>L</sub> = X<sub>C</sub></span></li>
             <li>代入兩個電抗公式（第 9 章）：<span class="eq">ωL = <span class="mfr"><span>1</span><span>ωC</span></span></span></li>
@@ -249,6 +267,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
           </ol>
         </details>
         <details class="proof"><summary>證明：Q<sub>s</sub> = (1/R)<span class="mrt">L/C</span>，V<sub>L</sub> = V<sub>C</sub> = Q<sub>s</sub>·V<sub>s</sub></summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="RLC 串聯諧振電路"><path class="w" d="M60 40 L340 40 L340 150 L60 150 L60 40"/><circle class="s" cx="60" cy="95" r="15"/><path class="w" style="stroke:var(--amber)" d="M51 95 q4.5 -10 9 0 t9 0"/><text x="39" y="100" text-anchor="end">V<tspan dy="4" font-size="10">s</tspan><tspan dy="-4"> </tspan></text><rect class="r" x="128" y="32" width="44" height="16" rx="2"/><text x="150" y="26" text-anchor="middle">R</text><rect class="bg" x="233" y="28" width="44" height="14"/><path class="co" d="M233 40 a5.5 5.5 0 0 1 11 0 a5.5 5.5 0 0 1 11 0 a5.5 5.5 0 0 1 11 0 a5.5 5.5 0 0 1 11 0"/><text x="255" y="26" text-anchor="middle">L</text><rect class="bg" x="328" y="90" width="24" height="10"/><path class="c" d="M328 91 L352 91 M328 99 L352 99"/><text x="322" y="100" text-anchor="end">C</text><path class="cu" d="M104 40 L93 35 L93 45 Z"/><text x="98" y="30" text-anchor="middle" class="cut">I</text><text x="255" y="68" text-anchor="middle" class="sm">V<tspan dy="4" font-size="10">L</tspan><tspan dy="-4"> </tspan></text><text x="324" y="119" text-anchor="end" class="sm">V<tspan dy="4" font-size="10">C</tspan><tspan dy="-4"> </tspan></text><text x="200" y="172" text-anchor="middle" class="sm">諧振時 I = V<tspan dy="4" font-size="10">s</tspan><tspan dy="-4">/R，V</tspan><tspan dy="4" font-size="10">L</tspan><tspan dy="-4"> = V</tspan><tspan dy="4" font-size="10">C</tspan><tspan dy="-4"> = Q</tspan><tspan dy="4" font-size="10">s</tspan><tspan dy="-4"> V</tspan><tspan dy="4" font-size="10">s</tspan><tspan dy="-4"> </tspan></text></svg>
           <ol>
             <li>諧振時電抗抵消，Z = R 最小，電流最大：<span class="eq">I = <span class="mfr"><span>V<sub>s</sub></span><span>R</span></span></span></li>
             <li>電感電壓 = 電流 × 諧振時的感抗 X<sub>L0</sub>：<span class="eq">V<sub>L</sub> = <span class="mfr"><span>V<sub>s</sub></span><span>R</span></span> × X<sub>L0</sub> = <span class="mfr"><span>X<sub>L0</sub></span><span>R</span></span> × V<sub>s</sub></span></li>
@@ -323,6 +342,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p>與串聯完全對偶：<strong>並聯時 R 愈大 → Qp 愈大 → 選擇性愈佳</strong>，且 f < f₀ 呈電感性、f > f₀ 呈電容性。</p>
         <div class="formula"><span class="fseg">Qp = R√(C/L) = R/XL0 ｜</span> <span class="fseg">BW = 1/(2πRC) ｜</span> <span class="fseg">IL = IC = Qp·Is</span></div>
         <details class="proof"><summary>證明：並聯諧振的 f₀、Q<sub>p</sub> = R<span class="mrt">C/L</span>、I<sub>L</sub> = I<sub>C</sub> = Q<sub>p</sub>·I<sub>s</sub></summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="RLC 並聯諧振電路，電流源 Is"><path class="w" d="M60 40 L340 40"/><path class="w" d="M60 150 L340 150"/><path class="w" d="M60 40 L60 150"/><path class="w" d="M170 40 L170 150"/><path class="w" d="M255 40 L255 150"/><path class="w" d="M340 40 L340 150"/><circle class="dot" cx="170" cy="40" r="4"/><circle class="dot" cx="170" cy="150" r="4"/><circle class="dot" cx="255" cy="40" r="4"/><circle class="dot" cx="255" cy="150" r="4"/><circle class="s" cx="60" cy="95" r="15"/><path class="w" style="stroke:var(--amber)" d="M60 104 L60 90"/><path style="fill:var(--amber)" d="M60 85 L55 92 L65 92 Z"/><text x="39" y="100" text-anchor="end">I<tspan dy="4" font-size="10">s</tspan><tspan dy="-4"> </tspan></text><rect class="r" x="162" y="75" width="16" height="40" rx="2"/><text x="184" y="100" text-anchor="start">R</text><rect class="bg" x="253" y="73" width="14" height="44"/><path class="co" d="M255 73 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11"/><text x="273" y="100" text-anchor="start">L</text><rect class="bg" x="328" y="90" width="24" height="10"/><path class="c" d="M328 91 L352 91 M328 99 L352 99"/><text x="358" y="100" text-anchor="start">C</text><path class="cu" d="M255 66 L250 55 L260 55 Z"/><path class="cu" d="M340 54 L345 65 L335 65 Z"/><text x="269" y="62" text-anchor="start" class="cut">I<tspan dy="4" font-size="10">L</tspan><tspan dy="-4"> </tspan></text><text x="354" y="64" text-anchor="start" class="cut">I<tspan dy="4" font-size="10">C</tspan><tspan dy="-4"> </tspan></text><text x="200" y="172" text-anchor="middle" class="sm">諧振時 I<tspan dy="4" font-size="10">L</tspan><tspan dy="-4">、I</tspan><tspan dy="4" font-size="10">C</tspan><tspan dy="-4"> 等大反向，只在 L、C 之間來回</tspan></text></svg>
           <ol>
             <li>R、L、C 並聯，以共同電壓 V 為基準，導納是（第 9 章）：<span class="eq">Y = <span class="mfr"><span>1</span><span>R</span></span> + j(ωC − <span class="mfr"><span>1</span><span>ωL</span></span>)</span></li>
             <li>諧振時虛部為 0，條件和串聯相同，所以 f₀ 也相同：<span class="eq">ωC = <span class="mfr"><span>1</span><span>ωL</span></span>，f₀ = <span class="mfr"><span>1</span><span>2π<span class="mrt">LC</span></span></span></span></li>
@@ -397,6 +417,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p>實際電感線圈一定帶有繞線電阻 R。當與電容 C 並聯諧振時，輸入端等效純電阻 <strong>Z₀ = L / (R·C)</strong>，且必須滿足 <strong>L > R²C</strong> 才能發生諧振！</p>
         <div class="formula"><span class="fseg">f₀ = (1/2π√LC)·√(1 − R²C/L) ｜</span> <span class="fseg">Z₀ = L / (R·C)</span></div>
         <details class="proof"><summary>證明：f₀ = (1/2π<span class="mrt">LC</span>)·<span class="mrt">1 − R²C/L</span>、Z₀ = L/(RC)</summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="實際並聯諧振：R 串聯 L 後與 C 並聯"><path class="w" d="M60 40 L340 40"/><path class="w" d="M60 150 L340 150"/><path class="w" d="M60 40 L60 150"/><path class="w" d="M220 40 L220 150"/><path class="w" d="M340 40 L340 150"/><circle class="dot" cx="220" cy="40" r="4"/><circle class="dot" cx="220" cy="150" r="4"/><circle class="s" cx="60" cy="95" r="15"/><path class="w" style="stroke:var(--amber)" d="M51 95 q4.5 -10 9 0 t9 0"/><text x="39" y="100" text-anchor="end">V</text><rect class="r" x="212" y="48" width="16" height="40" rx="2"/><text x="234" y="73" text-anchor="start">R</text><rect class="bg" x="218" y="100" width="14" height="44"/><path class="co" d="M220 100 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11"/><text x="238" y="127" text-anchor="start">L</text><rect class="bg" x="328" y="90" width="24" height="10"/><path class="c" d="M328 91 L352 91 M328 99 L352 99"/><text x="358" y="100" text-anchor="start">C</text><text x="200" y="172" text-anchor="middle" class="sm">線圈支路是 R 串聯 L，再與 C 並聯</text></svg>
           <ol>
             <li>線圈支路是 R 串聯 L，它的導納分子、分母同乘共軛 R − jωL：<span class="eq"><span class="mfr"><span>1</span><span>R + jωL</span></span> = <span class="mfr"><span>R − jωL</span><span>R² + ω²L²</span></span></span></li>
             <li>再加上電容支路的導納 jωC，總導納是：<span class="eq">Y = <span class="mfr"><span>R</span><span>R² + ω²L²</span></span> + j(ωC − <span class="mfr"><span>ωL</span><span>R² + ω²L²</span></span>)</span></li>

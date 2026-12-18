@@ -162,6 +162,23 @@ table.sym td.s { font-family: var(--font-num); font-size: 19px; font-weight: 700
 .proof summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--accent); }
 .proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
 .proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
+.proof .pcir { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 0 12px; }
+.pcir .w { stroke: var(--muted); stroke-width: 2; fill: none; }
+.pcir .r { fill: var(--surface); stroke: var(--fg); stroke-width: 1.6; }
+.pcir .s { fill: var(--surface); stroke: var(--amber); stroke-width: 2; }
+.pcir .bx { fill: var(--sunk); stroke: var(--line); stroke-width: 1.5; }
+.pcir text { fill: var(--fg); font-size: 13px; font-family: var(--font-num); }
+.pcir .pm { fill: var(--amber); font-weight: 700; font-size: 13px; }
+.pcir .sm { fill: var(--muted); font-size: 11px; }
+.pcir .dot { fill: var(--fg); }
+.pcir .t { fill: var(--surface); stroke: var(--fg); stroke-width: 1.6; }
+.pcir .la { stroke: var(--blue); stroke-width: 2; fill: none; } .pcir .lat { fill: var(--blue); }
+.pcir .lb { stroke: var(--ok); stroke-width: 2; fill: none; } .pcir .lbt { fill: var(--ok); }
+.pcir .cu { fill: var(--bad); } .pcir .cut { fill: var(--bad); font-size: 12px; }
+.pcir .bg { fill: var(--surface); stroke: none; }
+.pcir .c { stroke: var(--fg); stroke-width: 2.6; fill: none; }
+.pcir .co { stroke: var(--fg); stroke-width: 2; fill: none; }
+.pcir .x { fill: var(--bad); font-size: 22px; font-weight: 700; }
 .mfr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; margin: 2px .15em; font-size: .92em; }
 .mfr > span { display: block; padding: 0 .25em; white-space: nowrap; }
 .mfr > span:first-child { border-bottom: 1.2px solid currentColor; }
@@ -249,6 +266,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p>充電時電容電壓從 0 指數上升至 E，經 <strong>1τ 達 63.2%</strong>、經 <strong>5τ 達 99.3%</strong> 視為穩態；放電時由 E 降至 0，經 1τ 剩 <strong>36.8%</strong>。</p>
         <div class="formula">τ = R × C ｜ 充電：vC = E(1 − e<sup>−t/τ</sup>) ｜ 放電：vC = E·e<sup>−t/τ</sup></div>
         <details class="proof"><summary>證明：充電 v<sub>C</sub> = E(1 − e<sup>−t/τ</sup>)，τ = RC</summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="RC 充電電路：E、開關、R、C 串聯"><path class="w" d="M60 40 L100 40"/><path class="w" d="M150 40 L340 40 L340 150 L60 150 L60 40"/><rect class="bg" x="100" y="24" width="50" height="20"/><circle class="t" cx="103" cy="40" r="3"/><circle class="t" cx="147" cy="40" r="3"/><path class="co" d="M105 39 L146 27"/><text x="125.0" y="22" text-anchor="middle" class="sm">S</text><circle class="s" cx="60" cy="95" r="15"/><text class="pm" x="60" y="92" text-anchor="middle">+</text><text class="pm" x="60" y="106" text-anchor="middle">−</text><text x="39" y="100" text-anchor="end">E</text><rect class="r" x="208" y="32" width="44" height="16" rx="2"/><text x="230" y="26" text-anchor="middle">R</text><rect class="bg" x="328" y="90" width="24" height="10"/><path class="c" d="M328 91 L352 91 M328 99 L352 99"/><text x="358" y="100" text-anchor="start">C</text><text x="230" y="68" text-anchor="middle" class="sm">v<tspan dy="4" font-size="10">R</tspan><tspan dy="-4"> </tspan></text><text x="326" y="100" text-anchor="end" class="sm">v<tspan dy="4" font-size="10">C</tspan><tspan dy="-4"> </tspan></text><path class="cu" d="M301 40 L290 35 L290 45 Z"/><text x="295" y="30" text-anchor="middle" class="cut">i</text><text x="200" y="172" text-anchor="middle" class="sm">開關閉合後 E、R、C 串聯：E = v<tspan dy="4" font-size="10">R</tspan><tspan dy="-4"> + v</tspan><tspan dy="4" font-size="10">C</tspan><tspan dy="-4"> </tspan></text></svg>
           <ol>
             <li>充電迴路只有 E、R、C 串聯，由 KVL 得：<span class="eq">E = v<sub>R</sub> + v<sub>C</sub>，其中 v<sub>R</sub> = i × R</span></li>
             <li>在很短的時間 Δt 內，流入電容的電荷是 ΔQ = i × Δt。由 Q = Cv<sub>C</sub>，電容電壓上升：<span class="eq">Δv<sub>C</sub> = <span class="mfr"><span>i × Δt</span><span>C</span></span> = <span class="mfr"><span>v<sub>R</sub> × Δt</span><span>R × C</span></span></span></li>
@@ -263,6 +281,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
           </ol>
         </details>
         <details class="proof"><summary>證明：放電 v<sub>C</sub> = E·e<sup>−t/τ</sup></summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="RC 放電電路：C 與 R 形成迴路"><path class="w" d="M120 40 L280 40 L280 150 L120 150 L120 40"/><rect class="bg" x="108" y="90" width="24" height="10"/><path class="c" d="M108 91 L132 91 M108 99 L132 99"/><text x="102" y="100" text-anchor="end">C</text><text x="140" y="89" text-anchor="middle" class="pm">+</text><text x="140" y="109" text-anchor="middle" class="pm">−</text><rect class="r" x="272" y="75" width="16" height="40" rx="2"/><text x="294" y="100" text-anchor="start">R</text><path class="cu" d="M206 40 L195 35 L195 45 Z"/><text x="200" y="30" text-anchor="middle" class="cut">i</text><text x="200" y="172" text-anchor="middle" class="sm">只剩 R 與 C：R 的電壓就是 v<tspan dy="4" font-size="10">C</tspan><tspan dy="-4"> </tspan></text></svg>
           <ol>
             <li>電容已充到 E，開關切到放電後，迴路裡只剩 R 與 C，電阻兩端的電壓就是電容電壓：<span class="eq">放電電流大小 i = <span class="mfr"><span>v<sub>C</sub></span><span>R</span></span></span></li>
             <li>在 Δt 內流出的電荷是 i × Δt，電容電壓因此下降：<span class="eq">Δv<sub>C</sub> = −<span class="mfr"><span>i × Δt</span><span>C</span></span> = −v<sub>C</sub> × <span class="mfr"><span>Δt</span><span>RC</span></span> = −v<sub>C</sub> × <span class="mfr"><span>Δt</span><span>τ</span></span></span></li>
@@ -321,6 +340,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p>與 RC 剛好相反：RL 電路的 <strong>τ = L ÷ R 與電阻成反比</strong>！增大電阻反而讓電感更快達到穩態。</p>
         <div class="formula">τ = L ÷ R ｜ 儲能：iL = (E/R)(1 − e<sup>−t/τ</sup>) ｜ vL = E·e<sup>−t/τ</sup></div>
         <details class="proof"><summary>證明：儲能 v<sub>L</sub> = E·e<sup>−t/τ</sup>，i<sub>L</sub> = (E/R)(1 − e<sup>−t/τ</sup>)，τ = L/R</summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="RL 儲能電路：E、開關、R、L 串聯"><path class="w" d="M60 40 L100 40"/><path class="w" d="M150 40 L340 40 L340 150 L60 150 L60 40"/><rect class="bg" x="100" y="24" width="50" height="20"/><circle class="t" cx="103" cy="40" r="3"/><circle class="t" cx="147" cy="40" r="3"/><path class="co" d="M105 39 L146 27"/><text x="125.0" y="22" text-anchor="middle" class="sm">S</text><circle class="s" cx="60" cy="95" r="15"/><text class="pm" x="60" y="92" text-anchor="middle">+</text><text class="pm" x="60" y="106" text-anchor="middle">−</text><text x="39" y="100" text-anchor="end">E</text><rect class="r" x="208" y="32" width="44" height="16" rx="2"/><text x="230" y="26" text-anchor="middle">R</text><rect class="bg" x="338" y="73" width="14" height="44"/><path class="co" d="M340 73 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11"/><text x="358" y="100" text-anchor="start">L</text><text x="230" y="68" text-anchor="middle" class="sm">v<tspan dy="4" font-size="10">R</tspan><tspan dy="-4"> </tspan></text><text x="326" y="100" text-anchor="end" class="sm">v<tspan dy="4" font-size="10">L</tspan><tspan dy="-4"> </tspan></text><path class="cu" d="M301 40 L290 35 L290 45 Z"/><text x="295" y="30" text-anchor="middle" class="cut">i<tspan dy="4" font-size="10">L</tspan><tspan dy="-4"> </tspan></text><text x="200" y="172" text-anchor="middle" class="sm">開關閉合後 E、R、L 串聯：E = v<tspan dy="4" font-size="10">R</tspan><tspan dy="-4"> + v</tspan><tspan dy="4" font-size="10">L</tspan><tspan dy="-4"> </tspan></text></svg>
           <ol>
             <li>儲能迴路只有 E、R、L 串聯，由 KVL 得：<span class="eq">E = v<sub>R</sub> + v<sub>L</sub>，其中 v<sub>R</sub> = i<sub>L</sub> × R</span></li>
             <li>由第 6 章的 v<sub>L</sub> = LΔi/Δt，電流在 Δt 內增加：<span class="eq">Δi<sub>L</sub> = <span class="mfr"><span>v<sub>L</sub> × Δt</span><span>L</span></span></span></li>
@@ -334,6 +354,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
           </ol>
         </details>
         <details class="proof"><summary>證明：釋能 i<sub>L</sub> = I₀·e<sup>−t/τ</sup></summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="RL 釋能電路：L 與 R 形成迴路"><path class="w" d="M120 40 L280 40 L280 150 L120 150 L120 40"/><rect class="r" x="112" y="75" width="16" height="40" rx="2"/><text x="106" y="100" text-anchor="end">R</text><rect class="bg" x="278" y="73" width="14" height="44"/><path class="co" d="M280 73 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11"/><text x="298" y="100" text-anchor="start">L</text><text x="268" y="81" text-anchor="middle" class="pm">−</text><text x="268" y="125" text-anchor="middle" class="pm">+</text><path class="cu" d="M206 40 L195 35 L195 45 Z"/><text x="200" y="30" text-anchor="middle" class="cut">i<tspan dy="4" font-size="10">L</tspan><tspan dy="-4"> </tspan></text><text x="200" y="172" text-anchor="middle" class="sm">電感電流 I₀ 沿原方向繼續流，v<tspan dy="4" font-size="10">L</tspan><tspan dy="-4"> 極性反過來</tspan></text></svg>
           <ol>
             <li>電感已有電流 I₀，切離電源後迴路裡只剩 L 與 R，由 KVL 得：<span class="eq">v<sub>L</sub> + i<sub>L</sub> × R = 0，v<sub>L</sub> = −i<sub>L</sub> × R</span></li>
             <li>負號表示電感電壓的極性<strong>反過來</strong>，由電感繼續推動原方向的電流。</li>
@@ -392,6 +413,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p>統測幾乎每年都考「串並聯電阻＋電容或電感」的暫態方程式。只要先把電容（或電感）拿掉，對剩下電路求 <strong>ETh</strong> 與 <strong>RTh</strong>，瞬間退化成最單純的單迴路！</p>
         <div class="formula"><span class="fseg">ETh = E·R₂/(R₁+R₂) ｜</span> <span class="fseg">RTh = (R₁ // R₂) + R₃</span></div>
         <details class="proof"><summary>證明：E<sub>Th</sub> = E·R₂/(R₁+R₂)，R<sub>Th</sub> = (R₁ // R₂) + R₃</summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="E、R1、R2 分壓後經 R3 接電容或電感"><path class="w" d="M60 40 L340 40 L340 150 L60 150 L60 40"/><path class="w" d="M200 40 L200 150"/><circle class="s" cx="60" cy="95" r="15"/><text class="pm" x="60" y="92" text-anchor="middle">+</text><text class="pm" x="60" y="106" text-anchor="middle">−</text><text x="39" y="100" text-anchor="end">E</text><rect class="r" x="108" y="32" width="44" height="16" rx="2"/><text x="130" y="26" text-anchor="middle">R<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"> </tspan></text><rect class="r" x="192" y="75" width="16" height="40" rx="2"/><text x="214" y="100" text-anchor="start">R<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"> </tspan></text><rect class="r" x="248" y="32" width="44" height="16" rx="2"/><text x="270" y="26" text-anchor="middle">R<tspan dy="4" font-size="10">3</tspan><tspan dy="-4"> </tspan></text><rect class="bg" x="328" y="90" width="24" height="10"/><path class="c" d="M328 91 L352 91 M328 99 L352 99"/><text x="358" y="100" text-anchor="start">C</text><text x="358" y="116" text-anchor="start" class="sm">或 L</text><text x="324" y="100" text-anchor="end">v</text><circle class="dot" cx="200" cy="40" r="4"/><circle class="dot" cx="200" cy="150" r="4"/><text x="200" y="28" text-anchor="middle">A</text><path class="cu" d="M318 40 L307 35 L307 45 Z"/><text x="312" y="30" text-anchor="middle" class="cut">i</text><text x="200" y="172" text-anchor="middle" class="sm">從電容（或電感）兩端往左看，等效成 E<tspan dy="4" font-size="10">Th</tspan><tspan dy="-4"> 串聯 R</tspan><tspan dy="4" font-size="10">Th</tspan><tspan dy="-4"> </tspan></text></svg>
           <ol>
             <li>設 R₁、R₂、R₃ 的接點為 A，電壓是 V<sub>A</sub>，經 R₃ 流向電容（或電感）的電流是 i。</li>
             <li>在 A 點用 KCL，流入 = 流出：<span class="eq"><span class="mfr"><span>E − V<sub>A</sub></span><span>R₁</span></span> = <span class="mfr"><span>V<sub>A</sub></span><span>R₂</span></span> + i</span></li>
@@ -440,6 +462,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p>面對同時含 R、L、C 的直流電路，統測最愛問「開關剛閉合瞬間」與「長期閉合穩態」的電流與電壓——記住 <strong>L 與 C 的開路／短路剛好互調</strong>！</p>
         <div class="formula"><span class="fseg">t = 0⁺：C 短路、L 開路 ｜</span> <span class="fseg">t → ∞：C 開路、L 短路</span></div>
         <details class="proof"><summary>證明：t = 0⁺ 時 C 短路、L 開路</summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="切換台電路：E、R1 後接 C，與 R2 串聯 L 的支路並聯"><path class="w" d="M60 40 L340 40"/><path class="w" d="M60 150 L340 150"/><path class="w" d="M60 40 L60 150"/><path class="w" d="M220 40 L220 150"/><path class="w" d="M340 40 L340 150"/><circle class="dot" cx="220" cy="40" r="4"/><circle class="dot" cx="220" cy="150" r="4"/><circle class="s" cx="60" cy="95" r="15"/><text class="pm" x="60" y="92" text-anchor="middle">+</text><text class="pm" x="60" y="106" text-anchor="middle">−</text><text x="39" y="100" text-anchor="end">E</text><rect class="r" x="108" y="32" width="44" height="16" rx="2"/><text x="130" y="26" text-anchor="middle">R<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"> </tspan></text><rect class="bg" x="208" y="90" width="24" height="10"/><path class="c" d="M208 91 L232 91 M208 99 L232 99"/><text x="238" y="100" text-anchor="start">C</text><rect class="r" x="332" y="48" width="16" height="40" rx="2"/><text x="354" y="73" text-anchor="start">R<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"> </tspan></text><rect class="bg" x="338" y="100" width="14" height="44"/><path class="co" d="M340 100 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11"/><text x="358" y="127" text-anchor="start">L</text><text x="200" y="172" text-anchor="middle" class="sm">t = 0⁺：C 視為短路、L 視為開路，電流只經 R₁ 與 C</text></svg>
           <ol>
             <li>電容電壓的變化量，由流入的電荷決定：<span class="eq">Δv<sub>C</sub> = <span class="mfr"><span>i<sub>C</sub> × Δt</span><span>C</span></span></span></li>
             <li>電流被電阻限制，不會無限大。開關閉合的「瞬間」Δt → 0，所以 Δv<sub>C</sub> → 0，<strong>電容電壓不能突變</strong>。</li>
@@ -452,6 +475,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
           </ol>
         </details>
         <details class="proof"><summary>證明：t → ∞ 時 C 開路、L 短路</summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="切換台電路：E、R1 後接 C，與 R2 串聯 L 的支路並聯"><path class="w" d="M60 40 L340 40"/><path class="w" d="M60 150 L340 150"/><path class="w" d="M60 40 L60 150"/><path class="w" d="M220 40 L220 150"/><path class="w" d="M340 40 L340 150"/><circle class="dot" cx="220" cy="40" r="4"/><circle class="dot" cx="220" cy="150" r="4"/><circle class="s" cx="60" cy="95" r="15"/><text class="pm" x="60" y="92" text-anchor="middle">+</text><text class="pm" x="60" y="106" text-anchor="middle">−</text><text x="39" y="100" text-anchor="end">E</text><rect class="r" x="108" y="32" width="44" height="16" rx="2"/><text x="130" y="26" text-anchor="middle">R<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"> </tspan></text><rect class="bg" x="208" y="90" width="24" height="10"/><path class="c" d="M208 91 L232 91 M208 99 L232 99"/><text x="238" y="100" text-anchor="start">C</text><rect class="r" x="332" y="48" width="16" height="40" rx="2"/><text x="354" y="73" text-anchor="start">R<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"> </tspan></text><rect class="bg" x="338" y="100" width="14" height="44"/><path class="co" d="M340 100 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11"/><text x="358" y="127" text-anchor="start">L</text><text x="200" y="172" text-anchor="middle" class="sm">t → ∞：C 視為開路、L 視為短路，電流經 R₁ → R₂ → L</text></svg>
           <ol>
             <li>直流穩態的意思是電壓、電流都<strong>不再變化</strong>：<span class="eq">Δv<sub>C</sub> = 0，Δi<sub>L</sub> = 0</span></li>
             <li>代入電容電流：<span class="eq">i<sub>C</sub> = C × <span class="mfr"><span>Δv<sub>C</sub></span><span>Δt</span></span> = 0</span></li>

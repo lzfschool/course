@@ -163,6 +163,23 @@ table.sym td.s { font-family: var(--font-num); font-size: 19px; font-weight: 700
 .proof summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--accent); }
 .proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
 .proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
+.proof .pcir { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 0 12px; }
+.pcir .w { stroke: var(--muted); stroke-width: 2; fill: none; }
+.pcir .r { fill: var(--surface); stroke: var(--fg); stroke-width: 1.6; }
+.pcir .s { fill: var(--surface); stroke: var(--amber); stroke-width: 2; }
+.pcir .bx { fill: var(--sunk); stroke: var(--line); stroke-width: 1.5; }
+.pcir text { fill: var(--fg); font-size: 13px; font-family: var(--font-num); }
+.pcir .pm { fill: var(--amber); font-weight: 700; font-size: 13px; }
+.pcir .sm { fill: var(--muted); font-size: 11px; }
+.pcir .dot { fill: var(--fg); }
+.pcir .t { fill: var(--surface); stroke: var(--fg); stroke-width: 1.6; }
+.pcir .la { stroke: var(--blue); stroke-width: 2; fill: none; } .pcir .lat { fill: var(--blue); }
+.pcir .lb { stroke: var(--ok); stroke-width: 2; fill: none; } .pcir .lbt { fill: var(--ok); }
+.pcir .cu { fill: var(--bad); } .pcir .cut { fill: var(--bad); font-size: 12px; }
+.pcir .bg { fill: var(--surface); stroke: none; }
+.pcir .c { stroke: var(--fg); stroke-width: 2.6; fill: none; }
+.pcir .co { stroke: var(--fg); stroke-width: 2; fill: none; }
+.pcir .x { fill: var(--bad); font-size: 22px; font-weight: 700; }
 .mfr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; margin: 2px .15em; font-size: .92em; }
 .mfr > span { display: block; padding: 0 .25em; white-space: nowrap; }
 .mfr > span:first-child { border-bottom: 1.2px solid currentColor; }
@@ -310,6 +327,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </details>
       <p class="formula">串聯：LT = L₁ + L₂ ± 2M（互助 +，互消 −）</p>
       <details class="proof"><summary>證明：串聯 LT = L₁ + L₂ ± 2M</summary>
+        <svg class="pcir" viewBox="0 0 400 150" role="img" aria-label="兩電感 L1、L2 串聯，互感 M"><path class="w" d="M40 80 L360 80"/><circle class="t" cx="40" cy="80" r="4"/><text x="31" y="85" text-anchor="end">a</text><circle class="t" cx="360" cy="80" r="4"/><text x="369" y="85" text-anchor="start">b</text><rect class="bg" x="118" y="68" width="44" height="14"/><path class="co" d="M118 80 a5.5 5.5 0 0 1 11 0 a5.5 5.5 0 0 1 11 0 a5.5 5.5 0 0 1 11 0 a5.5 5.5 0 0 1 11 0"/><text x="140" y="106" text-anchor="middle">L<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"> </tspan></text><rect class="bg" x="238" y="68" width="44" height="14"/><path class="co" d="M238 80 a5.5 5.5 0 0 1 11 0 a5.5 5.5 0 0 1 11 0 a5.5 5.5 0 0 1 11 0 a5.5 5.5 0 0 1 11 0"/><text x="260" y="106" text-anchor="middle">L<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"> </tspan></text><circle class="dot" cx="116" cy="64" r="3.5"/><circle class="dot" cx="236" cy="64" r="3.5"/><path class="w" style="stroke:var(--blue)" d="M150 58 Q200.0 28 250 58"/><text x="200.0" y="38" text-anchor="middle" class="lat">M</text><path class="cu" d="M81 80 L70 75 L70 85 Z"/><text x="75" y="70" text-anchor="middle" class="cut">i</text><text x="200" y="140" text-anchor="middle" class="sm">黑點在同一側：互助（+2M）；異側：互消（−2M）</text></svg>
         <ol>
           <li>串聯時兩線圈的電流相同，電流變化率都是 <span class="mfr"><span>Δi</span><span>Δt</span></span>。</li>
           <li>每個線圈的電壓 = 自己的自感電壓 ± 對方引起的互感電壓（磁通同方向取 +，反方向取 −）：<span class="eq">e₁ = L₁<span class="mfr"><span>Δi</span><span>Δt</span></span> ± M<span class="mfr"><span>Δi</span><span>Δt</span></span></span><span class="eq">e₂ = L₂<span class="mfr"><span>Δi</span><span>Δt</span></span> ± M<span class="mfr"><span>Δi</span><span>Δt</span></span></span></li>
@@ -320,6 +338,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </details>
       <p class="formula">並聯：LT = (L₁L₂ − M²) ÷ (L₁ + L₂ ∓ 2M)<span class="fseg">（互助 −，互消 +）</span></p>
       <details class="proof"><summary>證明：並聯 LT = (L₁L₂ − M²) ÷ (L₁ + L₂ ∓ 2M)</summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="兩電感 L1、L2 並聯，互感 M"><path class="w" d="M60 40 L280 40"/><path class="w" d="M60 150 L280 150"/><path class="w" d="M160 40 L160 150"/><path class="w" d="M280 40 L280 150"/><circle class="t" cx="60" cy="40" r="4"/><text x="69" y="45" text-anchor="end"></text><circle class="t" cx="60" cy="150" r="4"/><text x="69" y="155" text-anchor="end"></text><text x="52" y="100" text-anchor="end">e</text><rect class="bg" x="158" y="73" width="14" height="44"/><path class="co" d="M160 73 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11"/><text x="142" y="100" text-anchor="end">L<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"> </tspan></text><rect class="bg" x="278" y="73" width="14" height="44"/><path class="co" d="M280 73 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11"/><text x="298" y="100" text-anchor="start">L<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"> </tspan></text><circle class="dot" cx="152" cy="70" r="3.5"/><circle class="dot" cx="272" cy="70" r="3.5"/><circle class="dot" cx="160" cy="40" r="4"/><circle class="dot" cx="160" cy="150" r="4"/><path class="cu" d="M160 62 L155 51 L165 51 Z"/><path class="cu" d="M280 62 L275 51 L285 51 Z"/><text x="172" y="58" text-anchor="start" class="cut">i<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"> </tspan></text><text x="292" y="58" text-anchor="start" class="cut">i<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"> </tspan></text><path class="w" style="stroke:var(--blue)" d="M180 105 Q220 85 260 105"/><text x="220" y="86" text-anchor="middle" class="lat">M</text><text x="200" y="172" text-anchor="middle" class="sm">兩線圈電壓相同（e），總電流 i = i₁ + i₂</text></svg>
         <ol>
           <li>並聯時兩線圈的電壓 e 相同。先看<strong>互助</strong>，並令：<span class="eq">x = <span class="mfr"><span>Δi₁</span><span>Δt</span></span>，y = <span class="mfr"><span>Δi₂</span><span>Δt</span></span></span><span class="eq">e = L₁x + My　…(1)</span><span class="eq">e = Mx + L₂y　…(2)</span></li>
           <li>消去 y：(1) × L₂ − (2) × M<span class="eq">(L₂ − M)e = (L₁L₂ − M²)x</span><span class="eq">x = <span class="mfr"><span>(L₂ − M)e</span><span>L₁L₂ − M²</span></span></span></li>

@@ -162,6 +162,23 @@ table.sym td.s { font-family: var(--font-num); font-size: 19px; font-weight: 700
 .proof summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--accent); }
 .proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
 .proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
+.proof .pcir { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 0 12px; }
+.pcir .w { stroke: var(--muted); stroke-width: 2; fill: none; }
+.pcir .r { fill: var(--surface); stroke: var(--fg); stroke-width: 1.6; }
+.pcir .s { fill: var(--surface); stroke: var(--amber); stroke-width: 2; }
+.pcir .bx { fill: var(--sunk); stroke: var(--line); stroke-width: 1.5; }
+.pcir text { fill: var(--fg); font-size: 13px; font-family: var(--font-num); }
+.pcir .pm { fill: var(--amber); font-weight: 700; font-size: 13px; }
+.pcir .sm { fill: var(--muted); font-size: 11px; }
+.pcir .dot { fill: var(--fg); }
+.pcir .t { fill: var(--surface); stroke: var(--fg); stroke-width: 1.6; }
+.pcir .la { stroke: var(--blue); stroke-width: 2; fill: none; } .pcir .lat { fill: var(--blue); }
+.pcir .lb { stroke: var(--ok); stroke-width: 2; fill: none; } .pcir .lbt { fill: var(--ok); }
+.pcir .cu { fill: var(--bad); } .pcir .cut { fill: var(--bad); font-size: 12px; }
+.pcir .bg { fill: var(--surface); stroke: none; }
+.pcir .c { stroke: var(--fg); stroke-width: 2.6; fill: none; }
+.pcir .co { stroke: var(--fg); stroke-width: 2; fill: none; }
+.pcir .x { fill: var(--bad); font-size: 22px; font-weight: 700; }
 .mfr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; margin: 2px .15em; font-size: .92em; }
 .mfr > span { display: block; padding: 0 .25em; white-space: nowrap; }
 .mfr > span:first-child { border-bottom: 1.2px solid currentColor; }
@@ -275,6 +292,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p>電容量 C 代表每 1 伏特電壓能儲存多少庫侖電荷，單位為<strong>法拉（F）</strong>。</p>
       <p class="formula"><span class="fseg">Q = C × V</span>　　<span class="fseg">C = ε × A ÷ d = ε₀ × εr × A ÷ d</span></p>
       <details class="proof"><summary>證明：C = εA/d</summary>
+        <svg class="pcir" viewBox="0 0 400 175" role="img" aria-label="平行板電容器：面積 A、間距 d、介質 ε"><path class="w" d="M200 15 L200 40"/><path class="w" d="M200 118 L200 145"/><rect class="r" style="fill:var(--fg)" x="120" y="40" width="160" height="6"/><rect class="r" style="fill:var(--fg)" x="120" y="112" width="160" height="6"/><text x="110" y="48" text-anchor="end">+Q</text><text x="110" y="120" text-anchor="end">−Q</text><text x="290" y="30" text-anchor="start" class="sm">面積 A</text><path class="w" style="stroke:var(--fg)" d="M310 50 L310 108"/><path class="cu" d="M310 46 L315 57 L305 57 Z"/><path class="cu" d="M310 112 L305 101 L315 101 Z"/><text x="320" y="84" text-anchor="start">d</text><text x="200" y="84" text-anchor="middle" class="sm">介質 ε</text><text x="200" y="168" text-anchor="middle" class="sm">Q 平均分布在面積 A 上，兩板相距 d</text></svg>
         <ol>
           <li><strong>Q = CV 是電容量的定義</strong>：電壓每增加 1 V，極板上增加的電荷。<span class="eq">C = <span class="mfr"><span>Q</span><span>V</span></span></span></li>
           <li>正極板帶 +Q，發出的電通量 Ψ = Q（5-3）。極板間距很小時，電通均勻分布在面積 A 上，邊緣效應可忽略：<span class="eq">D = <span class="mfr"><span>Ψ</span><span>A</span></span> = <span class="mfr"><span>Q</span><span>A</span></span></span></li>
@@ -326,6 +344,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p class="formula"><span class="fseg">並聯：CT = C₁ + C₂</span>　　<span class="fseg">耐壓 = min(V₁max, V₂max)</span></p>
       <p class="formula"><span class="fseg">串聯：CT = C₁C₂ ÷ (C₁ + C₂)</span>　　<span class="fseg">V₁ = E × C₂ ÷ (C₁ + C₂)</span></p>
       <details class="proof"><summary>證明：並聯 C<sub>T</sub> = C<sub>1</sub> + C<sub>2</sub>，耐壓取最小值</summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="電容 C1、C2 並聯接在 E"><path class="w" d="M60 40 L340 40"/><path class="w" d="M60 150 L340 150"/><path class="w" d="M60 40 L60 150"/><path class="w" d="M200 40 L200 150"/><path class="w" d="M340 40 L340 150"/><circle class="dot" cx="200" cy="40" r="4"/><circle class="dot" cx="200" cy="150" r="4"/><circle class="s" cx="60" cy="95" r="15"/><text class="pm" x="60" y="92" text-anchor="middle">+</text><text class="pm" x="60" y="106" text-anchor="middle">−</text><text x="39" y="100" text-anchor="end">E</text><rect class="bg" x="188" y="90" width="24" height="10"/><path class="c" d="M188 91 L212 91 M188 99 L212 99"/><text x="218" y="100" text-anchor="start">C<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"> </tspan></text><rect class="bg" x="328" y="90" width="24" height="10"/><path class="c" d="M328 91 L352 91 M328 99 L352 99"/><text x="358" y="100" text-anchor="start">C<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"> </tspan></text><text x="200" y="172" text-anchor="middle" class="sm">兩個電容都接在 E 上：Q<tspan dy="4" font-size="10">T</tspan><tspan dy="-4"> = Q</tspan><tspan dy="4" font-size="10">1</tspan><tspan dy="-4"> + Q</tspan><tspan dy="4" font-size="10">2</tspan><tspan dy="-4"> </tspan></text></svg>
         <ol>
           <li>並聯時兩個電容接在同一組端點上，電壓相同，都是 V：<span class="eq">Q<sub>1</sub> = C<sub>1</sub>V，Q<sub>2</sub> = C<sub>2</sub>V</span></li>
           <li>電源送出的總電荷分給兩個電容：<span class="eq">Q<sub>T</sub> = Q<sub>1</sub> + Q<sub>2</sub> = (C<sub>1</sub> + C<sub>2</sub>)V</span></li>
@@ -334,6 +353,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         </ol>
       </details>
       <details class="proof"><summary>證明：串聯 C<sub>T</sub> = C<sub>1</sub>C<sub>2</sub>/(C<sub>1</sub> + C<sub>2</sub>)，V<sub>1</sub> = EC<sub>2</sub>/(C<sub>1</sub> + C<sub>2</sub>)</summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="電容 C1、C2 串聯接在 E"><path class="w" d="M60 40 L340 40 L340 150 L60 150 L60 40"/><circle class="s" cx="60" cy="95" r="15"/><text class="pm" x="60" y="92" text-anchor="middle">+</text><text class="pm" x="60" y="106" text-anchor="middle">−</text><text x="39" y="100" text-anchor="end">E</text><rect class="bg" x="195" y="28" width="10" height="24"/><path class="c" d="M196 28 L196 52 M204 28 L204 52"/><text x="200" y="26" text-anchor="middle">C<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"> </tspan></text><rect class="bg" x="328" y="90" width="24" height="10"/><path class="c" d="M328 91 L352 91 M328 99 L352 99"/><text x="358" y="100" text-anchor="start">C<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"> </tspan></text><text x="190" y="68" text-anchor="end" class="sm">+Q</text><text x="210" y="68" text-anchor="start" class="sm">−Q</text><text x="324" y="87" text-anchor="end" class="sm">+Q</text><text x="324" y="113" text-anchor="end" class="sm">−Q</text><text x="200" y="172" text-anchor="middle" class="sm">C₁ 右板與 C₂ 上板和外界絕緣：−Q + Q = 0</text></svg>
         <ol>
           <li>串聯時，C<sub>1</sub> 的下極板和 C<sub>2</sub> 的上極板連在一起，與外界絕緣，原本不帶電。充電後一邊是 −Q、另一邊必為 +Q，總和仍為 0。所以兩個電容的<strong>電荷相同</strong>：<span class="eq">Q<sub>1</sub> = Q<sub>2</sub> = Q</span></li>
           <li>由 KVL，兩個電壓相加等於電源電壓：<span class="eq">E = V<sub>1</sub> + V<sub>2</sub> = <span class="mfr"><span>Q</span><span>C<sub>1</sub></span></span> + <span class="mfr"><span>Q</span><span>C<sub>2</sub></span></span></span></li>

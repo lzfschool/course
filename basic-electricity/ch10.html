@@ -159,6 +159,23 @@ table.sym td.s { font-family: var(--font-num); font-size: 19px; font-weight: 700
 .proof summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--accent); }
 .proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
 .proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
+.proof .pcir { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 0 12px; }
+.pcir .w { stroke: var(--muted); stroke-width: 2; fill: none; }
+.pcir .r { fill: var(--surface); stroke: var(--fg); stroke-width: 1.6; }
+.pcir .s { fill: var(--surface); stroke: var(--amber); stroke-width: 2; }
+.pcir .bx { fill: var(--sunk); stroke: var(--line); stroke-width: 1.5; }
+.pcir text { fill: var(--fg); font-size: 13px; font-family: var(--font-num); }
+.pcir .pm { fill: var(--amber); font-weight: 700; font-size: 13px; }
+.pcir .sm { fill: var(--muted); font-size: 11px; }
+.pcir .dot { fill: var(--fg); }
+.pcir .t { fill: var(--surface); stroke: var(--fg); stroke-width: 1.6; }
+.pcir .la { stroke: var(--blue); stroke-width: 2; fill: none; } .pcir .lat { fill: var(--blue); }
+.pcir .lb { stroke: var(--ok); stroke-width: 2; fill: none; } .pcir .lbt { fill: var(--ok); }
+.pcir .cu { fill: var(--bad); } .pcir .cut { fill: var(--bad); font-size: 12px; }
+.pcir .bg { fill: var(--surface); stroke: none; }
+.pcir .c { stroke: var(--fg); stroke-width: 2.6; fill: none; }
+.pcir .co { stroke: var(--fg); stroke-width: 2; fill: none; }
+.pcir .x { fill: var(--bad); font-size: 22px; font-weight: 700; }
 .mfr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; margin: 2px .15em; font-size: .92em; }
 .mfr > span { display: block; padding: 0 .25em; white-space: nowrap; }
 .mfr > span:first-child { border-bottom: 1.2px solid currentColor; }
@@ -240,6 +257,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p>拉動相位差 θ（從 0° 純電阻到 ±90° 純電抗），觀察 <strong>p(t) = v(t)·i(t)</strong> 如何出現負功率（能量送回電源），以及 <strong>Pmax = P + S</strong>、<strong>Pmin = P − S</strong>！</p>
         <div class="formula"><span class="fseg">p(t) = VI cosθ − VI cos(2ωt − θ) ｜</span> <span class="fseg">Pmax = P + S ｜</span> <span class="fseg">Pmin = P − S</span></div>
         <details class="proof"><summary>證明：p(t) = VI cosθ − VI cos(2ωt − θ)</summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="交流電源接負載 Z"><path class="w" d="M120 40 L280 40 L280 150 L120 150 L120 40"/><circle class="s" cx="120" cy="95" r="15"/><path class="w" style="stroke:var(--amber)" d="M111 95 q4.5 -10 9 0 t9 0"/><text x="99" y="100" text-anchor="end">v</text><rect class="r" x="272" y="75" width="16" height="40" rx="2"/><text x="294" y="100" text-anchor="start">Z</text><path class="cu" d="M206 40 L195 35 L195 45 Z"/><text x="200" y="30" text-anchor="middle" class="cut">i</text><text x="200" y="172" text-anchor="middle" class="sm">v = V<tspan dy="4" font-size="10">m</tspan><tspan dy="-4"> sin ωt，i = I</tspan><tspan dy="4" font-size="10">m</tspan><tspan dy="-4"> sin(ωt − θ)</tspan></text></svg>
           <ol>
             <li>V、I 是有效值，峰值是有效值的 √2 倍。電流落後電壓 θ：<span class="eq">v = <span class="mrt">2</span>V sin ωt</span><span class="eq">i = <span class="mrt">2</span>I sin(ωt − θ)</span></li>
             <li>瞬間功率是兩者相乘，√2 × √2 = 2：<span class="eq">p = v × i = 2VI × sin ωt × sin(ωt − θ)</span></li>
@@ -287,6 +305,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p><strong>P = S cosθ</strong> 是真正作功的酒，<strong>Q = S sinθ</strong> 是建立磁場／電場的泡沫，<strong>PF = cosθ = P / S</strong> 則是這杯酒有多紮實！</p>
         <div class="formula"><span class="fseg">S̄ = V̄·Ī* = P + jQ ｜</span> <span class="fseg">S = √(P² + Q²) ｜</span> <span class="fseg">PF = cosθ = P/S</span></div>
         <details class="proof"><summary>證明：P = VI cosθ = I²R，Q = VI sinθ = I²X</summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="交流電源接 R 串聯 X"><path class="w" d="M60 40 L340 40 L340 150 L60 150 L60 40"/><circle class="s" cx="60" cy="95" r="15"/><path class="w" style="stroke:var(--amber)" d="M51 95 q4.5 -10 9 0 t9 0"/><text x="39" y="100" text-anchor="end">V</text><rect class="r" x="178" y="32" width="44" height="16" rx="2"/><text x="200" y="26" text-anchor="middle">R</text><rect class="r" x="332" y="75" width="16" height="40" rx="2"/><text x="326" y="100" text-anchor="end">X</text><path class="cu" d="M116 40 L105 35 L105 45 Z"/><text x="110" y="30" text-anchor="middle" class="cut">I</text><text x="200" y="172" text-anchor="middle" class="sm">同一個電流 I：R 消耗 P，X 產生 Q</text></svg>
           <ol>
             <li>把電流 I 分解成兩個分量：與電壓<strong>同相</strong>的 I cosθ，以及與電壓<strong>相差 90°</strong> 的 I sinθ。</li>
             <li>同相分量的功率和電阻一樣永遠為正，平均值就是：<span class="eq">P = V × I cosθ</span></li>
@@ -360,6 +379,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <p>改善功因不改變負載消耗的 <strong>P</strong>，而是用並聯電容提供 <strong>−QC = P(tanθ₁ − tanθ₂)</strong> 把虛功率壓低，使總視在功率 S 與線路電流 I 同步下降。</p>
         <div class="formula"><span class="fseg">QC = P(tanθ₁ − tanθ₂) ｜</span> <span class="fseg">XC = V²/QC ｜</span> <span class="fseg">C = QC / (2πfV²)</span></div>
         <details class="proof"><summary>證明：Q<sub>C</sub> = P(tanθ₁ − tanθ₂)</summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="電容 C 並聯在 R、L 負載兩端"><path class="w" d="M60 40 L340 40"/><path class="w" d="M60 150 L340 150"/><path class="w" d="M60 40 L60 150"/><path class="w" d="M220 40 L220 150"/><path class="w" d="M340 40 L340 150"/><circle class="dot" cx="220" cy="40" r="4"/><circle class="dot" cx="220" cy="150" r="4"/><circle class="s" cx="60" cy="95" r="15"/><path class="w" style="stroke:var(--amber)" d="M51 95 q4.5 -10 9 0 t9 0"/><text x="39" y="100" text-anchor="end">V</text><rect class="r" x="212" y="48" width="16" height="40" rx="2"/><text x="234" y="73" text-anchor="start">R</text><rect class="bg" x="218" y="100" width="14" height="44"/><path class="co" d="M220 100 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11"/><text x="238" y="127" text-anchor="start">L</text><rect class="bg" x="328" y="90" width="24" height="10"/><path class="c" d="M328 91 L352 91 M328 99 L352 99"/><text x="358" y="100" text-anchor="start">C</text><text x="236" y="58" text-anchor="start"></text><path class="cu" d="M136 40 L125 35 L125 45 Z"/><text x="130" y="30" text-anchor="middle" class="cut">I</text><text x="200" y="100" text-anchor="end" class="sm">負載</text><text x="200" y="172" text-anchor="middle" class="sm">電容並聯在負載兩端：負載的 V、I、P 都不變</text></svg>
           <ol>
             <li>電容器並聯在負載兩端，負載的電壓、電流都不變，所以負載消耗的 <strong>P 不變</strong>。理想電容不消耗實功率，總 P 也不變。</li>
             <li>由功率三角形，tanθ = Q/P，所以改善前、後的虛功率是：<span class="eq">改善前 Q₁ = P tanθ₁</span><span class="eq">改善後 Q₂ = P tanθ₂</span></li>
@@ -369,6 +389,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
           </ol>
         </details>
         <details class="proof"><summary>證明：X<sub>C</sub> = V²/Q<sub>C</sub>，C = Q<sub>C</sub>/(2πfV²)</summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="電容 C 並聯在 R、L 負載兩端"><path class="w" d="M60 40 L340 40"/><path class="w" d="M60 150 L340 150"/><path class="w" d="M60 40 L60 150"/><path class="w" d="M220 40 L220 150"/><path class="w" d="M340 40 L340 150"/><circle class="dot" cx="220" cy="40" r="4"/><circle class="dot" cx="220" cy="150" r="4"/><circle class="s" cx="60" cy="95" r="15"/><path class="w" style="stroke:var(--amber)" d="M51 95 q4.5 -10 9 0 t9 0"/><text x="39" y="100" text-anchor="end">V</text><rect class="r" x="212" y="48" width="16" height="40" rx="2"/><text x="234" y="73" text-anchor="start">R</text><rect class="bg" x="218" y="100" width="14" height="44"/><path class="co" d="M220 100 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11"/><text x="238" y="127" text-anchor="start">L</text><rect class="bg" x="328" y="90" width="24" height="10"/><path class="c" d="M328 91 L352 91 M328 99 L352 99"/><text x="358" y="100" text-anchor="start">C</text><text x="236" y="58" text-anchor="start"></text><path class="cu" d="M136 40 L125 35 L125 45 Z"/><text x="130" y="30" text-anchor="middle" class="cut">I</text><text x="200" y="100" text-anchor="end" class="sm">負載</text><text x="200" y="172" text-anchor="middle" class="sm">電容兩端電壓 V：Q<tspan dy="4" font-size="10">C</tspan><tspan dy="-4"> = V × V/X</tspan><tspan dy="4" font-size="10">C</tspan><tspan dy="-4"> </tspan></text></svg>
           <ol>
             <li>電容器兩端的電壓是 V，電流 = V ÷ X<sub>C</sub>，它的虛功率是：<span class="eq">Q<sub>C</sub> = V × <span class="mfr"><span>V</span><span>X<sub>C</sub></span></span> = <span class="mfr"><span>V²</span><span>X<sub>C</sub></span></span></span></li>
             <li>解出 X<sub>C</sub>：<span class="eq"><strong>X<sub>C</sub> = <span class="mfr"><span>V²</span><span>Q<sub>C</sub></span></span></strong></span></li>
