@@ -283,6 +283,13 @@ html { scroll-behavior: smooth; }
         <li>失去電子成為正離子，獲得電子成為負離子。</li>
       </ul>
       <p class="formula">1 個電子 = −1.602 × 10⁻¹⁹ C</p>
+      <details class="proof"><summary>說明：基本電荷 e = 1.602 × 10⁻¹⁹ C</summary>
+        <ol>
+          <li>這個數值是<strong>實驗量出來的</strong>，不是推導的結果。密立坎（Millikan）的油滴實驗發現，帶電油滴的電量都是某個最小值的整數倍，這個最小值就是基本電荷 e。</li>
+          <li>電子帶 −e，質子帶 +e，所以任何帶電體的電量都是 e 的整數倍。</li>
+          <li>倒過來算，1 庫侖含有多少個電子：<span class="eq"><span class="mfr"><span>1 C</span><span>1.602 × 10⁻¹⁹ C</span></span> ≈ 6.24 × 10¹⁸ ≈ 6.25 × 10¹⁸ 個</span><span class="eq">課本取 e ≈ 1.6 × 10⁻¹⁹ C，所以常寫 6.25 × 10¹⁸</span></li>
+        </ol>
+      </details>
     </div>
     <div class="lab">
       <div class="lab-title"><h3>原子觀察站</h3><span>選一個元素，看電子怎麼分層</span></div>
@@ -347,6 +354,13 @@ html { scroll-behavior: smooth; }
       <h2>能量不會消失，只會轉換形式</h2>
       <p>能量是作功的能力。功和能的符號都是 <strong>W</strong>，單位都是焦耳 <strong>J</strong>。</p>
       <p class="formula"><span class="fseg">W = F × S</span>　　<span class="fseg">1&nbsp;J = 1&nbsp;N·m</span></p>
+      <details class="proof"><summary>說明：W = F × S，1 J = 1 N·m</summary>
+        <ol>
+          <li>功是<strong>定義</strong>出來的：施力 F 使物體沿力的方向移動距離 S，所作的功就是兩者相乘。<span class="eq">W = F × S</span></li>
+          <li>單位直接相乘：力用牛頓（N），距離用公尺（m），功的單位就是 N·m，取名為焦耳：<span class="eq"><strong>1 J = 1 N × 1 m = 1 N·m</strong></span></li>
+          <li>能量是作功的能力，所以能量和功用同一個單位。例如用 10 N 的力把物體推動 2 m：<span class="eq">W = 10 × 2 = 20 J</span></li>
+        </ol>
+      </details>
       <p>能量守恆：宇宙中的能量不會憑空產生或消失，只會轉換形式，總和不變。後面算效率就是用這個觀念。</p>
     </div>
     <div class="lab">
@@ -365,6 +379,14 @@ html { scroll-behavior: smooth; }
       <h2>1 庫侖等於 6.25 × 10¹⁸ 個電子</h2>
       <p>一個電子或質子是最小的帶電單位，叫基本電荷。電量的符號是 Q，單位是庫侖 C。</p>
       <p class="formula">Q = N × 1.6 × 10⁻¹⁹ C</p>
+      <details class="proof"><summary>證明：Q = N × 1.6 × 10⁻¹⁹ C</summary>
+        <ol>
+          <li>每個電子帶的電量大小都是 e = 1.6 × 10⁻¹⁹ C（1-1）。</li>
+          <li>N 個電子的電量就是 N 個 e 相加：<span class="eq"><strong>Q = N × e = N × 1.6 × 10⁻¹⁹ C</strong></span></li>
+          <li>反過來求電子數：<span class="eq">N = <span class="mfr"><span>Q</span><span>1.6 × 10⁻¹⁹</span></span> = Q × 6.25 × 10¹⁸</span></li>
+          <li>用換算器的預設值檢查（5 × 10¹⁹ 個電子）：<span class="eq">Q = 5 × 10¹⁹ × 1.6 × 10⁻¹⁹ = 8 C</span><span class="eq">或 <span class="mfr"><span>5 × 10¹⁹</span><span>6.25 × 10¹⁸</span></span> = 8 C</span></li>
+        </ol>
+      </details>
       <ul>
         <li>同性電荷相斥、異性電荷相吸。</li>
         <li>帶電體靠近中性物體：近端感應異性電荷，遠端感應同性電荷（靜電感應）。</li>
@@ -402,11 +424,30 @@ html { scroll-behavior: smooth; }
       <h2>電壓推動電荷，像水位差推動水流</h2>
       <p>電流由高電位流向低電位，就像水從高水位流到低水位。大地（或無窮遠處）為零電位。</p>
       <p class="formula"><span class="fseg">V = W ÷ Q</span>　　<span class="fseg">V_AB = V_A − V_B</span></p>
+      <details class="proof"><summary>說明：V = W ÷ Q，V<sub>AB</sub> = V<sub>A</sub> − V<sub>B</sub></summary>
+        <ol>
+          <li>電壓是<strong>定義</strong>出來的：把電荷 Q 由一點移到另一點，所需的功（或得到的能量）除以電量，就是每庫侖的能量：<span class="eq"><strong>V = <span class="mfr"><span>W</span><span>Q</span></span></strong>，1 V = 1 J/C</span></li>
+          <li>選定零電位點（大地或無窮遠處），每一點相對它的電壓就是該點的<strong>電位</strong>，例如 V<sub>A</sub>、V<sub>B</sub>。</li>
+          <li>A、B 兩點間的電壓，就是兩點電位的差，就像兩個水位的高度差：<span class="eq"><strong>V<sub>AB</sub> = V<sub>A</sub> − V<sub>B</sub></strong></span></li>
+          <li>順序對調，相減的順序也對調，所以要變號：<span class="eq">V<sub>BA</sub> = V<sub>B</sub> − V<sub>A</sub> = −V<sub>AB</sub></span></li>
+          <li>由第 1 步，移動 Q 所需的功 W = Q × V。用實驗台的預設值檢查（60 V、20 V、3 C）：<span class="eq">V<sub>AB</sub> = 60 − 20 = 40 V，A 較高，電流 A → B</span><span class="eq">W = 3 × 40 = 120 J</span></li>
+        </ol>
+      </details>
       <ul>
         <li>V_AB &gt; 0：A 點較高，電流由 A 流向 B。</li>
         <li>V_AB = −V_BA，順序反過來就要變號。</li>
       </ul>
       <p class="formula">端電壓 Vt = 電動勢 E − 電壓降 Vd</p>
+      <details class="proof"><summary>證明：V<sub>t</sub> = E − V<sub>d</sub></summary>
+        <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="電池內含電動勢 E 與內阻 r，接負載 RL，伏特計量端電壓 Vt"><rect class="bx" x="30" y="25" width="120" height="125" rx="8" style="fill:none;stroke-dasharray:5 4"/><text x="90" y="170" text-anchor="middle" class="sm">電池</text><path class="w" d="M70 40 L70 135"/><path class="w" d="M70 40 L290 40"/><path class="w" d="M70 135 L290 135"/><path class="w" d="M290 40 L290 135"/><circle class="s" cx="70" cy="70" r="15"/><text class="pm" x="70" y="67" text-anchor="middle">+</text><text class="pm" x="70" y="81" text-anchor="middle">−</text><text x="49" y="75" text-anchor="end">E</text><rect class="r" x="62" y="92" width="16" height="40" rx="2"/><text x="56" y="117" text-anchor="end">r</text><rect class="r" x="282" y="68" width="16" height="40" rx="2"/><text x="304" y="93" text-anchor="start">R<tspan dy="4" font-size="10">L</tspan><tspan dy="-4"> </tspan></text><circle class="dot" cx="180" cy="40" r="4"/><circle class="dot" cx="180" cy="135" r="4"/><path class="w" d="M180 40 L180 65"/><path class="w" d="M180 111 L180 135"/><circle class="s" style="stroke:var(--fg)" cx="180" cy="88" r="13"/><text x="180" y="93" text-anchor="middle">V</text><text x="196" y="72" text-anchor="start" class="sm">V<tspan dy="4" font-size="10">t</tspan><tspan dy="-4"> </tspan></text><path class="cu" d="M241 40 L230 35 L230 45 Z"/><text x="235" y="30" text-anchor="middle" class="cut">I</text><text x="84" y="116" text-anchor="start" class="sm">V<tspan dy="4" font-size="10">d</tspan><tspan dy="-4"> </tspan></text></svg>
+        <ol>
+          <li>電動勢 E 是電池每送出 1 庫侖電荷所提供的能量（V = W/Q）。</li>
+          <li>電池內部也有電阻 r。電流 I 流過 r 時，每庫侖要先在電池內部消耗一部分能量，這就是內部電壓降：<span class="eq">V<sub>d</sub> = I × r</span></li>
+          <li>由<strong>能量守恆</strong>（1-3），每庫侖剩下的能量才送到外面，就是端點量到的電壓：<span class="eq"><strong>V<sub>t</sub> = E − V<sub>d</sub> = E − I × r</strong></span></li>
+          <li>開關打開時 I = 0，V<sub>d</sub> = 0，所以開路量到的端電壓就是 E。</li>
+          <li>用實驗台的預設值檢查（E = 12 V，V<sub>d</sub> = 1.2 V）：<span class="eq">V<sub>t</sub> = 12 − 1.2 = 10.8 V</span></li>
+        </ol>
+      </details>
       <p>開路時沒有電流、沒有電壓降，量到的端電壓就等於電動勢。</p>
     </div>
     <div class="lab">
@@ -443,6 +484,17 @@ html { scroll-behavior: smooth; }
       <p class="eyebrow">1-6 電流</p>
       <h2>電流是單位時間流過截面的電量</h2>
       <p class="formula">I = Q ÷ t = A·v·n·e</p>
+      <details class="proof"><summary>證明：I = Q ÷ t = A·v·n·e</summary>
+        <svg class="pcir" viewBox="0 0 400 165" role="img" aria-label="導線截面積 A，t 秒內電荷前進 v t，掃過體積 A v t"><ellipse cx="90" cy="75" rx="16" ry="40" style="fill:var(--sunk);stroke:var(--fg);stroke-width:1.6"/><path class="w" style="stroke:var(--fg)" d="M90 35 L330 35 M90 115 L330 115"/><ellipse cx="270" cy="75" rx="16" ry="40" style="fill:none;stroke:var(--fg);stroke-width:1.6;stroke-dasharray:4 4"/><path class="w" style="stroke:var(--fg)" d="M330 35 A16 40 0 0 1 330 115"/><circle cx="120" cy="55" r="4" style="fill:var(--blue)"/><circle cx="150" cy="90" r="4" style="fill:var(--blue)"/><circle cx="185" cy="62" r="4" style="fill:var(--blue)"/><circle cx="210" cy="98" r="4" style="fill:var(--blue)"/><circle cx="240" cy="70" r="4" style="fill:var(--blue)"/><circle cx="130" cy="100" r="4" style="fill:var(--blue)"/><circle cx="225" cy="50" r="4" style="fill:var(--blue)"/><circle cx="170" cy="80" r="4" style="fill:var(--blue)"/><text x="90" y="22" text-anchor="middle">截面 A</text><path class="w" style="stroke:var(--amber)" d="M90 135 L270 135"/><path class="cu" d="M272 135 L261 130 L261 140 Z"/><text x="180" y="152" text-anchor="middle" class="sm">t 秒內前進 v × t，掃過體積 A·v·t</text><text x="180" y="25" text-anchor="middle" class="sm">電荷密度 n（個/m³）</text></svg>
+        <ol>
+          <li>電流是<strong>定義</strong>：每秒流過截面的電量。<span class="eq"><strong>I = Q ÷ t</strong>，1 A = 1 C/s</span></li>
+          <li>設導線截面積 A，每立方公尺有 n 個自由電荷，每個帶電 e，平均漂移速度 v。t 秒內電荷前進 v × t，所以通過截面的是這一段圓柱裡的電荷：<span class="eq">體積 = A × v × t</span><span class="eq">電荷數 = n × A × v × t</span></li>
+          <li>乘上每個電荷的電量 e，就是 t 秒內通過的電量：<span class="eq">Q = n × A × v × t × e</span></li>
+          <li>除以 t：<span class="eq"><strong>I = <span class="mfr"><span>Q</span><span>t</span></span> = A · v · n · e</strong></span></li>
+          <li>電池容量 1 Ah 是 1 A 持續 1 小時：Q = 1 × 3600 = 3600 C。</li>
+          <li>用實驗台的預設值檢查（3000 C、300 秒）：<span class="eq">I = <span class="mfr"><span>3000</span><span>300</span></span> = 10 A</span><span class="eq">每秒電子數 = <span class="mfr"><span>10</span><span>1.6 × 10⁻¹⁹</span></span> = 6.25 × 10¹⁹</span><span class="eq"><span class="mfr"><span>3000 C</span><span>3600</span></span> = 0.833 Ah</span></li>
+        </ol>
+      </details>
       <ul>
         <li>1 A 表示每秒有 1 C（6.25 × 10¹⁸ 個電子）流過截面。</li>
         <li>電流方向是正電荷方向（+ → 負載 → −），<strong>電子流方向正好相反</strong>。</li>
@@ -481,12 +533,33 @@ html { scroll-behavior: smooth; }
       <p class="eyebrow">1-7 電功率</p>
       <h2>電功率是單位時間消耗的電能</h2>
       <p class="formula"><span class="fseg">P = W ÷ t = VI</span>　　<span class="fseg">W = P × t</span></p>
+      <details class="proof"><summary>證明：P = W ÷ t = VI</summary>
+        <ol>
+          <li>功率是<strong>定義</strong>：每秒的能量（或作功）。<span class="eq"><strong>P = W ÷ t</strong>，1 W = 1 J/s，所以 <strong>W = P × t</strong></span></li>
+          <li>由電壓的定義（1-5），電荷 Q 通過電壓 V 的能量是：<span class="eq">W = Q × V</span></li>
+          <li>由電流的定義（1-6），t 秒內 Q = I × t：<span class="eq">W = V × I × t</span></li>
+          <li>除以 t：<span class="eq"><strong>P = V × I</strong></span></li>
+          <li>1 度電：1 kW 用 1 小時：<span class="eq">1 kWh = 1000 W × 3600 s = 3.6 × 10⁶ J</span></li>
+          <li>用電費計算機的預設值檢查：<span class="eq">9.8 度 × 3.6 × 10⁶ = 3.53 × 10⁷ J</span><span class="eq">電費 = 9.8 × 4 = 39.2 元</span></li>
+        </ol>
+      </details>
       <ul>
         <li>1 馬力（hp）= 746 W ≈ 3/4 kW。</li>
         <li>1 度電 = 1 kWh = 3.6 × 10⁶ J，是電費的計算單位。</li>
         <li>度數 = 仟瓦 × 小時；電費 = 度數 × 每度電價。</li>
       </ul>
       <p class="formula"><span class="fseg">η = Pout ÷ Pin × 100%</span>　　<span class="fseg">ηT = η1 × η2 × …</span></p>
+      <details class="proof"><summary>證明：η<sub>T</sub> = η<sub>1</sub> × η<sub>2</sub> × …</summary>
+        <svg class="pcir" viewBox="0 0 400 150" role="img" aria-label="兩級串接：第一級輸出是第二級輸入"><rect class="bx" x="80" y="45" width="80" height="44" rx="8"/><text x="120" y="72" text-anchor="middle">η<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"> </tspan></text><rect class="bx" x="240" y="45" width="80" height="44" rx="8"/><text x="280" y="72" text-anchor="middle">η<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"> </tspan></text><path class="w" d="M20 67 L80 67"/><path class="w" d="M160 67 L240 67"/><path class="w" d="M320 67 L380 67"/><path class="cu" d="M61 67 L50 62 L50 72 Z"/><path class="cu" d="M211 67 L200 62 L200 72 Z"/><path class="cu" d="M361 67 L350 62 L350 72 Z"/><text x="45" y="58" text-anchor="middle">P<tspan dy="4" font-size="10">in</tspan><tspan dy="-4"> </tspan></text><text x="200" y="58" text-anchor="middle">η₁P<tspan dy="4" font-size="10">in</tspan><tspan dy="-4"> </tspan></text><text x="355" y="58" text-anchor="middle">η₂η₁P<tspan dy="4" font-size="10">in</tspan><tspan dy="-4"> </tspan></text><path class="cu" d="M120 111 L115 100 L125 100 Z"/><path class="cu" d="M280 111 L275 100 L285 100 Z"/><text x="120" y="128" text-anchor="middle" class="sm">損失</text><text x="280" y="128" text-anchor="middle" class="sm">損失</text></svg>
+        <ol>
+          <li>效率是<strong>定義</strong>：輸出佔輸入的比例。<span class="eq"><strong>η = <span class="mfr"><span>P<sub>out</sub></span><span>P<sub>in</sub></span></span> × 100%</strong></span></li>
+          <li>由能量守恆，輸入 = 輸出 + 損失。損失不會是負的，所以輸出不會大於輸入，η ≤ 1，實際機器一定有損失，η &lt; 1。</li>
+          <li>兩級串接時，第一級的輸出就是第二級的輸入：<span class="eq">第一級輸出 = η<sub>1</sub> × P<sub>in</sub></span><span class="eq">第二級輸出 = η<sub>2</sub> × (η<sub>1</sub> × P<sub>in</sub>)</span></li>
+          <li>總效率 = 最後輸出 ÷ 最初輸入：<span class="eq"><strong>η<sub>T</sub> = η<sub>1</sub> × η<sub>2</sub></strong>，更多級就繼續相乘</span></li>
+          <li>每個 η 都小於 1，乘愈多次愈小，所以串接的級數愈多，總效率愈低。</li>
+          <li>用效率鏈的預設值檢查（500 J，0.8、0.9）：<span class="eq">500 × 0.8 = 400 J，400 × 0.9 = 360 J</span><span class="eq">η<sub>T</sub> = 0.8 × 0.9 = 0.72，損失 140 J</span></li>
+        </ol>
+      </details>
       <p>效率永遠小於 1。損失 = 輸入 − 輸出；串接的級數越多，總效率越低。</p>
     </div>
     <div class="lab">
@@ -540,6 +613,27 @@ html { scroll-behavior: smooth; }
 .exam .opts li.ok { background: var(--sunk); font-weight: 700; color: var(--ok); }
 .exam .yr { font-family: var(--font-num); font-size: 12px; background: var(--amber); color: #14213D; border-radius: 999px; padding: 1px 8px; margin-right: 6px; font-weight: 700; }
 .exam .fig, .q .fig { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 8px; padding: 8px; margin: 2px 0 4px; }
+.proof { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0 16px; margin-top: -6px; }
+.proof summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--accent); }
+.proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
+.proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
+.proof .pcir { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 0 12px; }
+.pcir .w { stroke: var(--muted); stroke-width: 2; fill: none; }
+.pcir .r { fill: var(--surface); stroke: var(--fg); stroke-width: 1.6; }
+.pcir .s { fill: var(--surface); stroke: var(--amber); stroke-width: 2; }
+.pcir .bx { fill: var(--sunk); stroke: var(--line); stroke-width: 1.5; }
+.pcir text { fill: var(--fg); font-size: 13px; font-family: var(--font-num); }
+.pcir .pm { fill: var(--amber); font-weight: 700; font-size: 13px; }
+.pcir .sm { fill: var(--muted); font-size: 11px; }
+.pcir .dot { fill: var(--fg); }
+.pcir .t { fill: var(--surface); stroke: var(--fg); stroke-width: 1.6; }
+.pcir .la { stroke: var(--blue); stroke-width: 2; fill: none; } .pcir .lat { fill: var(--blue); }
+.pcir .lb { stroke: var(--ok); stroke-width: 2; fill: none; } .pcir .lbt { fill: var(--ok); }
+.pcir .cu { fill: var(--bad); } .pcir .cut { fill: var(--bad); font-size: 12px; }
+.pcir .bg { fill: var(--surface); stroke: none; }
+.pcir .c { stroke: var(--fg); stroke-width: 2.6; fill: none; }
+.pcir .co { stroke: var(--fg); stroke-width: 2; fill: none; }
+.pcir .x { fill: var(--bad); font-size: 22px; font-weight: 700; }
 .mfr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; margin: 2px .15em; font-size: .92em; }
 .mfr > span { display: block; padding: 0 .25em; white-space: nowrap; }
 .mfr > span:first-child { border-bottom: 1.2px solid currentColor; }
