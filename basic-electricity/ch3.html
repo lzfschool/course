@@ -244,6 +244,16 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p class="formula">I = I₁ = I₂ = … = In</p>
       <p class="formula">RT = R₁ + R₂ + … + Rn</p>
       <p class="formula"><span class="fseg">E = V₁ + V₂ + … + Vn</span>　　<span class="fseg">PT = P₁ + P₂ + … + Pn</span></p>
+      <details class="proof"><summary>證明：串聯的電流、總電阻、電壓與功率</summary>
+        <ol>
+          <li>串聯電路只有一條路徑，中間沒有分岔，電荷不會在途中累積或消失。每秒通過任何截面的電荷都相同：<span class="eq"><strong>I = I<sub>1</sub> = I<sub>2</sub> = … = I<sub>n</sub></strong></span></li>
+          <li>由 KVL（3-2），電源電壓等於各電阻壓降的總和：<span class="eq"><strong>E = V<sub>1</sub> + V<sub>2</sub> + … + V<sub>n</sub></strong></span></li>
+          <li>每個電阻都流過同一個 I，代入 V = IR 並提出 I：<span class="eq">E = IR<sub>1</sub> + IR<sub>2</sub> + … + IR<sub>n</sub> = I(R<sub>1</sub> + R<sub>2</sub> + … + R<sub>n</sub>)</span></li>
+          <li>總電阻定義為 E ÷ I：<span class="eq"><strong>R<sub>T</sub> = R<sub>1</sub> + R<sub>2</sub> + … + R<sub>n</sub></strong></span></li>
+          <li>第 2 步兩邊同乘 I，每一項 VI 就是該電阻的功率：<span class="eq">EI = V<sub>1</sub>I + V<sub>2</sub>I + … + V<sub>n</sub>I</span><span class="eq"><strong>P<sub>T</sub> = P₁ + P₂ + … + P<sub>n</sub></strong></span></li>
+          <li>用實驗台的預設值檢查（36 V，3、6、9 Ω）：<span class="eq">R<sub>T</sub> = 18 Ω，I = <span class="mfr"><span>36</span><span>18</span></span> = 2 A</span><span class="eq">V = 6 + 12 + 18 = 36 V</span></li>
+        </ol>
+      </details>
       <ul>
         <li><strong>通路</strong>：形成封閉迴路，負載正常作功。</li>
         <li><strong>斷路（開路）</strong>：任一處斷開，整個串聯電路電流降為 <strong>0 A</strong>。</li>
@@ -293,6 +303,14 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <h2>繞迴路一圈，電壓升等於電壓降</h2>
       <p>克希荷夫電壓定律（<strong>KVL</strong>）：沿著任意封閉迴路順時針或逆時針繞行一圈，所有電壓升的總和等於所有電壓降的總和。</p>
       <p class="formula">∑Vrise = ∑Vdrop　或　∑V = 0</p>
+      <details class="proof"><summary>證明：KVL ∑V = 0</summary>
+        <ol>
+          <li>電壓是每庫侖電荷的能量差，也就是兩點的電位差。電路中每一點都有確定的電位。</li>
+          <li>沿著封閉迴路繞一圈回到起點，電位回到原來的值，所以沿途的電位變化加起來是 0：<span class="eq"><strong>∑V = 0</strong></span></li>
+          <li>把升高的寫在一邊、降低的寫在另一邊，就是電壓升總和 = 電壓降總和。這也是<strong>能量守恆</strong>：電荷在電源得到多少能量，就在電阻上放出多少。</li>
+          <li>用實驗台的預設值檢查（50 V 與 10 V 反向，12 Ω、8 Ω）：<span class="eq">50 = 10 + I × (12 + 8)</span><span class="eq">I = <span class="mfr"><span>40</span><span>20</span></span> = 2 A</span></li>
+        </ol>
+      </details>
       <ul>
         <li>沿電流方向經過電源，由 <strong>− 到 +</strong> 為電壓升，由 <strong>+ 到 −</strong> 為電壓降。</li>
         <li>沿電流方向經過電阻，一律為<strong>電壓降</strong>（IR）。</li>
@@ -300,6 +318,14 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </ul>
       <p>由 KVL 推得<strong>電壓分配原理</strong>：串聯電阻分得的電壓與本身電阻成正比。</p>
       <p class="formula"><span class="fseg">V₁ = E × R₁ ÷ (R₁ + R₂)</span>　　<span class="fseg">Vn = E × Rn ÷ RT</span></p>
+      <details class="proof"><summary>證明：V<sub>n</sub> = E × R<sub>n</sub> ÷ R<sub>T</sub></summary>
+        <ol>
+          <li>串聯電流相同，由 3-1：<span class="eq">I = <span class="mfr"><span>E</span><span>R<sub>T</sub></span></span></span></li>
+          <li>每個電阻的電壓是 I 乘上它的電阻：<span class="eq"><strong>V<sub>n</sub> = I × R<sub>n</sub> = E × <span class="mfr"><span>R<sub>n</sub></span><span>R<sub>T</sub></span></span></strong></span></li>
+          <li>兩個電阻時 RT = R₁ + R₂：<span class="eq">V<sub>1</sub> = E × <span class="mfr"><span>R<sub>1</sub></span><span>R<sub>1</sub> + R<sub>2</sub></span></span></span></li>
+          <li>電壓與電阻成正比，所以各電壓的比等於各電阻的比。用分壓比例條的預設值檢查（24 V，2、4、6 Ω）：<span class="eq">V<sub>1</sub> = 24 × <span class="mfr"><span>2</span><span>12</span></span> = 4 V，V<sub>2</sub> = 8 V，V<sub>3</sub> = 12 V</span></li>
+        </ol>
+      </details>
     </div>
     <div class="lab">
       <div class="lab-title"><h3>KVL 雙電源迴路</h3><span>預設為課本例題 3-7：50 V 與 10 V 反向串聯</span></div>
@@ -350,6 +376,18 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p class="formula"><span class="fseg">IT = I₁ + I₂ + … + In</span>　　<span class="fseg">GT = G₁ + G₂ + … + Gn</span></p>
       <p class="formula">1 ÷ RT = 1 ÷ R₁ + 1 ÷ R₂ + … + 1 ÷ Rn</p>
       <p class="formula"><span class="fseg">兩電阻：RT = (R₁ × R₂) ÷ (R₁ + R₂)</span>　　<span class="fseg">n 個相同：RT = R ÷ n</span></p>
+      <details class="proof"><summary>證明：並聯的電壓、電流與總電阻</summary>
+        <ol>
+          <li>並聯元件的兩端都接在同一組節點上，兩點之間只有一個電位差：<span class="eq"><strong>E = V<sub>1</sub> = V<sub>2</sub> = … = V<sub>n</sub></strong></span></li>
+          <li>由 KCL（3-4），電源送出的電流分到各支路：<span class="eq"><strong>I<sub>T</sub> = I<sub>1</sub> + I<sub>2</sub> + … + I<sub>n</sub></strong></span></li>
+          <li>每條支路電流 = E ÷ 該支路電阻：<span class="eq"><span class="mfr"><span>E</span><span>R<sub>T</sub></span></span> = <span class="mfr"><span>E</span><span>R<sub>1</sub></span></span> + <span class="mfr"><span>E</span><span>R<sub>2</sub></span></span> + … + <span class="mfr"><span>E</span><span>R<sub>n</sub></span></span></span></li>
+          <li>兩邊除以 E：<span class="eq"><strong><span class="mfr"><span>1</span><span>R<sub>T</sub></span></span> = <span class="mfr"><span>1</span><span>R<sub>1</sub></span></span> + <span class="mfr"><span>1</span><span>R<sub>2</sub></span></span> + … + <span class="mfr"><span>1</span><span>R<sub>n</sub></span></span></strong></span><span class="eq">電導 G = 1/R，所以 <strong>G<sub>T</sub> = G₁ + G₂ + … + G<sub>n</sub></strong></span></li>
+          <li>兩個電阻時通分再取倒數：<span class="eq"><span class="mfr"><span>1</span><span>R<sub>T</sub></span></span> = <span class="mfr"><span>R<sub>1</sub> + R<sub>2</sub></span><span>R<sub>1</sub>R<sub>2</sub></span></span>，<strong>R<sub>T</sub> = <span class="mfr"><span>R<sub>1</sub> × R<sub>2</sub></span><span>R<sub>1</sub> + R<sub>2</sub></span></span></strong></span></li>
+          <li>n 個相同的 R：<span class="eq"><span class="mfr"><span>1</span><span>R<sub>T</sub></span></span> = <span class="mfr"><span>n</span><span>R</span></span>，<strong>R<sub>T</sub> = <span class="mfr"><span>R</span><span>n</span></span></strong></span></li>
+          <li>1/R<sub>T</sub> 比任何一項 1/R 都大，所以 R<sub>T</sub> 一定<strong>小於最小的支路電阻</strong>。</li>
+          <li>用實驗台的預設值檢查（24 V，4、8、12 Ω）：<span class="eq">電流 6 + 3 + 2 = 11 A</span><span class="eq">R<sub>T</sub> = <span class="mfr"><span>24</span><span>11</span></span> = 2.182 Ω（小於 4 Ω）</span></li>
+        </ol>
+      </details>
       <ul>
         <li>並聯後的總電阻 <strong>RT 一定小於最小的支路電阻</strong>。</li>
         <li>電阻越小，分得的支路電流與消耗功率越大（I ∝ 1/R，P = E²/R）。</li>
@@ -396,9 +434,26 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <h2>流進節點的電流，等於流出的電流</h2>
       <p>克希荷夫電流定律（<strong>KCL</strong>）：電荷不會在節點憑空消失或累積，所以任一節點的總流入電流必等於總流出電流。</p>
       <p class="formula">∑Iin = ∑Iout　或　∑I = 0</p>
+      <details class="proof"><summary>證明：KCL ∑I<sub>in</sub> = ∑I<sub>out</sub></summary>
+        <ol>
+          <li>電流是每秒流過的電荷。節點只是導線的接點，不能儲存電荷，電荷也不會憑空產生或消失（<strong>電荷守恆</strong>）。</li>
+          <li>所以每秒流進節點的電荷，必須同時流出：<span class="eq"><strong>∑I<sub>in</sub> = ∑I<sub>out</sub></strong></span></li>
+          <li>流入記正、流出記負，就是 ∑I = 0。</li>
+          <li>用節點天平的預設值檢查：<span class="eq">8 = 1 + 3 + I<sub>x</sub>，I<sub>x</sub> = 4 A</span></li>
+        </ol>
+      </details>
       <p>由並聯特性推得<strong>電流分配原理</strong>：並聯支路的電流與電阻成反比，電阻越大電流越小。</p>
       <p class="formula"><span class="fseg">兩電阻：I₁ = I × R₂ ÷ (R₁ + R₂)</span>　　<span class="fseg">I₂ = I × R₁ ÷ (R₁ + R₂)</span></p>
       <p class="formula">n 個電阻：In = I × RT ÷ Rn</p>
+      <details class="proof"><summary>證明：I<sub>n</sub> = I × R<sub>T</sub> ÷ R<sub>n</sub>，I<sub>1</sub> = I × R<sub>2</sub> ÷ (R<sub>1</sub> + R<sub>2</sub>)</summary>
+        <ol>
+          <li>並聯時各支路電壓相同，等於總電流乘總電阻：<span class="eq">V = I × R<sub>T</sub></span></li>
+          <li>每條支路的電流：<span class="eq"><strong>I<sub>n</sub> = <span class="mfr"><span>V</span><span>R<sub>n</sub></span></span> = I × <span class="mfr"><span>R<sub>T</sub></span><span>R<sub>n</sub></span></span></strong></span></li>
+          <li>兩個電阻時代入 R<sub>T</sub> = R<sub>1</sub>R<sub>2</sub>/(R<sub>1</sub> + R<sub>2</sub>)，R<sub>1</sub> 消去：<span class="eq">I<sub>1</sub> = I × <span class="mfr"><span>R<sub>1</sub>R<sub>2</sub></span><span>(R<sub>1</sub> + R<sub>2</sub>) × R<sub>1</sub></span></span> = <strong>I × <span class="mfr"><span>R<sub>2</sub></span><span>R<sub>1</sub> + R<sub>2</sub></span></span></strong></span></li>
+          <li>分子是<strong>對方</strong>的電阻，所以電阻愈大，分到的電流愈小。</li>
+          <li>用分流器的預設值檢查（9 A，30 Ω // 60 Ω）：<span class="eq">I<sub>1</sub> = 9 × <span class="mfr"><span>60</span><span>90</span></span> = 6 A，I<sub>2</sub> = 9 × <span class="mfr"><span>30</span><span>90</span></span> = 3 A</span><span class="eq">端電壓 6 × 30 = 180 V</span></li>
+        </ol>
+      </details>
       <ul>
         <li>兩電阻分流口訣：求 I₁ 分子放<strong>對方電阻 R₂</strong>，別放錯成 R₁。</li>
         <li>三個以上電阻分流時，先算並聯總電阻 <strong>RT</strong>，再用 <strong>I × RT ÷ Rn</strong>（RT 不是電阻之和！）。</li>
@@ -446,6 +501,16 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p>實際電源都有內部電阻 r。為了化簡複雜電路，實際電壓源與實際電流源可以透過歐姆定律<strong>等效互換</strong>，對外接負載 RL 而言效果完全一樣。</p>
       <p class="formula">電壓源 → 電流源：I = E ÷ r（r 改並聯）</p>
       <p class="formula">電流源 → 電壓源：E = I × r（r 改串聯）</p>
+      <details class="proof"><summary>證明：電壓源與電流源互換</summary>
+        <ol>
+          <li>兩個電路「等效」的意思是：接上任何負載，端電壓 v 與輸出電流 i 都相同。</li>
+          <li>電壓源 E 串聯內阻 r，輸出電流 i 時內阻有壓降：<span class="eq">v = E − r × i</span></li>
+          <li>電流源 I 並聯內阻 r，輸出 i 時內阻分到 I − i：<span class="eq">v = (I − i) × r = I × r − r × i</span></li>
+          <li>兩式對任何 i 都相同的條件是：<span class="eq">內阻 r 相同，而且 <strong>E = I × r</strong>，也就是 <strong>I = E ÷ r</strong></span></li>
+          <li>理想電壓源 r = 0，v 永遠是 E；理想電流源 r = ∞，i 永遠是 I。所以理想電源不能互換。</li>
+          <li>用互換台的預設值檢查（10 V、2 Ω，R<sub>L</sub> = 8 Ω）：<span class="eq">I = <span class="mfr"><span>10</span><span>2</span></span> = 5 A</span><span class="eq">電壓源：I<sub>L</sub> = <span class="mfr"><span>10</span><span>2 + 8</span></span> = 1 A</span><span class="eq">電流源：I<sub>L</sub> = 5 × <span class="mfr"><span>2</span><span>2 + 8</span></span> = 1 A</span></li>
+        </ol>
+      </details>
       <ul>
         <li><strong>理想電壓源</strong>：內阻 r = 0（視為短路），負載端電壓恆等於 E。實際電壓源內阻<strong>越小越好</strong>。</li>
         <li><strong>理想電流源</strong>：內阻 r = ∞（視為開路），負載電流恆等於 I。實際電流源內阻<strong>越大越好</strong>。</li>
@@ -488,6 +553,19 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p class="formula">△ → Y：Ra = (R₂ × R₃) ÷ (R₁ + R₂ + R₃)</p>
       <p class="formula">Y → △：R₁ = (RaRb + RbRc + RcRa) ÷ Ra</p>
       <p class="formula">三電阻相同：R△ = 3 × RY（口訣：三角等於三 Y）</p>
+      <details class="proof"><summary>證明：Y–△ 互換公式</summary>
+        <ol>
+          <li>兩個電路等效，就是任兩端看入的電阻都相同。設 △ 三邊和 S = R<sub>1</sub> + R<sub>2</sub> + R<sub>3</sub>。</li>
+          <li>a、b 兩端：Y 形是 R<sub>a</sub> + R<sub>b</sub>（c 端懸空）；△ 形是 ab 邊 R<sub>3</sub> 並聯另外兩邊串聯：<span class="eq">R<sub>a</sub> + R<sub>b</sub> = <span class="mfr"><span>R<sub>3</sub>(R<sub>1</sub> + R<sub>2</sub>)</span><span>S</span></span></span></li>
+          <li>b、c 與 c、a 兩端同理：<span class="eq">R<sub>b</sub> + R<sub>c</sub> = <span class="mfr"><span>R<sub>1</sub>(R<sub>2</sub> + R<sub>3</sub>)</span><span>S</span></span></span><span class="eq">R<sub>c</sub> + R<sub>a</sub> = <span class="mfr"><span>R<sub>2</sub>(R<sub>3</sub> + R<sub>1</sub>)</span><span>S</span></span></span></li>
+          <li>三式相加再除以 2：<span class="eq">R<sub>a</sub> + R<sub>b</sub> + R<sub>c</sub> = <span class="mfr"><span>R<sub>1</sub>R<sub>2</sub> + R<sub>2</sub>R<sub>3</sub> + R<sub>3</sub>R<sub>1</sub></span><span>S</span></span></span></li>
+          <li>減去 b、c 那一式，只剩 R<sub>a</sub>：<span class="eq"><strong>R<sub>a</sub> = <span class="mfr"><span>R<sub>2</sub> × R<sub>3</sub></span><span>R<sub>1</sub> + R<sub>2</sub> + R<sub>3</sub></span></span></strong></span></li>
+          <li>R<sub>b</sub>、R<sub>c</sub> 同理，都是「夾住該頂點的兩邊乘積 ÷ 三邊和」。反過來，把三個 Y 電阻兩兩相乘再相加：<span class="eq">R<sub>a</sub>R<sub>b</sub> + R<sub>b</sub>R<sub>c</sub> + R<sub>c</sub>R<sub>a</sub> = <span class="mfr"><span>R<sub>1</sub>R<sub>2</sub>R<sub>3</sub> × S</span><span>S²</span></span> = <span class="mfr"><span>R<sub>1</sub>R<sub>2</sub>R<sub>3</sub></span><span>S</span></span></span></li>
+          <li>除以 R<sub>a</sub> = R<sub>2</sub>R<sub>3</sub>/S：<span class="eq"><strong>R<sub>1</sub> = <span class="mfr"><span>R<sub>a</sub>R<sub>b</sub> + R<sub>b</sub>R<sub>c</sub> + R<sub>c</sub>R<sub>a</sub></span><span>R<sub>a</sub></span></span></strong></span></li>
+          <li>三個電阻相同時，代入 △→Y：<span class="eq">R<sub>Y</sub> = <span class="mfr"><span>R<sub>△</sub> × R<sub>△</sub></span><span>3R<sub>△</sub></span></span> = <span class="mfr"><span>R<sub>△</sub></span><span>3</span></span>，<strong>R<sub>△</sub> = 3R<sub>Y</sub></strong></span></li>
+          <li>用轉換器的預設值檢查：<span class="eq">△→Y（8、4、4 Ω）：R<sub>a</sub> = <span class="mfr"><span>4 × 4</span><span>16</span></span> = 1 Ω，R<sub>b</sub> = <span class="mfr"><span>8 × 4</span><span>16</span></span> = 2 Ω，R<sub>c</sub> = 2 Ω</span><span class="eq">Y→△（3、6、2 Ω）：兩兩乘積和 = 18 + 12 + 6 = 36，R<sub>1</sub> = <span class="mfr"><span>36</span><span>3</span></span> = 12 Ω</span></li>
+        </ol>
+      </details>
       <ul>
         <li><strong>△ 化 Y 口訣</strong>：夾住該頂點的<strong>兩側電阻乘積</strong> ÷ △ 三邊總和。</li>
         <li><strong>Y 化 △ 口訣</strong>：Y 形<strong>兩兩相乘之和</strong> ÷ <strong>對面最遠</strong>的電阻。</li>
@@ -535,6 +613,16 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <h2>對邊乘積相等，檢流計歸零</h2>
       <p>惠斯登電橋是用來精密測量未知電阻 Rx 的經典電路。調整可變電阻 Rs，直到中間檢流計 G 電流為 <strong>0 A</strong>，即達<strong>電橋平衡</strong>。</p>
       <p class="formula"><span class="fseg">R₁ × Rx = R₂ × Rs</span>　　<span class="fseg">⇒</span>　　<span class="fseg">Rx = (R₂ ÷ R₁) × Rs</span></p>
+      <details class="proof"><summary>證明：平衡條件 R<sub>1</sub> × R<sub>x</sub> = R<sub>2</sub> × R<sub>s</sub></summary>
+        <ol>
+          <li>平衡時檢流計沒有電流，可以先拿掉。左邊 R<sub>1</sub> 與 R<sub>s</sub> 串聯，右邊 R<sub>2</sub> 與 R<sub>x</sub> 串聯，各自分壓（3-2）：<span class="eq">V<sub>左</sub> = E × <span class="mfr"><span>R<sub>s</sub></span><span>R<sub>1</sub> + R<sub>s</sub></span></span>，V<sub>右</sub> = E × <span class="mfr"><span>R<sub>x</sub></span><span>R<sub>2</sub> + R<sub>x</sub></span></span></span></li>
+          <li>檢流計沒有電流，表示兩點電位相同：<span class="eq"><span class="mfr"><span>R<sub>s</sub></span><span>R<sub>1</sub> + R<sub>s</sub></span></span> = <span class="mfr"><span>R<sub>x</sub></span><span>R<sub>2</sub> + R<sub>x</sub></span></span></span></li>
+          <li>交叉相乘：<span class="eq">R<sub>s</sub>(R<sub>2</sub> + R<sub>x</sub>) = R<sub>x</sub>(R<sub>1</sub> + R<sub>s</sub>)</span><span class="eq">R<sub>s</sub>R<sub>2</sub> + R<sub>s</sub>R<sub>x</sub> = R<sub>x</sub>R<sub>1</sub> + R<sub>x</sub>R<sub>s</sub></span></li>
+          <li>兩邊的 R<sub>s</sub>R<sub>x</sub> 消去：<span class="eq"><strong>R<sub>1</sub> × R<sub>x</sub> = R<sub>2</sub> × R<sub>s</sub></strong>，R<sub>x</sub> = <span class="mfr"><span>R<sub>2</sub></span><span>R<sub>1</sub></span></span> × R<sub>s</sub></span></li>
+          <li>兩點電位相同，中間接什麼元件都沒有電流，所以可視為開路或短路。</li>
+          <li>用實驗台的預設值檢查（12、4、3 Ω，R<sub>s</sub> = 9 Ω）：<span class="eq">12 × 3 = 36 = 4 × 9</span></li>
+        </ol>
+      </details>
       <ul>
         <li>平衡時 <strong>Va = Vb</strong>，兩點電位差為 0，中間支路沒有電流流過。</li>
         <li>因此中間元件（檢流計或電阻）可視為<strong>開路</strong>或<strong>短路</strong>，不必做 Y–△ 轉換！</li>
@@ -600,6 +688,21 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p>利用串聯分壓與並聯分流，就能把小量程電錶改裝成大量程電錶：</p>
       <p class="formula">電壓錶倍增器（串聯）：Rm = RV × (m − 1)</p>
       <p class="formula">電流錶分流器（並聯）：Rs = RA ÷ (n − 1)</p>
+      <details class="proof"><summary>證明：倍增器 R<sub>m</sub> = R<sub>V</sub>(m − 1)，分流器 R<sub>s</sub> = R<sub>A</sub>/(n − 1)</summary>
+        <ol>
+          <li><strong>電壓錶</strong>：錶頭滿刻度時電流固定為 V<sub>V</sub> ÷ R<sub>V</sub>。串聯 R<sub>m</sub> 後，同樣的電流要對應目標電壓 V<sub>T</sub>：<span class="eq">V<sub>T</sub> = <span class="mfr"><span>V<sub>V</sub></span><span>R<sub>V</sub></span></span> × (R<sub>V</sub> + R<sub>m</sub>)</span></li>
+          <li>令倍率 m = V<sub>T</sub> ÷ V<sub>V</sub>，兩邊除以 V<sub>V</sub>：<span class="eq">m = <span class="mfr"><span>R<sub>V</sub> + R<sub>m</sub></span><span>R<sub>V</sub></span></span>，<strong>R<sub>m</sub> = R<sub>V</sub>(m − 1)</strong></span></li>
+          <li><strong>電流錶</strong>：錶頭滿刻度電流 I<sub>A</sub>，兩端電壓 I<sub>A</sub>R<sub>A</sub>。要量 n 倍的電流，多出的 (n − 1)I<sub>A</sub> 從並聯的 R<sub>s</sub> 分走，兩者電壓相同：<span class="eq">I<sub>A</sub>R<sub>A</sub> = (n − 1)I<sub>A</sub> × R<sub>s</sub></span><span class="eq"><strong>R<sub>s</sub> = <span class="mfr"><span>R<sub>A</sub></span><span>n − 1</span></span></strong></span></li>
+          <li>用計算器的預設值檢查（10 V 錶、1 kΩ，量 100 V）：<span class="eq">m = 10，R<sub>m</sub> = 1 kΩ × 9 = 9 kΩ</span></li>
+        </ol>
+      </details>
+      <details class="proof"><summary>證明：額定電壓相同的燈泡串聯，瓦數小的較亮</summary>
+        <ol>
+          <li>由額定值求燈泡電阻（P = V²/R）：<span class="eq">R = <span class="mfr"><span>V²</span><span>P</span></span>，瓦數愈小，電阻愈<strong>大</strong></span></li>
+          <li>串聯時電流相同，P = I²R，電阻大的消耗功率較大，所以較亮。</li>
+          <li>用比較台的預設值檢查（220 V，110 V/25 W 與 110 V/100 W）：<span class="eq">R₁ = <span class="mfr"><span>110²</span><span>25</span></span> = 484 Ω，R₂ = <span class="mfr"><span>110²</span><span>100</span></span> = 121 Ω</span><span class="eq">I = <span class="mfr"><span>220</span><span>605</span></span> = 0.364 A</span><span class="eq">V₁ = 0.364 × 484 = 176 V，P₁ = 0.364² × 484 = 64 W</span><span class="eq">V₂ = 44 V，P₂ = 16 W</span></li>
+        </ol>
+      </details>
       <ul>
         <li><strong>電壓錶</strong>與待測元件<strong>並聯</strong>，內阻越大越好（理想為 ∞），擴大範圍要<strong>串聯高電阻</strong>。</li>
         <li><strong>電流錶</strong>與待測元件<strong>串聯</strong>，內阻越小越好（理想為 0），擴大範圍要<strong>並聯低電阻</strong>。</li>
@@ -674,6 +777,10 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
 .exam .opts li.ok { background: var(--sunk); font-weight: 700; color: var(--ok); }
 .exam .yr { font-family: var(--font-num); font-size: 12px; background: var(--amber); color: #14213D; border-radius: 999px; padding: 1px 8px; margin-right: 6px; font-weight: 700; }
 .exam .fig, .q .fig { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 8px; padding: 8px; margin: 2px 0 4px; }
+.proof { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0 16px; margin-top: -6px; }
+.proof summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--accent); }
+.proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
+.proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
 .mfr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; margin: 2px .15em; font-size: .92em; }
 .mfr > span { display: block; padding: 0 .25em; white-space: nowrap; }
 .mfr > span:first-child { border-bottom: 1.2px solid currentColor; }
