@@ -154,6 +154,10 @@ table.sym td.s { font-family: var(--font-num); font-size: 19px; font-weight: 700
 .exam .opts li.ok { background: var(--sunk); font-weight: 700; color: var(--ok); }
 .exam .yr { font-family: var(--font-num); font-size: 12px; background: var(--amber); color: #14213D; border-radius: 999px; padding: 1px 8px; margin-right: 6px; font-weight: 700; }
 .exam .fig, .q .fig { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 8px; padding: 8px; margin: 2px 0 4px; }
+.proof { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0 16px; margin-top: -6px; }
+.proof summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--accent); }
+.proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
+.proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
 .mfr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; margin: 2px .15em; font-size: .92em; }
 .mfr > span { display: block; padding: 0 .25em; white-space: nowrap; }
 .mfr > span:first-child { border-bottom: 1.2px solid currentColor; }
@@ -227,6 +231,15 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <h2>選定接地點，用 KCL 解出節點電位</h2>
       <p>節點電壓法結合 <strong>KCL</strong> 與歐姆定律：先選定一個參考節點（接地 0 V），對每個未知的獨立節點列出電流代數和為 0 的方程式。</p>
       <p class="formula">(V₁ − E₁)/R₁ + (V₁ − E₂)/R₂ + V₁/R₃ = 0</p>
+      <details class="proof"><summary>證明：節點方程式與「N − 1 個方程式」</summary>
+        <ol>
+          <li>節點 1 接了三條支路。每條支路電流（由節點流出）= 兩端電位差 ÷ 電阻。例如經 R<sub>1</sub> 流向電源 E<sub>1</sub> 的電流是：<span class="eq"><span class="mfr"><span>V<sub>1</sub> − E<sub>1</sub></span><span>R<sub>1</sub></span></span></span></li>
+          <li>接地支路的另一端是 0 V，所以電流是 V<sub>1</sub>/R<sub>3</sub>。由 KCL，流出節點的電流總和為 0：<span class="eq"><strong><span class="mfr"><span>V<sub>1</sub> − E<sub>1</sub></span><span>R<sub>1</sub></span></span> + <span class="mfr"><span>V<sub>1</sub> − E<sub>2</sub></span><span>R<sub>2</sub></span></span> + <span class="mfr"><span>V<sub>1</sub></span><span>R<sub>3</sub></span></span> = 0</strong></span></li>
+          <li>方程式只有一個未知數 V₁，所以設節點電位比設支路電流少很多未知數。</li>
+          <li>為什麼只要 N − 1 個方程式？每條支路的電流都由一個節點流出、流入另一個節點，把所有節點的 KCL 相加，每個電流正負各出現一次，總和恆為 0。所以最後一個方程式可由其他方程式推得，不是獨立的。</li>
+          <li>用求解台的預設值檢查（6 V、−12 V，3、2、6 Ω）。兩邊乘以 6：<span class="eq">2(V<sub>1</sub> − 6) + 3(V<sub>1</sub> + 12) + V<sub>1</sub> = 0</span><span class="eq">6V<sub>1</sub> + 24 = 0，V<sub>1</sub> = −4 V</span></li>
+        </ol>
+      </details>
       <ul>
         <li>有 N 個節點時，通常只需列 <strong>N − 1</strong> 個獨立節點方程式。</li>
         <li>支路若直接串聯電流源，該支路電流直接取電流源值。</li>
@@ -272,6 +285,16 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p>迴路電流法以 <strong>KVL</strong> 為核心，為每個最小迴路設定假想電流 Ia、Ib，再用「自電阻 × 本迴路電流 ± 共用電阻 × 相鄰迴路電流 = 電動勢代數和」快速列式。</p>
       <p class="formula">(R₁ + Rm)Ia − RmIb = E₁ − Em</p>
       <p class="formula">−RmIa + (R₂ + Rm)Ib = Em − E₂</p>
+      <details class="proof"><summary>證明：迴路方程式</summary>
+        <ol>
+          <li>設左、右迴路電流 I<sub>a</sub>、I<sub>b</sub> 都是順時針。共用電阻 R<sub>m</sub> 同時有兩個迴路電流流過，方向相反，實際電流是兩者的差：<span class="eq">流過 R<sub>m</sub> 的電流 = I<sub>a</sub> − I<sub>b</sub></span></li>
+          <li>沿左迴路繞一圈，由 KVL，電阻壓降總和 = 電源電動勢的代數和：<span class="eq">R<sub>1</sub>I<sub>a</sub> + R<sub>m</sub>(I<sub>a</sub> − I<sub>b</sub>) = E<sub>1</sub> − E<sub>m</sub></span></li>
+          <li>展開整理，就是「自電阻 × 本迴路電流 − 共用電阻 × 相鄰迴路電流」：<span class="eq"><strong>(R<sub>1</sub> + R<sub>m</sub>)I<sub>a</sub> − R<sub>m</sub>I<sub>b</sub> = E<sub>1</sub> − E<sub>m</sub></strong></span></li>
+          <li>右迴路同理，流過 R<sub>m</sub> 的電流是 I<sub>b</sub> − I<sub>a</sub>：<span class="eq">R<sub>2</sub>I<sub>b</sub> + R<sub>m</sub>(I<sub>b</sub> − I<sub>a</sub>) = E<sub>m</sub> − E<sub>2</sub></span><span class="eq"><strong>−R<sub>m</sub>I<sub>a</sub> + (R<sub>2</sub> + R<sub>m</sub>)I<sub>b</sub> = E<sub>m</sub> − E<sub>2</sub></strong></span></li>
+          <li>每個迴路電流在節點都是流進又流出，所以 KCL 自動成立，只要列 KVL 即可。</li>
+          <li>用求解器的預設值檢查：<span class="eq">6I<sub>a</sub> − I<sub>b</sub> = 11，−I<sub>a</sub> + 4I<sub>b</sub> = 2</span><span class="eq">由第一式 I<sub>b</sub> = 6I<sub>a</sub> − 11，代入第二式：23I<sub>a</sub> = 46</span><span class="eq">I<sub>a</sub> = 2 A，I<sub>b</sub> = 1 A，共用支路 2 − 1 = 1 A</span></li>
+        </ol>
+      </details>
       <ul>
         <li>兩迴路電流流過共用電阻<strong>方向相同取正（+）</strong>，<strong>方向相反取負（−）</strong>。</li>
         <li>若某迴路外圍含有獨立電流源，該迴路電流<strong>直接等於電流源值</strong>，少解一條方程式！</li>
@@ -307,6 +330,16 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p>多電源線性電路中，任一元件的電壓或電流，等於各獨立電源<strong>單獨作用</strong>時所產生分量的代數總和。</p>
       <p class="formula">移除口訣：電壓源短路（0 V）、電流源開路（0 A）</p>
       <p class="formula"><span class="fseg">I = I_V + I_A</span>　　<span class="fseg">⚠️ 但 P ≠ P_V + P_A</span></p>
+      <details class="proof"><summary>證明：I = I<sub>V</sub> + I<sub>A</sub>，但 P ≠ P<sub>V</sub> + P<sub>A</sub></summary>
+        <ol>
+          <li>以拆解台的電路為例：E 經 R<sub>1</sub> 接到節點，電流源 I<sub>s</sub> 也注入此節點，R<sub>2</sub> 由節點接地。設節點電壓 V，由 KCL：<span class="eq"><span class="mfr"><span>V − E</span><span>R<sub>1</sub></span></span> + <span class="mfr"><span>V</span><span>R<sub>2</sub></span></span> = I<sub>s</sub></span></li>
+          <li>兩邊乘以 R<sub>1</sub>R<sub>2</sub>，解出 V，再除以 R<sub>2</sub> 得 R<sub>2</sub> 的電流：<span class="eq">I = <span class="mfr"><span>E</span><span>R<sub>1</sub> + R<sub>2</sub></span></span> + I<sub>s</sub> × <span class="mfr"><span>R<sub>1</sub></span><span>R<sub>1</sub> + R<sub>2</sub></span></span></span></li>
+          <li>第一項正是把 I<sub>s</sub> 開路（I<sub>s</sub> = 0）時的電流，第二項正是把 E 短路（E = 0）時的電流：<span class="eq"><strong>I = I<sub>V</sub> + I<sub>A</sub></strong></span></li>
+          <li>KCL、KVL 和歐姆定律都是一次式，解出來的電流一定是「每個電源 × 常數」再相加，這就是重疊定理成立的原因。電源歸零的方式也由此而來：電壓源為 0 V 就是短路，電流源為 0 A 就是開路。</li>
+          <li>功率是電流的平方，展開後多出一個交叉項，所以不能把兩個分量的功率直接相加：<span class="eq">P = (I<sub>V</sub> + I<sub>A</sub>)²R = I<sub>V</sub>²R + I<sub>A</sub>²R + <strong>2I<sub>V</sub>I<sub>A</sub>R</strong></span></li>
+          <li>用拆解台的預設值檢查（15 V、5 A、9 Ω、6 Ω）：<span class="eq">I<sub>V</sub> = <span class="mfr"><span>15</span><span>15</span></span> = 1 A，I<sub>A</sub> = 5 × <span class="mfr"><span>9</span><span>15</span></span> = 3 A，I = 4 A</span><span class="eq">正確功率 4² × 6 = 96 W</span><span class="eq">分量功率和 1² × 6 + 3² × 6 = 60 W，少了交叉項 2 × 1 × 3 × 6 = 36 W</span></li>
+        </ol>
+      </details>
       <ul>
         <li>分量方向或極性<strong>相同相加、相反相減</strong>。</li>
         <li><strong>必考陷阱</strong>：功率 P = I²R 屬非線性關係，<strong>不能直接用重疊定理相加</strong>，必須先求總電流 I 再算 I²R！</li>
@@ -347,6 +380,16 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p>針對負載 RL 兩端（a、b）看進去的任何線性網路，都能化簡為<strong>單一電壓源 ETh 串聯單一電阻 RTh</strong>。</p>
       <p class="formula"><span class="fseg">ETh = Vab（開路電壓）</span>　　<span class="fseg">RTh = Rab（電源歸零）</span></p>
       <p class="formula"><span class="fseg">IL = ETh ÷ (RTh + RL)</span>　　<span class="fseg">VL = IL × RL</span></p>
+      <details class="proof"><summary>證明：任何線性網路都等於 E<sub>Th</sub> 串聯 R<sub>Th</sub></summary>
+        <ol>
+          <li>把 a、b 兩端外接的負載換成一個電流源 i（抽走電流 i）。網路內只有電阻和電源，由重疊定理，端電壓 v 是兩部分相加：<span class="eq">v = （網路內電源單獨作用的電壓）+（i 單獨作用的電壓）</span></li>
+          <li>第一部分是 i = 0，也就是 a、b <strong>開路</strong>時的電壓，定義為 E<sub>Th</sub>。</li>
+          <li>第二部分是網路內電源全部歸零，只剩電阻網路。從 a、b 看入的電阻是 R<sub>Th</sub>，抽走電流 i 時電壓下降 i × R<sub>Th</sub>：<span class="eq">v = E<sub>Th</sub> − R<sub>Th</sub> × i</span></li>
+          <li>這和「電壓源 E<sub>Th</sub> 串聯電阻 R<sub>Th</sub>」的端電壓完全相同，所以對任何負載都等效。</li>
+          <li>接上 R<sub>L</sub>，由 KVL：<span class="eq"><strong>I<sub>L</sub> = <span class="mfr"><span>E<sub>Th</sub></span><span>R<sub>Th</sub> + R<sub>L</sub></span></span></strong>，V<sub>L</sub> = I<sub>L</sub> × R<sub>L</sub></span></li>
+          <li>用化簡器的預設值檢查（12 V，6、3、10 Ω，RL = 8 Ω）：<span class="eq">開路時 R<sub>3</sub> 沒有電流：E<sub>Th</sub> = 12 × <span class="mfr"><span>3</span><span>6 + 3</span></span> = 4 V</span><span class="eq">R<sub>Th</sub> = (6 // 3) + 10 = 2 + 10 = 12 Ω</span><span class="eq">I<sub>L</sub> = <span class="mfr"><span>4</span><span>12 + 8</span></span> = 0.2 A，V<sub>L</sub> = 0.2 × 8 = 1.6 V</span></li>
+        </ol>
+      </details>
       <ul>
         <li><strong>步驟 1</strong>：移開待測負載 RL，標出 a、b 兩端。</li>
         <li><strong>步驟 2</strong>：求開路電壓 <strong>ETh = Vab</strong>（開路支路沒電流，無壓降！）。</li>
@@ -385,6 +428,17 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p>負載電阻過小（接近短路）時電壓趨近 0；負載電阻過大（接近開路）時電流趨近 0。唯有<strong>負載電阻等於戴維寧等效電阻</strong>時，負載消耗的功率達到最高峰。</p>
       <p class="formula"><span class="fseg">條件：RL = RTh</span>　　<span class="fseg">Pmax = ETh² ÷ (4 × RTh)</span></p>
       <p class="formula">效率 η = RL ÷ (RTh + RL)　⇒　最大功率時 η = 50%</p>
+      <details class="proof"><summary>證明：R<sub>L</sub> = R<sub>Th</sub> 時功率最大，P<sub>max</sub> = E<sub>Th</sub>²/(4R<sub>Th</sub>)</summary>
+        <ol>
+          <li>負載功率：<span class="eq">P = I<sub>L</sub>²R<sub>L</sub> = <span class="mfr"><span>E<sub>Th</sub>² × R<sub>L</sub></span><span>(R<sub>Th</sub> + R<sub>L</sub>)²</span></span></span></li>
+          <li>分母可以改寫成兩項（展開後兩邊相同）：<span class="eq">(R<sub>Th</sub> + R<sub>L</sub>)² = (R<sub>L</sub> − R<sub>Th</sub>)² + 4R<sub>Th</sub>R<sub>L</sub></span></li>
+          <li>平方項不會是負數，所以分母至少是 4R<sub>Th</sub>R<sub>L</sub>，P 最多是：<span class="eq">P ≤ <span class="mfr"><span>E<sub>Th</sub>² × R<sub>L</sub></span><span>4R<sub>Th</sub>R<sub>L</sub></span></span> = <span class="mfr"><span>E<sub>Th</sub>²</span><span>4R<sub>Th</sub></span></span></span></li>
+          <li>等號只在 R<sub>L</sub> − R<sub>Th</sub> = 0 時成立：<span class="eq"><strong>R<sub>L</sub> = R<sub>Th</sub> 時，P<sub>max</sub> = <span class="mfr"><span>E<sub>Th</sub>²</span><span>4R<sub>Th</sub></span></span></strong></span></li>
+          <li>效率是負載功率占總功率的比例，電流相同，約掉 I<sub>L</sub>²：<span class="eq">η = <span class="mfr"><span>I<sub>L</sub>²R<sub>L</sub></span><span>I<sub>L</sub>²(R<sub>Th</sub> + R<sub>L</sub>)</span></span> = <strong><span class="mfr"><span>R<sub>L</sub></span><span>R<sub>Th</sub> + R<sub>L</sub></span></span></strong></span><span class="eq">R<sub>L</sub> = R<sub>Th</sub> 時 η = <span class="mfr"><span>1</span><span>2</span></span> = 50%</span></li>
+          <li>陷阱：若 R<sub>L</sub> 固定、改調內阻 r，P = E²R<sub>L</sub>/(r + R<sub>L</sub>)² 的分母隨 r 增大，所以 <strong>r = 0</strong> 時功率最大，不是 r = R<sub>L</sub>。</li>
+          <li>用實驗台的預設值檢查（8 V、2 Ω）：<span class="eq">P<sub>max</sub> = <span class="mfr"><span>8²</span><span>4 × 2</span></span> = 8 W</span></li>
+        </ol>
+      </details>
       <ul>
         <li>複雜電路求最大功率：<strong>先求 ETh 與 RTh</strong>，再套用 Pmax 公式。</li>
         <li>若改成調整「內阻 r」而 RL 固定，則內阻 <strong>r = 0 Ω</strong> 時 RL 功率最大（例題 4-14 練習 19 的經典陷阱！）。</li>
@@ -445,6 +499,16 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p>與戴維寧相對，諾頓定理把複雜線性網路化簡為<strong>單一電流源 IN 並聯單一電阻 RN</strong>。</p>
       <p class="formula"><span class="fseg">RN = RTh</span>　　<span class="fseg">IN = Isc（a、b 兩端短路電流）</span></p>
       <p class="formula">IL = IN × RN ÷ (RN + RL)</p>
+      <details class="proof"><summary>證明：R<sub>N</sub> = R<sub>Th</sub>，I<sub>N</sub> = 短路電流，I<sub>L</sub> = I<sub>N</sub>R<sub>N</sub>/(R<sub>N</sub> + R<sub>L</sub>)</summary>
+        <ol>
+          <li>由戴維寧定理，網路的端電壓是：<span class="eq">v = E<sub>Th</sub> − R<sub>Th</sub> × i</span></li>
+          <li>「電流源 I<sub>N</sub> 並聯電阻 R<sub>N</sub>」抽走電流 i 時，流過 R<sub>N</sub> 的電流是 I<sub>N</sub> − i：<span class="eq">v = (I<sub>N</sub> − i) × R<sub>N</sub> = I<sub>N</sub>R<sub>N</sub> − R<sub>N</sub> × i</span></li>
+          <li>兩式對任何 i 都要相同，逐項比較：<span class="eq"><strong>R<sub>N</sub> = R<sub>Th</sub></strong>，I<sub>N</sub>R<sub>N</sub> = E<sub>Th</sub></span></li>
+          <li>a、b 短路時 v = 0，代入第一式，i 就是短路電流：<span class="eq">I<sub>sc</sub> = <span class="mfr"><span>E<sub>Th</sub></span><span>R<sub>Th</sub></span></span> = <strong>I<sub>N</sub></strong></span></li>
+          <li>接上 R<sub>L</sub>，I<sub>N</sub> 分給 R<sub>N</sub> 與 R<sub>L</sub>，依並聯分流：<span class="eq"><strong>I<sub>L</sub> = I<sub>N</sub> × <span class="mfr"><span>R<sub>N</sub></span><span>R<sub>N</sub> + R<sub>L</sub></span></span></strong></span></li>
+          <li>用實驗台的預設值檢查（15 V/3 Ω、18 V/6 Ω，RL = 4 Ω）：<span class="eq">R<sub>N</sub> = 3 // 6 = 2 Ω</span><span class="eq">短路時兩個電源各自經電阻流入短路線：I<sub>N</sub> = <span class="mfr"><span>15</span><span>3</span></span> + <span class="mfr"><span>18</span><span>6</span></span> = 8 A</span><span class="eq">I<sub>L</sub> = 8 × <span class="mfr"><span>2</span><span>2 + 4</span></span> = 2.667 A</span></li>
+        </ol>
+      </details>
       <ul>
         <li><strong>RN 求法與 RTh 完全相同</strong>：電壓源短路、電流源開路。</li>
         <li><strong>IN 求法關鍵</strong>：必須把 a、b 兩端<strong>短路</strong>，算出由 a 流向 b 的短路電流。</li>
@@ -486,6 +550,14 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <p>戴維寧與諾頓等效電路源自同一個原始網路，兩者對外完全等效，轉換公式與第 3 章「電壓源 ⇄ 電流源」完全相同：</p>
       <p class="formula">戴維寧 → 諾頓：IN = ETh ÷ RTh，RN = RTh</p>
       <p class="formula">諾頓 → 戴維寧：ETh = IN × RN，RTh = RN</p>
+      <details class="proof"><summary>證明：戴維寧與諾頓互換</summary>
+        <ol>
+          <li>由上一個證明，兩種等效電路的端電壓相同的條件是：<span class="eq">R<sub>N</sub> = R<sub>Th</sub>，E<sub>Th</sub> = I<sub>N</sub> × R<sub>N</sub></span></li>
+          <li>改寫成兩個方向：<span class="eq"><strong>I<sub>N</sub> = <span class="mfr"><span>E<sub>Th</sub></span><span>R<sub>Th</sub></span></span></strong>，<strong>E<sub>Th</sub> = I<sub>N</sub> × R<sub>N</sub></strong></span></li>
+          <li>量測時，開路電壓 V<sub>oc</sub> 就是 E<sub>Th</sub>，短路電流 I<sub>sc</sub> 就是 I<sub>N</sub>，所以：<span class="eq">R<sub>Th</sub> = <span class="mfr"><span>V<sub>oc</sub></span><span>I<sub>sc</sub></span></span></span></li>
+          <li>用轉換器的預設值檢查（20 V、10 Ω，RL = 10 Ω）：<span class="eq">I<sub>N</sub> = <span class="mfr"><span>20</span><span>10</span></span> = 2 A</span><span class="eq">戴維寧：I<sub>L</sub> = <span class="mfr"><span>20</span><span>10 + 10</span></span> = 1 A</span><span class="eq">諾頓：I<sub>L</sub> = 2 × <span class="mfr"><span>10</span><span>10 + 10</span></span> = 1 A</span></li>
+        </ol>
+      </details>
       <ul>
         <li>解題小技巧：哪一種比較好算就先求哪一種，再透過歐姆定律互換，不必重算一遍！</li>
         <li>若實驗量測到某未知網路的開路電壓 Voc 與短路電流 Isc，即可立刻推得 <strong>ETh = Voc、IN = Isc、RTh = Voc ÷ Isc</strong>。</li>
