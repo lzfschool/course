@@ -155,6 +155,10 @@ table.sym td.s { font-family: var(--font-num); font-size: 19px; font-weight: 700
 .exam .opts li.ok { background: var(--sunk); font-weight: 700; color: var(--ok); }
 .exam .yr { font-family: var(--font-num); font-size: 12px; background: var(--amber); color: #14213D; border-radius: 999px; padding: 1px 8px; margin-right: 6px; font-weight: 700; }
 .exam .fig, .q .fig { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 8px; padding: 8px; margin: 2px 0 4px; }
+.proof { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0 16px; margin-top: -6px; }
+.proof summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--accent); }
+.proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
+.proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
 .mfr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; margin: 2px .15em; font-size: .92em; }
 .mfr > span { display: block; padding: 0 .25em; white-space: nowrap; }
 .mfr > span:first-child { border-bottom: 1.2px solid currentColor; }
@@ -235,6 +239,32 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>單相三線平衡時中性線電流 = 0，省下 75% 線損！</h2>
         <p>試著調整 A、B 兩側負載電流，並點選<strong>「模擬中性線斷線」</strong>看看為什麼法規嚴禁在中性線裝保險絲！</p>
         <div class="formula"><span class="fseg">IN = |IA − IB| ｜</span> <span class="fseg">線損 Ploss = (IA² + IB² + IN²)·r</span></div>
+        <details class="proof"><summary>證明：I<sub>N</sub> = |I<sub>A</sub> − I<sub>B</sub>|，線損 = (I<sub>A</sub>² + I<sub>B</sub>² + I<sub>N</sub>²)·r</summary>
+          <ol>
+            <li>單相三線式是兩個 110 V 電源串聯，中間接點引出中性線 N。A 側負載接在 A 線與 N 之間，B 側負載接在 N 與 B 線之間。</li>
+            <li>電流由 A 線流出，經 A 側負載到 N 點；再經 B 側負載，由 B 線流回。在 N 點用 KCL：流進 N 點的 I<sub>A</sub>，其中 I<sub>B</sub> 經 B 側流走，剩下的差額由中性線流回電源：<span class="eq">I<sub>N</sub> = I<sub>A</sub> − I<sub>B</sub></span></li>
+            <li>只看大小時取絕對值：<span class="eq"><strong>I<sub>N</sub> = |I<sub>A</sub> − I<sub>B</sub>|</strong></span></li>
+            <li>兩側都是電阻性負載時，I<sub>A</sub>、I<sub>B</sub> 同相，可以直接相減。若負載的功率因數不同，就要用相量相減（第 8 章）。</li>
+            <li>三條導線的電阻都是 r，各自的損失是 I²r，相加就是總線損：<span class="eq"><strong>線損 = (I<sub>A</sub>² + I<sub>B</sub>² + I<sub>N</sub>²) × r</strong></span></li>
+            <li>平衡時 I<sub>A</sub> = I<sub>B</sub>，所以 I<sub>N</sub> = 0，中性線完全沒有損失。</li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：平衡時線損只有單相二線式的 1/4</summary>
+          <ol>
+            <li>設兩側各取 I 的電流，總功率是 2 × 110 × I。三線式平衡時 I<sub>N</sub> = 0，只有兩條火線有損失：<span class="eq">三線式線損 = I²r + I²r = 2I²r</span></li>
+            <li>改用 110 V 單相二線式供應相同的總功率，電流要加倍成 2I，兩條線都流 2I：<span class="eq">二線式線損 = (2I)²r + (2I)²r = 8I²r</span></li>
+            <li>兩者相比：<span class="eq"><span class="mfr"><span>2I²r</span><span>8I²r</span></span> = <strong><span class="mfr"><span>1</span><span>4</span></span></strong>，省下 75%</span></li>
+            <li>用實驗台的預設值檢查（兩側各 550 W、r = 0.2 Ω）：<span class="eq">I<sub>A</sub> = I<sub>B</sub> ≈ <span class="mfr"><span>550</span><span>110</span></span> = 5 A</span><span class="eq">三線式 ≈ 2 × 5² × 0.2 = 10 W（實驗台扣掉線路壓降後是 9.8 W）</span><span class="eq">二線式 = 2 × 10² × 0.2 = 40 W</span></li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：中性線斷線時，小功率電器會過壓</summary>
+          <ol>
+            <li>中性線斷開後，兩側負載變成串聯，一起接在兩條火線的 220 V 上，依電阻比例分壓：<span class="eq">V<sub>A</sub> = 220 × <span class="mfr"><span>R<sub>A</sub></span><span>R<sub>A</sub> + R<sub>B</sub></span></span></span></li>
+            <li>電阻 R = V²/P，功率愈<strong>小</strong>的電器電阻愈<strong>大</strong>，分到的電壓也愈大。</li>
+            <li>例：A 側 1100 W、B 側 550 W（額定 110 V）：<span class="eq">R<sub>A</sub> = <span class="mfr"><span>110²</span><span>1100</span></span> = 11 Ω，R<sub>B</sub> = <span class="mfr"><span>110²</span><span>550</span></span> = 22 Ω</span><span class="eq">V<sub>A</sub> = 220 × <span class="mfr"><span>11</span><span>33</span></span> = 73.3 V</span><span class="eq">V<sub>B</sub> = 220 × <span class="mfr"><span>22</span><span>33</span></span> = 146.7 V</span></li>
+            <li>550 W 的電器承受 146.7 V，超過額定 110 V，可能燒毀。所以中性線不可裝保險絲或開關。</li>
+          </ol>
+        </details>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>1φ3W 單相三線與中性線斷線實驗台</h3><span>切換正常／中性線斷線觀察電器端電壓</span></div>
@@ -267,6 +297,35 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>Y 接看 VL = √3 VP，Δ 接看 IL = √3 IP，同阻抗 Δ 功率是 Y 的 3 倍！</h2>
         <p>一鍵切換 Y 接與 Δ 接，保持相同線電壓 VL 與相同每相阻抗 Zp，立刻見證 <strong>PΔ = 3 PY</strong>！</p>
         <div class="formula"><span class="fseg">Y 接：VL = √3&nbsp;VP, IL = IP ｜</span> <span class="fseg">Δ 接：VL = VP, IL = √3&nbsp;IP ｜</span> <span class="fseg">PT = √3&nbsp;VL IL cosθ</span></div>
+        <details class="proof"><summary>證明：Y 接 V<sub>L</sub> = √3 V<sub>P</sub>，I<sub>L</sub> = I<sub>P</sub></summary>
+          <ol>
+            <li>Y 接時每相負載的一端接在共同的中性點 n。線電流流過導線後直接進入該相負載，沒有分路：<span class="eq"><strong>I<sub>L</sub> = I<sub>P</sub></strong></span></li>
+            <li>線電壓 ab 是兩個相電壓的差：<span class="eq"><span class="mov">V</span><sub>ab</sub> = <span class="mov">V</span><sub>an</sub> − <span class="mov">V</span><sub>bn</sub> = <span class="mov">V</span><sub>an</sub> + (−<span class="mov">V</span><sub>bn</sub>)</span></li>
+            <li><span class="mov">V</span><sub>an</sub> 與 <span class="mov">V</span><sub>bn</sub> 大小都是 V<sub>P</sub>，相差 120°。把 <span class="mov">V</span><sub>bn</sub> 反向後，它和 <span class="mov">V</span><sub>an</sub> 的夾角變成 180° − 120° = 60°。</li>
+            <li>兩個等長、夾 60° 的向量相加，合成向量在兩者的正中間，與各自夾 30°。各取在合成方向上的分量相加：<span class="eq">V<sub>L</sub> = V<sub>P</sub> cos30° + V<sub>P</sub> cos30° = 2 × V<sub>P</sub> × <span class="mfr"><span><span class="mrt">3</span></span><span>2</span></span></span><span class="eq"><strong>V<sub>L</sub> = <span class="mrt">3</span> V<sub>P</sub></strong></span></li>
+            <li>合成方向在兩者正中間，所以線電壓<strong>超前</strong>對應的相電壓 30°。</li>
+            <li>用實驗台的預設值檢查（220 V）：<span class="eq">V<sub>P</sub> = <span class="mfr"><span>220</span><span><span class="mrt">3</span></span></span> = 127.0 V</span></li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：Δ 接 V<sub>L</sub> = V<sub>P</sub>，I<sub>L</sub> = √3 I<sub>P</sub></summary>
+          <ol>
+            <li>Δ 接時每相負載直接跨在兩條線之間，所以：<span class="eq"><strong>V<sub>L</sub> = V<sub>P</sub></strong></span></li>
+            <li>A 線接到 ab、ca 兩相負載的接點。由 KCL，線電流是兩個相電流的差：<span class="eq"><span class="mov">I</span><sub>A</sub> = <span class="mov">I</span><sub>ab</sub> − <span class="mov">I</span><sub>ca</sub></span></li>
+            <li><span class="mov">I</span><sub>ab</sub> 與 <span class="mov">I</span><sub>ca</sub> 大小都是 I<sub>P</sub>、相差 120°，和 Y 接的電壓是同一個幾何圖形：<span class="eq"><strong>I<sub>L</sub> = <span class="mrt">3</span> I<sub>P</sub></strong></span></li>
+            <li>方向上，線電流<strong>落後</strong>對應的相電流 30°（避雷 3）。</li>
+          </ol>
+        </details>
+        <details class="proof"><summary>證明：P<sub>T</sub> = √3 V<sub>L</sub>I<sub>L</sub> cosθ，PΔ = 3PY</summary>
+          <ol>
+            <li>平衡三相的三個相完全相同，每相功率是 VP IP cosθ（第 10 章），總功率是 3 倍：<span class="eq">P<sub>T</sub> = 3 V<sub>P</sub>I<sub>P</sub> cosθ</span></li>
+            <li>Y 接代入 V<sub>P</sub> = V<sub>L</sub>/√3、I<sub>P</sub> = I<sub>L</sub>：<span class="eq">P<sub>T</sub> = 3 × <span class="mfr"><span>V<sub>L</sub></span><span><span class="mrt">3</span></span></span> × I<sub>L</sub> cosθ = <span class="mrt">3</span> V<sub>L</sub>I<sub>L</sub> cosθ</span></li>
+            <li>Δ 接代入 V<sub>P</sub> = V<sub>L</sub>、I<sub>P</sub> = I<sub>L</sub>/√3：<span class="eq">P<sub>T</sub> = 3 × V<sub>L</sub> × <span class="mfr"><span>I<sub>L</sub></span><span><span class="mrt">3</span></span></span> cosθ = <span class="mrt">3</span> V<sub>L</sub>I<sub>L</sub> cosθ</span></li>
+            <li>兩種接法結果相同，所以是通用公式。3 ÷ √3 = √3：<span class="eq"><strong>P<sub>T</sub> = <span class="mrt">3</span> V<sub>L</sub>I<sub>L</sub> cosθ</strong></span></li>
+            <li>θ 是每相阻抗的角度，不是線電壓與線電流的夾角（兩者相差 30°）。</li>
+            <li>同樣的每相阻抗 Z、同樣的 V<sub>L</sub>：Y 接每相電壓是 V<sub>L</sub>/√3，Δ 接是 V<sub>L</sub>。每相功率與電壓平方成正比：<span class="eq"><span class="mfr"><span>PΔ</span><span>PY</span></span> = (<span class="mfr"><span>V<sub>L</sub></span><span>V<sub>L</sub>/<span class="mrt">3</span></span></span>)² = <strong>3</strong></span></li>
+            <li>用實驗台的預設值檢查（220 V，每相 6 + j8 = 10∠53.1° Ω，PF = 0.6）：<span class="eq">Y：I<sub>L</sub> = <span class="mfr"><span>127.0</span><span>10</span></span> = 12.70 A，P<sub>T</sub> = <span class="mrt">3</span> × 220 × 12.70 × 0.6 = 2.90 kW</span><span class="eq">Δ：I<sub>P</sub> = <span class="mfr"><span>220</span><span>10</span></span> = 22 A，I<sub>L</sub> = <span class="mrt">3</span> × 22 = 38.11 A</span><span class="eq">P<sub>T</sub> = <span class="mrt">3</span> × 220 × 38.11 × 0.6 = 8.71 kW = 3 × 2.90 kW</span></li>
+          </ol>
+        </details>
         <p><strong>負載的性質看每相阻抗 Zp = R + jX：</strong>θ = tan⁻¹(X/R) 是每相電壓與電流的相角差，PF = cosθ。三相功率公式裡的 θ 就是這個角度；X 的正負決定負載是電感性還是電容性。</p>
         <div class="zones" id="tpZones">
           <div class="zone c" data-z="c"><b>X &lt; 0：電容性負載</b><span>每相電流<strong>超前</strong>相電壓 θ，PF 為「超前」；虛功率 QT 為負（向電源提供虛功）。</span></div>
@@ -321,6 +380,15 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <h2>感電電流超過 15 mA 就可能抓死電線，防範勝於急救！</h2>
         <p>拉動「通過人體電流（mA）」滑桿，對應人體生理效應與漏電斷路器（ELCB）保護門檻，並熟記 A/B/C/D 四類火災滅火器配對。</p>
         <div class="formula"><span class="fseg">住宅漏電斷路器：15–30&nbsp;mA / 0.1&nbsp;s ｜</span> <span class="fseg">電氣火災 = C 類（乾粉／CO₂）</span></div>
+        <details class="proof"><summary>說明：漏電斷路器如何偵測漏電</summary>
+          <ol>
+            <li>15–30 mA、0.1 秒是<strong>法規與產品標準</strong>依人體實驗資料訂定的數值，不是推導出來的。下面說明斷路器偵測漏電的原理。</li>
+            <li>正常時，電流由火線流到電器，再全部由中性線流回，兩線電流大小相等、方向相反：<span class="eq">I<sub>火</sub> − I<sub>中</sub> = 0</span></li>
+            <li>漏電時，有一部分電流經人體或外殼流入大地，沒有回到中性線。由 KCL：<span class="eq">I<sub>漏</sub> = I<sub>火</sub> − I<sub>中</sub></span></li>
+            <li>斷路器讓兩條線一起穿過同一個鐵心線圈，兩線電流產生的磁通正好抵消；有漏電時差額產生磁通，在線圈感應出電壓（第 6 章），超過門檻就跳脫。</li>
+            <li>所以斷路器量的是兩線電流的<strong>差</strong>，不管負載電流多大，只要漏電達到設定值就會動作。</li>
+          </ol>
+        </details>
       </div>
       <div class="lab">
         <div class="lab-title"><h3>感電電流人體效應與用電安全診斷台</h3><span>拖動通過人體電流 mA 看危險等級</span></div>
