@@ -193,6 +193,22 @@ table.t5 td.l { text-align: left; white-space: normal; }
 .exam .fig { display: block; box-sizing: border-box; max-width: 100%; height: auto; align-self: center; background: #fff; border-radius: 8px; padding: 8px; }
 .exam .q .src { margin: 0; }
 .exam u { text-decoration-thickness: 2px; text-underline-offset: 3px; }
+/* 實體照片 */
+.photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 16px 0; }
+.photos figure { margin: 0; min-width: 0; }
+.photos .ph { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: zoom-in; overflow: hidden; }
+.photos .ph:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.photos img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+.photos figcaption { margin-top: 6px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.photos figcaption b, .photos figcaption span, .photos figcaption small { display: block; }
+.photos figcaption span { color: var(--muted); }
+.photos figcaption small { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.photos figcaption a { color: inherit; }
+.phbox { border: 0; border-radius: 14px; padding: 16px; background: var(--surface); color: var(--fg); max-width: min(92vw, 820px); box-sizing: border-box; }
+.phbox::backdrop { background: rgba(0, 0, 0, .7); }
+.phbox img { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; }
+.phbox p { margin: 10px 0; }
+@media (max-width: 480px) { .photos { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
 <body>
@@ -431,6 +447,9 @@ function exam(E, F) {
   bar.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; [...bar.children].forEach(x => x.setAttribute('aria-pressed', x === b)); cards.forEach(c => { c.hidden = !!k && c.dataset.y !== k && c.dataset.s !== k; }); };
   upd(); window.__E = E;
 }
+// ---- 實體照片放大 ----
+{ const bs = [...document.querySelectorAll('.ph')]; if (bs.length) { const d = document.createElement('dialog'); d.className = 'phbox'; d.innerHTML = '<img alt=""><p></p><button type="button" class="btn">關閉</button>'; document.body.append(d); d.onclick = e => { if (e.target === d || e.target.closest('button')) d.close(); };
+  bs.forEach(b => b.onclick = () => { const i = b.querySelector('img'), c = b.parentNode.querySelector('figcaption'); d.querySelector('img').src = i.src; d.querySelector('img').alt = i.alt; d.querySelector('p').textContent = c.querySelector('b').textContent + '：' + c.querySelector('span').textContent; d.showModal(); }); } }
 // ---- 章節導覽亮點 ----
 { const as = [...document.querySelectorAll('.chapnav a')], io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) as.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id)); }), { rootMargin: '-30% 0px -65% 0px' }); document.querySelectorAll('main section[id]').forEach(s => io.observe(s)); }
 
