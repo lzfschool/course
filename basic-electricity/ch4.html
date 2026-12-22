@@ -284,7 +284,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         <li>支路是電流源時，分子直接加上電流值（流入 a 取正）；和電流源串聯的電阻<strong>不計入分母</strong>。</li>
         <li>獨立節點有兩個以上時不能直接套用，要先化簡或改列節點方程式。</li>
       </ul>
-      <p class="note">想練習？到<a href="#quiz">課堂練習</a>選「4-1 密爾門」，共 7 題。</p>
+      <p class="note">想練習？到<a href="#quiz">課堂練習</a>選「4-1 密爾門」，共 7 題；想看電流怎麼流，可操作「密爾門定理動畫台」。</p>
       <h3 style="font-size:18px">本章符號怎麼唸</h3>
       <p class="note">按喇叭可聽英文發音（需要瀏覽器支援語音）。</p>
       <div class="symwrap" id="symTbl"></div>
@@ -313,6 +313,31 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       </div>
       <p class="note" id="ndHow"></p>
       <p class="note" id="ndMil"></p>
+      <div class="sub-lab">
+        <div class="lab-title"><h3>密爾門定理動畫台</h3><span>三條支路並聯在 a、b 之間（同練習第 9 題）</span></div>
+        <div class="seg" id="mlStep" role="group" aria-label="密爾門定理步驟">
+          <button type="button" data-s="org" aria-pressed="true">① 原電路</button>
+          <button type="button" data-s="src" aria-pressed="false">② 換成電流源</button>
+          <button type="button" data-s="sum" aria-pressed="false">③ 合併相加</button>
+        </div>
+        <svg class="diag" id="mlSvg" viewBox="0 0 600 220" role="img" aria-label="密爾門定理三步驟電路圖"></svg>
+        <p class="note" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px"><button type="button" class="btn" id="mlAnim" aria-pressed="false">▶ 播放電流動畫</button><span>按播放才會顯示電流圓點，圓點越密代表電流越大。<span id="mlFlowTxt"></span></span></p>
+        <div class="controls">
+          <div class="field"><label for="mlE1">E₁（V，正極朝 a 為正）</label><input type="number" id="mlE1" value="18" step="any"></div>
+          <div class="field"><label for="mlR1">R₁（Ω）</label><input type="number" id="mlR1" value="3" min="0.1" step="any"></div>
+          <div class="field"><label for="mlE2">E₂（V，正極朝 a 為正）</label><input type="number" id="mlE2" value="24" step="any"></div>
+          <div class="field"><label for="mlR2">R₂（Ω）</label><input type="number" id="mlR2" value="6" min="0.1" step="any"></div>
+          <div class="field"><label for="mlE3">E₃（V，正極朝 a 為正）</label><input type="number" id="mlE3" value="4" step="any"></div>
+          <div class="field"><label for="mlR3">R₃（Ω）</label><input type="number" id="mlR3" value="2" min="0.1" step="any"></div>
+        </div>
+        <div class="readout">
+          <div class="stat hl"><span>節點電壓 Vab</span><b id="mlV">12 V</b></div>
+          <div class="stat"><span>支路 1 電流</span><b id="mlI1"></b></div>
+          <div class="stat"><span>支路 2 電流</span><b id="mlI2"></b></div>
+          <div class="stat"><span>支路 3 電流</span><b id="mlI3"></b></div>
+        </div>
+        <p class="note" id="mlHow"></p>
+      </div>
     </div>
   </div>
 </section>
@@ -1043,13 +1068,13 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     function draw(dt) {
       const g = $(gId); if (!g) return;
       if (!play) { g.innerHTML = ''; return; }
-      const { flows, boxes, hide } = getState();
+      const { flows, boxes, hide, off } = getState();
       let out = '';
       flows.forEach(([pts, I, col], i) => {
         if (!(I > 1e-6)) return;
         const len = polyLen(pts), gap = Math.max(12, Math.min(72, 34 / I));
         pos[i] = ((pos[i] || 0) + dt * 46) % gap;
-        for (let d = pos[i] + i * 4; d < len; d += gap) {
+        for (let d = pos[i] + (off ?? i * 4); d < len; d += gap) {
           const [x, y] = pointOnPoly(pts, d / len);
           if (boxes.some(([bx, by, bw, bh]) => x > bx - 5 && x < bx + bw + 5 && y > by - 5 && y < by + bh + 5)) continue;
           if (hide.some(([hx, hy, hr]) => Math.hypot(x - hx, y - hy) < hr)) continue;
@@ -1064,6 +1089,90 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     sync();
     return () => draw(0);
   }
+
+  // ---------- 4-1 Millman ----------
+  let mlStep = 'org', mlFlow = [], mlBoxes = [], mlHide = [];
+  const mlRedrawDots = makeSvgFlow('mlDots', 'mlAnim', () => {
+    const k = 2.4 / Math.max(1e-9, ...mlFlow.map(x => Math.abs(x[1]))); // scale so the largest current is densest
+    return { flows: mlFlow.filter(x => Math.abs(x[1]) > 1e-6).map(([p, i, c]) => [fw(p, i), Math.max(0.5, Math.abs(i) * k), c]), boxes: mlBoxes, hide: mlHide, off: 0 };
+  });
+  [...$('mlStep').children].forEach(b => b.onclick = () => {
+    mlStep = b.dataset.s;
+    [...$('mlStep').children].forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderMill();
+  });
+  function renderMill() {
+    const n = [0, 1, 2], sb = ['₁', '₂', '₃'];
+    const E = n.map(i => +$('mlE' + (i + 1)).value || 0), R = n.map(i => Math.max(0.1, +$('mlR' + (i + 1)).value || 0.1));
+    const J = n.map(i => E[i] / R[i]), S = J[0] + J[1] + J[2], G = 1 / R[0] + 1 / R[1] + 1 / R[2], V = S / G;
+    const I = n.map(i => { const x = (E[i] - V) / R[i]; return Math.abs(x) < 1e-9 ? 0 : x; }), D = R.map(r => V / r);
+    const par = v => v < 0 ? `(${plain(v, 2)})` : plain(v, 2);
+    $('mlV').textContent = plain(V, 3) + ' V';
+    n.forEach(i => { $('mlI' + (i + 1)).textContent = I[i] ? `${plain(Math.abs(I[i]), 3)} A ${I[i] > 0 ? '↑' : '↓'}` : '0 A'; });
+    const chg = n.filter(i => E[i] * I[i] < -1e-9).map(i => 'E' + sb[i]);
+    $('mlHow').textContent = `Vab = [${n.map(i => par(E[i]) + '/' + plain(R[i], 2)).join(' + ')}] ÷ [${R.map(r => '1/' + plain(r, 2)).join(' + ')}] = ${plain(S, 3)} ÷ ${plain(G, 3)} = ${plain(V, 3)} V。` + (chg.length ? `電流由正極流入 ${chg.join('、')}，該電源正在被充電。` : '');
+    const fg = tok('--fg'), muted = tok('--muted'), blue = tok('--blue'), amber = tok('--amber'), surf = tok('--surface'), bad = tok('--bad');
+    const T = 40, B = 180;
+    const line = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${muted}" stroke-width="2.5"/>`;
+    const txt = (x, y, t, col = fg, size = 12, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" fill="${col}" font-size="${size}" font-weight="700">${t}</text>`;
+    const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${fg}"/>`;
+    const term = (x, y, t) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${surf}" stroke="${fg}" stroke-width="2"/>` + txt(x + 12, y + 5, t, fg, 14, 'start');
+    const res = (x, y, t) => { mlBoxes.push([x - 34, y - 13, 68, 26]); return `<rect x="${x - 34}" y="${y - 13}" width="68" height="26" rx="5" fill="${surf}" stroke="${fg}" stroke-width="2"/>` + txt(x, y + 4, t); };
+    const cir = (x, y, t, col) => { mlHide.push([x, y, 28]); return `<circle cx="${x}" cy="${y}" r="22" fill="${surf}" stroke="${col}" stroke-width="2.5"/>` + txt(x, y + 4, t); };
+    const arr = (x, y, dx, dy, lab, lx, ly, a) => { mlHide.push([x, y, 12]); return svgArrow(x, y, dx, dy, fg, lab, lx, ly, a); };
+    mlBoxes = []; mlHide = [];
+    let o = '';
+    if (mlStep === 'org') {
+      const X = [110, 270, 430], cs = ['amber', 'ok', 'blue'];
+      o += line(X[0], T, 530, T) + line(X[0], B, 530, B) + X.map(x => line(x, T, x, B)).join('');
+      n.forEach(i => {
+        const x = X[i];
+        o += res(x, 72, `R${sb[i]} ${plain(R[i], 1)}Ω`);
+        if (E[i]) o += cir(x, 148, plain(E[i], 1) + 'V', amber) + svgPM(x - 34, 138, x - 34, 166, E[i], amber);
+        if (I[i]) o += arr(x, 106, 0, I[i] > 0 ? -1 : 1, amp(I[i]), x + 13, 111, 'start') + svgPM(x - 46, 88, x - 46, 68, I[i], bad);
+      });
+      o += dot(X[1], T) + dot(X[1], B) + dot(X[2], T) + dot(X[2], B) + term(530, T, 'a') + term(530, B, 'b') + txt(536, 114, `Vab ${plain(V, 2)}V`, blue, 13);
+      o += txt(300, 210, '每條支路電流 = (E − Vab) ÷ R，流入 a 點與流出 a 點的電流相等', muted, 13);
+      mlFlow = [
+        [[[X[1], B], [X[0], B], [X[0], T], [X[1], T]], I[0], cs[0]],
+        [[[X[1], B], [X[1], T]], I[1], cs[1]],
+        [[[X[1], B], [X[2], B], [X[2], T], [X[1], T]], I[2], cs[2]],
+      ];
+      const up = n.filter(i => I[i] > 0), dn = n.filter(i => I[i] < 0), ls = a => a.map(i => `支路 ${i + 1}（${amp(I[i])}）`).join('、');
+      $('mlFlowTxt').textContent = up.length && dn.length ? `流入 a 點：${ls(up)}；流出 a 點：${ls(dn)}。` : '各支路電動勢相同，沒有電流。';
+    } else if (mlStep === 'src') {
+      const P = [60, 145, 230], Q = [335, 420, 505];
+      o += line(P[0], T, 565, T) + line(P[0], B, 565, B) + [...P, ...Q].map(x => line(x, T, x, B)).join('');
+      n.forEach(i => {
+        o += J[i] ? cir(P[i], 110, (J[i] > 0 ? '↑' : '↓') + amp(J[i]), blue) : `<rect x="${P[i] - 6}" y="70" width="12" height="80" fill="${tok('--sunk')}"/>` + txt(P[i], 114, '0A', muted);
+        o += txt(P[i], 199, `E${sb[i]}/R${sb[i]}`, blue, 12) + res(Q[i], 128, `R${sb[i]} ${plain(R[i], 1)}Ω`);
+        if (Math.abs(D[i]) > 1e-9) o += arr(Q[i], 82, 0, D[i] > 0 ? 1 : -1, amp(D[i]), Q[i] + 13, 87, 'start');
+      });
+      if (Math.abs(S) > 1e-9) o += arr(283, T, S > 0 ? 1 : -1, 0, '總和 ' + amp(S), 283, 26);
+      o += [...P.slice(1), ...Q].map(x => dot(x, T) + dot(x, B)).join('') + term(565, T, 'a') + term(565, B, 'b');
+      o += txt(420, 199, `每個電阻的電壓都是 Vab = ${plain(V, 2)} V`, muted, 12);
+      const top = (a, b, i) => [[[a, T], [b, T]], i, 'blue'], bot = (a, b, i) => [[[b, B], [a, B]], i, 'blue'];
+      mlFlow = [
+        [[[P[1], B], [P[0], B], [P[0], T], [P[1], T]], J[0], 'blue'], [[[P[1], B], [P[1], T]], J[1], 'blue'], [[[P[2], B], [P[2], T]], J[2], 'blue'],
+        top(P[1], P[2], J[0] + J[1]), bot(P[1], P[2], J[0] + J[1]), top(P[2], Q[0], S), bot(P[2], Q[0], S),
+        [[[Q[0], T], [Q[0], B]], D[0], 'amber'], top(Q[0], Q[1], D[1] + D[2]), bot(Q[0], Q[1], D[1] + D[2]),
+        [[[Q[1], T], [Q[1], B]], D[1], 'amber'], [[[Q[1], T], [Q[2], T], [Q[2], B], [Q[1], B]], D[2], 'amber'],
+      ];
+      $('mlFlowTxt').textContent = `藍點是電流源送出的電流，合計 ${amp(S)}；橙點是分到各電阻的電流 ${D.map(amp).join('、')}。這裡的電阻電流是等效電路的值，和原電路的支路電流不同。`;
+    } else {
+      o += line(150, T, 480, T) + line(150, B, 480, B) + line(150, T, 150, B) + line(370, T, 370, B);
+      o += (Math.abs(S) > 1e-9 ? cir(150, 110, (S > 0 ? '↑' : '↓') + amp(S), blue) + arr(260, T, S > 0 ? 1 : -1, 0, amp(S), 260, 26) : `<rect x="144" y="70" width="12" height="80" fill="${tok('--sunk')}"/>` + txt(150, 114, '0A', muted));
+      o += res(370, 110, plain(1 / G, 3) + 'Ω') + dot(370, T) + dot(370, B) + term(480, T, 'a') + term(480, B, 'b') + txt(486, 114, `Vab ${plain(V, 2)}V`, blue, 13);
+      o += txt(88, 106, 'Σ(E/R)', blue, 13) + txt(88, 124, '（分子）', muted) + txt(326, 106, '1/Σ(1/R)', fg, 13, 'end') + txt(326, 124, '（分母的倒數）', muted, 12, 'end');
+      o += txt(300, 210, `Vab = ${plain(S, 3)} A ÷ ${plain(G, 3)} S = ${plain(V, 3)} V`, blue, 14);
+      mlFlow = [[[[370, B], [150, B], [150, T], [370, T], [370, B]], S, 'blue']];
+      $('mlFlowTxt').textContent = `總電流 ${amp(S)} 全部流過合併後的電阻 ${plain(1 / G, 3)} Ω。`;
+    }
+    $('mlSvg').innerHTML = o + '<g id="mlDots"></g>';
+    mlRedrawDots();
+  }
+  ['mlE1', 'mlR1', 'mlE2', 'mlR2', 'mlE3', 'mlR3'].forEach(id => $(id).addEventListener('input', renderMill));
+  renderMill();
 
   // ---------- 4-3 Superposition ----------
   let spStep = 'all', spFlow = [];
