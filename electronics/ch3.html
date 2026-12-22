@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>雙極性接面電晶體互動教室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@400..700&display=swap">
+<style>
+@font-face { font-family: 'TauFix'; font-weight: 100 599; unicode-range: U+03C4; src: local('Microsoft JhengHei'), local('MicrosoftJhengHeiRegular'), local('PingFang TC'), local('PingFangTC-Regular'), local('Noto Sans CJK TC'), local('Roboto'), local('Arial'), local('Helvetica'); }
+@font-face { font-family: 'TauFix'; font-weight: 600 900; unicode-range: U+03C4; src: local('Microsoft JhengHei Bold'), local('MicrosoftJhengHeiBold'), local('PingFang TC Semibold'), local('PingFangTC-Semibold'), local('Noto Sans CJK TC Bold'), local('Roboto Bold'), local('Roboto-Bold'), local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold'); }
+
+:root {
+  color-scheme: light dark;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #F5F3EC; --surface: #FFFDF8; --sunk: #ECE8DC; --line: #DAD2BF; --fg: #1B2540; --muted: #566176;
+  --accent: #A55F00; --amber: #F2A541; --blue: #2F6FDB; --hero: #14213D; --hero-fg: #F5F3EC; --hero-muted: #B9C4D8;
+  --ok: #1F7A4D; --bad: #B3261E;
+  --font-body: 'TauFix', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-num: 'TauFix', 'Space Grotesk', 'Noto Sans TC', ui-monospace, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1629; --surface: #17223C; --sunk: #111B31; --line: #2B3A5C; --fg: #E7EBF3; --muted: #A7B2C6;
+    --accent: #F2A541; --amber: #F2A541; --blue: #7FAEFF; --hero: #0A1122; --hero-fg: #E7EBF3; --hero-muted: #A7B2C6; --ok: #5FD39A; --bad: #FF8A80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1629; --surface: #17223C; --sunk: #111B31; --line: #2B3A5C; --fg: #E7EBF3; --muted: #A7B2C6;
+  --accent: #F2A541; --amber: #F2A541; --blue: #7FAEFF; --hero: #0A1122; --hero-fg: #E7EBF3; --hero-muted: #A7B2C6; --ok: #5FD39A; --bad: #FF8A80;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.7; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1120px; margin: 0 auto; }
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.25; }
+p { margin: 0; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+.hero { background: var(--hero); color: var(--hero-fg); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px; align-items: center; padding-block: 56px 48px; }
+.eyebrow { font-family: var(--font-num); font-size: 13px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+.hero .eyebrow { color: var(--amber); }
+.hero h1 { font-size: clamp(38px, 6.5vw, 68px); font-weight: 900; margin-top: 12px; letter-spacing: 0.02em; }
+.hero .lede { color: var(--hero-muted); font-size: 18px; margin-top: 16px; max-width: 34em; }
+.hero-stats { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 28px; }
+.hero-stats div { display: flex; flex-direction: column; }
+.hero-stats b { font-family: var(--font-num); font-size: 30px; color: var(--amber); line-height: 1.1; }
+.hero-stats span { font-size: 14px; color: var(--hero-muted); }
+#heroCv { width: 100%; max-width: 440px; aspect-ratio: 16 / 10; justify-self: center; display: block; }
+
+.chapnav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.chapnav .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 8px; scrollbar-width: thin; }
+.chapnav a { flex: none; text-decoration: none; color: var(--muted); font-size: 15px; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+.chapnav a b { font-family: var(--font-num); color: var(--accent); margin-right: 6px; font-weight: 700; }
+.chapnav a:hover, .chapnav a.on { background: var(--sunk); color: var(--fg); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.band { padding-block: 64px; border-bottom: 1px solid var(--line); scroll-margin-top: 56px; }
+.band:nth-of-type(even) { background: var(--sunk); }
+.band .wrap { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; align-items: start; }
+.band h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 900; margin-top: 8px; }
+.copy { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.copy > p { color: var(--muted); max-width: 34em; }
+.copy ul { margin: 0; padding-left: 1.2em; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.copy strong { color: var(--fg); }
+.formula { font-family: var(--font-num); font-size: 20px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 10px; padding: 10px 16px; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; } /* wrap inside the box instead of a scrollbar */
+.formula .fseg { display: inline-block; } @media (max-width: 520px) { .formula { font-size: 17px; } } /* keep each ｜-separated formula on one line when it fits */
+
+.lab { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.lab-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.lab-title h3 { font-size: 19px; font-weight: 700; }
+.lab-title span { font-size: 13px; color: var(--muted); }
+.lab canvas { width: 100%; display: block; border-radius: 10px; background: var(--sunk); }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label { font-size: 14px; color: var(--muted); }
+.field output { font-family: var(--font-num); font-weight: 700; color: var(--fg); }
+input[type="number"], input[type="text"], select {
+  font: inherit; font-family: var(--font-num); color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0;
+}
+input[type="range"] { width: 100%; accent-color: var(--blue); }
+.readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.stat { background: var(--sunk); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; min-width: 0; }
+.stat span { font-size: 13px; color: var(--muted); }
+.stat b { font-family: var(--font-num); font-size: 20px; line-height: 1.3; overflow-wrap: anywhere; }
+.stat.hl b { color: var(--accent); }
+.stat.ok b { color: var(--ok); }
+.stat.bad b { color: var(--bad); }
+.note { font-size: 15px; color: var(--muted); }
+.sub-lab { border-top: 1px dashed var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+table.t5 [data-c].on { outline: 2px solid var(--amber); outline-offset: -2px; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg button, .btn { font: inherit; font-size: 15px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 6px 14px; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #FFFDF8; }
+.btn:hover, .seg button:hover { border-color: var(--fg); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+.symwrap { overflow-x: auto; position: relative; }
+.t5wrap { overflow-x: auto; margin: 6px 0 10px; }
+table.t5 { border-collapse: collapse; width: 100%; font-size: 15px; background: var(--surface); }
+table.t5 th, table.t5 td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; white-space: nowrap; }
+table.t5 td:last-child, table.t5 th:last-child { white-space: normal; min-width: 5.5em; }
+table.t5 th { background: var(--sunk); font-weight: 700; }
+table.t5 td.n { font-family: var(--font-num); font-weight: 600; }
+table.t5 td.on, table.t5 th.on, table.t5 tr.on td { background: rgba(242,165,65,.22); }
+table.t5 small { color: var(--muted); font-size: 12px; }
+
+.quiz { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.q p { font-size: 16px; }
+.q .qn { font-family: var(--font-num); font-weight: 700; color: var(--accent); margin-right: 6px; }
+.q .qs { font-family: var(--font-num); font-size: 12px; background: var(--sunk); color: var(--muted); border-radius: 999px; padding: 1px 8px; margin-right: 6px; }
+.q .src { margin: -4px 0 6px; font-size: 13px; color: var(--muted); }
+.q .ans { background: var(--sunk); border-radius: 8px; padding: 8px 12px; font-size: 15px; }
+.q .ans .how { display: block; margin-top: 4px; color: var(--muted); overflow-wrap: anywhere; }
+.q .ans b { color: var(--ok); font-family: var(--font-num); }
+.q .btn { align-self: flex-start; font-size: 14px; padding: 4px 12px; }
+.proof { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0 16px; margin-top: -6px; }
+.proof summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--accent); }
+.proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
+.proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
+.proof .pcir { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 0 12px; }
+.mfr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; margin: 2px .15em; font-size: .92em; }
+.mfr > span { display: block; padding: 0 .25em; white-space: nowrap; }
+.mfr > span:first-child { border-bottom: 1.2px solid currentColor; }
+.mrt { display: inline-block; position: relative; border-top: 1.2px solid currentColor; padding: 1px .12em 0 .08em; margin: 0 .08em 0 .62em; line-height: 1.2; white-space: nowrap; }
+.mrt::before { content: ""; position: absolute; right: 100%; top: -1.2px; bottom: .08em; width: .56em; background: currentColor; clip-path: polygon(0 58%, 24% 50%, 50% 84%, 88% 0, 100% 0, 100% 1.2px, 95% 1.2px, 54% 100%, 44% 100%, 18% 58%, 3% 63%); }
+.mov { display: inline-block; border-top: 1.2px solid currentColor; line-height: 1.02; padding: 0 .04em; margin: 0 .05em; }
+.mnb, .q sup, .exam sup { white-space: nowrap; }
+.q sub, .q sup, .exam sub, .exam sup { font-size: .7em; line-height: 0; }
+
+.fullband .wrap { display: block; }
+.fullband .head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.sumgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.sum { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.sum b { font-family: var(--font-num); font-size: 19px; display: block; }
+.sum span { font-size: 14px; color: var(--muted); }
+.pitfalls { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 24px; padding: 0; list-style: none; }
+.pitfalls li { padding-left: 18px; position: relative; color: var(--muted); }
+.pitfalls li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 860px) {
+  .hero .wrap, .band .wrap { grid-template-columns: minmax(0, 1fr); }
+  #heroCv { max-width: 340px; }
+  .band { padding-block: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* 電子學共用 */
+svg.dg { width: 100%; height: auto; display: block; border-radius: 10px; background: var(--sunk); }
+svg.dg text { font-family: var(--font-num); font-size: 13px; font-weight: 600; fill: var(--fg); }
+svg.dg text.s { font-size: 12px; font-weight: 500; fill: var(--muted); font-family: var(--font-body); }
+svg.dg text.b { fill: var(--blue); } svg.dg text.r { fill: var(--bad); } svg.dg text.o { fill: var(--accent); } svg.dg text.g { fill: var(--ok); }
+.dg .w { fill: none; stroke: var(--fg); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.dg .k { fill: none; stroke: var(--fg); stroke-width: 3; stroke-linecap: round; }
+.dg .f { fill: var(--fg); } .dg .e { fill: var(--surface); stroke: var(--fg); stroke-width: 1.8; }
+.dg .grid { stroke: var(--line); stroke-width: 1; } .dg .ax { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.dg .cur { fill: var(--blue); }
+.proof svg.dg { max-width: 420px; margin: 0 0 12px; }
+.proof ol + svg.dg { margin-top: 4px; }
+.copy > svg.dg { max-width: 460px; }
+.field label output { float: right; }
+.q .opts { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.q .opts button { font: inherit; font-size: 15px; text-align: left; width: 100%; cursor: pointer; padding: 6px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); overflow-wrap: anywhere; }
+.q .opts button:hover:not(:disabled) { border-color: var(--fg); }
+.q .opts button:disabled { cursor: default; opacity: 1; }
+.q .opts button.ok { border: 2px solid var(--ok); color: var(--ok); font-weight: 700; }
+.q .opts button.no { border: 2px solid var(--bad); color: var(--bad); }
+.q .btn { margin-top: auto; }
+.band .wrap.one { grid-template-columns: minmax(0,1fr); }
+.copy sub, .copy sup, .lab sub, .lab sup, .sum sub, .sum sup, .pitfalls sub { font-size: .7em; line-height: 0; }
+.copy h3 { font-size: 20px; margin-top: 8px; }
+.copy .formula { color: var(--fg); max-width: none; }
+.pg { font-size: 14px; color: var(--muted); }
+table.t5 td.l { text-align: left; white-space: normal; }
+.controls { align-items: end; }
+</style>
+</head>
+<body>
+<header class="hero gutter"><div class="wrap"><div><div class="eyebrow">電子學（上）· 第 3 章</div><h1>雙極性接面電晶體</h1><p class="lede">用小小的基極電流，控制大大的集極電流。找出 Q 點，決定它是放大器還是開關。</p><div class="hero-stats"><div><b>4</b><span>個互動實驗</span></div><div><b>6</b><span>則公式推導</span></div><div><b>22</b><span>題自編練習</span></div></div></div><svg id="hero" role="img" aria-label="雙極性接面電晶體示意圖"></svg></div></header>
+<nav class="chapnav gutter" aria-label="章節導覽"><div class="wrap"><a href="#mode"><b>3-1</b>構造與工作區</a><a href="#curve"><b>3-2</b>特性曲線</a><a href="#switch"><b>3-3</b>開關應用</a><a href="#bias"><b>3-4</b>直流偏壓</a><a href="#quiz"><b>練習</b>22 題</a><a href="#sheet"><b>總整理</b></a></div></nav>
+<main>
+<section class="band gutter" id="mode"><div class="wrap">
+<div class="copy"><div class="eyebrow">3-1 · 課本 p.88</div><h2>構造及特性</h2>
+<p>雙極性接面電晶體（BJT）由兩個 PN 接面組成，分成 <strong>NPN</strong> 與 <strong>PNP</strong>。三個腳各有任務：</p>
+<ul><li><strong>射極 E</strong>：摻雜濃度最高，負責發射載子。</li><li><strong>基極 B</strong>：最薄，用小電流控制通過的載子。</li><li><strong>集極 C</strong>：最寬，負責收集載子與散熱。</li></ul>
+<svg id="symF" role="img" aria-label="NPN 與 PNP 電晶體符號與電流方向"></svg>
+<div class="t5wrap"><table class="t5"><tr><th>工作區</th><th>BE 接面</th><th>BC 接面</th><th>用途</th></tr><tr><td>順向主動區</td><td>順偏</td><td>逆偏</td><td>放大</td></tr><tr><td>飽和區</td><td>順偏</td><td>順偏</td><td>開關 ON</td></tr><tr><td>截止區</td><td>逆偏</td><td>逆偏</td><td>開關 OFF</td></tr><tr><td>逆向主動區</td><td>逆偏</td><td>順偏</td><td>少用</td></tr></table></div>
+<p class="formula">I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub><br>β = <span class="mfr"><span>I<sub>C</sub></span><span>I<sub>B</sub></span></span>　α = <span class="mfr"><span>I<sub>C</sub></span><span>I<sub>E</sub></span></span><br>α = <span class="mfr"><span>β</span><span>1 + β</span></span>　β = <span class="mfr"><span>α</span><span>1 − α</span></span></p>
+<details class="proof"><summary>推導：α 與 β 的互換</summary><ol><li>把電晶體看成一個節點，由 KCL 得 I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub>。</li><li>將 I<sub>C</sub> = βI<sub>B</sub> 代入：I<sub>E</sub> = I<sub>B</sub> + βI<sub>B</sub> = (1 + β)I<sub>B</sub>。</li><li>α 是 I<sub>C</sub> 與 I<sub>E</sub> 的比。<span class="eq">α = <span class="mfr"><span>I<sub>C</sub></span><span>I<sub>E</sub></span></span> = <span class="mfr"><span>βI<sub>B</sub></span><span>(1 + β)I<sub>B</sub></span></span> = <span class="mfr"><span>β</span><span>1 + β</span></span></span></li><li>反解 β：α + αβ = β，所以 β(1 − α) = α。<span class="eq">β = <span class="mfr"><span>α</span><span>1 − α</span></span>；β = 100 時 α = <span class="mfr"><span>100</span><span>101</span></span> = 0.990</span></li></ol></details></div>
+<div class="lab"><div class="lab-title"><h3>電晶體內部觀察站（NPN）</h3><span>調兩個接面的偏壓</span></div><svg id="mS" role="img" aria-label="NPN 電晶體內部載子流動"></svg><div class="row"><button id="mA"></button><span class="note">藍點為電子，流向與電流方向相反</span></div>
+<div class="controls" data-f="mE:V_{BE}（V）:r:-1:0.8:0.05:0.7;mC:V_{BC}（V）:r:-5:0.7:0.1:-3;mB:β:r:20:300:10:100;mI:I_{B}（μA）:r:5:100:5:20"></div><div class="readout" id="mR"></div><p class="note" id="mH"></p></div>
+</div></section>
+
+<section class="band gutter" id="curve"><div class="wrap">
+<div class="copy"><div class="eyebrow">3-2 · 課本 p.101</div><h2>特性曲線與負載線</h2>
+<p>依「哪一腳共用」可分成三種組態。集極不能當輸入端，基極不能當輸出端。</p>
+<div class="t5wrap"><table class="t5"><tr><th>組態</th><th>輸入</th><th>輸出</th><th>電流增益</th></tr><tr><td>共射極 CE</td><td>B</td><td>C</td><td class="n">β</td></tr><tr><td>共集極 CC</td><td>B</td><td>E</td><td class="n">1 + β</td></tr><tr><td>共基極 CB</td><td>E</td><td>C</td><td class="n">α（小於 1）</td></tr></table></div>
+<p>共射極輸出特性曲線畫的是「不同 I<sub>B</sub> 之下，I<sub>C</sub> 隨 V<sub>CE</sub> 的變化」。電路本身決定<strong>負載線</strong>，兩者的交點就是工作點 <strong>Q</strong>。</p>
+<svg id="lineF" role="img" aria-label="共射極輸出迴路"></svg>
+<p class="formula">負載線：V<sub>CC</sub> = I<sub>C</sub>R<sub>C</sub> + V<sub>CE</sub><br>兩端點：(V<sub>CC</sub>, 0) 與 (0, <span class="mfr"><span>V<sub>CC</sub></span><span>R<sub>C</sub></span></span>)</p>
+<details class="proof"><summary>推導：直流負載線的兩個端點</summary><ol><li>對輸出迴路用 KVL：V<sub>CC</sub> = I<sub>C</sub>R<sub>C</sub> + V<sub>CE</sub>，這是 I<sub>C</sub> 與 V<sub>CE</sub> 的一次方程式，圖形是直線。</li><li>截止時 I<sub>C</sub> = 0，代入得 V<sub>CE</sub> = V<sub>CC</sub>（橫軸端點）。</li><li>理想飽和時 V<sub>CE</sub> = 0，代入得 I<sub>C</sub> = V<sub>CC</sub>/R<sub>C</sub>（縱軸端點）。</li><li>直線斜率是 −1/R<sub>C</sub>。R<sub>C</sub> 越大，線越平。<span class="eq">V<sub>CC</sub> = 12 V、R<sub>C</sub> = 2 kΩ：端點為 12 V 與 6 mA</span></li></ol></details></div>
+<div class="lab"><div class="lab-title"><h3>輸出特性曲線與 Q 點</h3><span>增加 I<sub>B</sub>，看 Q 點往上爬</span></div><svg id="cS" role="img" aria-label="共射極輸出特性曲線"></svg><div class="controls" data-f="cI:I_{B}（μA）:r:0:80:1:30;cB:β:r:40:250:10:100;cV:V_{CC}（V）:r:5:20:1:12;cR:R_{C}（kΩ）:r:0.5:5:0.1:2"></div><div class="readout" id="cR2"></div><p class="note" id="cH"></p></div>
+</div></section>
+
+<section class="band gutter" id="switch"><div class="wrap">
+<div class="copy"><div class="eyebrow">3-3 · 課本 p.107</div><h2>開關應用</h2>
+<p>把電晶體推到兩個極端，就是電子開關：<strong>飽和 = ON</strong>（V<sub>CE</sub> ≈ 0.2 V），<strong>截止 = OFF</strong>（I<sub>C</sub> ≈ 0）。</p>
+<p class="formula">I<sub>B</sub> = <span class="mfr"><span>V<sub>BB</sub> − V<sub>BE</sub></span><span>R<sub>B</sub></span></span>　I<sub>C(sat)</sub> = <span class="mfr"><span>V<sub>CC</sub> − V<sub>CE(sat)</sub></span><span>R<sub>C</sub></span></span></p>
+<p class="formula">ON 條件：βI<sub>B</sub> &gt; I<sub>C(sat)</sub><br>OFF 條件：V<sub>BE</sub> &lt; 切入電壓</p>
+<p>飽和後 I<sub>C</sub> 由外部電路決定，<strong>不再等於 βI<sub>B</sub></strong>。這時 I<sub>C</sub>/I<sub>B</sub> 會小於 β。</p>
+<details class="proof"><summary>推導：R<sub>B</sub> 最大可以用多少？</summary><svg id="pfSw" role="img" aria-label="電晶體開關電路"></svg><ol><li>飽和時先由輸出迴路求出需要的集極電流 I<sub>C(sat)</sub>。</li><li>要能提供這個電流，βI<sub>B</sub> 至少要等於 I<sub>C(sat)</sub>。<span class="eq">β × <span class="mfr"><span>V<sub>BB</sub> − V<sub>BE</sub></span><span>R<sub>B</sub></span></span> ≥ I<sub>C(sat)</sub></span></li><li>整理成 R<sub>B</sub>：<span class="eq">R<sub>B(max)</sub> = <span class="mfr"><span>β(V<sub>BB</sub> − V<sub>BE</sub>)</span><span>I<sub>C(sat)</sub></span></span></span></li><li>驗算 V<sub>BB</sub> = 5 V、V<sub>CC</sub> = 12 V、R<sub>C</sub> = 1 kΩ、β = 100：I<sub>C(sat)</sub> = 11.8 mA。<span class="eq">R<sub>B(max)</sub> = <span class="mfr"><span>100 × 4.3</span><span>11.8 mA</span></span> = 36.4 kΩ</span></li></ol></details></div>
+<div class="lab"><div class="lab-title"><h3>電晶體開關實驗台</h3><span>V<sub>BE</sub> = 0.7 V，V<sub>CE(sat)</sub> = 0.2 V</span></div><svg id="wS" role="img" aria-label="電晶體開關電路圖"></svg><div class="row"><button id="wA"></button><span class="note">橘點為基極電流，藍點為集極電流</span></div><div class="controls" data-f="wB:輸入 V_{BB}（V）:r:0:10:0.1:5;wR:R_{B}（kΩ）:n:0.1:10000::10;wV:V_{CC}（V）:r:3:24:1:12;wC:R_{C}（kΩ）:n:0.01:1000::1;wE:β:r:20:300:10:100"></div><div class="readout" id="wR2"></div><p class="note" id="wH"></p></div>
+</div></section>
+
+<section class="band gutter" id="bias"><div class="wrap">
+<div class="copy"><div class="eyebrow">3-4 · 課本 p.114</div><h2>直流偏壓</h2>
+<p>要線性放大，Q 點應設在負載線<strong>中點</strong>附近。但 β 會隨溫度上升而變大，Q 點就會往飽和區跑。好的偏壓電路能讓 Q 點「不理會」β 的變化。</p>
+<div class="t5wrap"><table class="t5"><tr><th>電路</th><th>I<sub>B</sub></th><th>穩定度</th></tr><tr><td>固定偏壓</td><td class="n"><span class="mfr"><span>V<sub>CC</sub> − V<sub>BE</sub></span><span>R<sub>B</sub></span></span></td><td>差</td></tr><tr><td>射極回授</td><td class="n"><span class="mfr"><span>V<sub>CC</sub> − V<sub>BE</sub></span><span>R<sub>B</sub> + (1 + β)R<sub>E</sub></span></span></td><td>較好</td></tr><tr><td>集極回授</td><td class="n"><span class="mfr"><span>V<sub>CC</sub> − V<sub>BE</sub></span><span>R<sub>B</sub> + (1 + β)R<sub>C</sub></span></span></td><td>較好</td></tr><tr><td>分壓式</td><td class="n"><span class="mfr"><span>V<sub>th</sub> − V<sub>BE</sub></span><span>R<sub>th</sub> + (1 + β)R<sub>E</sub></span></span></td><td>最好</td></tr></table></div>
+<p class="formula">分壓式：V<sub>th</sub> = V<sub>CC</sub> × <span class="mfr"><span>R<sub>B2</sub></span><span>R<sub>B1</sub> + R<sub>B2</sub></span></span>，R<sub>th</sub> = R<sub>B1</sub> // R<sub>B2</sub></p>
+<details class="proof"><summary>推導：固定偏壓</summary><svg id="pfFix" role="img" aria-label="固定偏壓電路"></svg><ol><li>輸入迴路 KVL：V<sub>CC</sub> = I<sub>B</sub>R<sub>B</sub> + V<sub>BE</sub>，得 I<sub>B</sub> = <span class="mfr"><span>V<sub>CC</sub> − V<sub>BE</sub></span><span>R<sub>B</sub></span></span>。</li><li>I<sub>C</sub> = βI<sub>B</sub>，輸出迴路得 V<sub>CE</sub> = V<sub>CC</sub> − I<sub>C</sub>R<sub>C</sub>。</li><li>I<sub>B</sub> 固定，所以 β 變 2 倍，I<sub>C</sub> 也變 2 倍，Q 點最不穩定。</li></ol></details>
+<details class="proof"><summary>推導：分壓式偏壓為何幾乎與 β 無關</summary><svg id="pfDiv" role="img" aria-label="分壓式偏壓的戴維寧等效"></svg><ol><li>把 R<sub>B1</sub>、R<sub>B2</sub> 與 V<sub>CC</sub> 換成戴維寧等效電路 V<sub>th</sub> 與 R<sub>th</sub>。</li><li>輸入迴路 KVL，射極電流是 (1 + β)I<sub>B</sub>。<span class="eq">V<sub>th</sub> = I<sub>B</sub>R<sub>th</sub> + V<sub>BE</sub> + (1 + β)I<sub>B</sub>R<sub>E</sub></span></li><li>解出 I<sub>B</sub>：<span class="eq">I<sub>B</sub> = <span class="mfr"><span>V<sub>th</sub> − V<sub>BE</sub></span><span>R<sub>th</sub> + (1 + β)R<sub>E</sub></span></span></span></li><li>若 (1 + β)R<sub>E</sub> 遠大於 R<sub>th</sub>，則 R<sub>th</sub> 可忽略，I<sub>E</sub> = (1 + β)I<sub>B</sub> 中的 β 會消掉。<span class="eq">I<sub>C</sub> ≈ I<sub>E</sub> ≈ <span class="mfr"><span>V<sub>th</sub> − V<sub>BE</sub></span><span>R<sub>E</sub></span></span></span></li></ol></details>
+<details class="proof"><summary>推導：射極回授與集極回授</summary><svg id="pfFb" role="img" aria-label="射極回授與集極回授偏壓電路"></svg><ol><li>射極回授：V<sub>CC</sub> = I<sub>B</sub>R<sub>B</sub> + V<sub>BE</sub> + I<sub>E</sub>R<sub>E</sub>，代入 I<sub>E</sub> = (1 + β)I<sub>B</sub> 即可解出 I<sub>B</sub>。</li><li>集極回授：流過 R<sub>C</sub> 的電流是 I<sub>C</sub> + I<sub>B</sub> = I<sub>E</sub>，所以 V<sub>CC</sub> = I<sub>E</sub>R<sub>C</sub> + I<sub>B</sub>R<sub>B</sub> + V<sub>BE</sub>。</li><li>兩者的自動調節方式相同：I<sub>C</sub> 增加 → R<sub>E</sub>（或 R<sub>C</sub>）壓降增加 → I<sub>B</sub> 減少 → I<sub>C</sub> 被拉回來，這就是負回授。</li></ol></details></div>
+<div class="lab"><div class="lab-title"><h3>偏壓電路穩定度比較</h3><span>拖曳 β，看 Q 點跑多遠</span></div><div class="seg" data-seg="bT" data-o="f=固定|e=射極回授|c=集極回授|d=分壓式"></div><svg id="bS" role="img" aria-label="偏壓電路圖"></svg><div class="row"><button id="bA"></button><span class="note">橘點為基極側電流，藍點為集極電流</span></div><svg id="bP" role="img" aria-label="負載線與 Q 點"></svg>
+<div class="controls" data-f="bB:β:r:50:250:10:100;bV:V_{CC}（V）:n:2:60::12;b1:R_{B}（kΩ）:n:1:100000::377;bC:R_{C}（kΩ）:n:0.05:1000::2;bE:R_{E}（kΩ）:n:0.05:1000::1"></div><div class="controls" id="bDv" data-f="bX:R_{B1}（kΩ）:n:0.1:100000::40;bY:R_{B2}（kΩ）:n:0.1:100000::12"></div><div class="readout" id="bR"></div><p class="note" id="bH"></p></div>
+</div></section>
+
+<section class="band gutter fullband" id="quiz"><div class="wrap"><div class="head"><div><div class="eyebrow">課堂練習</div><h2>22 題自編練習</h2></div><p class="note num" id="quizScore"></p></div><div class="seg" id="quizBar" role="group" aria-label="依節次篩選" style="margin-bottom:18px"></div><div class="quiz" id="quizList"></div></div></section>
+<section class="band gutter fullband" id="sheet"><div class="wrap"><div class="head"><div><div class="eyebrow">總整理</div><h2>考前一頁看完</h2></div></div>
+<div class="sumgrid"><div class="sum"><b>I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub> = (1 + β)I<sub>B</sub></b><span>三極電流關係</span></div><div class="sum"><b>α = β/(1 + β)</b><span>共基極電流增益，小於 1</span></div><div class="sum"><b>β = α/(1 − α)</b><span>共射極電流增益</span></div><div class="sum"><b>V<sub>CE</sub> = V<sub>CC</sub> − I<sub>C</sub>R<sub>C</sub></b><span>直流負載線</span></div><div class="sum"><b>βI<sub>B</sub> &gt; I<sub>C(sat)</sub></b><span>飽和（開關 ON）條件</span></div><div class="sum"><b>R<sub>th</sub> + (1 + β)R<sub>E</sub></b><span>分壓式 I<sub>B</sub> 的分母</span></div><div class="sum"><b>I<sub>CEO</sub> = (1 + β)I<sub>CBO</sub></b><span>漏電流關係</span></div><div class="sum"><b>濃度 E &gt; B &gt; C</b><span>寬度 C &gt; E &gt; B</span></div></div>
+<ul class="pitfalls"><li>算完 I<sub>C</sub> 一定要檢查 V<sub>CE</sub>。小於 0.2 V 表示已飽和，要重算。</li><li>飽和時 I<sub>C</sub> ≠ βI<sub>B</sub>。</li><li>R<sub>E</sub> 從基極看進去要乘 (1 + β)。</li><li>溫度上升：β 變大、V<sub>BE</sub> 變小、I<sub>CBO</sub> 變大，三者都使 I<sub>C</sub> 增加。</li><li>PNP 的電壓極性與電流方向都和 NPN 相反。</li></ul>
+</div></section>
+</main>
+<footer class="gutter"><div class="wrap">電子學（上）· 第 3 章 雙極性接面電晶體互動教室（章節順序與符號對照課本 AC20110 p.88–140；圖形、實驗與題目為自行製作）</div></footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+// ---- 數字與單位 ----
+const num = (x, d = 3) => { if (!isFinite(x)) return '∞'; const r = +(+x).toFixed(d); return String(r === 0 ? 0 : r).replace('-', '−'); };
+const sg = (x, n = 3) => { if (!isFinite(x)) return '∞'; if (!x) return '0'; const e = Math.floor(Math.log10(Math.abs(x))); return num(x, Math.max(0, Math.min(6, n - 1 - e))); };
+const eng = (v, u, n = 3) => {
+  if (!isFinite(v)) return '∞'; const a = Math.abs(v); if (a < 1e-13) return '0 ' + u;
+  for (const [k, p] of [[1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'μ'], [1e-9, 'n'], [1e-12, 'p']]) if (a >= k * 0.9995) return sg(v / k, n) + ' ' + p + u;
+  return '≈0 ' + u;
+};
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const par = (...r) => 1 / r.reduce((s, x) => s + 1 / x, 0);
+const mx = s => String(s).replace(/\[\[(.+?)(?<! )\/\/(?! )(.+?)\]\]/g, '<span class="mfr"><span>$1</span><span>$2</span></span>').replace(/_\{(.+?)\}/g, '<sub>$1</sub>').replace(/\^\{(.+?)\}/g, '<sup>$1</sup>');
+const ts = s => String(s).replace(/_\{(.+?)\}/g, '<tspan dy="4" font-size="10">$1</tspan><tspan dy="-4">\u200B</tspan>');
+// ---- 控制項：<div class="controls" data-f="id:標籤:r|n:min:max:step:預設;…"> 與 <div class="seg" data-seg="id" data-o="值=文字|…"> ----
+const DEF = {}, SEG = {};
+document.querySelectorAll('[data-f]').forEach(c => {
+  c.innerHTML = c.dataset.f.split(';').map(x => x.trim()).filter(Boolean).map(x => {
+    const [id, l, t, a, b, st, v] = x.split(':'); DEF[id] = [+v, +a, +b];
+    return `<div class="field"><label for="${id}">${mx(l)}${t === 'r' ? `<output id="${id}O">${v}</output>` : ''}</label><input type="${t === 'r' ? 'range' : 'number'}" id="${id}" min="${a}" max="${b}" step="${t === 'r' ? st : 'any'}" value="${v}"></div>`;
+  }).join('');
+});
+document.querySelectorAll('[data-seg]').forEach(c => {
+  const id = c.dataset.seg, o = c.dataset.o.split('|').map(x => { const i = x.indexOf('='); return [x.slice(0, i), x.slice(i + 1)]; }); SEG[id] = o[0][0]; c.setAttribute('role', 'group');
+  c.innerHTML = o.map(([v, t], i) => `<button type="button" data-v="${v}" aria-pressed="${!i}">${mx(t)}</button>`).join('');
+  c.onclick = e => { const b = e.target.closest('button'); if (b) setSeg(id, b.dataset.v); };
+});
+function setSeg(id, v) {
+  SEG[id] = v; const c = document.querySelector(`[data-seg="${id}"]`);
+  [...c.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); c.dispatchEvent(new Event('seg'));
+}
+function V(id) {
+  if (id in SEG) return SEG[id];
+  const e = $(id), [d, a, b] = DEF[id], x = e.value.trim() === '' ? NaN : +e.value; if (e.type === 'range') $(id + 'O').textContent = num(+e.value, 4);
+  return isFinite(x) ? clamp(x, a, b) : d;
+}
+function lab(ids, fn) { ids.split(' ').forEach(id => id in SEG ? document.querySelector(`[data-seg="${id}"]`).addEventListener('seg', fn) : $(id).addEventListener('input', fn)); fn(); }
+const stats = (id, a) => { $(id).innerHTML = a.map(([l, v, c]) => `<div class="stat ${c || ''}"><span>${mx(l)}</span><b>${mx(v)}</b></div>`).join(''); };
+const say = (id, s) => { $(id).innerHTML = mx(s); };
+// ---- 電路繪圖 ----
+class Dg {
+  constructor(w = 480, h = 260) { this.w = w; this.h = h; this.o = ''; this.hide = []; this.fl = []; }
+  add(s) { this.o += s; return this; }
+  box(x, y, w, h) { this.hide.push([x, y, w, h]); return this; }
+  W(...p) { return this.add(`<path class="w" d="M${p.map(a => a.join(' ')).join('L')}"/>`); }
+  dot(...p) { p.forEach(([x, y]) => this.add(`<circle class="f" cx="${x}" cy="${y}" r="3.6"/>`)); return this; }
+  T(x, y, s, c = '', a = 'middle', st = '') { return this.add(`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}"${st ? ` style="${st}"` : ''}>${ts(s)}</text>`); }
+  term(x, y, s, side = 'r', c = '') { this.add(`<circle class="e" cx="${x}" cy="${y}" r="4"/>`); const d = { r: [10, 5, 'start'], l: [-10, 5, 'end'], u: [0, -10, 'middle'], d: [0, 20, 'middle'] }[side]; return s ? this.T(x + d[0], y + d[1], s, c, d[2]) : this; }
+  bg(x, y, w, h) { return this.add(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--sunk)"/>`); }
+  // 垂直元件：中心 (x,y)，佔 44 高；標籤 side r/l
+  RV(x, y, l = '', side = 'r', l2 = '') {
+    this.bg(x - 3, y - 22, 6, 44).box(x - 9, y - 24, 18, 48).W([x, y - 22], [x + 7, y - 18], [x - 7, y - 11], [x + 7, y - 4], [x - 7, y + 4], [x + 7, y + 11], [x - 7, y + 18], [x, y + 22]);
+    return this.lab2(x, y, l, l2, side, 13);
+  }
+  lab2(x, y, l, l2, side, d) { const s = side === 'r' ? 1 : -1, a = side === 'r' ? 'start' : 'end'; if (l) this.T(x + s * d, y + (l2 ? -3 : 5), l, '', a); if (l2) this.T(x + s * d, y + 13, l2, '', a); return this; }
+  RH(x, y, l = '', dy = -13) {
+    this.bg(x - 22, y - 3, 44, 6).box(x - 24, y - 9, 48, 18).W([x - 22, y], [x - 18, y - 7], [x - 11, y + 7], [x - 4, y - 7], [x + 4, y + 7], [x + 11, y - 7], [x + 18, y + 7], [x + 22, y]);
+    return l ? this.T(x, y + dy, l) : this;
+  }
+  CH(x, y, l = '', dy = -17) { this.bg(x - 4, y - 3, 8, 6).box(x - 7, y - 13, 14, 26).add(`<path class="k" d="M${x - 5} ${y - 11}V${y + 11}M${x + 5} ${y - 11}V${y + 11}"/>`); return l ? this.T(x, y + dy, l) : this; }
+  CV(x, y, l = '', side = 'r') { this.bg(x - 3, y - 4, 6, 8).box(x - 13, y - 7, 26, 14).add(`<path class="k" d="M${x - 11} ${y - 5}H${x + 11}M${x - 11} ${y + 5}H${x + 11}"/>`); return this.lab2(x, y, l, '', side, 16); }
+  G(x, y) { return this.add(`<path class="w" d="M${x} ${y}v6M${x - 11} ${y + 6}h22M${x - 7} ${y + 11}h14M${x - 3} ${y + 16}h6"/>`); }
+  VS(x, y, l = '', side = 'l', flip = 0) { // 電池符號（長線為正）
+    this.bg(x - 3, y - 5, 6, 10).box(x - 15, y - 18, 30, 34); const a = flip ? 7 : 13, b = flip ? 13 : 7;
+    this.add(`<path class="w" d="M${x - a} ${y - 5}h${2 * a}" style="stroke-width:${flip ? 3.4 : 2}"/><path class="w" d="M${x - b} ${y + 5}h${2 * b}" style="stroke-width:${flip ? 2 : 3.4}"/>`);
+    this.T(x + 9, y - 10, flip ? '−' : '+', 'o').T(x + 9, y + 19, flip ? '+' : '−', 'o'); return this.lab2(x, y, l, '', side, 20);
+  }
+  AC(x, y, l = '', side = 'l') { this.box(x - 18, y - 18, 36, 36).add(`<circle class="e" cx="${x}" cy="${y}" r="16"/><path class="w" d="M${x - 9} ${y}q4.5 -10 9 0t9 0"/>`); return this.lab2(x, y, l, '', side, 22); }
+  IS(x, y, l = '', up = 1, side = 'r') { this.box(x - 18, y - 18, 36, 36).add(`<path class="e" d="M${x} ${y - 18}L${x + 16} ${y}L${x} ${y + 18}L${x - 16} ${y}Z"/>`).add(`<path class="w" d="M${x} ${y + 9 * up}V${y - 4 * up}"/><path class="f" d="M${x - 5} ${y - 2 * up}h10l-5 ${-9 * up}z"/>`); return this.lab2(x, y, l, '', side, 21); }
+  // 二極體：d = 電流方向 r/l/u/d；k = ''|'z'|'led'；on=導通上色
+  D(x, y, d = 'd', k = '', on = 0) {
+    const r = { r: 0, d: 90, l: 180, u: 270 }[d], c = on ? 'var(--amber)' : 'var(--surface)';
+    this.box(x - 13, y - 13, 26, 26).add(`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-9 -9L9 0L-9 9Z" fill="${c}" stroke="var(--fg)" stroke-width="1.8" stroke-linejoin="round"/><path class="w" style="stroke-width:2.4" d="${k === 'z' ? 'M4 -13L9 -9V9L14 13' : 'M9 -10V10'}"/>${k === 'led' ? '<path class="w" d="M0 -13l7 -9m0 5v-5h-5M9 -13l7 -9m0 5v-5h-5"/>' : ''}</g>`); return this;
+  }
+  // BJT：基極端 (x-30,y)，集極端 (x+12,y-34)，射極端 (x+12,y+34)。pnp 時上方為射極
+  Q(x, y, l = '', pnp = 0, flip = 0) {
+    this.box(x - 20, y - 24, 44, 48); const s = flip ? -1 : 1;
+    this.add(`<g transform="translate(${x} ${y}) scale(${s} 1)"><circle class="e" cx="3" cy="0" r="22"/><path class="w" d="M-30 0H-7M-7 -7L12 -18V-34M-7 7L12 18V34"/><path class="k" d="M-7 -13V13"/>${pnp ? '<path class="f" d="M-3.5 -9.2L7.8 -10.4L3.6 -17.6Z"/>' : '<path class="f" d="M12 18L0.4 16.6L4.6 9.4Z"/>'}</g>`);
+    return l ? this.T(x + s * 32, y + 5, l, '', flip ? 'end' : 'start') : this;
+  }
+  // MOSFET：閘極端 (x-30,y)，汲極端 (x+12,y-34)，源極端 (x+12,y+34)，基體接源極
+  M(x, y, l = '', dep = 0) {
+    this.box(x - 20, y - 24, 44, 48).add(`<g transform="translate(${x} ${y})"><circle class="e" cx="3" cy="0" r="23"/><path class="w" d="M-30 0H-11M-11 -12V12M-4 -12H12V-34M-4 12H12V34M-4 0H12V12"/><path class="k" d="${dep ? 'M-5 -16V16' : 'M-5 -16V-8M-5 -4V4M-5 8V16'}"/><path class="f" d="M-3 0L5 -4.5V4.5Z"/></g>`);
+    return l ? this.T(x + 33, y + 5, l, '', 'start') : this;
+  }
+  A(x, y, d, l = '', c = 'b', lx = 0, ly = 0, a = '') { // 電流箭頭
+    const r = { r: 0, d: 90, l: 180, u: 270 }[d], v = d === 'u' || d === 'd'; this.box(x - 9, y - 9, 18, 18);
+    this.add(`<path transform="translate(${x} ${y}) rotate(${r})" d="M-6 -6L7 0L-6 6Z" fill="var(--${{ b: 'blue', o: 'accent', g: 'ok', r: 'bad' }[c]})"/>`);
+    return l ? this.T(x + (lx || (v ? 11 : 0)), y + (ly || (v ? 5 : -11)), l, c, a || (v ? 'start' : 'middle')) : this;
+  }
+  F(i, c, ...p) { if (Math.abs(i) > 1e-3) this.fl.push([i < 0 ? p.slice().reverse() : p, Math.min(1, Math.abs(i)), c]); return this; } // i：相對電流 0–1
+  svg() { return this.o + '<g class="dots"></g>'; }
+}
+const show = (id, d) => { const e = $(id); e.setAttribute('viewBox', `0 0 ${d.w} ${d.h}`); e.classList.add('dg'); e.innerHTML = d.svg(); };
+const FIG = (id, w, h, fn) => { const d = new Dg(w, h); fn(d); show(id, d); };
+// ---- 播放控制：預設停止；cb(dt) 播放中每格呼叫；stop() 停止時呼叫 ----
+function player(btn, cb, stop, txt = ['▶ 播放動畫', '⏸ 停止動畫']) {
+  const b = $(btn); let on = false, last = 0; b.className = 'btn'; b.type = 'button';
+  const lbl = () => { b.textContent = txt[+on]; b.setAttribute('aria-pressed', on); };
+  const f = t => { if (!on) return; const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; cb(dt); requestAnimationFrame(f); };
+  b.onclick = () => { on = !on; lbl(); if (on) { last = performance.now(); requestAnimationFrame(f); } else if (stop) stop(); }; lbl();
+  return { get on() { return on; } };
+}
+// 電流圓點：getD() 回傳目前的 Dg（含 fl、hide）。只有播放時才畫
+function flow(svgId, btn, getD, extra) {
+  let ph = 0; const E = $(svgId);
+  const draw = () => {
+    const g = E.querySelector('.dots'), d = getD(); if (!g) return; if (!P.on) { g.innerHTML = ''; return; }
+    let o = '';
+    d.fl.forEach(([p, i, c]) => {
+      const gap = clamp(15 / i, 15, 70); let L = 0; const seg = p.slice(1).map((q, k) => { const l = Math.hypot(q[0] - p[k][0], q[1] - p[k][1]); L += l; return l; });
+      for (let s = ph % gap; s < L; s += gap) {
+        let k = 0, r = s; while (k < seg.length - 1 && r > seg[k]) r -= seg[k++]; const u = seg[k] ? r / seg[k] : 0, x = p[k][0] + (p[k + 1][0] - p[k][0]) * u, y = p[k][1] + (p[k + 1][1] - p[k][1]) * u;
+        if (d.hide.some(b => x > b[0] - 4 && x < b[0] + b[2] + 4 && y > b[1] - 4 && y < b[1] + b[3] + 4)) continue;
+        o += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="var(--${{ b: 'blue', o: 'amber', g: 'ok', r: 'bad' }[c]})"/>`;
+      }
+    });
+    g.innerHTML = o;
+  };
+  const P = player(btn, dt => { ph += dt * 45; if (extra) extra(dt); draw(); }, draw, ['▶ 播放電流動畫', '⏸ 停止電流動畫']);
+  return Object.assign(draw, { P });
+}
+// ---- 座標圖 ----
+function nice(a, b, n) { const r = (b - a) / n, m = 10 ** Math.floor(Math.log10(r)), q = r / m; return m * (q < 1.5 ? 1 : q < 3.5 ? 2 : q < 7.5 ? 5 : 10); }
+function plot(id, o) {
+  const w = o.w || 480, h = o.h || 250, L = o.L || 46, R = 20, T = 32, B = 42, [x0, x1] = o.x, [y0, y1] = o.y, lx = o.logx;
+  const X = x => lx ? L + (Math.log10(x) - Math.log10(x0)) / (Math.log10(x1) - Math.log10(x0)) * (w - L - R) : L + (x - x0) / (x1 - x0) * (w - L - R), Y = y => T + (y1 - y) / (y1 - y0) * (h - T - B);
+  const e = $(id), cid = id + 'C'; let s = `<defs><clipPath id="${cid}"><rect x="${L}" y="${T}" width="${w - L - R}" height="${h - T - B}"/></clipPath></defs>`;
+  const xt = [], yt = []; if (lx) for (let d = Math.ceil(Math.log10(x0)); d <= Math.log10(x1) + 1e-9; d++) xt.push(10 ** d); else { const k = o.xs || nice(x0, x1, 6); for (let v = Math.ceil(x0 / k - 1e-9) * k; v <= x1 + k * 1e-6; v += k) xt.push(v); }
+  { const k = o.ys || nice(y0, y1, 5); for (let v = Math.ceil(y0 / k - 1e-9) * k; v <= y1 + k * 1e-6; v += k) yt.push(v); }
+  const pw = v => v >= 1e6 ? v / 1e6 + 'M' : v >= 1e3 ? v / 1e3 + 'k' : num(v, 2);
+  const by = clamp(Y(0), T, h - B), bx = lx ? L : clamp(X(0), L, w - R);
+  xt.forEach(v => { s += `<path class="grid" d="M${X(v)} ${T}V${h - B}"/>`; if (!o.nox) s += `<text class="s" x="${X(v)}" y="${h - B + 17}" text-anchor="middle">${lx ? pw(v) : num(v, 3)}</text>`; });
+  yt.forEach(v => { s += `<path class="grid" d="M${L} ${Y(v)}H${w - R}"/><text class="s" x="${L - 5}" y="${Y(v) + 4}" text-anchor="end">${num(v, 3)}</text>`; });
+  s += `<path class="ax" d="M${L} ${by}H${w - R}M${bx} ${T}V${h - B}"/><text class="s" x="${L - 34}" y="15">${ts(o.yl || '')}</text><text class="s" x="${w - R}" y="${h - 7}" text-anchor="end">${ts(o.xl || '')}</text><g clip-path="url(#${cid})">`;
+  (o.areas || []).forEach(a => { s += `<path d="M${a.p.map(([x, y]) => X(x).toFixed(1) + ' ' + Y(y).toFixed(1)).join('L')}Z" fill="var(--${a.c})" opacity="${a.o || .15}"/>`; });
+  (o.curves || []).forEach(c => { if (c.p.length > 1) s += `<path d="M${c.p.map(([x, y]) => X(x).toFixed(1) + ' ' + clamp(Y(y), -400, 900).toFixed(1)).join('L')}" fill="none" stroke="var(--${c.c || 'blue'})" stroke-width="${c.w || 2.4}" stroke-linejoin="round"${c.d ? ` stroke-dasharray="${c.d}"` : ''}/>`; });
+  s += '</g>'; (o.pts || []).forEach(p => { const x = X(p.x), y = Y(p.y); if (x < L - 1 || x > w - R + 1 || y < T - 1 || y > h - B + 1) return; s += `<circle cx="${x}" cy="${y}" r="5.5" fill="var(--${p.c || 'bad'})" stroke="var(--surface)" stroke-width="1.5"/>`; if (p.l) { const r = x > w * .68; s += `<text x="${x + (r ? -9 : 9)}" y="${clamp(y + (p.dy ?? -9), T + 12, h - B - 5)}" text-anchor="${r ? 'end' : 'start'}">${ts(p.l)}</text>`; } });
+  (o.txt || []).forEach(([x, y, t, c = 's', a = 'start']) => { s += `<text class="${c}" x="${X(x)}" y="${Y(y)}" text-anchor="${a}">${ts(t)}</text>`; });
+  let kx = L + 40; (o.key || []).forEach(([c, t]) => { s += `<path d="M${kx} 11h16" stroke="var(--${c})" stroke-width="3"/><text class="s" x="${kx + 21}" y="15">${ts(t)}</text>`; kx += 34 + [...t.replace(/[_{}]/g, '')].reduce((n, q) => n + (q > '\u2E80' ? 12.5 : 7.5), 0); });
+  e.setAttribute('viewBox', `0 0 ${w} ${h}`); e.classList.add('dg'); e.innerHTML = s; return { X, Y };
+}
+const rng = (a, b, n, f) => Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * i / n; return [x, f(x)]; });
+// ---- 練習題：每題 [節次, 頁碼, 題目, [正解, 其他…], 詳解, 驗算值?] ----
+function quiz(Q) {
+  const box = $('quizList'), bar = $('quizBar'); let ok = 0, done = 0; const upd = () => { $('quizScore').textContent = `已作答 ${done} / ${Q.length}，答對 ${ok} 題`; };
+  const cards = Q.map(([s, p, q, o, h], i) => {
+    const L = o.map((t, k) => ({ t, k })), nums = L.map(z => parseFloat(z.t.replace('−', '-').replace(/^約/, '')));
+    const un = new Set(L.map(z => z.t.replace(/^[−\d.約\s]+/, ''))); let r;
+    if (nums.every(isFinite) && un.size === 1) r = L.map((z, k) => [nums[k], z]).sort((a, b) => a[0] - b[0]).map(z => z[1]); else { const n = (i * 5 + 2) % 4; r = [...L.slice(n), ...L.slice(0, n)]; }
+    const d = document.createElement('div'); d.className = 'q'; d.dataset.s = s;
+    d.innerHTML = `<p><span class="qn">${i + 1}</span><span class="qs">${s}</span>${mx(q)}</p><div class="src">自編題，觀念對應課本第 ${p} 頁起</div><ul class="opts">${r.map((z, k) => `<li><button type="button" data-k="${z.k}">(${'ABCD'[k]}) ${mx(z.t)}</button></li>`).join('')}</ul><div class="ans" aria-live="polite" hidden><b></b><span class="how">${mx(h)}</span></div><button type="button" class="btn">看詳解</button>`;
+    const bs = [...d.querySelectorAll('.opts button')], a = d.querySelector('.ans'), sh = d.querySelector(':scope > .btn');
+    const end = k => { bs.forEach(b => { b.disabled = true; if (b.dataset.k === '0') b.classList.add('ok'); else if (b.dataset.k === k) b.classList.add('no'); }); const ans = bs.find(b => b.dataset.k === '0').textContent.slice(0, 3); a.querySelector('b').textContent = (k === undefined ? '' : k === '0' ? '答對了！' : '再想想。') + '答案 ' + ans; a.hidden = false; sh.hidden = true; };
+    bs.forEach(b => b.onclick = () => { done++; if (b.dataset.k === '0') ok++; end(b.dataset.k); upd(); }); sh.onclick = () => end(); box.append(d); return d;
+  });
+  const ss = [...new Set(Q.map(q => q[0]))]; bar.innerHTML = ['全部', ...ss].map((s, i) => `<button type="button" aria-pressed="${!i}">${s}</button>`).join('');
+  bar.onclick = e => { const b = e.target.closest('button'); if (!b) return; [...bar.children].forEach(x => x.setAttribute('aria-pressed', x === b)); cards.forEach(c => { c.hidden = b.textContent !== '全部' && c.dataset.s !== b.textContent; }); };
+  upd(); window.__Q = Q;
+}
+// ---- 章節導覽亮點 ----
+{ const as = [...document.querySelectorAll('.chapnav a')], io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) as.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id)); }), { rootMargin: '-30% 0px -65% 0px' }); document.querySelectorAll('main section[id]').forEach(s => io.observe(s)); }
+
+
+FIG('hero', 440, 250, d => { $('hero').style.background = 'none'; d.add('<g transform="translate(205 125) scale(3)" stroke="var(--hero-fg)" fill="none" stroke-width="1.8"><circle cx="3" cy="0" r="22" fill="none"/><path d="M-34 0H-7M-7 -7L12 -18V-36M-7 7L12 18V36"/><path d="M-7 -13V13" stroke-width="3.4"/><path d="M12 18L0.4 16.6L4.6 9.4Z" fill="var(--amber)" stroke="none"/></g>').add('<path d="M70 125l22 0" stroke="var(--amber)" stroke-width="5"/><path d="M241 28v30" stroke="var(--blue)" stroke-width="10"/><g fill="var(--hero-fg)" style="font:700 18px var(--font-num)"></g>'); });
+FIG('symF', 440, 170, d => { d.Q(100, 85).W([70, 85], [40, 85]).W([112, 51], [112, 22]).W([112, 119], [112, 148]).term(40, 85, 'B', 'u').term(112, 22, 'C', 'l').term(112, 148, 'E', 'l').A(56, 85, 'r', 'I_{B}', 'o', 0, 20).A(112, 38, 'd', 'I_{C}').A(112, 134, 'd', 'I_{E}', 'g').T(180, 90, 'NPN');
+  d.Q(320, 85, '', 1).W([290, 85], [260, 85]).W([332, 51], [332, 22]).W([332, 119], [332, 148]).term(260, 85, 'B', 'u').term(332, 22, 'E', 'l').term(332, 148, 'C', 'l').A(276, 85, 'l', 'I_{B}', 'o', 0, 20).A(332, 38, 'd', 'I_{E}', 'g').A(332, 134, 'd', 'I_{C}').T(400, 90, 'PNP'); });
+FIG('lineF', 440, 190, d => { d.Q(180, 105).W([192, 71], [192, 30], [350, 30], [350, 165], [192, 165], [192, 139]).W([150, 105], [90, 105]).term(90, 105, 'B', 'l').RV(192, 50, '', 'l').T(176, 45, 'R_{C}', '', 'end').VS(350, 100, 'V_{CC}', 'r').A(120, 105, 'r', 'I_{B}', 'o').A(260, 30, 'l', 'I_{C}').T(228, 78, '+', 'o').T(228, 110, 'V_{CE}', 'b', 'start').T(228, 142, '−', 'o').G(192, 165); });
+FIG('pfSw', 420, 190, d => { d.Q(230, 105, 'V_{CE(sat)}').W([200, 105], [70, 105]).W([242, 71], [242, 22]).W([242, 139], [242, 160]).RH(140, 105, 'R_{B}').RV(242, 48, 'R_{C}').term(242, 20, 'V_{CC}', 'r').term(70, 105, 'V_{BB}', 'l').G(242, 160).A(182, 105, 'r', 'I_{B}', 'o', 0, 20); });
+FIG('pfFix', 420, 200, d => { d.W([120, 28], [260, 28]).W([120, 28], [120, 110], [210, 110]).Q(240, 110).W([252, 76], [252, 28]).W([252, 144], [252, 165]).RV(120, 65, 'R_{B}', 'l').RV(252, 52, 'R_{C}').G(252, 165).term(186, 28, 'V_{CC}', 'u').A(165, 110, 'r', 'I_{B}', 'o').T(285, 115, 'V_{CE}', 'b', 'start').T(226, 136, 'V_{BE}', 's', 'end').h = 200; });
+FIG('pfDiv', 420, 210, d => { d.W([70, 110], [70, 100], [210, 100]).VS(70, 130, 'V_{th}', 'l').W([70, 135], [70, 180], [252, 180]).W([70, 110], [70, 125]).RH(135, 100, 'R_{th}').Q(240, 100).W([252, 66], [252, 24]).RV(252, 46, 'R_{C}').term(252, 22, 'V_{CC}', 'r').W([252, 134], [252, 180]).RV(252, 156, 'R_{E}').G(252, 180).A(183, 100, 'r', 'I_{B}', 'o', 0, 20); });
+FIG('pfFb', 440, 220, d => { [[0, 'e'], [220, 'c']].forEach(([x, t]) => { d.Q(x + 130, 110).W([x + 142, 76], [x + 142, 28]).RV(x + 142, 50, 'R_{C}'); if (t === 'e') d.W([x + 142, 28], [x + 60, 28], [x + 60, 110], [x + 100, 110]).RV(x + 60, 68, 'R_{B}', 'l').W([x + 142, 144], [x + 142, 190]).RV(x + 142, 166, 'R_{E}').G(x + 142, 190); else d.W([x + 142, 76], [x + 60, 76], [x + 60, 110], [x + 100, 110]).RH(x + 98, 76, 'R_{B}').dot([x + 142, 76]).W([x + 142, 144], [x + 142, 170]).G(x + 142, 170); d.term(x + 142, 28, 'V_{CC}', 'u'); }); d.T(60, 210, '射極回授', 's').T(280, 210, '集極回授', 's'); });
+// ---- 3-1 ----
+const ec = Array.from({ length: 26 }, (_, i) => ({ x: 60 + (i * 53) % 360, y: 56 + (i * 31) % 76, r: (i * 7 % 26) < 3 }));
+function mode() {
+  const ve = V('mE'), vc = V('mC'), b = V('mB'), fE = ve >= .7 - 1e-9, fC = vc >= .5 - 1e-9, m = fE ? fC ? 's' : 'a' : fC ? 'r' : 'c', ib = V('mI') * 1e-6, ic = b * ib, d = new Dg(480, 250), g = mode.m = m;
+  const w1 = fE ? 5 : 16, w2 = fC ? 6 : clamp(12 + (0.5 - vc) * 7, 12, 50);
+  d.add('<rect x="40" y="46" width="130" height="96" fill="var(--blue)" opacity=".28"/><rect x="170" y="46" width="60" height="96" fill="var(--bad)" opacity=".2"/><rect x="230" y="46" width="210" height="96" fill="var(--blue)" opacity=".13"/>');
+  d.add(`<rect x="${170 - w1 / 2}" y="46" width="${w1}" height="96" fill="var(--surface)" stroke="var(--muted)" stroke-dasharray="3 3"/><rect x="${230 - w2 * .3}" y="46" width="${w2}" height="96" fill="var(--surface)" stroke="var(--muted)" stroke-dasharray="3 3"/>`);
+  d.T(105, 38, 'E（N^+）'.replace('^+', '⁺'), 's').T(200, 38, 'B（P）', 's').T(340, 38, 'C（N）', 's');
+  ec.forEach(c => { const on = m === 'a' || m === 's'; if (!on && c.x > 160 && c.x < 260) return; if (m === 'c' || m === 'r' || true) d.add(`<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="var(--blue)"/>`); });
+  d.W([40, 94], [18, 94], [18, 200], [110, 200]).W([440, 94], [462, 94], [462, 200], [330, 200]).W([200, 142], [200, 200]).W([110, 200], [330, 200]).dot([200, 200]).VS;
+  d.add('<rect class="e" x="70" y="186" width="96" height="28" rx="6"/><rect class="e" x="262" y="186" width="96" height="28" rx="6"/>').T(118, 205, 'V_{BE} ' + num(ve, 2)).T(310, 205, 'V_{BC} ' + num(vc, 1));
+  d.T(176, 194, ve >= 0 ? '+' : '−', 'o').T(60, 194, ve >= 0 ? '−' : '+', 'o').T(252, 194, vc >= 0 ? '+' : '−', 'o').T(370, 194, vc >= 0 ? '−' : '+', 'o');
+  if (m === 'a' || m === 's') d.A(18, 150, 'd', 'I_{E}', 'g', 10).A(200, 164, 'u', 'I_{B}', 'o').A(462, 150, 'u', 'I_{C}', 'b', -10, 5, 'end');
+  const nm = { a: '順向主動區', s: '飽和區', c: '截止區', r: '逆向主動區' }[m]; d.T(240, 240, nm, m === 'c' ? 'r' : 'g', 'middle', 'font-size:16px'); show('mS', d);
+  stats('mR', [['工作區', nm, 'hl'], ['BE／BC 接面', (fE ? '順偏導通' : '未導通') + '／' + (fC ? '順偏導通' : '未導通')], ...(m === 'a' ? [['I_{C} = βI_{B}', eng(ic, 'A')], ['I_{E}', eng(ic + ib, 'A')], ['α', num(b / (1 + b), 4)]] : [])]);
+  say('mH', { a: `射極射出的電子中，只有約 1/${b + 1} 在基極復合成為 I_{B}，其餘都被集極收走。這就是放大的來源。`, s: '兩個接面都順偏，集極收集能力下降，I_{C} 小於 βI_{B}，由外部電路決定。', c: '兩個接面都沒有導通，三個電流都接近 0。', r: '射極與集極角色對調。因為集極摻雜較少，電流增益很小，實務上少用（此處不顯示電流）。' }[m] + '以 0.7 V 與 0.5 V 分別作為 BE、BC 接面的切入電壓。');
+}
+lab('mE mC mB mI', mode); player('mA', dt => { const on = mode.m === 'a' || mode.m === 's', s = on ? 40 + V('mI') * 1.2 : 0; ec.forEach((c, i) => { if (s) { c.x += s * dt; if (c.r && c.x > 200) { c.x = 200; c.y += s * dt; if (c.y > 175) { c.y = 56 + (i * 31) % 76; c.x = 44; } } else if (c.x > 436) c.x = 44; } else { c.x = clamp(c.x + Math.sin(performance.now() / 250 + i * 2) * 14 * dt, 44, 436); c.y = clamp(c.y, 52, 136); } }); mode(); });
+// ---- 3-2 ----
+const icv = (ib, b, v) => b * ib * (1 - Math.exp(-v / .07));
+lab('cI cB cV cR', () => {
+  const ib = V('cI') * 1e-6, b = V('cB'), vc = V('cV'), r = V('cR') * 1e3, sat = (vc - .2) / r, sa = b * ib >= sat, ic = sa ? sat : b * ib, v = sa ? .2 : vc - ic * r, M = Math.max(vc / r * 1.25, 1e-3) * 1e3;
+  const cs = []; for (let k = 10; k <= 80; k += 10) cs.push({ p: rng(0, vc * 1.1, 300, x => icv(k * 1e-6, b, x) * 1e3), c: 'muted', w: 1.2 }); const tx = []; for (let k = 20; k <= 80; k += 20) if (b * k * 1e-3 < M * .95) tx.push([vc * 1.09, b * k * 1e-3 + M * .015, k + ' μA', 's', 'end']);
+  plot('cS', { x: [0, vc * 1.1], y: [0, M], h: 280, yl: 'I_{C}（mA）', xl: 'V_{CE}（V）', key: [['bad', '負載線'], ['blue', '目前 I_{B}']], areas: [{ p: [[0, 0], [.35, 0], [.35, M], [0, M]], c: 'amber', o: .35 }], curves: [...cs, { p: rng(0, vc * 1.1, 300, x => icv(ib, b, x) * 1e3), w: 3 }, { p: [[0, vc / r * 1e3], [vc, 0]], c: 'bad' }], pts: [{ x: v, y: ic * 1e3, l: 'Q' }], txt: tx });
+  const z = ib === 0 ? '截止區' : sa ? '飽和區' : '主動區'; stats('cR2', [['工作區', z, z === '主動區' ? 'ok' : 'bad'], ['βI_{B}', eng(b * ib, 'A')], ['I_{C}', eng(ic, 'A'), 'hl'], ['V_{CE}', num(ib ? v : vc, 2) + ' V', 'hl'], ['I_{C(sat)}', eng(sat, 'A')]]);
+  say('cH', sa ? `βI_{B} 已超過 I_{C(sat)}，再增加 I_{B} 也無法讓 I_{C} 變大。左側橘色帶為飽和區。` : ib === 0 ? 'I_{B} = 0，Q 點落在橫軸，V_{CE} = V_{CC}。' : Math.abs(v - vc / 2) < vc * .08 ? 'Q 點接近負載線中點，可得到最大的不失真輸出。' : v > vc / 2 ? 'Q 點偏向截止區。' : 'Q 點偏向飽和區。');
+});
+// ---- 3-3 ----
+let WD; const wFlow = flow('wS', 'wA', () => WD);
+lab('wB wR wV wC wE', () => {
+  const vb = V('wB'), rb = V('wR') * 1e3, vc = V('wV'), rc = V('wC') * 1e3, b = V('wE'), ib = Math.max(0, (vb - .7) / rb), sat = (vc - .2) / rc, on = b * ib > sat, off = ib === 0, ic = on ? sat : b * ib, v = vc - ic * rc, br = clamp(ic / sat, 0, 1);
+  const d = WD = new Dg(480, 280); d.Q(290, 155).W([260, 155], [70, 155], [70, 240], [302, 240]).VS(70, 200, num(vb, 1) + 'V', 'l').RH(160, 155, 'R_{B} ' + eng(rb, 'Ω')).W([302, 121], [302, 30], [430, 30], [430, 240], [302, 240], [302, 189]).VS(430, 140, num(vc, 0) + 'V', 'l').RV(302, 80, 'R_{C}', 'l', eng(rc, 'Ω')).G(302, 240).dot([302, 240]);
+  d.add(`<circle cx="345" cy="80" r="15" fill="var(--amber)" opacity="${.1 + br * .9}" stroke="var(--fg)"/>`).T(368, 85, '亮度', 's', 'start'); if (ib) d.A(215, 155, 'r', eng(ib, 'A'), 'o'); if (ic) d.A(366, 30, 'l', eng(ic, 'A'), 'b', 0, -10);
+  d.T(326, 160, 'V_{CE} ' + num(v, 2) + 'V', 'b', 'start'); d.F(ib ? clamp(ib / ic, .3, 1) : 0, 'o', [70, 240], [70, 155], [280, 155], [302, 173], [302, 240], [70, 240]).F(br, 'b', [430, 240], [430, 30], [302, 30], [302, 240], [430, 240]); d.T(170, 272, off ? '截止（OFF）' : on ? '飽和（ON）' : '主動區：不是理想開關', off ? 'r' : on ? 'g' : 'o', 'middle', 'font-size:15px'); show('wS', d); wFlow();
+  stats('wR2', [['I_{B}', eng(ib, 'A')], ['βI_{B}', eng(b * ib, 'A')], ['I_{C(sat)}', eng(sat, 'A')], ['實際 I_{C}', eng(ic, 'A'), 'hl'], ['V_{CE}', num(v, 2) + ' V', 'hl'], ['I_{C}/I_{B}', ib ? sg(ic / ib) : '—']]);
+  say('wH', (off ? 'V_{BB} 沒有超過 0.7 V，基極沒有電流，開關斷開。' : on ? `βI_{B} = ${eng(b * ib, 'A')} 大於 I_{C(sat)} = ${eng(sat, 'A')}，已飽和。` : 'βI_{B} 不夠大，V_{CE} 仍高，電晶體會發熱。請減小 R_{B} 或提高 V_{BB}。') + (vb > .7 ? `目前條件下 R_{B} 最大約 ${eng(b * (vb - .7) / sat, 'Ω')}。` : '') + '圖中燈號只表示流過 R_{C} 的電流大小。');
+});
+// ---- 3-4 ----
+let BD; const bFlow = flow('bS', 'bA', () => BD); const RBD = { f: 377, e: 470, c: 200, d: 377 };
+function qpt(t, b, p) { const { v, rb, rc, re, r1, r2 } = p; let ib, ic, ie, vce, s = 0; const th = v * r2 / (r1 + r2), rt = par(r1, r2), R = rc + (t === 'e' || t === 'd' ? re : 0);
+  ib = t === 'f' ? (v - .7) / rb : t === 'e' ? (v - .7) / (rb + (1 + b) * re) : t === 'c' ? (v - .7) / (rb + (1 + b) * rc) : (th - .7) / (rt + (1 + b) * re); ib = Math.max(0, ib); ic = b * ib; ie = ic + ib; vce = t === 'f' ? v - ic * rc : t === 'c' ? v - ie * rc : v - ic * rc - ie * re;
+  if (vce < .2) { s = 1; vce = .2; ic = (v - .2) / R; ie = ic; } return { ib, ic, ie, vce, s, th, rt, R }; }
+document.querySelector('[data-seg="bT"]').addEventListener('seg', () => { $('b1').value = RBD[V('bT')]; });
+lab('bT bB bV b1 bC bE bX bY', () => {
+  const t = V('bT'), b = V('bB'), p = { v: V('bV'), rb: V('b1') * 1e3, rc: V('bC') * 1e3, re: V('bE') * 1e3, r1: V('bX') * 1e3, r2: V('bY') * 1e3 }, q = qpt(t, b, p), lo = qpt(t, 50, p), hi = qpt(t, 200, p);
+  $('b1').closest('.field').hidden = t === 'd'; $('bE').closest('.field').hidden = t === 'f' || t === 'c'; $('bDv').hidden = t !== 'd';
+  const d = BD = new Dg(480, 290), hasE = t === 'e' || t === 'd', bot = hasE ? 256 : 215, kI = Math.max(q.ie, 1e-12), f = x => x / kI;
+  d.Q(290, 150).W([302, 116], [302, 34]).RV(302, 72, 'R_{C}', 'r', eng(p.rc, 'Ω')).W([302, 184], [302, bot]).G(302, bot); if (hasE) d.RV(302, 222, 'R_{E}', 'r', eng(p.re, 'Ω'));
+  const small = clamp(f(q.ib) * 6, .22, .5);
+  if (t === 'c') { d.W([302, 108], [150, 108], [150, 150], [260, 150]).RH(215, 108, 'R_{B} ' + eng(p.rb, 'Ω')).dot([302, 108]).term(302, 34, 'V_{CC} ' + num(p.v) + 'V', 'u').F(small, 'o', [302, 108], [150, 108], [150, 150], [282, 150], [302, 166], [302, bot]).F(1, 'b', [302, 34], [302, bot]); }
+  else { d.W([302, 34], [150, 34], [150, 150], [260, 150]).RV(150, 88, t === 'd' ? 'R_{B1}' : 'R_{B}', 'l', eng(t === 'd' ? p.r1 : p.rb, 'Ω')).term(226, 34, 'V_{CC} ' + num(p.v) + 'V', 'u').F(f(q.ic), 'b', [226, 34], [302, 34], [302, bot]);
+    if (t === 'd') { d.W([150, 150], [150, bot], [302, bot]).RV(150, 208, 'R_{B2}', 'l', eng(p.r2, 'Ω')).dot([150, 150], [302, bot]); d.F(.4, 'o', [226, 34], [150, 34], [150, bot], [302, bot]).F(small, 'o', [150, 150], [282, 150], [302, 166], [302, bot]); } else d.F(small, 'o', [226, 34], [150, 34], [150, 150], [282, 150], [302, 166], [302, bot]); }
+  if (q.ib) d.A(205, 150, 'r', eng(q.ib, 'A'), 'o', 0, 22); if (q.ic) d.A(302, 104 - (t === 'c' ? -4 : 0) - (t === 'c' ? 58 : 0), 'd', '', 'b'); d.T(330, 145, 'I_{C} ' + eng(q.ic, 'A'), 'b', 'start').T(330, 163, 'V_{CE} ' + num(q.vce, 2) + 'V', 'g', 'start'); show('bS', d); bFlow();
+  const M = p.v / q.R * 1e3; plot('bP', { x: [0, p.v * 1.05], y: [0, M * 1.15], h: 210, yl: 'I_{C}（mA）', xl: 'V_{CE}（V）', key: [['bad', '負載線'], ['muted', 'β = 50 → 200 的移動範圍']], curves: [{ p: [[0, M], [p.v, 0]], c: 'bad' }, { p: [[lo.vce, lo.ic * 1e3], [hi.vce, hi.ic * 1e3]], c: 'muted', w: 9 }], pts: [{ x: q.vce, y: q.ic * 1e3, l: 'Q', c: 'blue' }] });
+  const ch = lo.ic ? (hi.ic - lo.ic) / lo.ic * 100 : 0; stats('bR', [['I_{B}', eng(q.ib, 'A')], ['I_{C}', eng(q.ic, 'A'), 'hl'], ['V_{CE}', num(q.vce, 2) + ' V', 'hl'], ['工作區', q.s ? '飽和區' : q.ib ? '主動區' : '截止區', q.s || !q.ib ? 'bad' : 'ok'], ['β 由 50 升到 200', 'I_{C} 變化 ' + num(ch, 1) + ' %'], ...(t === 'd' ? [['V_{th}／R_{th}', sg(q.th) + ' V／' + eng(q.rt, 'Ω')]] : [])]);
+  say('bH', (q.s ? '已進入飽和區，I_{C} 改用輸出迴路近似計算，不再是 βI_{B}（I_{B} 仍以原公式估算）。' : '') + { f: 'I_{B} 固定，I_{C} 隨 β 等比例變化，直到飽和為止。', e: 'R_{E} 的壓降會把增加的 I_{C} 拉回來。R_{E} 越大越穩定。', c: 'R_{B} 接在集極，V_{CE} 一定大於 V_{BE}，不會進入飽和區。', d: `(1 + β)R_{E} = ${eng((1 + b) * p.re, 'Ω')}，是 R_{th} 的 ${sg((1 + b) * p.re / q.rt)} 倍，倍數越大越不受 β 影響。` }[t]);
+});
+quiz([
+['3-1',88,'BJT 三極中，摻雜濃度最高的是？',['射極','基極','集極','三者相同'],'射極要發射大量載子，濃度最高。'],
+['3-1',88,'要讓 NPN 電晶體工作在順向主動區，偏壓應為？',['BE 順偏、BC 逆偏','BE 逆偏、BC 順偏','BE 與 BC 都順偏','BE 與 BC 都逆偏'],'順向主動區：射極接面順偏、集極接面逆偏。'],
+['3-1',88,'某電晶體 I_{B} = 40 μA、I_{C} = 6 mA，β 為？',['150','15','240','1500'],'β = 6 mA/40 μA = 150。',150],
+['3-1',88,'某電晶體 α = 0.98，β 為？',['49','98','50','0.49'],'β = 0.98/0.02 = 49。',49],
+['3-1',88,'電晶體 β = 80、I_{B} = 50 μA，工作在主動區，I_{E} 為？',['4.05 mA','4 mA','3.95 mA','1.6 mA'],'I_{E} = 81 × 50 μA = 4.05 mA。',4.05],
+['3-1',88,'NPN 電晶體導通時，主要的載子流是？',['電子','電洞','正離子','負離子'],'NPN 的射極是 N 型，發射電子。'],
+['3-2',101,'共集極組態的輸入端與輸出端分別是？',['基極、射極','射極、集極','基極、集極','集極、射極'],'集極共用，由基極輸入、射極輸出。'],
+['3-2',101,'三種組態中，電流增益小於 1 的是？',['共基極','共射極','共集極','三者都大於 1'],'共基極的電流增益是 α，略小於 1。'],
+['3-2',101,'電路 V_{CC} = 15 V、R_{C} = 3 kΩ（無 R_{E}），直流負載線與縱軸的交點為？',['5 mA','15 mA','0.2 mA','45 mA'],'V_{CE} = 0 時 I_{C} = 15/3k = 5 mA。',5],
+['3-2',101,'增大 R_{C} 而 V_{CC} 不變時，直流負載線會？',['變平緩，橫軸交點不變','變陡，橫軸交點不變','平行上移','平行下移'],'斜率 −1/R_{C} 變平，橫軸交點 V_{CC} 不變。'],
+['3-3',107,'電晶體當作開關，ON 狀態是工作在？',['飽和區','順向主動區','截止區','逆向主動區'],'飽和時 V_{CE} 約 0.2 V，近似短路。'],
+['3-3',107,'V_{CC} = 10 V、R_{C} = 490 Ω、V_{CE(sat)} = 0.2 V，飽和集極電流為？',['20 mA','20.4 mA','10 mA','49 mA'],'(10 − 0.2)/490 = 20 mA。',9.8/490*1e3],
+['3-3',107,'同上題，若 β = 100、V_{BB} = 5 V、V_{BE} = 0.7 V，能飽和的最大 R_{B} 為？',['21.5 kΩ','25 kΩ','43 kΩ','2.15 kΩ'],'I_{B} 至少 0.2 mA，R_{B} = 4.3/0.2 mA = 21.5 kΩ。',21.5],
+['3-3',107,'電晶體已飽和，再增加 I_{B}，則 I_{C} 會？',['幾乎不變','等比例增加','減為 0','變成 β 倍'],'飽和後 I_{C} 由 V_{CC} 與 R_{C} 決定。'],
+['3-4',114,'固定偏壓電路 V_{CC} = 10.7 V、R_{B} = 500 kΩ、R_{C} = 2 kΩ、β = 100、V_{BE} = 0.7 V，V_{CE} 為？',['6.7 V','4 V','5.35 V','8.7 V'],'I_{B} = 20 μA，I_{C} = 2 mA，V_{CE} = 10.7 − 4 = 6.7 V。',6.7],
+['3-4',114,'要得到最大不失真輸出，Q 點應設在直流負載線的？',['中點','靠近飽和區','靠近截止區','橫軸端點'],'中點上下的擺動空間相同。'],
+['3-4',114,'射極回授偏壓 V_{CC} = 12.7 V、R_{B} = 200 kΩ、R_{E} = 1 kΩ、β = 99、V_{BE} = 0.7 V，I_{B} 為？',['40 μA','60 μA','20 μA','12 μA'],'I_{B} = 12/(200k + 100 × 1k) = 40 μA。',40],
+['3-4',114,'集極回授偏壓 V_{CC} = 10.7 V、R_{B} = 100 kΩ、R_{C} = 1 kΩ、β = 99、V_{BE} = 0.7 V，V_{CE} 為？',['5.7 V','5 V','0.7 V','9.7 V'],'I_{B} = 10/(100k + 100k) = 50 μA，I_{E} = 5 mA，V_{CE} = 10.7 − 5 = 5.7 V。',5.7],
+['3-4',114,'分壓式偏壓 V_{CC} = 20 V、R_{B1} = 80 kΩ、R_{B2} = 20 kΩ，V_{th} 與 R_{th} 為？',['4 V、16 kΩ','16 V、16 kΩ','4 V、100 kΩ','5 V、20 kΩ'],'V_{th} = 20 × 20/100 = 4 V，R_{th} = 80k // 20k = 16 kΩ。'],
+['3-4',114,'四種偏壓方式中，Q 點最不受 β 影響的是？',['分壓式','固定式','射極回授式','集極回授式'],'分壓式在 (1 + β)R_{E} 遠大於 R_{th} 時幾乎與 β 無關。'],
+['3-4',114,'溫度上升時，下列何者<strong>不會</strong>發生？',['V_{BE} 切入電壓上升','β 變大','漏電流增加','I_{C} 有增加的趨勢'],'V_{BE} 每升 1 °C 約下降 1～2.5 mV。'],
+['3-4',114,'I_{CBO} = 0.1 μA、β = 99，I_{CEO} 為？',['10 μA','9.9 μA','0.1 μA','99 μA'],'I_{CEO} = (1 + β)I_{CBO} = 100 × 0.1 = 10 μA。',10],
+]);
+
+</script>
+</body>
+</html>
