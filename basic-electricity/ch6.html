@@ -1197,6 +1197,9 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   }
   const frDots = (p, gap, off) => { let g = ''; for (let d = ((off % gap) + gap) % gap; d < p.len; d += gap) { const q = emAt(p, d); g += `<circle class="emI" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="3"/>`; } return g; };
   const frMark = (x, y, out) => out ? `<circle class="emR" cx="${x}" cy="${y}" r="4.5"/><circle class="ahb" cx="${x}" cy="${y}" r="1.6"/>` : `<path class="emR" style="stroke-width:1.8" d="M${x - 3.5} ${y - 3.5}l7 7M${x + 3.5} ${y - 3.5}l-7 7"/>`;
+  const ownMark = (x, y, out) => { const X = x.toFixed(1), Y = y.toFixed(1); return out ? `<circle cx="${X}" cy="${Y}" r="5" fill="none" stroke="var(--ok)" stroke-width="1.8"/><circle cx="${X}" cy="${Y}" r="1.9" fill="var(--ok)"/>` : `<path d="M${(x - 4).toFixed(1)} ${(y - 4).toFixed(1)}l8 8m0 -8l-8 8" fill="none" stroke="var(--ok)" stroke-width="2.4"/>`; }; // green = the wire's own field
+  // own field of a vertical wire at x: current up = out of the page on the left, into it on the right; oL / oR = opacity of each side
+  const ownSides = (x, ys, up, oL, oR) => ys.map(y => `<g opacity="${oL.toFixed(2)}">${ownMark(x - 16, y, up)}</g><g opacity="${oR.toFixed(2)}">${ownMark(x + 16, y, !up)}</g>`).join('');
   const frArrow = (x, y, dx, dy, len) => `<line x1="${x}" y1="${y}" x2="${x + dx * len}" y2="${y + dy * len}" stroke="var(--bad)" stroke-width="4"/>` + AR(x + dx * (len + 5), y + dy * (len + 5), dx, dy, 'ahr');
   let fcDir = 'opp';
   const fcAn = frPlayer('fc', st => {
@@ -1240,23 +1243,26 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   const swVal = () => { const B = Math.max(0, +$('swBv').value || 0), I = Math.max(0, +$('swIv').value || 0), L = Math.max(0, +$('swL').value || 0), th = Math.max(0, Math.min(90, +$('swT').value || 0));
     return { B, I, L, th, F: B * I * L * Math.sin(th * Math.PI / 180), d: swBs * swIs }; }; // I up x B out = +x, so d is the sign of F along x
   const swAn = frPlayer('sw', st => {
-    const V = swVal(), up = swIs > 0, out = swBs > 0, zero = V.F < 1e-9, T0 = 3.2, T1 = 6.6, T2 = 9.2, t = st ? st.t % T2 : 0, k = !st ? -1 : t < T0 ? 0 : t < T1 ? 1 : 2;
+    const V = swVal(), up = swIs > 0, out = swBs > 0, zero = V.F < 1e-9, T0 = 4.5, T1 = 9, T2 = 12.5, t = st ? st.t % T2 : 0, k = !st ? -1 : t < T0 ? 0 : t < T1 ? 1 : 2;
     const w = k < 1 ? 0 : Math.min(1, (t - T0) / (T1 - T0)), mv = zero ? 0 : w < .85 ? w * w / .7225 * .88 : .88 + .12 * (1 - Math.pow(1 - (w - .85) / .15, 2)), x = 188 + V.d * 48 * mv, dir = V.d < 0 ? '左' : '右';
     let g = T(204, 20, `B = ${V.B} T（${!V.th ? '與導線平行' : (out ? '⊙ 穿出' : '× 穿入') + '紙面' + (V.th < 90 ? '的分量' : '')}）`, 'b');
-    if (V.B && V.th) [92, 124, 156, 188, 220, 252, 284].forEach(a => [64, 95, 126].forEach(y => { g += frMark(a, y, out); }));
+    const cmp = zero ? 0 : !st ? 1 : k < 1 ? 0 : Math.min(1, (t - T0) / .8), own = !V.I ? 0 : !st ? 1 : Math.max(0, Math.min(1, (t - .8) / .8)), dim = 1 - .65 * cmp, near = a => V.d * (a - x) > 0 && Math.abs(a - x) < 70; // the force points to the side where the two fields cancel
+    if (V.B && V.th) [92, 124, 156, 188, 220, 252, 284].forEach(a => [64, 95, 126].forEach(y => { if (Math.abs(a - x) < 10 || (cmp && y === 95 && near(a))) return; g += cmp && near(a) ? `<g opacity="${dim.toFixed(2)}">${frMark(a, y, out)}</g>` : frMark(a, y, out); }));
+    if (own) g += ownSides(x, [79, 111], up, own * (V.d < 0 ? dim : 1), own * (V.d > 0 ? dim : 1));
     g += PL('84,45 334,45 334,90') + PL('84,145 334,145 334,100');
     { const y = up ? 100 : 90, z = up ? 90 : 100; g += `<line class="w" x1="319" y1="${y}" x2="349" y2="${y}"/><line class="wt" x1="326" y1="${z}" x2="342" y2="${z}"/>` + PM(350, up ? 112 : 78, true, 'o') + PM(350, up ? 78 : 112, false, 'o'); }
     g += `<line class="rod" x1="${x.toFixed(1)}" y1="38" x2="${x.toFixed(1)}" y2="152"/>`;
     if (V.I) { if (st) { const p = up ? [[334, 100], [334, 145], [x, 145], [x, 45], [334, 45], [334, 90]] : [[334, 90], [334, 45], [x, 45], [x, 145], [334, 145], [334, 100]]; g += frDots(emPath(p), 25, st.si * Math.max(.6, Math.min(1.8, V.I / 10))); }
       else g += AR(x, 72, 0, up ? -1 : 1); }
-    g += T(x, 170, `I = ${V.I} A ${V.I ? (up ? '↑' : '↓') : ''}`, '');
-    if (!zero && k !== 0) g += frArrow(x + V.d * 6, 95, V.d, 0, 26) + T(x + V.d * 36, 82, `F = ${plain(V.F, 3)} N`, 'r hl');
+    g += T(140, 172, `I = ${V.I} A ${V.I ? (up ? '↑' : '↓') : ''}`) + (zero || k === 0 ? '' : T(262, 172, `F = ${plain(V.F, 3)} N ${V.d < 0 ? '←' : '→'}`, 'r'));
+    if (!zero && k !== 0) g += frArrow(x + V.d * 6, 95, V.d, 0, 30) + T(x + V.d * 56, 100, 'F', 'r hl') + `<g opacity="${cmp.toFixed(2)}">${T(x - V.d * 36, 38, '磁場強', 's') + T(x + V.d * 36, 38, '磁場弱', 's')}</g>`;
     { const a = V.th * Math.PI / 180, c = 17 * Math.cos(a), n = 17 * Math.sin(a); // inset: angle between wire and field
       g += T(36, 62, '夾角', 's') + `<line x1="12" y1="95" x2="52" y2="95" stroke="var(--blue)" stroke-width="1.8"/>` + AR(55, 95, 1, 0, 'ahb') + T(60, 86, 'B', 'b') + `<line x1="${(32 - c).toFixed(1)}" y1="${(95 + n).toFixed(1)}" x2="${(32 + c).toFixed(1)}" y2="${(95 - n).toFixed(1)}" stroke="var(--amber)" stroke-width="5" stroke-linecap="round"/>` + T(36, 132, `θ = ${V.th}°`, 's'); }
-    g += T(190, 194, zero ? 'F = 0，導線不會移動' : `左手定則：食指 B ${out ? '出紙' : '入紙'}、中指 I 向${up ? '上' : '下'} → 拇指 F 向${dir}`, 's');
+    if (V.I) g += T(190, 194, `綠：導線自己的磁場，左 ${up ? '⊙、右 ×' : '×、右 ⊙'}`, 'k');
+    g += T(190, 215, zero ? 'F = 0，導線不會移動' : `左手定則：食指 B ${out ? '出紙' : '入紙'}、中指 I 向${up ? '上' : '下'} → 拇指 F 向${dir}`, 's');
     const why = V.th === 0 && V.B * V.I * V.L ? '導線與磁場平行（θ = 0°，sinθ = 0），所以不受力。' : '目前沒有受力：B、I、ℓ 都要大於 0，導線才會受力。';
-    const txt = !st ? '按播放看通電的導線在磁場中被推動。' : zero ? why : [`① 通電：電流（紅點）${up ? '由下往上' : '由上往下'}流過導線，磁場${V.th < 90 ? `與導線夾 ${V.th}°，只有垂直導線的分量 B sinθ 會產生力` : `垂直${out ? '穿出' : '穿入'}紙面`}。`, `② 左手定則：食指指磁場、中指指電流，拇指所指就是受力方向，導線被推向${dir}方。這就是電動機轉動的原理。`, `③ F = BIℓ sinθ = ${plain(V.F, 3)} N。只把電流或磁場其中一個反向，受力方向就會相反。`][k];
-    return { svg: svgWrap(204, g), txt };
+    const txt = !st ? '按播放看通電的導線在磁場中被推動。' : zero ? why : [`① 通電：電流（紅點）${up ? '由下往上' : '由上往下'}流過導線，磁場${V.th < 90 ? `與導線夾 ${V.th}°，只有垂直導線的分量 B sinθ 會產生力` : `垂直${out ? '穿出' : '穿入'}紙面`}。導線自己也產生磁場（綠色），右手定則：左邊 ${up ? '⊙、右邊 ×' : '×、右邊 ⊙'}。`, `② ${V.d < 0 ? '右' : '左'}邊兩個磁場同方向而加強，${dir}邊反方向而減弱，導線被推向磁場弱的${dir}邊。和左手定則（食指 B、中指 I、拇指 F）的結果相同，這就是電動機轉動的原理。`, `③ F = BIℓ sinθ = ${plain(V.F, 3)} N。只把電流或磁場其中一個反向，受力方向就會相反。`][k];
+    return { svg: svgWrap(226, g), txt };
   });
   function renderSw() { const V = swVal(); $('swF').textContent = plain(V.F, 3) + ' N'; $('swDir').textContent = V.F < 1e-9 ? '不受力' : V.d < 0 ? '向左' : '向右';
     $('swHow').textContent = `F = B × I × ℓ × sinθ = ${V.B} × ${V.I} × ${V.L} × sin${V.th}° = ${plain(V.F, 3)} N。`; swAn.draw(); }
@@ -1303,13 +1309,12 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
         g += T(180, 190, sg > 0 ? '楞次定律：Φ 增加 → 感應磁通 Φ′ 與 Φ 反向' : sg < 0 ? '楞次定律：Φ 減少 → 感應磁通 Φ′ 與 Φ 同向（補充減少）' : '磁通不變 → 沒有感應電勢', 's');
       } else {
         g += PL('40,45 330,45') + PL('40,145 330,145') + PL('40,45 40,70') + zigV(40, 70, 50) + PL('40,120 40,145') + T(26, 100, 'R', '', 'end');
-        [80, 120, 160, 315].forEach(x => [72, 97, 122].forEach(y => { g += T(x, y + 5, '×', 'b'); }));
+        [80, 115, 150, 290, 318].forEach(x => [66, 96, 126].forEach(y => { g += T(x, y + 5, '×', 'b'); }));
         g += `<line x1="220" y1="36" x2="220" y2="154" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>`;
-        g += c >= 0 ? `<line class="w" x1="232" y1="95" x2="266" y2="95"/>` + AR(268, 95, 1, 0) : `<line class="w" x1="266" y1="95" x2="234" y2="95"/>` + AR(232, 95, -1, 0); g += T(264, 84, `v = ${Math.abs(c)} m/s`);
-        g += T(180, 26, `B = ${a} T（× 垂直穿入紙面）`, 'b') + T(220, 172, `ℓ = ${b} m`);
-        if (sg !== 0) { const u = sg > 0 ? 1 : -1; g += AR(210, 100, 0, -u) + PM(206, 58, u > 0) + PM(206, 134, u < 0) + AR(130, 45, -u, 0) + AR(130, 145, u, 0) + AR(26, 72, 0, u) + T(130, 168, 'I', '', 'middle'); }
-        g += T(232, 128, `e = ${plain(Math.abs(e), 3)} V`, 'r', 'start');
-        g += T(180, 194, `佛萊明右手定則：拇指 v 向${c >= 0 ? '右' : '左'}、食指 B 入紙 → 中指 e 向${sg >= 0 ? '上' : '下'}`, 's');
+        g += c >= 0 ? `<line class="w" x1="232" y1="95" x2="266" y2="95"/>` + AR(268, 95, 1, 0) : `<line class="w" x1="266" y1="95" x2="234" y2="95"/>` + AR(232, 95, -1, 0); g += T(258, 84, 'v');
+        g += T(180, 26, `B = ${a} T（× 垂直穿入紙面）`, 'b') + T(180, 180, `ℓ = ${b} m　v = ${Math.abs(c)} m/s　e = ${plain(Math.abs(e), 3)} V`);
+        h = 220; if (sg !== 0) { const u = sg > 0 ? 1 : -1, f = c >= 0; g += AR(188, 98, 0, -u, 'ahr') + T(176, 102, 'e', 'r') + ownSides(220, [80, 112], u > 0, f ? .4 : 1, f ? 1 : .4) + PM(204, 58, u > 0) + PM(204, 134, u < 0) + AR(130, 45, -u, 0) + AR(130, 145, u, 0) + AR(26, 72, 0, u) + T(130, 164, 'I', '', 'middle') + T(180, 198, `綠：感應電流的磁場，左 ${u > 0 ? '⊙、右 ×' : '×、右 ⊙'}`, 'k'); }
+        g += T(180, 214, `佛萊明右手定則：拇指 v 向${c >= 0 ? '右' : '左'}、食指 B 入紙 → 中指 e 向${sg >= 0 ? '上' : '下'}`, 's');
       }
       if (faAn.on) paintFa(); else { $('faSvg').innerHTML = svgWrap(h, g); $('faStage').textContent = faIdle[faMode]; } }
   }
@@ -1318,7 +1323,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   const faTxt = {
     ind: { up: '① 電流增加：磁通 Φ 跟著增加，線圈產生感應電勢反抗增加，電流流入端為 +。', top: '② 電流不變：雖然有電流也有磁通，但磁通沒有變化，e = 0 V。', down: '③ 電流減少：磁通 Φ 減少，感應電勢反向，想維持原來的電流，電流流入端為 −。', low: '④ 電流停在 0 A：沒有變化，e = 0 V。' },
     flux: { up: '① 磁鐵靠近：穿過線圈的 Φ 增加，感應電流產生反方向的 Φ′ 來抵抗，電壓表偏轉。', top: '② 磁鐵停住：Φ 雖然很大但沒有變化，沒有感應電流，電壓表歸零。', down: '③ 磁鐵遠離：Φ 減少，感應電流反向，產生同方向的 Φ′ 來補充，電壓表反向偏轉。', low: '④ 磁鐵停在遠處：Φ 沒有變化，e = 0 V。' },
-    blv: { up: '① 導線向右切割磁力線：迴路面積變大，Φ 增加。右手定則：拇指 v 向右、食指 B 入紙，中指 e 向上。', top: '② 導線停住：沒有切割磁力線，e = 0 V，電流消失。', down: '③ 導線向左切割磁力線：e 變成向下，感應電流反向。', low: '④ 導線停住：沒有切割磁力線，e = 0 V。' } };
+    blv: { up: '① 導線向右切割磁力線：迴路面積變大，Φ 增加。右手定則：拇指 v 向右、食指 B 入紙，中指 e 向上。感應電流的磁場（綠色）在前方與外加磁場同向而加強，形成阻力。', top: '② 導線停住：沒有切割磁力線，e = 0 V，電流消失。', down: '③ 導線向左切割磁力線：e 變成向下，感應電流反向，它的磁場也反向，仍在前方加強、阻止移動。', low: '④ 導線停住：沒有切割磁力線，e = 0 V。' } };
   const faNone = '目前的數值沒有產生變化，所以沒有感應電勢。請輸入不是 0 的數值。';
   function faVals() { const a = +$('faA').value || 0, b = +$('faB').value || 0, c = +$('faC').value || 1; const x = faMode === 'blv' ? a * b * c : a * b / c * (faMode === 'flux' ? 1e-3 : 1);
     return { a, b, c, E: Math.abs(x), rev: (faMode === 'blv' ? c : b) < 0 }; }
@@ -1364,14 +1369,15 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       for (let k = 0; k < 6; k++) z.push([40 + (k % 2 ? -8 : 8), 70 + 50 / 6 * (k + .5)]); z.push([40, 120], [40, 145], [x, 145]);
       if (Math.abs(x - x0) > 1) g += `<rect x="${Math.min(x, x0).toFixed(1)}" y="45" width="${Math.abs(x - x0).toFixed(1)}" height="100" fill="var(--blue)" opacity=".13"/>`;
       g += PL('40,45 330,45') + PL('40,145 330,145') + PL('40,45 40,70') + zigV(40, 70, 50) + PL('40,120 40,145') + T(26, 100, 'R', '', 'end');
-      [80, 115, 150, 185, 220, 255, 290, 325].forEach(u => [66, 96, 126].forEach(y => { g += T(u, y + 5, '×', 'b'); }));
+      [80, 115, 150, 185, 220, 255, 290, 325].forEach(u => [66, 96, 126].forEach(y => { if (Math.abs(u - x) < 10 || (on && y === 96 && Math.abs(u - x) < 54) || (on && y !== 96 && Math.abs(u - x + 16) < 11)) return; g += T(u, y + 5, '×', 'b'); }));
+      if (live > .02) g += ownSides(x, [80, 112], sg > 0, live * (sg > 0 ? .4 : 1), live * (sg > 0 ? 1 : .4)); // the induced current's own field strengthens the side the wire moves towards
       g += `<line x1="${x}" y1="36" x2="${x}" y2="154" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>`;
       if (live > .02) g += faRun(emPath(sg > 0 ? z : z.slice().reverse()), 24, st.off, null, live);
-      if (on) g += `<line class="w" x1="${x + 12 * sg}" y1="95" x2="${x + 34 * sg}" y2="95"/>` + AR(x + 36 * sg, 95, sg, 0) + AR(x - 11 * sg, 100, 0, -sg, 'ahr') + faPM(x - 14, 58, sg > 0) + faPM(x - 14, 132, sg < 0);
-      g += faH(x + 12, 80, on ? `v = ${Math.abs(V.c)} m/s` : 'v = 0', '', 'start') + faH(x + 12, 128, eTxt, 'r', 'start');
-      g += T(180, 26, `B = ${V.a} T（× 垂直穿入紙面）`, 'b') + T(x, 172, `ℓ = ${V.b} m`) + T(180, 194, on ? `藍色區域是掃過的面積，Φ ${sg > 0 ? '增加' : '減少'}中` : '沒有切割磁力線 → e = 0 V', 's');
+      if (on) g += `<line class="w" x1="${x + 12 * sg}" y1="95" x2="${x + 34 * sg}" y2="95"/>` + AR(x + 36 * sg, 95, sg, 0) + faH(x + 30 * sg, 84, 'v') + AR(x - 32 * sg, 98, 0, -sg, 'ahr') + faH(x - 45 * sg, 102, 'e', 'r') + faPM(x - 16, 58, sg > 0) + faPM(x - 16, 134, sg < 0);
+      if (live > .02) g += `<g opacity="${live.toFixed(2)}">${T(180, 198, `綠：感應電流的磁場，左 ${sg > 0 ? '⊙、右 ×' : '×、右 ⊙'}`, 'k')}</g>`;
+      g += T(180, 26, `B = ${V.a} T（× 垂直穿入紙面）`, 'b') + T(180, 178, `ℓ = ${V.b} m　v = ${on ? Math.abs(V.c) : 0} m/s　${eTxt}`) + T(180, 216, on ? `藍色區域是掃過的面積，Φ ${sg > 0 ? '增加' : '減少'}中` : '沒有切割磁力線 → e = 0 V', 's');
     }
-    $('faSvg').innerHTML = svgWrap(200, g);
+    $('faSvg').innerHTML = svgWrap(faMode === 'blv' ? 222 : 200, g);
   }
   function faTick(ts) {
     const st = faAn, t = ts / 1000, dt = Math.min(.05, Math.max(0, t - st.last)); st.last = t;
@@ -1575,7 +1581,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       [[55, bow], [135, 0], [215, -bow]].forEach(([x, b]) => { const p = w(x, b); g += `<polyline class="rod" points="${p.map(q => n1(q[0]) + ',' + n1(q[1])).join(' ')}"/>` + (st ? dotsOn(p, st.si, 26) : ''); }); g += T(55, 20, 'I ↑', 'r') + T(135, 20, 'I ↑', 'r') + T(215, 20, 'I ↑', 'r');
       if (k === 2) g += fade(E(t, 8, .5), arrow(60 + bow, 122, 1, 0, 22) + arrow(210 - bow, 122, -1, 0, 22) + T(78 + bow, 144, 'F', 'r') + T(192 - bow, 144, 'F', 'r'));
       return ret(260, g, txt(k)); };
-    const ownMark = (x, y, out) => out ? `<circle cx="${n1(x)}" cy="${y}" r="5" fill="none" stroke="var(--ok)" stroke-width="1.8"/><circle cx="${n1(x)}" cy="${y}" r="1.9" fill="var(--ok)"/>` : `<path d="M${n1(x - 4)} ${y - 4}l8 8m0 -8l-8 8" fill="none" stroke="var(--ok)" stroke-width="2.4"/>`; // green = the wire's own field
+    // ownMark (green = the wire's own field) is defined next to frMark
     const scForce = txt => st => { const k = stage(st, 3, 7.5, 12), t = st ? st.t : 0, x = 162 - 54 * E(t, 8.6, 3), F = E(t, 7.8, .6), weak = 1 - .72 * E(t, 7.5, 1); let g = '', o = '';
       for (let a = 27; a <= 243; a += 27) for (let b = 28; b <= 190; b += 27) { if (Math.abs(a - x) < 24 || (F && a < x && a > x - 72 && Math.abs(b - 109) < 30)) continue; g += a < x && a > x - 62 ? fade(weak, frMark(a, b, false)) : frMark(a, b, false); }
       // current up: the wire's own field leaves the page on its left and enters it on its right
