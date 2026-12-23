@@ -1590,18 +1590,19 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       g += T(135, 214, '藍 ×：外加磁場 B = 5 T，穿入紙面', 'b') + fade(k >= 1 ? E(t, 3) : 0, T(135, 236, '綠：導線的磁場，左 ⊙、右 ×', 'k')) + eqs(st, 260, ['F = 5 × 10 × 1 = 50 N，向左'], [12.2]);
       return ret(272, g, txt(k)); };
     // top view plus a section seen along the wire (current toward the viewer; up in the section = out of the page)
-    const scAng = txt => st => { const k = stage(st, 4, 8, 12), t = st ? st.t : 0, th = 30 * (st ? E(t, 4, 3) : 1), a = th * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), cx = 125, cy = 100, own = st ? E(t, 1) : 0, q = s / .5, cmp = E(t, 8), weak = 1 - .7 * cmp; let g = '';
+    let angI = 1; // current: 1 = up-right (toward the viewer of the section), -1 = down-left
+    const scAng = txt => st => { const D = angI, k = stage(st, 4, 8, 12), t = st ? st.t : 0, th = 30 * (st ? E(t, 4, 3) : 1), a = th * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), cx = 125, cy = 100, own = st ? E(t, 1) : 0, q = s / .5, cmp = E(t, 8), weak = 1 - .7 * cmp, oT = D > 0 ? 1 : weak, oB = D > 0 ? weak : 1; let g = '';
       for (const y of [40, 70, 130, 160]) g += line(24, y, 238, y, 'var(--blue)', 1.4, '6 4') + AR(242, y, 1, 0, 'ahb'); g += T(248, 30, 'B', 'b') + T(135, 20, '俯視圖', 's');
-      g += line(cx, cy, 236, cy, 'var(--muted)', 1, '3 3') + line(cx - 84 * c, cy + 84 * s, cx + 84 * c, cy - 84 * s, 'var(--accent)', 7) + (st ? dotsOn([[cx - 82 * c, cy + 82 * s], [cx + 82 * c, cy - 82 * s]], st.si) : '') + (th > 23 ? T(cx + 94, cy - 8, `${Math.round(th)}°`, 'hl') : '');
-      g += fade(own, [-62, -31, 0, 31, 62].map(d => ownMark(cx + d * c - 15 * s, +n1(cy - d * s - 15 * c), true) + ownMark(cx + d * c + 15 * s, +n1(cy - d * s + 15 * c), false)).join(''));
-      g += fade(cmp, `<path d="M35 83l10 10m0 -10l-10 10" fill="none" stroke="var(--bad)" stroke-width="3"/>` + T(24, 93, 'F', 'r') + T(76, 93, '穿入紙面', 'r'));
-      const Y = 264; g += line(14, 178, 256, 178, 'var(--line)') + T(135, 196, '剖面圖（沿著導線看，電流流向你）', 's');
-      if (st) { const ln = (y, o) => fade(q * o, line(206, y, 74, y, 'var(--blue)', 1.8) + AR(68, y, -1, 0, 'ahb')); g += ln(Y - 44, 1) + ln(Y - 24, 1) + ln(Y + 24, weak) + ln(Y + 44, weak) + fade(q, T(36, Y - 38, 'B sinθ', 'b')); }
+      g += line(cx, cy, 236, cy, 'var(--muted)', 1, '3 3') + line(cx - 84 * c, cy + 84 * s, cx + 84 * c, cy - 84 * s, 'var(--accent)', 7) + (st ? dotsOn([[cx - 82 * c * D, cy + 82 * s * D], [cx + 82 * c * D, cy - 82 * s * D]], st.si) : '') + AR(cx + 97 * c, cy - 97 * s, D * c, -D * s, 'ahr') + T(cx + 97 * c + 14, cy - 97 * s + 15, 'I', 'r hl') + (th > 23 ? T(cx + 94, cy - 8, `${Math.round(th)}°`, 'hl') : '');
+      g += fade(own, [-62, -31, 0, 31, 62].map(d => ownMark(cx + d * c - 15 * s, +n1(cy - d * s - 15 * c), D > 0) + ownMark(cx + d * c + 15 * s, +n1(cy - d * s + 15 * c), D < 0)).join(''));
+      g += fade(cmp, (D > 0 ? `<path d="M35 83l10 10m0 -10l-10 10" fill="none" stroke="var(--bad)" stroke-width="3"/>` : `<circle cx="40" cy="88" r="5.5" fill="none" stroke="var(--bad)" stroke-width="2"/><circle cx="40" cy="88" r="2" fill="var(--bad)"/>`) + T(24, 93, 'F', 'r') + T(76, 93, D > 0 ? '穿入紙面' : '穿出紙面', 'r'));
+      const Y = 264; g += line(14, 178, 256, 178, 'var(--line)') + T(135, 196, D > 0 ? '剖面圖（沿著導線看，電流流向你 ⊙）' : '剖面圖（沿著導線看，電流離開你 ×）', 's');
+      if (st) { const ln = (y, o) => fade(q * o, line(206, y, 74, y, 'var(--blue)', 1.8) + AR(68, y, -1, 0, 'ahb')); g += ln(Y - 44, oT) + ln(Y - 24, oT) + ln(Y + 24, oB) + ln(Y + 44, oB) + fade(q, T(36, Y - 38, 'B sinθ', 'b')); }
       g += T(34, Y - 8, '紙面外 ↑', 's') + T(34, Y + 16, '紙面內 ↓', 's');
-      if (own) { let r2 = ''; for (const r of [17, 34]) { r2 += `<circle cx="135" cy="${Y}" r="${r}" fill="none" stroke="var(--ok)" stroke-width="1.8"/>`; for (let j = 0; j < 4; j++) { const v = (j / 4 + st.si / 500) * 2 * Math.PI, S = Math.sin(v), C = Math.cos(v); r2 += AR(0, 0, -S, -C, 'G').replace('<polygon class="G"', `<polygon fill="var(--ok)" transform="translate(${n1(135 + r * C)} ${n1(Y - r * S)}) scale(.65)"`); } } g += fade(own, r2); }
-      g += `<circle cx="135" cy="${Y}" r="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="3"/>` + (st ? `<circle cx="135" cy="${Y}" r="3" fill="var(--bad)"/>` : '') + fade(cmp, arrow(135, Y + 9, 0, 1, 34, 'var(--bad)', 'ahr', 4) + T(150, Y + 60, 'F', 'r hl') + T(236, Y - 28, '磁場強', 's') + T(236, Y + 38, '磁場弱', 's'));
+      if (own) { let r2 = ''; for (const r of [17, 34]) { r2 += `<circle cx="135" cy="${Y}" r="${r}" fill="none" stroke="var(--ok)" stroke-width="1.8"/>`; for (let j = 0; j < 4; j++) { const v = (j / 4 + D * st.si / 500) * 2 * Math.PI, S = Math.sin(v), C = Math.cos(v); r2 += AR(0, 0, -S * D, -C * D, 'G').replace('<polygon class="G"', `<polygon fill="var(--ok)" transform="translate(${n1(135 + r * C)} ${n1(Y - r * S)}) scale(.65)"`); } } g += fade(own, r2); }
+      g += `<circle cx="135" cy="${Y}" r="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="3"/>` + (D > 0 ? (st ? `<circle cx="135" cy="${Y}" r="3" fill="var(--bad)"/>` : '') : st ? `<path d="M131 ${Y - 4}l8 8m0 -8l-8 8" stroke="var(--bad)" stroke-width="2.4"/>` : '') + fade(cmp, arrow(135, Y + 9 * D, 0, D, 34, 'var(--bad)', 'ahr', 4) + T(150, D > 0 ? Y + 60 : Y - 50, 'F', 'r hl') + T(236, Y - 28, D > 0 ? '磁場強' : '磁場弱', 's') + T(236, Y + 38, D > 0 ? '磁場弱' : '磁場強', 's'));
       g += T(135, 348, `F = 5×2×0.5×sin${Math.round(th)}° = ${(5 * Math.sin(Math.round(th) * Math.PI / 180)).toFixed(2)} N`, 'o') + fade(k === 3 ? E(t, 12) : 0, T(135, 372, 'B sin30° = 5 × 0.5 = 2.5 T', 'b'));
-      return ret(384, g, txt(k)); };
+      return ret(384, g, txt(k, D)); };
     // sliding rod on rails: motor = current makes it move, generator = moving it makes current
     const rails = (st, y, x, gen, on) => { let g = crosses(74, 236, y + 12, y + 60, 24, (a, b) => Math.abs(a - x) < 13 || (on && b === y + 36 && a > x && a < x + 50)) + PL(`40,${y + 26} 40,${y} 246,${y}`) + PL(`40,${y + 46} 40,${y + 72} 246,${y + 72}`) + (gen ? rect(31, y + 26, 18, 20, on ? 'var(--accent)' : 'var(--sunk)', 'stroke="var(--fg)" stroke-width="1.6"') + T(20, y + 41, '燈', 's') : batV(40, y + 36) + PL(`40,${y + 26} 40,${y + 31}`) + PL(`40,${y + 41} 40,${y + 46}`)) + line(x, y - 4, x, y + 76, 'var(--accent)', 7);
       return g; };
@@ -1660,7 +1661,9 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     const hand = s => scHand(say('按播放看拇指與四指各代表什麼。', '① 拇指指向電流方向，這裡電流向上。', '② 四指彎曲的方向，就是電流所產生磁場的方向（藍色箭頭）' + s, '③ 電流改成向下，拇指反過來，磁場的繞行方向也跟著相反。'));
     const att = s => scAttract(say('按播放看三條同方向電流的導線怎麼互相作用。', '① 三條平行導線的電流都向上。', '② 安培右手定則：電流向上時，每條導線左邊的磁場穿出紙面（⊙），右邊穿入紙面（×）。', '③ 相鄰導線之間 ⊙ 與 × 方向相反，磁場減弱；最外側方向相同，磁場較強。左右導線被推向中間，所以同方向電流互相吸引' + s));
     const frc = s => scForce(say('按播放看導線在磁場中往哪一邊受力。', '① 導線通 10 A 向上的電流，外加磁場垂直穿入紙面（藍色 ×）。', '② 安培右手定則：導線自己也產生磁場（綠色），左邊穿出紙面（⊙），右邊穿入紙面（×）。', '③ 右邊兩個磁場同方向而加強，左邊反方向而減弱，導線被推向磁場弱的左邊。這和佛萊明左手定則的結果相同。', '④ 電流與磁場垂直，F = BIℓ = 50 N，方向向左' + s));
-    const ang = scAng(say('按播放看導體與磁場的夾角如何影響受力。', '① 導體通電，產生自己的磁場（綠色）：左上側 ⊙、右下側 ×。導體與外加磁場 B 平行（0°）時，沒有受力。', '② 夾角變大，垂直導體的磁場分量 B sinθ（剖面圖的藍線）變大，受力跟著增加。', '③ 剖面圖上方兩個磁場同方向而加強，下方反方向而減弱，所以導體被推向下方，也就是穿入紙面（俯視圖的紅色 ×）。', '④ 夾角 30° 時，F = BIℓ sin30° = 2.5 N。'));
+    const angUp = say('按播放看導體與磁場的夾角如何影響受力。', '① 導體通電，產生自己的磁場（綠色）：左上側 ⊙、右下側 ×。導體與外加磁場 B 平行（0°）時，沒有受力。', '② 夾角變大，垂直導體的磁場分量 B sinθ（剖面圖的藍線）變大，受力跟著增加。', '③ 剖面圖上方兩個磁場同方向而加強，下方反方向而減弱，所以導體被推向下方，也就是穿入紙面（俯視圖的紅色 ×）。', '④ 夾角 30° 時，F = BIℓ sin30° = 2.5 N。'),
+      angDn = say('按播放看導體與磁場的夾角如何影響受力。', '① 導體通電，產生自己的磁場（綠色）：電流反向，所以改成左上側 ×、右下側 ⊙。導體與外加磁場 B 平行（0°）時，沒有受力。', '② 夾角變大，垂直導體的磁場分量 B sinθ（剖面圖的藍線）變大，受力跟著增加。', '③ 剖面圖下方兩個磁場同方向而加強，上方反方向而減弱，所以導體被推向上方，也就是穿出紙面（俯視圖的紅色 ⊙）。', '④ 夾角 30° 時，F = BIℓ sin30° = 2.5 N。電流反向只改變受力方向，大小不變。');
+    const ang = scAng((k, D) => (D > 0 ? angUp : angDn)(k));
     const mg = scMG(say('按播放比較電動機與發電機的動作順序。', '① 電動機：導體先通電（紅點）。電流向下，導體的磁場左 ×、右 ⊙，使左邊磁場加強、右邊減弱，導體受力 F 向右運動，用左手定則。', '② 發電機：先推動導體（v），切割磁力線後產生向上的感應電流，燈亮起，用右手定則。導體的磁場左 ⊙、右 ×，前方磁場加強，形成阻力。', '③ 口訣：左電動、右發電。'));
     const e20 = scSlope({ L: 1, pts: [[0, 0], [.1, 2]], dur: 6, iu: 'A', eu: ' V', emax: 24, tl: '秒', marks: [[.05]], txt: say('按播放看電流上升時，線圈兩端的感應電壓。', '① 電流在 0.1 秒內由 0 A 直線上升到 2 A。斜率固定，所以感應電壓也固定。', '② 斜率 = 2 ÷ 0.1 = 20 A/s，e = L × Δi/Δt = 1 × 20 = 20 V。') });
     const e6 = scSlope({ L: 1, pts: [[0, 0], [4, 5], [8, 5]], dur: 9, iu: 'A', eu: ' mV', emax: 1.6, tl: '秒', marks: [[2], [6]], txt: say('按播放看電流上升和不變時，電感電壓怎麼變。', '① 0～4 秒電流上升：e = 1 mH × 5/4 = 1.25 mV。', '② 4～8 秒電流不變，圓點仍在流動，但 Δi/Δt = 0，電壓是 0。', '③ t = 6 秒在電流不變的區間，所以電壓是 0 mV。') });
@@ -1672,7 +1675,9 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       26: store, 27: nn, 28: l200, 29: ser, 30: n22, 31: w16, 32: par, 33: mu, 34: dens('，選 (B)。'), 35: pole, 36: rel, 38: hand('，選 (C)。'), 39: att('，選 (D)。'), 40: frc('，選 (C)。'), 41: e20, 42: lenz('，選 (D)。'), 43: far('，選 (D)。'), 44: blv, 45: e45 };
     for (const [i, render] of Object.entries(MAP)) { const { ans } = qCards[i - 1], id = 'qx' + i;
       ans.insertAdjacentHTML('beforeend', `<div class="cdiag qxfig" id="${id}Svg" role="img" aria-label="第 ${i} 題解答動畫"></div><p class="note emnote qxbar"><button type="button" class="btn" id="${id}Anim" aria-pressed="false">▶ 播放解答動畫</button><span id="${id}Stage" aria-live="polite"></span></p>`);
-      frPlayer(id, render, '解答').draw(); } }
+      const pl = frPlayer(id, render, '解答'); pl.draw();
+      if (i === '19') { $(id + 'Svg').insertAdjacentHTML('beforebegin', '<div class="seg" id="angI" role="group" aria-label="電流方向" style="margin-top:10px"><button type="button" data-v="1" aria-pressed="true">電流往右上 ↗</button><button type="button" data-v="-1" aria-pressed="false">電流往左下 ↙</button></div>');
+        [...$('angI').children].forEach(b => b.onclick = () => { angI = +b.dataset.v; [...$('angI').children].forEach(x => x.setAttribute('aria-pressed', x === b)); pl.t = 0; pl.draw(); }); } } }
   const visibleQ = () => qCards.filter(c => !c.d.hidden);
   $('qzAll').onclick = () => visibleQ().forEach(c => setQ(c.b, c.ans, true));
   $('qzNone').onclick = () => visibleQ().forEach(c => setQ(c.b, c.ans, false));
