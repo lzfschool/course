@@ -1449,7 +1449,34 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     b.onclick = () => setQ(b, ans, ans.hidden);
     $('quizList').appendChild(d); return { d, b, ans };
   });
-  function setQ(b, ans, show) { ans.hidden = !show; b.setAttribute('aria-expanded', show); b.textContent = show ? '隱藏答案' : '顯示答案'; }
+  function setQ(b, ans, show) { ans.hidden = !show; b.setAttribute('aria-expanded', show); b.textContent = show ? '隱藏答案' : '顯示答案'; if (!show) ans.querySelectorAll('.btn[aria-pressed="true"]').forEach(x => x.click()); } // hiding an answer stops its animation
+  // ---------- textbook question: compass above a wire (answer animation) ----------
+  { const { ans } = qCards[QZ.findIndex(q => q[1].includes('有一指南針置於一電線上方'))];
+    ans.insertAdjacentHTML('beforeend', '<div class="cdiag" id="cpSvg" role="img" aria-label="電流由北往南流過指南針下方的導線，導線上方的磁場朝西，指南針 N 端偏向西方" style="max-width:380px;margin:10px auto 0"></div><p class="note emnote" style="margin:8px 0 4px"><button type="button" class="btn" id="cpAnim" aria-pressed="false">▶ 播放指南針偏轉動畫</button><span id="cpStage" aria-live="polite"></span></p>');
+    const loopP = emPath([[40, 104], [40, 50], [196, 50], [196, 178], [40, 178], [40, 116]]);
+    const hide = (x, y) => (y < 55 && ((x > 62 && x < 108) || (x > 121 && x < 173))) || (x > 190 && y > 78 && y < 160) || (x < 45 && y > 98 && y < 122); // keep the dots off R, the switch, the battery, the compass and the B arrow
+    const cpAn = frPlayer('cp', st => {
+      const t = st ? st.t : 0, k = !st ? -1 : t < 3.5 ? 0 : t < 8.5 ? 1 : 2, cl = st ? emEase(t / .7) : 0, fo = k < 1 ? 0 : emEase((t - 3.5) / .9), u = k === 2 ? t - 8.5 : 0;
+      const a = k === 2 ? 68 * (1 - Math.exp(-1.3 * u) * Math.cos(4 * u)) : 0, sn = Math.sin(a * Math.PI / 180); // damped swing; the Earth's field keeps it short of due west
+      // top view, same layout as the textbook figure
+      let g = T(135, 20, '俯視圖（由上往下看）', 's') + PL('40,105 40,50 66,50') + zigH(66, 50, 38) + PL('104,50 130,50') + PL('164,50 196,50 196,178 40,178 40,115') + batV(40, 110) + PM(18, 98, true) + PM(18, 122, false, 'b') + T(85, 37, 'R');
+      { const w = (28 * (1 - cl)) * Math.PI / 180; g += `<line class="w" x1="164" y1="50" x2="${(164 - 34 * Math.cos(w)).toFixed(1)}" y2="${(50 - 34 * Math.sin(w)).toFixed(1)}"/><circle cx="130" cy="50" r="3.2" fill="var(--sunk)" stroke="var(--fg)" stroke-width="1.6"/><circle cx="164" cy="50" r="3.2" fill="var(--sunk)" stroke="var(--fg)" stroke-width="1.6"/>` + T(147, 70, 'S'); }
+      if (st && cl === 1) for (let d = st.si % 24; d < loopP.len; d += 24) { const q = emAt(loopP, d); if (!hide(q.x, q.y)) g += `<circle class="emI" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="3"/>`; }
+      if (st) g += `<g opacity="${cl.toFixed(2)}">${AR(214, 64, 0, 1, 'ahr')}${T(230, 68, 'I', 'r')}</g>`;
+      g += `<circle cx="196" cy="110" r="25" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.5"/><g transform="rotate(${(-a).toFixed(1)} 196 110)"><polygon points="196,88 189,110 203,110" fill="var(--bad)"/><polygon points="196,132 189,110 203,110" fill="var(--muted)"/></g>`;
+      g += T(181, 80, '北', 's') + T(181, 171, '南', 's') + T(158, 115, '西', 's') + T(234, 115, '東', 's');
+      if (fo) g += `<g opacity="${fo.toFixed(2)}"><line x1="222" y1="147" x2="172" y2="147" stroke="var(--blue)" stroke-width="3"/>${AR(166, 147, -1, 0, 'ahb')}${T(236, 152, 'B', 'b')}</g>`;
+      // cross-section seen from the south: the current flows toward the viewer
+      const cx = 135, cy = 288, tip = 26 * sn;
+      g += `<line x1="14" y1="196" x2="256" y2="196" stroke="var(--line)"/>` + T(135, 214, '剖面圖（站在南邊往北看）', 's') + T(22, 250, '西', 's') + T(248, 250, '東', 's');
+      if (fo) { let r2 = ''; for (const r of [21, 43]) { r2 += `<circle class="emR" cx="${cx}" cy="${cy}" r="${r}"/>`; const n = r < 30 ? 3 : 6;
+          for (let j = 0; j < n; j++) { const v = ((j / n + st.t * (r < 30 ? .1 : .05)) % 1) * 2 * Math.PI, s = Math.sin(v), c = Math.cos(v); if (r > 30 && s > .62) continue; r2 += AR(cx + r * c, cy - r * s, -s, -c, 'ahb').replace('<polygon', `<polygon transform="translate(${(cx + r * c) * .4} ${(cy - r * s) * .4}) scale(.6)"`); } }
+        g += `<g opacity="${fo.toFixed(2)}">${r2}<line x1="165" y1="231" x2="113" y2="231" stroke="var(--blue)" stroke-width="3"/>${AR(107, 231, -1, 0, 'ahb')}${T(88, 236, 'B', 'b')}</g>`; }
+      g += `<rect x="${cx - 32}" y="240" width="64" height="12" rx="4" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.3"/>` + (tip > 1 ? `<polygon points="${(cx - tip).toFixed(1)},246 ${cx},242.5 ${cx},249.5" fill="var(--bad)"/><polygon points="${(cx + tip).toFixed(1)},246 ${cx},242.5 ${cx},249.5" fill="var(--muted)"/>` : '') + `<circle cx="${cx}" cy="246" r="2.6" fill="var(--fg)"/>` + T(173, 251, '指南針', 's', 'start');
+      g += `<circle cx="${cx}" cy="${cy}" r="9" fill="var(--surface)" stroke="var(--amber)" stroke-width="3"/>` + (st ? `<circle cx="${cx}" cy="${cy}" r="3.4" fill="var(--bad)" opacity="${cl.toFixed(2)}"/>` : '') + T(135, 352, st ? '導線：電流流向觀察者（⊙）' : '導線（開關斷開，沒有電流）', 's');
+      const txt = !st ? '按播放看開關接通後，指南針往哪一邊偏。' : ['① 開關接通：電流（紅點）由電池正極流出，在指南針下方的導線中由上（北）往下（南）流。', '② 安培右手定則：拇指指向電流方向（南），四指彎曲的方向就是磁場。磁場繞到導線上方時朝西。', '③ 指南針在導線上方，N 端順著磁場 B 偏向西方，所以選 (B)。因為還有地磁，不會完全指到正西。'][k];
+      return { svg: svgWrap(364, g, 270), txt };
+    }, '指南針偏轉'); cpAn.draw(); }
   const visibleQ = () => qCards.filter(c => !c.d.hidden);
   $('qzAll').onclick = () => visibleQ().forEach(c => setQ(c.b, c.ans, true));
   $('qzNone').onclick = () => visibleQ().forEach(c => setQ(c.b, c.ans, false));
