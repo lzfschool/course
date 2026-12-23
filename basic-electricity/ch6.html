@@ -1575,9 +1575,14 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       [[55, bow], [135, 0], [215, -bow]].forEach(([x, b]) => { const p = w(x, b); g += `<polyline class="rod" points="${p.map(q => n1(q[0]) + ',' + n1(q[1])).join(' ')}"/>` + (st ? dotsOn(p, st.si, 26) : ''); }); g += T(55, 20, 'I ↑', 'r') + T(135, 20, 'I ↑', 'r') + T(215, 20, 'I ↑', 'r');
       if (k === 2) g += fade(E(t, 8, .5), arrow(60 + bow, 122, 1, 0, 22) + arrow(210 - bow, 122, -1, 0, 22) + T(78 + bow, 144, 'F', 'r') + T(192 - bow, 144, 'F', 'r'));
       return ret(260, g, txt(k)); };
-    const scForce = txt => st => { const k = stage(st, 3.5, 7), t = st ? st.t : 0, x = 165 - (k === 2 ? 62 * E(t, 7.6, 3) : 0), F = k === 2 ? E(t, 7, .6) : 0;
-      let g = crosses(27, 243, 28, 190, 27, (a, b) => Math.abs(a - x) < 13 || (F && a < x && a > x - 72 && Math.abs(b - 109) < 30)) + line(x, 32, x, 186, 'var(--accent)', 8) + (st ? dotsOn([[x, 184], [x, 34]], st.si) : '') + T(x, 16, 'I ↑', 'r') + fade(F, arrow(x - 8, 109, -1, 0, 42, 'var(--bad)', 'ahr', 4) + T(x - 32, 96, 'F', 'r hl')) + T(135, 214, '× 磁場垂直穿入紙面，B = 5 T', 'b') + eqs(st, 238, ['F = 5 × 10 × 1 = 50 N，向左'], [7.4]);
-      return ret(250, g, txt(k)); };
+    const ownMark = (x, y, out) => out ? `<circle cx="${n1(x)}" cy="${y}" r="5" fill="none" stroke="var(--ok)" stroke-width="1.8"/><circle cx="${n1(x)}" cy="${y}" r="1.9" fill="var(--ok)"/>` : `<path d="M${n1(x - 4)} ${y - 4}l8 8m0 -8l-8 8" fill="none" stroke="var(--ok)" stroke-width="2.4"/>`; // green = the wire's own field
+    const scForce = txt => st => { const k = stage(st, 3, 7.5, 12), t = st ? st.t : 0, x = 162 - 54 * E(t, 8.6, 3), F = E(t, 7.8, .6), weak = 1 - .72 * E(t, 7.5, 1); let g = '', o = '';
+      for (let a = 27; a <= 243; a += 27) for (let b = 28; b <= 190; b += 27) { if (Math.abs(a - x) < 24 || (F && a < x && a > x - 72 && Math.abs(b - 109) < 30)) continue; g += a < x && a > x - 62 ? fade(weak, frMark(a, b, false)) : frMark(a, b, false); }
+      // current up: the wire's own field leaves the page on its left and enters it on its right
+      for (let b = 41.5; b <= 180; b += 27) o += (F && Math.abs(b - 109) < 30 ? '' : fade(weak, ownMark(x - 16, b, true))) + ownMark(x + 16, b, false);
+      g += fade(k >= 1 ? E(t, 3) : 0, o) + line(x, 32, x, 186, 'var(--accent)', 8) + (st ? dotsOn([[x, 184], [x, 34]], st.si) : '') + T(x, 16, 'I ↑', 'r') + fade(F, arrow(x - 8, 109, -1, 0, 42, 'var(--bad)', 'ahr', 4) + T(x - 32, 96, 'F', 'r hl') + T(x - 44, 16, '磁場弱', 's') + T(x + 44, 16, '磁場強', 's'));
+      g += T(135, 214, '藍 ×：外加磁場 B = 5 T，穿入紙面', 'b') + fade(k >= 1 ? E(t, 3) : 0, T(135, 236, '綠：導線的磁場，左 ⊙、右 ×', 'k')) + eqs(st, 260, ['F = 5 × 10 × 1 = 50 N，向左'], [12.2]);
+      return ret(272, g, txt(k)); };
     const scAng = txt => st => { const k = stage(st, 3, 7), t = st ? st.t : 0, th = 30 * (st ? E(t, 3, 3) : 1), a = th * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), cx = 125, cy = 100; let g = '';
       for (const y of [40, 70, 130, 160]) g += line(24, y, 238, y, 'var(--blue)', 1.4, '6 4') + AR(242, y, 1, 0, 'ahb'); g += T(248, 30, 'B', 'b');
       g += line(cx, cy, 236, cy, 'var(--muted)', 1, '3 3') + line(cx - 84 * c, cy + 84 * s, cx + 84 * c, cy - 84 * s, 'var(--accent)', 7) + (st ? dotsOn([[cx - 82 * c, cy + 82 * s], [cx + 82 * c, cy - 82 * s]], st.si) : '') + (th > 23 ? T(cx + 58, cy - 9, `${Math.round(th)}°`, 'hl') : '');
@@ -1641,7 +1646,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     const hv = scH(say('按播放移動指南針，看磁場強度 H 有沒有方向。', '① 指南針放在磁鐵上方，針尖指向左邊。', '② 指南針繞著磁鐵移動，每個位置的針尖方向都不同。', '③ 磁場中每一點都有大小和方向，所以磁場強度 H 是向量。'));
     const hand = s => scHand(say('按播放看拇指與四指各代表什麼。', '① 拇指指向電流方向，這裡電流向上。', '② 四指彎曲的方向，就是電流所產生磁場的方向（藍色箭頭）' + s, '③ 電流改成向下，拇指反過來，磁場的繞行方向也跟著相反。'));
     const att = s => scAttract(say('按播放看三條同方向電流的導線怎麼互相作用。', '① 三條平行導線的電流都向上。', '② 安培右手定則：電流向上時，每條導線左邊的磁場穿出紙面（⊙），右邊穿入紙面（×）。', '③ 相鄰導線之間 ⊙ 與 × 方向相反，磁場減弱；最外側方向相同，磁場較強。左右導線被推向中間，所以同方向電流互相吸引' + s));
-    const frc = s => scForce(say('按播放看導線在磁場中往哪一邊受力。', '① 導線通 10 A 向上的電流，磁場垂直穿入紙面。', '② 佛萊明左手定則：食指指磁場（穿入紙面），中指指電流（向上），拇指指向左方。', '③ 電流與磁場垂直，F = BIℓ = 50 N，方向向左' + s));
+    const frc = s => scForce(say('按播放看導線在磁場中往哪一邊受力。', '① 導線通 10 A 向上的電流，外加磁場垂直穿入紙面（藍色 ×）。', '② 安培右手定則：導線自己也產生磁場（綠色），左邊穿出紙面（⊙），右邊穿入紙面（×）。', '③ 右邊兩個磁場同方向而加強，左邊反方向而減弱，導線被推向磁場弱的左邊。這和佛萊明左手定則的結果相同。', '④ 電流與磁場垂直，F = BIℓ = 50 N，方向向左' + s));
     const ang = scAng(say('按播放看導體與磁場的夾角如何影響受力。', '① 導體與磁場平行時（0°），沒有受力。', '② 夾角變大，垂直導體的磁場分量變大，受力跟著增加。× 表示力的方向是穿入紙面。', '③ 夾角 30° 時，F = BIℓ sin30° = 2.5 N。'));
     const mg = scMG(say('按播放比較電動機與發電機的動作順序。', '① 電動機：導體先通電（紅點），在磁場中受力 F 而運動，用左手定則。', '② 發電機：先推動導體（v），切割磁力線後產生感應電流，燈亮起，用右手定則。', '③ 口訣：左電動、右發電。'));
     const e20 = scSlope({ L: 1, pts: [[0, 0], [.1, 2]], dur: 6, iu: 'A', eu: ' V', emax: 24, tl: '秒', marks: [[.05]], txt: say('按播放看電流上升時，線圈兩端的感應電壓。', '① 電流在 0.1 秒內由 0 A 直線上升到 2 A。斜率固定，所以感應電壓也固定。', '② 斜率 = 2 ÷ 0.1 = 20 A/s，e = L × Δi/Δt = 1 × 20 = 20 V。') });
