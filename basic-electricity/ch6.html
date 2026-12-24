@@ -1545,23 +1545,23 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       for (let j = 0; j < 5; j++) { const o = 6 + 7 * j, lk = j < link, x = 50 + o, p = lk ? [[x, 184 - o], [x, 24 + o], [220 - o, 24 + o], [220 - o, 184 - o], [x, 184 - o]] : [[x, 136], [x, 72], [100 + 7 * (5 - j), 72], [100 + 7 * (5 - j), 136], [x, 136]]; f += loopD(p) + emChev(emPath(p), lk ? 8 : 3, st ? st.si * .7 : 0); }
       g += fade(st ? E(st.t, .8, 1.5) : 0, f); const c = (x, n) => { let s = ''; for (let j = 0; j < n; j++) s += `M${x} ${84 + 10 * j}L${x + 52} ${88 + 10 * j}`; return `<path class="cf" d="${s}"/>`; };
       g += c(45, 5) + (on2 ? c(173, 5) : '') + PL('18,84 45,84') + PL('45,128 18,128') + (on2 ? PL('225,88 252,88') + PL('225,128 252,128') : '');
-      if (st) g += dotsOn([[20, 84], [43, 84]], st.si, 14) + dotsOn([[43, 128], [20, 128]], st.si, 14) + T(20, 72, 'I₁', 'r') + AR(38, 68, 1, 0, 'ahr');
+      if (st) g += dotsOn([[20, 84], [43, 84]], st.si, 14) + dotsOn([[43, 128], [20, 128]], st.si, 14) + T(20, 72, on2 ? 'I₁' : 'I', 'r') + AR(38, 68, 1, 0, 'ahr');
       return g; };
     const scMmax = txt => st => { const k = stage(st, 3.5, 9), t = st ? st.t : 0, n = !st ? 1 : 1 + Math.min(4, Math.floor(Math.max(0, t - 3.5) / 1.2)), K = n / 5;
       return ret(272, core2(st, n) + T(30, 111, 'L₁') + T(242, 111, 'L₂') + (st ? T(135, 206, `K = ${K.toFixed(1)}　M = ${plain(12 * K, 1)} mH`, 'b') : '') + eqs(st, 230, ['M = K√(L₁L₂)', 'Mmax = 1 × √(16×9) = 12 mH'], [3.6, 9.2]), txt(k)); };
     const scKM = txt => st => { const k = stage(st, 4, 8), t = st ? st.t : 0;
-      return ret(258, core2(st, 4) + T(30, 111, 'N₁') + T(242, 111, 'N₂') + fade(k >= 1 ? 1 : 0, T(142, 100, 'Φ₁₂ = 4', 'b') + T(142, 120, '漏磁 1', 's')) + eqs(st, 212, ['K = Φ₁₂ ÷ Φ₁ = 4 ÷ 5 = 0.8', 'M = 200×4×10⁻³ ÷ 5 = 0.16 H'], [4.2, 8.2]), txt(k)); };
+      return ret(258, core2(st, 4) + T(30, 111, 'N₁') + T(242, 111, 'N₂') + fade(k >= 1 ? 1 : 0, T(141, 84, 'Φ₁₂', 'b') + T(141, 99, '4 mWb', 'b') + T(141, 119, '漏磁', 's') + T(141, 133, '1 mWb', 's')) + eqs(st, 212, ['K = Φ₁₂ ÷ Φ₁ = 4 ÷ 5 = 0.8', 'M = 200×4×10⁻³ ÷ 5 = 0.16 H'], [4.2, 8.2]), txt(k)); };
     const scMu = txt => st => { const k = stage(st, 3.5, 7), t = st ? st.t : 0, s = E(t, 3.5, 3), b = st ? .15 + .85 * E(t, 6, 1.5) : 0;
       let g = (st ? coil(st, { y: 88, flux: E(t, .5, 1.5), loops: k === 2 ? 3 : 1, core: s > 0 ? 1 : 0, coreX: -150 * (1 - s) }) : coil(null, { y: 88 }));
       g += T(30, 168, 'H', '') + rect(48, 157, 60 * (st ? E(t, .5) : 0), 13, 'var(--accent)', 'opacity=".6"') + T(30, 190, 'B', 'b') + rect(48, 179, 200 * b, 13, 'var(--blue)', 'opacity=".6"') + T(190, 168, '電流不變，H 不變', 's') + eqs(st, 216, ['B = μH（不是 H = μB）'], [7.4]);
       return ret(228, g, txt(k)); };
-    const scPole = txt => st => { const k = stage(st, 3.5, 8), t = st ? st.t : 0, u = E(t, 3.5, 4), m = 1 + u, F = 4 / m;
+    const scPole = (mA, txt) => st => { const k = stage(st, 3.5, 8), t = st ? st.t : 0, u = E(t, 3.5, 4), m = 1 + u, F = 4 / m;
       let g = T(135, 18, '以同極相斥為例', 's') + rect(8, 28, 254, 104, 'var(--blue)', `opacity="${(.22 * u).toFixed(2)}" rx="8"`) + `<rect x="8" y="28" width="254" height="104" rx="8" fill="none" stroke="var(--line)"/>` + T(135, 124, u > .5 ? '介質 A' : '真空', 's') + poles(26, 74, 76, 28, 'S') + poles(168, 74, 76, 28, 'N');
-      g += arrow(80, 58, -1, 0, 11 * F, 'var(--bad)', 'ahr', 4) + arrow(190, 58, 1, 0, 11 * F, 'var(--bad)', 'ahr', 4) + T(135, 63, `F = ${n1(F)} N`, 'r') + T(135, 156, `μr = ${m.toFixed(2)}`, 'b') + eqs(st, 182, ['F 與 μr 成反比', 'μr = 4 ÷ 2 = 2'], [4, 8.2]);
+      g += arrow(80, 58, -1, 0, 11 * F, 'var(--bad)', 'ahr', 4) + arrow(190, 58, 1, 0, 11 * F, 'var(--bad)', 'ahr', 4) + T(135, 63, `F = ${n1(F)} N`, 'r') + T(135, 156, `${u > .5 ? mA : 'μr'} = ${m.toFixed(2)}`, 'b') + eqs(st, 182, ['F 與 μr 成反比', mA + ' = 4 ÷ 2 = 2'], [4, 8.2]);
       return ret(216, g, txt(k)); };
-    const scRel = txt => st => { const k = stage(st, 3.5, 7.5), t = st ? st.t : 0, p = [[70, 164], [70, 44], [200, 44], [200, 164], [70, 164]];
+    const scRel = (un, txt) => st => { const k = stage(st, 3.5, 7.5), t = st ? st.t : 0, p = [[70, 164], [70, 44], [200, 44], [200, 164], [70, 164]];
       let g = core2(st, 5, false); if (k >= 1) g += fade(E(t, 3.5), `<polyline points="${p.map(q => q.join()).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="7 4"/>` + rect(178, 96, 42, 14, 'var(--ok)', 'opacity=".7"') + T(135, 90, 'ℓ = 1 m', 'o') + T(135, 112, 'A = 0.08 m²', 'k'));
-      return ret(258, g + eqs(st, 212, ['μA = 5×10⁻³×0.08 = 4×10⁻⁴', 'ℜ = 1 ÷ (4×10⁻⁴) = 2500'], [4.6, 7.6]), txt(k)); };
+      return ret(258, g + eqs(st, 212, ['μA = 5×10⁻³×0.08 = 4×10⁻⁴', 'ℜ = 1 ÷ (4×10⁻⁴) = 2500 ' + un], [4.6, 7.6]), txt(k)); };
     const scDens = txt => st => { const k = stage(st, 3.5, 7.5), t = st ? st.t : 0, h = k === 2 ? 1 - .5 * E(t, 7.5, 1.2) : 1, rows = k === 1 ? 4 : 2, H = 120 * h, y0 = 28 + (120 - H) / 2;
       let g = `<rect x="75" y="${n1(y0)}" width="120" height="${n1(H)}" fill="var(--surface)" stroke="var(--fg)" stroke-width="1.6"/>`; if (st) for (let i = 0; i < 4; i++) for (let j = 0; j < rows; j++) { const x = 90 + 30 * i, y = y0 + H * (j + .5) / rows, q = .5 + .5 * Math.sin(t * 5); g += `<circle class="emR" cx="${x}" cy="${n1(y)}" r="${n1(5 + 2 * q)}"/><circle class="ahb" cx="${x}" cy="${n1(y)}" r="${n1(1.6 + 1.2 * q)}"/>`; }
       const ph = !st ? 0 : k === 1 ? 16 : 8, A = k === 2 ? .5 : 1; g += T(135, 172, `Φ = ${ph} 條　A = ${A} m²`) + T(135, 196, `B = Φ ÷ A = ${st ? ph / A : 0} 條/m²`, 'o') + T(135, 18, '⊙ 磁力線垂直穿出紙面', 's');
@@ -1582,12 +1582,12 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       if (k === 2) g += fade(E(t, 8, .5), arrow(60 + bow, 122, 1, 0, 22) + arrow(210 - bow, 122, -1, 0, 22) + T(78 + bow, 144, 'F', 'r') + T(192 - bow, 144, 'F', 'r'));
       return ret(260, g, txt(k)); };
     // ownMark (green = the wire's own field) is defined next to frMark
-    const scForce = txt => st => { const k = stage(st, 3, 7.5, 12), t = st ? st.t : 0, x = 162 - 54 * E(t, 8.6, 3), F = E(t, 7.8, .6), weak = 1 - .72 * E(t, 7.5, 1); let g = '', o = '';
+    const scForce = (un, eq, txt) => st => { const k = stage(st, 3, 7.5, 12), t = st ? st.t : 0, x = 162 - 54 * E(t, 8.6, 3), F = E(t, 7.8, .6), weak = 1 - .72 * E(t, 7.5, 1); let g = '', o = '';
       for (let a = 27; a <= 243; a += 27) for (let b = 28; b <= 190; b += 27) { if (Math.abs(a - x) < 24 || (F && a < x && a > x - 72 && Math.abs(b - 109) < 30)) continue; g += a < x && a > x - 62 ? fade(weak, frMark(a, b, false)) : frMark(a, b, false); }
       // current up: the wire's own field leaves the page on its left and enters it on its right
       for (let b = 41.5; b <= 180; b += 27) o += (F && Math.abs(b - 109) < 30 ? '' : fade(weak, ownMark(x - 16, b, true))) + ownMark(x + 16, b, false);
       g += fade(k >= 1 ? E(t, 3) : 0, o) + line(x, 32, x, 186, 'var(--accent)', 8) + (st ? dotsOn([[x, 184], [x, 34]], st.si) : '') + T(x, 16, 'I ↑', 'r') + fade(F, arrow(x - 8, 109, -1, 0, 42, 'var(--bad)', 'ahr', 4) + T(x - 32, 96, 'F', 'r hl') + T(x - 44, 16, '磁場弱', 's') + T(x + 44, 16, '磁場強', 's'));
-      g += T(135, 214, '藍 ×：外加磁場 B = 5 T，穿入紙面', 'b') + fade(k >= 1 ? E(t, 3) : 0, T(135, 236, '綠：導線的磁場，左 ⊙、右 ×', 'k')) + eqs(st, 260, ['F = 5 × 10 × 1 = 50 N，向左'], [12.2]);
+      g += T(135, 214, '藍 ×：外加磁場 B = 5 ' + un + '，穿入紙面', 'b') + fade(k >= 1 ? E(t, 3) : 0, T(135, 236, '綠：導線的磁場，左 ⊙、右 ×', 'k')) + eqs(st, 260, [eq + ' = 50 N，向左'], [12.2]);
       return ret(272, g, txt(k)); };
     // top view plus a section seen from the lower-left end of the wire, so B sin(theta) points right like B (up in the section = out of the page)
     let angI = 1; // current: 1 = up-right (away from the viewer of the section), -1 = down-left
@@ -1614,16 +1614,16 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       if (mv) g += dotsOn([[xg, 230], [xg, 158], [40, 158], [40, 180]], st.si) + dotsOn([[40, 208], [40, 230], [xg, 230]], st.si) + own(xg, 158, false, 1, .4) + arrow(xg + 8, 194, 1, 0, 30, 'var(--fg)', 'ah', 4) + T(xg + 33, 184, 'v', 'hl');
       g += T(135, 252, '藍：外加磁場　綠：導體自己的磁場', 's') + fade(k === 2 ? E(t, 12.5) : 0, T(135, 274, '左手 → 電動機　右手 → 發電機', 'o'));
       return ret(286, g, txt(k)); };
-    const scBlv = txt => st => { const k = stage(st, 3.5, 7.5), t = st ? st.t : 0, u = !st ? 0 : t < 1 ? 0 : ((t - 1) % 5) / 4, mv = st && t > 1 && u < 1, x = 70 + 130 * Math.min(1, u); // the rod restarts from the left every 5 s
-      let g = crosses(27, 243, 30, 165, 27, a => Math.abs(a - x) < 15 || (mv && a > x - 38 && a < x + 48)) + line(x, 30, x, 166, 'var(--accent)', 8) + T(135, 188, '× 磁場垂直穿入紙面，B = 0.1 T', 'b');
+    const scBlv = (un, txt) => st => { const k = stage(st, 3.5, 7.5), t = st ? st.t : 0, u = !st ? 0 : t < 1 ? 0 : ((t - 1) % 5) / 4, mv = st && t > 1 && u < 1, x = 70 + 130 * Math.min(1, u); // the rod restarts from the left every 5 s
+      let g = crosses(27, 243, 30, 165, 27, a => Math.abs(a - x) < 15 || (mv && a > x - 38 && a < x + 48)) + line(x, 30, x, 166, 'var(--accent)', 8) + T(135, 188, '× 磁場垂直穿入紙面，B = 0.1 ' + un, 'b');
       if (mv) g += arrow(x + 8, 98, 1, 0, 30, 'var(--fg)', 'ah', 4) + T(x + 24, 88, 'v', 'hl') + PM(x - 14, 36, true, 'r hl') + PM(x - 14, 160, false, 'b hl') + arrow(x - 14, 122, 0, -1, 34) + T(x - 26, 108, 'e', 'r hl');
       return ret(224, g + eqs(st, 212, ['e = 0.1 × 0.5 × 10 = 0.5 V'], [7.6]), txt(k)); };
     // inductor voltage from the slope of the current; pts = [time, current]
-    const scSlope = ({ L, pts, dur, iu, eu, emax, emin = 0, marks = [], tl, txt }) => st => { const t = st ? st.t : 0, T1 = pts[pts.length - 1][0], im = Math.max(...pts.map(p => p[1])), tt = st ? Math.min(T1, t / dur * T1) : 0, done = st && t >= dur, X = v => 56 + 160 * v / T1, Yi = v => 142 - 62 * v / im, sc = 62 / (emax - emin), z = 238 + emin * sc, Ye = v => z - v * sc;
+    const scSlope = ({ L, ll, sy = ['i', 'e'], ab = 0, pts, dur, iu, eu, emax, emin = 0, marks = [], tl, txt }) => st => { const t = st ? st.t : 0, T1 = pts[pts.length - 1][0], im = Math.max(...pts.map(p => p[1])), tt = st ? Math.min(T1, t / dur * T1) : 0, done = st && t >= dur, X = v => 56 + 160 * v / T1, Yi = v => 142 - 62 * v / im, sc = 62 / (emax - emin), z = 238 + emin * sc, Ye = v => z - v * sc;
       let i = 0, q = 0, sg = 0; for (let j = 1; j < pts.length; j++) { const [a, ia] = pts[j - 1], [b, ib] = pts[j]; if (tt >= a) { const w = Math.min(tt, b) - a; i = ia + (ib - ia) * w / (b - a); q += (ia + i) / 2 * w; sg = j; } }
       const sl = j => L * (pts[j][1] - pts[j - 1][1]) / (pts[j][0] - pts[j - 1][0]), off = q / (im * T1) * dur * 45;
-      let g = PL('20,30 92,30') + humpH(92, 30, 5, 84) + PL('176,30 250,30') + T(134, 52, 'L', 's') + T(20, 20, 'a', 's') + T(250, 20, 'b', 's'); if (st && i > 0) g += dotsOn([[24, 30], [84, 30]], off) + dotsOn([[184, 30], [246, 30]], off);
-      g += line(56, 142, 252, 142) + line(56, 142, 56, 72) + T(50, 76, 'i', 's', 'end') + line(56, z, 252, z) + line(56, 242, 56, 168) + T(50, 170, 'e', 's', 'end') + T(264, 156, `t (${tl})`, 's', 'end') + T(50, 84 + 7, `${im}${iu}`, 's', 'end');
+      let g = PL('20,30 92,30') + humpH(92, 30, 5, 84) + PL('176,30 250,30') + T(134, 52, ll, 's') + T(20, 20, 'a', 's') + T(250, 20, 'b', 's') + (ab ? PM(20, 48, true) + PM(250, 48, false, 'b') : ''); if (st && i > 0) g += dotsOn([[24, 30], [84, 30]], off) + dotsOn([[184, 30], [246, 30]], off);
+      g += line(56, 142, 252, 142) + line(56, 142, 56, 72) + T(50, 76, sy[0], 's', 'end') + line(56, z, 252, z) + line(56, 242, 56, 168) + T(50, 170, sy[1], 's', 'end') + T(264, 156, `t (${tl})`, 's', 'end') + T(50, 84 + 7, `${im}${iu}`, 's', 'end');
       g += PL(pts.map(p => n1(X(p[0])) + ',' + n1(Yi(p[1]))).join(' '), 'dim'); for (const p of pts.slice(1, -1)) g += line(X(p[0]), 142, X(p[0]), Yi(p[1]), 'var(--muted)', 1, '3 3');
       for (const p of pts.slice(1)) g += T(X(p[0]), 156, String(p[0]), 's');
       if (st) { const pi = [], pe = []; for (let j = 1; j <= sg; j++) { const b = Math.min(tt, pts[j][0]); pi.push([X(pts[j - 1][0]), Yi(pts[j - 1][1])]); pe.push([X(pts[j - 1][0]), Ye(sl(j))], [X(b), Ye(sl(j))]); } pi.push([X(tt), Yi(i)]);
@@ -1654,25 +1654,25 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
     const mmax = scMmax(say('按播放看交鏈的磁通增加時，互感怎麼變。', '① 線圈 1 通電產生磁通，只有一部分穿過線圈 2，其餘是漏磁。', '② 耦合越緊密，穿過線圈 2 的磁通越多，K 與 M 都變大。', '③ 磁通全部交鏈時 K = 1，互感最大：Mmax = 12 mH。'));
     const km = scKM(say('按播放看 5 mWb 磁通中有多少穿過線圈 2。每條線代表 1 mWb。', '① 線圈 1 通 5 A，產生 5 mWb 磁通（5 條線）。', '② 其中 4 條穿過線圈 2，1 條是漏磁，所以 K = 4 ÷ 5 = 0.8。', '③ 線圈 2 有 200 匝，磁交鏈除以 I₁ 就是互感：M = 0.16 H。'));
     const mu = scMu(say('按播放看放入鐵心後，H 與 B 誰會改變。', '① 空氣心線圈通電，產生磁場強度 H，磁通密度 B 很小。', '② 電流和線圈都不變，把鐵心放進去。', '③ H 不變，鐵心的 μ 大，B 就大幅增加，所以正確的公式是 B = μH。長條只是示意。'));
-    const pole = scPole(say('按播放看換成介質 A 後，磁力怎麼變。', '① 真空中 μr = 1，兩磁極的作用力是 4 N。', '② 換成導磁係數較大的介質，μr 變大，作用力變小。', '③ 作用力變成一半的 2 N，表示 μr 變成 2 倍，所以 μr = 2。'));
-    const rel = scRel(say('按播放看磁阻由哪些量決定。', '① 線圈通電，磁通沿著磁路繞行。', '② 橘色虛線是磁路長度 ℓ，綠色區塊是截面積 A。', '③ 磁阻 ℜ = ℓ ÷ (μA) = 2500 安匝/韋伯。'));
+    const pole = mA => scPole(mA, say('按播放看換成介質 A 後，磁力怎麼變。', '① 真空中 μr = 1，兩磁極的作用力是 4 N。', mA === 'μr' ? '② 換成導磁係數較大的介質，μr 變大，作用力變小。' : '② 換成導磁係數較大的介質 A，μr 變大（介質 A 的 μr 記為 μA），作用力變小。', `③ 作用力變成一半的 2 N，表示 μr 變成 2 倍，所以介質 A 的相對導磁係數 ${mA} = 2。`));
+    const rel = un => scRel(un, say('按播放看磁阻由哪些量決定。', '① 線圈通電，磁通沿著磁路繞行。', '② 橘色虛線是磁路長度 ℓ，綠色區塊是截面積 A。', `③ 磁阻 ℜ = ℓ ÷ (μA) = 2500 ${un}。`));
     const dens = o => scDens(say('按播放看磁通密度怎麼隨磁通與面積改變。', '① 8 條磁力線垂直通過 1 m²，磁通密度是 8 條/m²。', '② 面積不變、磁力線變 2 倍，磁通密度也變 2 倍。', '③ 磁力線一樣多、面積減半，磁通密度也變 2 倍。單位面積內垂直通過的磁力線總數就是磁通密度 B' + o));
-    const hv = scH(say('按播放移動指南針，看磁場強度 H 有沒有方向。', '① 指南針放在磁鐵上方，針尖指向左邊。', '② 指南針繞著磁鐵移動，每個位置的針尖方向都不同。', '③ 磁場中每一點都有大小和方向，所以磁場強度 H 是向量。'));
+    const hv = scH(say('按播放移動指南針，看磁場強度 H 有沒有方向。', '① 指南針放在磁鐵上方，針尖指向左邊。', '② 指南針繞著磁鐵移動，針尖方向隨位置改變：N 極外側指離磁鐵，S 極外側指向磁鐵。', '③ 磁場中每一點都有大小和方向，所以磁場強度 H 是向量。'));
     const hand = s => scHand(say('按播放看拇指與四指各代表什麼。', '① 拇指指向電流方向，這裡電流向上。', '② 四指彎曲的方向，就是電流所產生磁場的方向（藍色箭頭）' + s, '③ 電流改成向下，拇指反過來，磁場的繞行方向也跟著相反。'));
     const att = s => scAttract(say('按播放看三條同方向電流的導線怎麼互相作用。', '① 三條平行導線的電流都向上。', '② 安培右手定則：電流向上時，每條導線左邊的磁場穿出紙面（⊙），右邊穿入紙面（×）。', '③ 相鄰導線之間 ⊙ 與 × 方向相反，磁場減弱；最外側方向相同，磁場較強。左右導線被推向中間，所以同方向電流互相吸引' + s));
-    const frc = s => scForce(say('按播放看導線在磁場中往哪一邊受力。', '① 導線通 10 A 向上的電流，外加磁場垂直穿入紙面（藍色 ×）。', '② 安培右手定則：導線自己也產生磁場（綠色），左邊穿出紙面（⊙），右邊穿入紙面（×）。', '③ 右邊兩個磁場同方向而加強，左邊反方向而減弱，導線被推向磁場弱的左邊。這和佛萊明左手定則的結果相同。', '④ 電流與磁場垂直，F = BIℓ = 50 N，方向向左' + s));
+    const frc = (s, un, f, eq) => scForce(un, eq, say('按播放看導線在磁場中往哪一邊受力。', '① 導線通 10 A 向上的電流，外加磁場垂直穿入紙面（藍色 ×）。', '② 安培右手定則：導線自己也產生磁場（綠色），左邊穿出紙面（⊙），右邊穿入紙面（×）。', '③ 右邊兩個磁場同方向而加強，左邊反方向而減弱，導線被推向磁場弱的左邊。這和佛萊明左手定則的結果相同。', `④ 電流與磁場垂直，F = ${f} = 50 N，方向向左${s}`));
     const angUp = say('按播放看導體與磁場的夾角如何影響受力。', '① 導體通電，產生自己的磁場（綠色）：左上側 ⊙、右下側 ×。導體與外加磁場 B 平行（0°）時，沒有受力。', '② 夾角變大，垂直導體的磁場分量 B sinθ（剖面圖的藍線，和 B 一樣向右）變大，受力跟著增加。', '③ 剖面圖上方兩個磁場同方向而加強，下方反方向而減弱，所以導體被推向下方，也就是穿入紙面（俯視圖的紅色 ×）。', '④ 夾角 30° 時，F = BIℓ sin30° = 2.5 N。'),
       angDn = say('按播放看導體與磁場的夾角如何影響受力。', '① 導體通電，產生自己的磁場（綠色）：電流反向，所以改成左上側 ×、右下側 ⊙。導體與外加磁場 B 平行（0°）時，沒有受力。', '② 夾角變大，垂直導體的磁場分量 B sinθ（剖面圖的藍線，和 B 一樣向右）變大，受力跟著增加。', '③ 剖面圖下方兩個磁場同方向而加強，上方反方向而減弱，所以導體被推向上方，也就是穿出紙面（俯視圖的紅色 ⊙）。', '④ 夾角 30° 時，F = BIℓ sin30° = 2.5 N。電流反向只改變受力方向，大小不變。');
     const ang = scAng((k, D) => (D > 0 ? angUp : angDn)(k));
     const mg = scMG(say('按播放比較電動機與發電機的動作順序。', '① 電動機：導體先通電（紅點）。電流向下，導體的磁場左 ×、右 ⊙，使左邊磁場加強、右邊減弱，導體受力 F 向右運動，用左手定則。', '② 發電機：先推動導體（v），切割磁力線後產生向上的感應電流，燈亮起，用右手定則。導體的磁場左 ⊙、右 ×，前方磁場加強，形成阻力。', '③ 口訣：左電動、右發電。'));
-    const e20 = scSlope({ L: 1, pts: [[0, 0], [.1, 2]], dur: 6, iu: 'A', eu: ' V', emax: 24, tl: '秒', marks: [[.05]], txt: say('按播放看電流上升時，線圈兩端的感應電壓。', '① 電流在 0.1 秒內由 0 A 直線上升到 2 A。斜率固定，所以感應電壓也固定。', '② 斜率 = 2 ÷ 0.1 = 20 A/s，e = L × Δi/Δt = 1 × 20 = 20 V。') });
-    const e6 = scSlope({ L: 1, pts: [[0, 0], [4, 5], [8, 5]], dur: 9, iu: 'A', eu: ' mV', emax: 1.6, tl: '秒', marks: [[2], [6]], txt: say('按播放看電流上升和不變時，電感電壓怎麼變。', '① 0～4 秒電流上升：e = 1 mH × 5/4 = 1.25 mV。', '② 4～8 秒電流不變，圓點仍在流動，但 Δi/Δt = 0，電壓是 0。', '③ t = 6 秒在電流不變的區間，所以電壓是 0 mV。') });
-    const e45 = scSlope({ L: 1, pts: [[0, 0], [4, 5], [8, 5], [10, 0]], dur: 11, iu: 'A', eu: ' mV', emax: 1.8, emin: -2.6, tl: '秒', marks: [[2], [6], [9, -42, 4]], txt: say('按播放看圖(4)的電流變化時，v_ab 怎麼變。'.replace('v_ab', 'vab'), '① 0～4 秒電流上升：vab = 1 mH × 5/4 = 1.25 mV，所以 vab(2) = 1.25 mV，(A) 錯。', '② 4～8 秒電流不變：Δi/Δt = 0，所以 vab(6) = vab(7) = 0，(B) 對、(C) 錯。', '③ 8～10 秒電流在 2 秒內由 5 A 降到 0：vab = 1 mH × (−5/2) = −2.5 mV。', '④ 依圖(4)的斜率，vab(9) = −2.5 mV，負號表示極性相反，(D) 錯，所以選 (B)。（課本詳解印成 1.25 mV，此處已更正。）') });
+    const e20 = (n = '') => scSlope({ L: 1, ll: `L${n} = 1 H`, sy: ['i' + n, 'e' + n], pts: [[0, 0], [.1, 2]], dur: 6, iu: 'A', eu: ' V', emax: 24, tl: '秒', marks: [[.05]], txt: say('按播放看電流上升時，線圈兩端的感應電壓。', '① 電流在 0.1 秒內由 0 A 直線上升到 2 A。斜率固定，所以感應電壓也固定。', `② 斜率 = 2 ÷ 0.1 = 20 A/s，e${n} = L${n} × Δi${n}/Δt = 1 × 20 = 20 V。`) });
+    const e6 = scSlope({ L: 1, ll: 'L = 1 mH', pts: [[0, 0], [4, 5], [8, 5]], dur: 9, iu: 'A', eu: ' mV', emax: 1.6, tl: '秒', marks: [[2], [6]], txt: say('按播放看電流上升和不變時，電感電壓怎麼變。', '① 0～4 秒電流上升：e = 1 mH × 5/4 = 1.25 mV。', '② 4～8 秒電流不變，圓點仍在流動，但 Δi/Δt = 0，電壓是 0。', '③ t = 6 秒在電流不變的區間，所以電壓是 0 mV。') });
+    const e45 = scSlope({ L: 1, ll: 'L = 1 mH', sy: ['i', 'vab'], ab: 1, pts: [[0, 0], [4, 5], [8, 5], [10, 0]], dur: 11, iu: 'A', eu: ' mV', emax: 1.8, emin: -2.6, tl: '秒', marks: [[2], [6], [9, -47, 4]], txt: say('按播放看圖(4)的電流變化時，v_ab 怎麼變。'.replace('v_ab', 'vab'), '① 0～4 秒電流上升：vab = 1 mH × 5/4 = 1.25 mV，所以 vab(2) = 1.25 mV，(A) 錯。', '② 4～8 秒電流不變：Δi/Δt = 0，所以 vab(6) = vab(7) = 0，(B) 對、(C) 錯。', '③ 8～10 秒電流在 2 秒內由 5 A 降到 0：vab = 1 mH × (−5/2) = −2.5 mV。', '④ 依圖(4)的斜率，vab(9) = −2.5 mV，負號表示極性相反，(D) 錯，所以選 (B)。（課本詳解印成 1.25 mV，此處已更正。）') });
     const lenz = s => scLenz(say('按播放看磁通增加時，線圈產生什麼方向的磁場。', '① 磁鐵靜止：線圈的磁通不變，沒有感應電流。', '② N 極靠近：向右穿過線圈的磁通 Φ 增加。', '③ 線圈產生感應電流（紅點），它的磁場 Φ′ 向左，和 Φ 相反，反抗磁通增加' + s, '④ 磁鐵停住，磁通不再變化，感應電流就消失。'));
     const far = s => scFar(say('按播放比較磁鐵移動快慢與匝數對感應電勢的影響。', '① 磁鐵慢慢靠近：磁通變化慢，感應電勢 e 小。', '② 磁通變化量相同、時間減半：ΔΦ/Δt 變 2 倍，e 也變 2 倍。磁鐵停住時 e = 0。', '③ 速度與 ② 相同、匝數加倍：e 再變 2 倍，所以 e = N × ΔΦ/Δt' + s));
-    const blv = scBlv(say('按播放看導線切割磁力線時的感應電勢。', '① 導線以 10 m/s 移動，方向與磁場、導線都垂直。圖中以向右移動為例。', '② 導線切割磁力線，兩端產生感應電勢。右手定則：上端為正。', '③ 垂直切割時 sin90° = 1，e = Bℓv = 0.5 V。'));
-    const MAP = { 1: store, 2: nn, 3: l200, 4: n22, 5: n1000, 6: ser, 7: w16, 8: par, 9: mmax, 10: km, 11: mu, 12: pole, 13: rel, 14: dens('。'), 15: hv, 16: hand('。'), 17: att('。'), 18: frc('。'), 19: ang, 20: mg, 21: e20, 22: lenz('。'), 23: far('。'), 24: blv, 25: e6,
-      26: store, 27: nn, 28: l200, 29: ser, 30: n22, 31: w16, 32: par, 33: mu, 34: dens('，選 (B)。'), 35: pole, 36: rel, 38: hand('，選 (C)。'), 39: att('，選 (D)。'), 40: frc('，選 (C)。'), 41: e20, 42: lenz('，選 (D)。'), 43: far('，選 (D)。'), 44: blv, 45: e45 };
+    const blv = un => scBlv(un, say('按播放看導線切割磁力線時的感應電勢。', '① 導線以 10 m/s 移動，方向與磁場、導線都垂直。圖中以向右移動為例。', '② 導線切割磁力線，兩端產生感應電勢。右手定則：上端為正。', '③ 垂直切割時 sin90° = 1，e = Bℓv = 0.5 V。'));
+    const MAP = { 1: store, 2: nn, 3: l200, 4: n22, 5: n1000, 6: ser, 7: w16, 8: par, 9: mmax, 10: km, 11: mu, 12: pole('μr'), 13: rel('AT/Wb'), 14: dens('。'), 15: hv, 16: hand('。'), 17: att('。'), 18: frc('。', 'T', 'BIℓ', 'F = 5 × 10 × 1'), 19: ang, 20: mg, 21: e20(), 22: lenz('。'), 23: far('。'), 24: blv('T'), 25: e6,
+      26: store, 27: nn, 28: l200, 29: ser, 30: n22, 31: w16, 32: par, 33: mu, 34: dens('，選 (B)。'), 35: pole('μA'), 36: rel('安匝/韋伯'), 38: hand('，選 (C)。'), 39: att('，選 (D)。'), 40: frc('，選 (C)。', 'Wb/m²', 'BℓI', 'F = 5 × 1 × 10'), 41: e20('₁'), 42: lenz('，選 (D)。'), 43: far('，選 (D)。'), 44: blv('Wb/m²'), 45: e45 };
     for (const [i, render] of Object.entries(MAP)) { const { ans } = qCards[i - 1], id = 'qx' + i;
       ans.insertAdjacentHTML('beforeend', `<div class="cdiag qxfig" id="${id}Svg" role="img" aria-label="第 ${i} 題解答動畫"></div><p class="note emnote qxbar"><button type="button" class="btn" id="${id}Anim" aria-pressed="false">▶ 播放解答動畫</button><span id="${id}Stage" aria-live="polite"></span></p>`);
       const pl = frPlayer(id, render, '解答'); pl.draw();
