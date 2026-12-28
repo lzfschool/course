@@ -515,6 +515,33 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
 <footer class="gutter"><div class="wrap">基本電學下 · 第 10 章 交流電功率互動教室（對照課本 AC10222 p.182–223 與 105–115 學年度統測歷屆試題）<br>實體照片來自維基共享資源，作者與授權標示於各圖下方。</div></footer>
 
 <script>
+/* 物理量符號自動下標：把 VL、Vt 這類寫法顯示成 V 加下標 L。只處理 S 清單內的符號；VI、IR、Pt 等乘積與單位不在清單內。HTML、SVG、canvas 與動畫重繪都適用。 */
+(() => {
+  const S = 'QC QL Pmin Pmax XC XL fp IC Irms IR Vrms IL IA IB θv θi VR VL VC BC IT SL Vm Im'.split(' ').sort((a, b) => b.length - a.length), X = {};
+  const esc = s => (X[s] || s), A = S.map(esc).join('|');
+  const run = new RegExp(`(?<![A-Za-z_])[jω]?(?:${A})+(?=[VI](?![A-Za-z])|(?![A-Za-z0-9]))|(?<=[₁₂₃])max(?![A-Za-z])`, 'g'), one = new RegExp(`${A}|max|.`, 'gu');
+  // 切成 [文字, 是否下標]
+  const cut = s => { const o = []; let p = 0; const put = (t, b) => { if (!t) return; const l = o[o.length - 1]; l && l[1] === b ? l[0] += t : o.push([t, b]); };
+    for (const m of s.matchAll(run)) { put(s.slice(p, m.index), 0); p = m.index + m[0].length; if (m[0] === 'max') { put('max', 1); continue; } for (const [t] of m[0].matchAll(one)) t.length > 1 ? (put(t[0], 0), put(t.slice(1), 1)) : put(t, 0); }
+    if (!p) return null; put(s.slice(p), 0); return o.some(x => x[1]) ? o : null; };
+  const NS = 'http://www.w3.org/2000/svg', more = n => { for (; n && n.nodeName !== 'text'; n = n.parentNode) if (n.nextSibling) return true; return false; };
+  const fix = n => { const p = n.parentElement; if (!p || n.data.length < 2 || p.closest('script,style,sub,sup,title,desc,option,textarea,small,figcaption,[data-s]')) return;
+    if (p.nodeName === 'tspan' && p.hasAttribute('font-size')) return;
+    const c = cut(n.data); if (!c) return; if (/^Rt/.test(n.data) && n.previousSibling?.nodeName === 'SUP') return;
+    const f = document.createDocumentFragment();
+    if (p.namespaceURI === NS) { const tail = more(n), bar = p.getAttribute('text-decoration'), dn = bar ? '.08em' : '.32em', up = bar ? '-.058em' : '-.23em'; let low = 0; if (bar) p.removeAttribute('text-decoration'); // 相量的橫線只畫在主字母上
+       const ts = (t, dy, sub) => { const e = document.createElementNS(NS, 'tspan'); e.dataset.s = ''; e.setAttribute('dy', dy); if (sub) e.setAttribute('font-size', '72%'); e.textContent = t; f.append(e); };
+      c.forEach(([t, b]) => { if (b) { ts(t, dn, 1); low = 1; } else if (low) { ts(t, up); low = 0; } else if (bar) { ts(t, 0); f.lastChild.setAttribute('text-decoration', bar); } else f.append(t); }); if (low && tail) ts('\u200b', up); }
+    else { const w = /flex|grid/.test(getComputedStyle(p).display) ? f.appendChild(document.createElement('sym-text')) : f; c.forEach(([t, b]) => { if (b) { const e = document.createElement('sub'); e.textContent = t; w.append(e); } else w.append(t); }); }
+    n.replaceWith(f); };
+  const walk = r => { if (r.nodeType === 3) return fix(r); if (r.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(r.nodeName)) return; const w = document.createTreeWalker(r, 4), a = []; while (w.nextNode()) a.push(w.currentNode); a.forEach(fix); };
+  document.addEventListener('DOMContentLoaded', () => { walk(document.body); new MutationObserver(l => l.forEach(m => m.type === 'characterData' ? fix(m.target) : m.addedNodes.forEach(n => n.isConnected && walk(n)))).observe(document.body, { childList: true, characterData: true, subtree: true }); });
+  const C = CanvasRenderingContext2D.prototype; ['fillText', 'strokeText'].forEach(k => { const f0 = C[k]; C[k] = function (t, x, y, ...r) { const c = cut(String(t)); if (!c) return f0.call(this, t, x, y, ...r);
+    this.save(); const F = this.font, z = parseFloat(F.match(/([\d.]+)px/)[1]), G = F.replace(/[\d.]+px/, z * .72 + 'px'), W = c.map(([s, b]) => { this.font = b ? G : F; return this.measureText(s).width; }), w = W.reduce((a, b) => a + b, 0), al = this.textAlign;
+    x -= al === 'center' ? w / 2 : al === 'right' || al === 'end' ? w : 0; this.textAlign = 'left'; c.forEach(([s, b], i) => { this.font = b ? G : F; f0.call(this, s, x, y + (b ? z * .23 : 0)); x += W[i]; }); this.restore(); }; });
+})();
+</script>
+<script>
 (() => {
   const $ = id => document.getElementById(id);
   const dark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
