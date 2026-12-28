@@ -505,7 +505,7 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
       <ul class="pitfalls">
         <li><strong>避雷 1：拿峰值直接相乘沒除以 2！</strong><br>S = Vrms·Irms = (Vm·Im)/2；看到 v = 400 sin(377t) 務必先轉有效值 400/√2（111-16、115-14）。</li>
         <li><strong>避雷 2：並聯負載虛功率正負號未相減</strong><br>電感 +Q 與電容 −Q 並聯會互相抵消，不可直接相加（114-15、112-14）。</li>
-        <li><strong>避雷 3：視在功率不可直接代數相加</strong><br>兩負載並聯時 P 可直接加、Q 帶正負號加，但總 S 必須最後用 √(P_T² + Q_T²) 算（110-46）！</li>
+        <li><strong>避雷 3：視在功率不可直接代數相加</strong><br>兩負載並聯時 P 可直接加、Q 帶正負號加，但總 S 必須最後用 √(P<sub>T</sub>² + Q<sub>T</sub>²) 算（110-46）！</li>
         <li><strong>避雷 4：瞬間功率頻率 fp = 2f</strong><br>60 Hz 電源的瞬間功率頻率是 120 Hz、角頻率是 2ω（109-45、107-46）。</li>
       </ul>
     </div>
