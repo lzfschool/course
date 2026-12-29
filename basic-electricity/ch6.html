@@ -1828,5 +1828,234 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   d.onclick = e => { if (e.target === d || e.target.closest('button')) d.close(); };
   bs.forEach(b => b.onclick = () => { const i = b.querySelector('img'), c = b.parentNode.querySelector('figcaption'); d.querySelector('img').src = i.src; d.querySelector('img').alt = i.alt; d.querySelector('p').textContent = c.querySelector('b').textContent + '：' + c.querySelector('span').textContent; d.showModal(); }); })();
 </script>
+<!-- 統測題解答動畫 -->
+<style>
+.sx svg.dg { width: 100%; height: auto; display: block; border-radius: 10px; background: var(--sunk); }
+.sx svg.dg text { font-family: var(--font-num); font-size: 13px; font-weight: 600; fill: var(--fg); }
+.sx svg.dg text.s { font-size: 12px; font-weight: 500; fill: var(--muted); font-family: var(--font-body); }
+.sx svg.dg text.b { fill: var(--blue); } .sx svg.dg text.r { fill: var(--bad); } .sx svg.dg text.o { fill: var(--accent); } .sx svg.dg text.g { fill: var(--ok); }
+.sx .dg .w { fill: none; stroke: var(--fg); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.sx .dg .k { fill: none; stroke: var(--fg); stroke-width: 3; stroke-linecap: round; }
+.sx .dg .f { fill: var(--fg); } .sx .dg .e { fill: var(--surface); stroke: var(--fg); stroke-width: 1.8; }
+.sx .dg .grid { stroke: var(--line); stroke-width: 1; } .sx .dg .ax { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.sx .dg .cur { fill: var(--blue); }
+/* 練習題解答動畫 */
+.sx { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.sx svg.dg { max-width: 460px; background: var(--surface); --sunk: var(--surface); }
+.sx svg.dg text { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.sx .btn { margin-top: 0; }
+.sxeq { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 14.5px; }
+.sxeq li { padding: 3px 0 3px 10px; border-left: 3px solid var(--line); overflow-wrap: anywhere; transition: opacity .3s; }
+.sxeq li.off { opacity: .15; } .sxeq li.now { border-color: var(--amber); font-weight: 700; }
+.sxt { font-size: 14.5px !important; color: var(--muted); min-height: 4.6em; }
+</style>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+// ---- 數字與單位 ----
+const num = (x, d = 3) => { if (!isFinite(x)) return '∞'; const r = +(+x).toFixed(d); return String(r === 0 ? 0 : r).replace('-', '−'); };
+const sg = (x, n = 3) => { if (!isFinite(x)) return '∞'; if (!x) return '0'; const e = Math.floor(Math.log10(Math.abs(x))); return num(x, Math.max(0, Math.min(6, n - 1 - e))); };
+const eng = (v, u, n = 3) => {
+  if (!isFinite(v)) return '∞'; const a = Math.abs(v); if (a < 1e-13) return '0 ' + u;
+  for (const [k, p] of [[1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'μ'], [1e-9, 'n'], [1e-12, 'p']]) if (a >= k * 0.9995) return sg(v / k, n) + ' ' + p + u;
+  return '≈0 ' + u;
+};
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const par = (...r) => 1 / r.reduce((s, x) => s + 1 / x, 0);
+const mx = s => String(s).replace(/\[\[(.+?)(?<! )\/\/(?! )(.+?)\]\]/g, '<span class="mfr"><span>$1</span><span>$2</span></span>').replace(/_\{(.+?)\}/g, '<sub>$1</sub>').replace(/\^\{(.+?)\}/g, '<sup>$1</sup>');
+const ts = s => String(s).replace(/_\{(.+?)\}/g, '<tspan dy="4" font-size="10">$1</tspan><tspan dy="-4">\u200B</tspan>');
+// ---- 電路繪圖 ----
+class Dg {
+  constructor(w = 480, h = 260) { this.w = w; this.h = h; this.o = ''; this.hide = []; this.fl = []; }
+  add(s) { this.o += s; return this; }
+  box(x, y, w, h) { this.hide.push([x, y, w, h]); return this; }
+  W(...p) { return this.add(`<path class="w" d="M${p.map(a => a.join(' ')).join('L')}"/>`); }
+  dot(...p) { p.forEach(([x, y]) => this.add(`<circle class="f" cx="${x}" cy="${y}" r="3.6"/>`)); return this; }
+  T(x, y, s, c = '', a = 'middle', st = '') { return this.add(`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}"${st ? ` style="${st}"` : ''}>${ts(s)}</text>`); }
+  term(x, y, s, side = 'r', c = '') { this.add(`<circle class="e" cx="${x}" cy="${y}" r="4"/>`); const d = { r: [10, 5, 'start'], l: [-10, 5, 'end'], u: [0, -10, 'middle'], d: [0, 20, 'middle'] }[side]; return s ? this.T(x + d[0], y + d[1], s, c, d[2]) : this; }
+  bg(x, y, w, h) { return this.add(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--sunk)"/>`); }
+  // 垂直元件：中心 (x,y)，佔 44 高；標籤 side r/l
+  RV(x, y, l = '', side = 'r', l2 = '') {
+    this.bg(x - 3, y - 22, 6, 44).box(x - 9, y - 24, 18, 48).W([x, y - 22], [x + 7, y - 18], [x - 7, y - 11], [x + 7, y - 4], [x - 7, y + 4], [x + 7, y + 11], [x - 7, y + 18], [x, y + 22]);
+    return this.lab2(x, y, l, l2, side, 13);
+  }
+  lab2(x, y, l, l2, side, d) { const s = side === 'r' ? 1 : -1, a = side === 'r' ? 'start' : 'end'; if (l) this.T(x + s * d, y + (l2 ? -3 : 5), l, '', a); if (l2) this.T(x + s * d, y + 13, l2, '', a); return this; }
+  RH(x, y, l = '', dy = -13) {
+    this.bg(x - 22, y - 3, 44, 6).box(x - 24, y - 9, 48, 18).W([x - 22, y], [x - 18, y - 7], [x - 11, y + 7], [x - 4, y - 7], [x + 4, y + 7], [x + 11, y - 7], [x + 18, y + 7], [x + 22, y]);
+    return l ? this.T(x, y + dy, l) : this;
+  }
+  CH(x, y, l = '', dy = -17) { this.bg(x - 4, y - 3, 8, 6).box(x - 7, y - 13, 14, 26).add(`<path class="k" d="M${x - 5} ${y - 11}V${y + 11}M${x + 5} ${y - 11}V${y + 11}"/>`); return l ? this.T(x, y + dy, l) : this; }
+  CV(x, y, l = '', side = 'r') { this.bg(x - 3, y - 4, 6, 8).box(x - 13, y - 7, 26, 14).add(`<path class="k" d="M${x - 11} ${y - 5}H${x + 11}M${x - 11} ${y + 5}H${x + 11}"/>`); return this.lab2(x, y, l, '', side, 16); }
+  G(x, y) { return this.add(`<path class="w" d="M${x} ${y}v6M${x - 11} ${y + 6}h22M${x - 7} ${y + 11}h14M${x - 3} ${y + 16}h6"/>`); }
+  VS(x, y, l = '', side = 'l', flip = 0) { // 電池符號（長線為正）
+    this.bg(x - 3, y - 5, 6, 10).box(x - 15, y - 18, 30, 34); const a = flip ? 7 : 13, b = flip ? 13 : 7;
+    this.add(`<path class="w" d="M${x - a} ${y - 5}h${2 * a}" style="stroke-width:${flip ? 3.4 : 2}"/><path class="w" d="M${x - b} ${y + 5}h${2 * b}" style="stroke-width:${flip ? 2 : 3.4}"/>`);
+    this.T(x + 9, y - 10, flip ? '−' : '+', 'o').T(x + 9, y + 19, flip ? '+' : '−', 'o'); return this.lab2(x, y, l, '', side, 20);
+  }
+  AC(x, y, l = '', side = 'l') { this.box(x - 18, y - 18, 36, 36).add(`<circle class="e" cx="${x}" cy="${y}" r="16"/><path class="w" d="M${x - 9} ${y}q4.5 -10 9 0t9 0"/>`); return this.lab2(x, y, l, '', side, 22); }
+  IS(x, y, l = '', up = 1, side = 'r') { this.box(x - 18, y - 18, 36, 36).add(`<path class="e" d="M${x} ${y - 18}L${x + 16} ${y}L${x} ${y + 18}L${x - 16} ${y}Z"/>`).add(`<path class="w" d="M${x} ${y + 9 * up}V${y - 4 * up}"/><path class="f" d="M${x - 5} ${y - 2 * up}h10l-5 ${-9 * up}z"/>`); return this.lab2(x, y, l, '', side, 21); }
+  // 二極體：d = 電流方向 r/l/u/d；k = ''|'z'|'led'；on=導通上色
+  D(x, y, d = 'd', k = '', on = 0) {
+    const r = { r: 0, d: 90, l: 180, u: 270 }[d], c = on ? 'var(--amber)' : 'var(--surface)';
+    this.box(x - 13, y - 13, 26, 26).add(`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-9 -9L9 0L-9 9Z" fill="${c}" stroke="var(--fg)" stroke-width="1.8" stroke-linejoin="round"/><path class="w" style="stroke-width:2.4" d="${k === 'z' ? 'M4 -13L9 -9V9L14 13' : 'M9 -10V10'}"/>${k === 'led' ? '<path class="w" d="M0 -13l7 -9m0 5v-5h-5M9 -13l7 -9m0 5v-5h-5"/>' : ''}</g>`); return this;
+  }
+  // BJT：基極端 (x-30,y)，集極端 (x+12,y-34)，射極端 (x+12,y+34)。pnp 時上方為射極
+  Q(x, y, l = '', pnp = 0, flip = 0) {
+    this.box(x - 20, y - 24, 44, 48); const s = flip ? -1 : 1;
+    this.add(`<g transform="translate(${x} ${y}) scale(${s} 1)"><circle class="e" cx="3" cy="0" r="22"/><path class="w" d="M-30 0H-7M-7 -7L12 -18V-34M-7 7L12 18V34"/><path class="k" d="M-7 -13V13"/>${pnp ? '<path class="f" d="M-3.5 -9.2L7.8 -10.4L3.6 -17.6Z"/>' : '<path class="f" d="M12 18L0.4 16.6L4.6 9.4Z"/>'}</g>`);
+    return l ? this.T(x + s * 32, y + 5, l, '', flip ? 'end' : 'start') : this;
+  }
+  // MOSFET：閘極端 (x-30,y)，汲極端 (x+12,y-34)，源極端 (x+12,y+34)，基體接源極
+  M(x, y, l = '', dep = 0) {
+    this.box(x - 20, y - 24, 44, 48).add(`<g transform="translate(${x} ${y})"><circle class="e" cx="3" cy="0" r="23"/><path class="w" d="M-30 0H-11M-11 -12V12M-4 -12H12V-34M-4 12H12V34M-4 0H12V12"/><path class="k" d="${dep ? 'M-5 -16V16' : 'M-5 -16V-8M-5 -4V4M-5 8V16'}"/><path class="f" d="M-3 0L5 -4.5V4.5Z"/></g>`);
+    return l ? this.T(x + 33, y + 5, l, '', 'start') : this;
+  }
+  A(x, y, d, l = '', c = 'b', lx = 0, ly = 0, a = '') { // 電流箭頭
+    const r = { r: 0, d: 90, l: 180, u: 270 }[d], v = d === 'u' || d === 'd'; this.box(x - 9, y - 9, 18, 18);
+    this.add(`<path transform="translate(${x} ${y}) rotate(${r})" d="M-6 -6L7 0L-6 6Z" fill="var(--${{ b: 'blue', o: 'accent', g: 'ok', r: 'bad' }[c]})"/>`);
+    return l ? this.T(x + (lx || (v ? 11 : 0)), y + (ly || (v ? 5 : -11)), l, c, a || (v ? 'start' : 'middle')) : this;
+  }
+  F(i, c, ...p) { if (Math.abs(i) > 1e-3) this.fl.push([i < 0 ? p.slice().reverse() : p, Math.min(1, Math.abs(i)), c]); return this; } // i：相對電流 0–1
+  svg() { return this.o + '<g class="dots"></g>'; }
+}
+// ---- 播放控制：預設停止；cb(dt) 播放中每格呼叫；stop() 停止時呼叫 ----
+function player(btn, cb, stop, txt = ['▶ 播放動畫', '⏸ 停止動畫']) {
+  const b = $(btn); let on = false, last = 0; b.className = 'btn'; b.type = 'button';
+  const lbl = () => { b.textContent = txt[+on]; b.setAttribute('aria-pressed', on); };
+  const f = t => { if (!on) return; const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; cb(dt); requestAnimationFrame(f); };
+  b.onclick = () => { on = !on; lbl(); if (on) { last = performance.now(); requestAnimationFrame(f); } else if (stop) stop(); }; lbl();
+  return { get on() { return on; } };
+}
+const rng = (a, b, n, f) => Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * i / n; return [x, f(x)]; });
+// ---- 下冊（第 7～11 章）追加的符號與工具 ----
+// 運算放大器：中心 (x,y)。輸入端 (x-40, y±18)，輸出端 (x+46, y)。flip=1 時 ＋ 在上
+Dg.prototype.OP = function (x, y, flip = 0, l = '') {
+  this.box(x - 32, y - 38, 72, 76).add(`<path class="e" d="M${x - 30} ${y - 38}V${y + 38}L${x + 36} ${y}Z" stroke-linejoin="round"/>`).W([x - 40, y - 18], [x - 30, y - 18]).W([x - 40, y + 18], [x - 30, y + 18]).W([x + 36, y], [x + 46, y]);
+  this.T(x - 21, y - 13, flip ? '+' : '−', 'o', 'middle', 'font-size:16px').T(x - 21, y + 23, flip ? '−' : '+', 'o', 'middle', 'font-size:16px'); return l ? this.T(x + 1, y + 5, l) : this;
+};
+// P 通道 MOSFET：源極在上 (x+12,y-34)，汲極在下 (x+12,y+34)，閘極 (x-30,y)
+Dg.prototype.MP = function (x, y, l = '') {
+  this.box(x - 20, y - 24, 44, 48).add(`<g transform="translate(${x} ${y})"><circle class="e" cx="3" cy="0" r="23"/><path class="w" d="M-30 0H-11M-11 -12V12M-4 -12H12V-34M-4 12H12V34M-4 0H12V-12"/><path class="k" d="M-5 -16V-8M-5 -4V4M-5 8V16"/><path class="f" d="M8 0L0 -4.5V4.5Z"/></g>`); return l ? this.T(x + 33, y + 5, l, '', 'start') : this;
+};
+// 邏輯電路用簡化 MOSFET：閘極 (x-34,y)，上下端 (x,y∓26)。p=1 為 PMOS（有圓圈），on=導通
+Dg.prototype.ML = function (x, y, l = '', p = 0, on = 0, ls = 'l') {
+  const c = on ? 'var(--ok)' : 'var(--muted)', s = `fill="none" stroke="${c}" stroke-width="${on ? 4 : 2.2}" stroke-linejoin="round"`;
+  this.bg(x - 3, y - 24, 6, 48).box(x - 24, y - 16, 28, 32).add(`<path ${s} d="M${x} ${y - 26}V${y - 11}H${x - 12}V${y + 11}H${x}V${y + 26}"/><path ${s} d="M${x - 18} ${y - 11}V${y + 11}"/>`);
+  if (p) this.add(`<circle cx="${x - 23}" cy="${y}" r="4" fill="var(--surface)" stroke="${c}" stroke-width="2"/>`).W([x - 34, y], [x - 28, y]); else this.W([x - 34, y], [x - 18, y]);
+  return l ? this.T(x - 38, y + 5, l, on ? 'g' : '', 'end') : this;
+};
+Dg.prototype.LH = function (x, y, l = '', dy = -16) { this.bg(x - 24, y - 3, 48, 6).box(x - 26, y - 12, 52, 18).add(`<path class="w" d="M${x - 24} ${y}a6 7 0 0 1 12 0a6 7 0 0 1 12 0a6 7 0 0 1 12 0a6 7 0 0 1 12 0"/>`); return l ? this.T(x, y + dy, l) : this; };
+Dg.prototype.LV = function (x, y, l = '', side = 'r') { this.bg(x - 3, y - 24, 6, 48).box(x - 6, y - 26, 18, 52).add(`<path class="w" d="M${x} ${y - 24}a7 6 0 0 1 0 12a7 6 0 0 1 0 12a7 6 0 0 1 0 12a7 6 0 0 1 0 12"/>`); return this.lab2(x, y, l, '', side, 15); };
+// 雙稽納限幅（背對背），垂直，中心 (x,y)，佔 44 高
+Dg.prototype.ZZ = function (x, y, l = '', side = 'r') { this.D(x, y - 13, 'd', 'z').D(x, y + 13, 'u', 'z'); return this.lab2(x, y, l, '', side, 18); };
+Dg.prototype.B = function (x, y, w, h, s, c = '') { this.box(x, y, w, h).add(`<rect class="e" x="${x}" y="${y}" width="${w}" height="${h}" rx="7"/>`); return this.T(x + w / 2, y + h / 2 + 5, s, c); };
+const S2 = 2 * Math.PI, sin1 = x => Math.sin(S2 * x), sqr = x => ((x % 1) + 1) % 1 < .5 ? 1 : -1, tri = x => { const u = ((x + .25) % 1 + 1) % 1; return u < .5 ? 4 * u - 1 : 3 - 4 * u; };
+// ---- 練習題解答動畫：solve([{ h, draw(d), eq:[[步驟, 算式],…], txt:[說明, 步驟一, 步驟二…], ac }])
+// draw 內可用 d.k（目前步驟 1 起）、d.u（該步驟進度 0–1）、d.p（交流相位，週期）、d.run（播放中）；停止時顯示完整圖、沒有電流圓點
+const sm = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+Dg.prototype.at = function (j) { return this.k > j ? 1 : this.k === j ? sm(this.u * 1.6) : 0; }; // 第 j 步出現的程度
+Dg.prototype.I = function (j, i, ...p) { if (this.k >= j) this.cu.push([p, i, 1]); return this; };   // 交流電流：v_i 正半週時沿路徑方向
+Dg.prototype.J = function (j, i, ...p) { if (this.k >= j) this.cu.push([p, i, 0]); return this; };   // 直流電流
+Dg.prototype.S = function (j, fn) { const a = this.at(j); if (a > .01) { const o = this.o; this.o = ''; fn(this); const s = this.o; this.o = o + (a > .99 ? s : `<g opacity="${a.toFixed(2)}">${s}</g>`); } return this; };
+Dg.prototype.HL = function (x, y, w, h, c = 'amber') { return this.add(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="var(--${c})" opacity=".22"/>`); };
+Dg.prototype.dots = function () {
+  let o = ''; if (!this.run) return o;
+  this.cu.forEach(([p, i, ac]) => {
+    const m = clamp(Math.abs(i), .3, 1), gap = 17, off = ac ? -Math.cos(S2 * this.p) * 17 * m * Math.sign(i) : this.t * 38 * m; let s0 = 0; const tot = p.slice(1).reduce((a, q, k) => a + Math.hypot(q[0] - p[k][0], q[1] - p[k][1]), 0);
+    for (let s = ((off % gap) + gap) % gap; s < tot; s += gap) { let k = 0, r = s, l; while (r > (l = Math.hypot(p[k + 1][0] - p[k][0], p[k + 1][1] - p[k][1])) && k < p.length - 2) { r -= l; k++; } const f = r / l, x = p[k][0] + (p[k + 1][0] - p[k][0]) * f, y = p[k][1] + (p[k + 1][1] - p[k][1]) * f; if (this.hide.some(b => x > b[0] - 4 && x < b[0] + b[2] + 4 && y > b[1] - 4 && y < b[1] + b[3] + 4)) continue; o += `<circle class="sxd" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="var(--blue)"/>`; }
+  }); return o;
+};
+// 波形列：R=[[出現步驟, 標籤, 峰值文字, 顏色, 振幅px（負值=反相）],…]，y 為第一列上緣
+Dg.prototype.wv = function (y, R) {
+  R.forEach(([j, l, v, c, a]) => { const h = Math.abs(a) + 7, m = y + h; this.S(j, d => { d.add(`<path class="ax" d="M92 ${m}H308"/><path d="M${rng(0, 2, 90, x => m - a * sin1(x)).map(([x, q]) => (92 + x * 106).toFixed(1) + ' ' + q.toFixed(1)).join('L')}" fill="none" stroke="var(--${c})" stroke-width="2.4"/>`).T(6, m - 3, l, '', 'start').T(6, m + 16, v, 's', 'start'); if (d.run) d.add(`<circle cx="${92 + d.p % 2 * 106}" cy="${m - a * sin1(d.p)}" r="4.5" fill="var(--${c})"/>`); }); y += Math.max(2 * h + 2, 46); }); return this;
+};
+// 小座標圖
+Dg.prototype.ax = function (o) {
+  const [L, T, w, h] = o.b, [x0, x1] = o.x, [y0, y1] = o.y, X = x => L + (x - x0) / (x1 - x0) * w, Y = y => T + (y1 - y) / (y1 - y0) * h, d = this, ox = clamp(X(0), L, L + w), oy = clamp(Y(0), T, T + h);
+  (o.xt || []).forEach(v => { d.add(`<path class="grid" d="M${X(v)} ${T}V${T + h}"/>`).T(X(v), T + h + 15, num(v), 's'); }); (o.yt || []).forEach(v => { d.add(`<path class="grid" d="M${L} ${Y(v)}H${L + w}"/>`).T((o.yr ? ox : L) - 5, Y(v) + 4, num(v), 's', 'end'); });
+  d.add(`<path class="ax" d="M${L} ${oy}H${L + w}M${ox} ${T}V${T + h}"/>`).T(o.yr ? ox + 6 : L - 4, T - 13, o.yl || '', 's', o.yr ? 'start' : 'middle').T(L + w, T + h + 31, o.xl || '', 's', 'end');
+  const cv = (p, c = 'blue', W = 2.4, ds = '') => { const q = p.filter(([x, y]) => x >= x0 - 1e-9 && x <= x1 + 1e-9 && y >= y0 - 1e-9 && y <= y1 + 1e-9); if (q.length > 1) d.add(`<path d="M${q.map(([x, y]) => X(x).toFixed(1) + ' ' + Y(y).toFixed(1)).join('L')}" fill="none" stroke="var(--${c})" stroke-width="${W}"${ds ? ` stroke-dasharray="${ds}"` : ''}/>`); };
+  return { X, Y, cv, pt: (x, y, c = 'bad', r = 5) => d.add(`<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="var(--${c})" stroke="var(--surface)" stroke-width="1.5"/>`) };
+};
+function solve(S) {
+  window.__X = []; const nb = t => mx(t).replace(/(\d) (?=[μnmkM]?[AVΩ])/g, '$1\u00a0'); // 數字與單位不拆行
+  [...$('examList').children].forEach((c, i) => {
+    const s = S[i]; if (!s) return; const a = c.querySelector('.ans'), id = 'sxe' + (i + 1), nm = c.querySelector('.src').textContent.trim(), N = s.txt.length - 1, STEP = 3.4;
+    a.insertAdjacentHTML('beforeend', `<div class="sx"><svg id="${id}" role="img" aria-label="${nm} 解答動畫"></svg><ol class="sxeq">${s.eq.map(([j, t]) => `<li data-j="${j}">${nb(t)}</li>`).join('')}</ol><button id="${id}B"></button><p class="sxt" aria-live="polite"></p></div>`);
+    const L = [...a.querySelectorAll('.sxeq li')], T = a.querySelector('.sxt'); let t = 0, ls = -1;
+    const draw = (k, u, run) => { const d = new Dg(320, s.h); Object.assign(d, { k, u, run, t, p: t / 2.6, cu: [] }); s.draw(d); const e = $(id); e.setAttribute('viewBox', `0 0 ${d.w} ${d.h}`); e.setAttribute('class', 'dg'); e.innerHTML = d.o + d.dots(); L.forEach(l => { l.classList.toggle('off', +l.dataset.j > k); l.classList.toggle('now', run && +l.dataset.j === k); }); const st = run ? k : 0; if (st !== ls) { ls = st; T.innerHTML = nb((st ? '①②③④⑤'[st - 1] + ' ' : '') + s.txt[st] + (!st && s.ac ? '電流箭頭是 v_{i} 正半週時的方向。' : '')); } };
+    const P = player(id + 'B', dt => { t += dt; if (t > N * STEP + 3) t = 0; const k = Math.min(N, Math.floor(t / STEP) + 1); draw(k, k === N && t > N * STEP ? 1 : (t % STEP) / STEP, true); }, () => { t = 0; draw(N, 1, false); }, ['▶ 播放解答動畫', '⏸ 停止解答動畫']);
+    draw(N, 1, false); new MutationObserver(() => { if (a.hidden && P.on) $(id + 'B').click(); }).observe(a, { attributes: true, attributeFilter: ['hidden'] }); __X.push({ i: i + 1, N, draw: (k, u, run, tt = 0) => { t = tt; draw(k, u, run); t = 0; }, P });
+  });
+}
+const P = (d, s, c = 'fg', w = 2, f = 'none', x = '') => d.add(`<path d="${s}" fill="${f}" stroke="var(--${c})" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`);
+const R = (d, x, y, w, h, c, o = 1, r = 0) => d.add(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0, w).toFixed(1)}" height="${h.toFixed(1)}" rx="${r}" fill="var(--${c})" opacity="${o}"/>`);
+const ar = (d, x0, y0, x1, y1, c = 'blue', w = 2.2) => { const a = Math.atan2(y1 - y0, x1 - x0), q = b => `L${(x1 - 8 * Math.cos(a + b)).toFixed(1)} ${(y1 - 8 * Math.sin(a + b)).toFixed(1)}`; return P(d, `M${x0} ${y0}L${x1} ${y1}${q(.5)}M${x1} ${y1}${q(-.5)}`, c, w); };
+const EL = (d, x, y, r = 4) => d.add(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="var(--blue)"/>`);
+const HO = (d, x, y, r = 4) => d.add(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="var(--surface)" stroke="var(--bad)" stroke-width="2"/>`);
+const go = (d, j, a, b) => !d.run ? b : d.k < j ? a : d.k > j ? b : a + (b - a) * sm(d.u * 1.2); // 第 j 步由 a 變到 b
+const box = (d, x, y, w, t, c = 'g') => d.add(`<rect class="e" x="${x - w / 2}" y="${y - 20}" width="${w}" height="30" rx="6"/>`).T(x, y, t, c);
+const bar = (d, y, l, w, t, c, cl = '', x0 = 86) => { d.T(8, y + 15, l, '', 'start'); R(d, x0, y, w, 20, c, .85, 3); return d.T(x0 + 8 + Math.max(0, w), y + 15, t, cl, 'start'); };
+const dim = (d, x0, x1, y, t, c = 'accent', cl = 'o', dy = 16) => { P(d, `M${x0} ${y}H${x1}M${x0} ${y - 5}v10M${x1} ${y - 5}v10`, c, 1.6); return d.T((x0 + x1) / 2, y + dy, t, cl); };
+// ---- 基本電學統測題共用繪圖工具 ----
+// 獨立電流源（圓形，up=1 向上）與獨立電壓源（圓形）
+Dg.prototype.IS = function (x, y, l = '', up = 1, side = 'l') { this.box(x - 18, y - 18, 36, 36).add(`<circle class="e" cx="${x}" cy="${y}" r="16"/><path class="w" d="M${x} ${y + 9 * up}V${y - 4 * up}"/><path class="f" d="M${x - 5} ${y - 2 * up}h10l-5 ${-9 * up}z"/>`); return this.lab2(x, y, l, '', side, 21); };
+Dg.prototype.VC = function (x, y, l = '', side = 'l', flip = 0) { this.box(x - 18, y - 18, 36, 36).add(`<circle class="e" cx="${x}" cy="${y}" r="16"/>`).T(x, y - 3, flip ? '−' : '+', 'o').T(x, y + 12, flip ? '+' : '−', 'o'); return this.lab2(x, y, l, '', side, 21); };
+// 水平電池：pl=1 正端在左
+Dg.prototype.BH = function (x, y, l = '', pl = 1, dy = -20) { const a = pl ? 13 : 7, b = pl ? 7 : 13; this.bg(x - 5, y - 3, 10, 6).box(x - 18, y - 16, 36, 32).add(`<path class="w" d="M${x - 5} ${y - a}v${2 * a}" style="stroke-width:${pl ? 2 : 3.4}"/><path class="w" d="M${x + 5} ${y - b}v${2 * b}" style="stroke-width:${pl ? 3.4 : 2}"/>`).T(x - 14, y - 6, pl ? '+' : '−', 'o').T(x + 14, y - 6, pl ? '−' : '+', 'o'); return l ? this.T(x, y + dy, l) : this; };
+// 開關：水平／垂直，on=1 閉合
+Dg.prototype.SH = function (x, y, l = '', on = 0, dy = -12) { this.bg(x - 11, y - 3, 22, 6).box(x - 14, y - 16, 28, 24).add(`<path class="w" d="M${x - 10} ${y}L${x + 10} ${on ? y : y - 12}"/><circle class="e" cx="${x - 10}" cy="${y}" r="3"/><circle class="e" cx="${x + 10}" cy="${y}" r="3"/>`); return l ? this.T(x, y + (on ? dy + 2 : dy - 5), l, on ? 'g' : '') : this; };
+Dg.prototype.SV = function (x, y, l = '', on = 0, side = 'r') { this.bg(x - 3, y - 11, 6, 22).box(x - 8, y - 14, 24, 28).add(`<path class="w" d="M${x} ${y + 10}L${on ? x : x + 12} ${y - 10}"/><circle class="e" cx="${x}" cy="${y - 10}" r="3"/><circle class="e" cx="${x}" cy="${y + 10}" r="3"/>`); return this.lab2(x, y, l, '', side, 18); };
+// 斜向電阻：(x0,y0)→(x1,y1)，標籤在中點偏移 (dx,dy)
+Dg.prototype.RX = function (x0, y0, x1, y1, l = '', dx = 0, dy = 0, a = 'middle') { const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, t = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI; this.W([x0, y0], [x1, y1]).box(mx - 20, my - 20, 40, 40).add(`<g transform="translate(${mx} ${my}) rotate(${t})"><rect x="-22" y="-3" width="44" height="6" fill="var(--sunk)"/><path class="w" d="M-22 0L-18 -7L-11 7L-4 -7L4 7L11 -7L18 7L22 0"/></g>`); return l ? this.T(mx + dx, my + dy, l, '', a) : this; };
+// 線段中點的方向箭頭
+const am = (d, x0, y0, x1, y1, c = 'blue', f = .5) => { const x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f, t = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI; return d.box(x - 7, y - 7, 14, 14).add(`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${t.toFixed(1)})" d="M-6 -6L7 0L-6 6Z" fill="var(--${c})"/>`); };
+const LS = (d, y, L) => { L.forEach(([j, t, c], i) => d.S(j, q => q.T(160, y + i * 22, t, c || 'o'))); return d; };
+// 一題：y 為圖的底部，最後一步出現結果框
+const K = (y, f, res, eq, txt, w = 270) => ({ h: y + 48, eq, txt, draw: d => { f(d); d.S(txt.length - 1, q => box(q, 160, y + 29, w, res)); } });
+// 同電位的線：以顏色加粗標示
+const net = (d, c, ...L) => { L.forEach(p => P(d, 'M' + p.map(a => a.join(' ')).join('L'), c, 4, 'none', 'opacity=".55"')); return d; };
+// 色碼電阻：中心 (x,y)，cs 為色名字串，gap 後的最後一環是誤差
+const CK = { 黑: '#222', 棕: '#8a4b20', 紅: '#d62d20', 橙: '#f58220', 黃: '#f5d312', 綠: '#2e9e44', 藍: '#2563c9', 紫: '#8b45b5', 灰: '#9a9a9a', 白: '#fff', 金: '#c8a02c', 銀: '#c4c8cc' };
+const CC = (d, x, y, cs, v, j = 1) => { const n = cs.length, X = i => x - 52 + (i === n - 1 ? 96 : i * 22); d.box(x - 72, y - 18, 144, 36).add(`<rect x="${x - 70}" y="${y - 16}" width="140" height="32" rx="14" fill="#ead9b5" stroke="var(--fg)" stroke-width="1.6"/>`); [...cs].forEach((c, i) => { d.add(`<rect x="${X(i)}" y="${y - 15}" width="10" height="30" fill="${CK[c]}" stroke="#555" stroke-width=".7"/>`).T(X(i) + 5, y - 22, c); if (v) d.S(j, q => q.T(X(i) + 5, y + 32, v[i], 'o', 'middle', 'font-size:12px')); }); return d; };
+// 電位高低圖：L=[[名稱, 電位, x]]，電荷由 a 移到 b
+const PT = (d, y0, h, vmin, vmax, L) => { const Y = v => y0 + h * (vmax - v) / (vmax - vmin); d.add(`<path class="ax" d="M36 ${y0 - 8}V${y0 + h + 8}"/>`).T(36, y0 - 14, '電位', 's'); if (vmin <= 0 && vmax >= 0) d.add(`<path class="ax" d="M36 ${Y(0)}H46"/>`).T(30, Y(0) + 4, '0', 's', 'end'); L.forEach(([n, v, x, t, c, j]) => d.S(j || 1, q => { P(q, `M${x - 30} ${Y(v)}H${x + 30}`, 'fg', 3); q.T(x, Y(v) + 18, n + (t === undefined ? '' : ' = ' + t), c || ''); })); return Y; };
+const ch = (d, x, y, s = '+') => d.add(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="var(--bad)"/><text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="middle" style="fill:#fff;stroke:none;font-weight:700">${s}</text>`);
+// 表格：X 各欄中心，rows=[[文字…, 步驟, 顏色]]
+const TB = (d, y, X, head, rows) => { head.forEach((t, i) => d.T(X[i], y, t, 's')); P(d, `M14 ${y + 8}H306`, 'line', 1.4); rows.forEach((r, k) => { const c = r[X.length + 1] || '', j = r[X.length] || 1; d.S(j, q => X.forEach((x, i) => q.T(x, y + 28 + k * 26, r[i], i ? c : ''))); }); return d; };
+const BR = (d, y, l, w, t, c = 'blue', j = 1, u = 1) => d.S(j, q => bar(q, y, l, w * u, t, c));
+// 電荷由 (x0,v0) 移到 (x1,v1)
+const MV = (d, Y, j, x0, v0, x1, v1, s = '+Q') => { const u = !d.run || d.k > j ? 1 : d.k < j ? 0 : sm(d.u * 1.2), a = (x0 + x1) / 2, x = u < .25 ? x0 + (a - x0) * u * 4 : u > .75 ? a + (x1 - a) * (u * 4 - 3) : a, y = Y(v0) + (Y(v1) - Y(v0)) * clamp(u * 2 - .5, 0, 1) - 13; if (d.k >= j) { P(d, `M${x0} ${Y(v0) - 13}H${a}V${Y(v1) - 13}H${x1}`, 'accent', 1.6, 'none', 'stroke-dasharray="4 4"'); ch(d, x, y, s === '+Q' ? '+' : s); } return d; };
+// 水平獨立電流源：dir=1 向右
+Dg.prototype.IH = function (x, y, l = '', dir = 1, dy = -22) { this.box(x - 18, y - 18, 36, 36).add(`<circle class="e" cx="${x}" cy="${y}" r="16"/><path class="w" d="M${x - 9 * dir} ${y}H${x + 4 * dir}"/><path class="f" d="M${x + 2 * dir} ${y - 5}v10l${9 * dir} -5z"/>`); return l ? this.T(x, y + dy, l) : this; };
+// 移除電源：SH0 短路、OV／OH 開路（垂直／水平）
+Dg.prototype.S0 = function (x, y, side = 'r') { return this.T(x + (side === 'r' ? 10 : -10), y + 5, '短路', 'g', side === 'r' ? 'start' : 'end'); };
+Dg.prototype.OV = function (x, y, side = 'r') { return this.bg(x - 4, y - 16, 8, 32).term(x, y - 16, '').term(x, y + 16, '').T(x + (side === 'r' ? 10 : -10), y + 5, '開路', 'r', side === 'r' ? 'start' : 'end'); };
+Dg.prototype.OH = function (x, y, dy = -12) { return this.bg(x - 16, y - 4, 32, 8).term(x - 16, y, '').term(x + 16, y, '').T(x, y + dy, '開路', 'r'); };
+const N = (d, j, x, y, t, c = 'o', a = 'middle') => d.S(j, q => q.T(x, y, t, c, a)); // 第 j 步標示文字
+const kl = d => d.run && d.k === 1; // 播放第一步：關閉電源求等效電阻
+// ---- 第 6 章統測題解答動畫 ----
+// 共用鐵心：左線圈 A、右線圈 B，u 為磁通大小；磁通順時針（左柱向上）
+const CO = (d, na, nb, u, o = {}) => { d.add('<path d="M70 34H250V154H70ZM104 66V122H216V66Z" fill="var(--muted)" fill-opacity=".22" fill-rule="evenodd" stroke="var(--fg)" stroke-width="1.6"/>'); const p = d.run ? -d.t * 24 % 13 : 0; P(d, 'M87 50H233V138H87Z', 'ok', 1.4 + 2.6 * u, 'none', `stroke-dasharray="8 5" stroke-dashoffset="${p.toFixed(1)}"`); am(d, 87, 126, 87, 62, 'ok', .5); am(d, 233, 62, 233, 126, 'ok', .5); for (let i = 0; i < 4; i++) { P(d, `M64 ${72 + i * 14}L110 ${76 + i * 14}`, 'bad', 3.4); P(d, `M210 ${72 + i * 14}L256 ${76 + i * 14}`, 'blue', 3.4); } P(d, 'M64 72H20M110 118H124V140', 'bad', 0); d.W([20, 72], [64, 72]).W([20, 122], [64, 122], [70, 118]).W([256, 76], [300, 76]).W([256, 118], [300, 118]).T(33, 148, 'A：' + na + ' 匝', 'r').T(287, 148, 'B：' + nb + ' 匝', 'b'); if (o.i) { ar(d, 24, 62, 56, 62, 'bad'); d.T(38, 52, o.i, 'r'); am(d, 64, 86, 110, 90, 'bad', .55); } return d.T(160, 98, o.f || 'Φ', 'g'); };
+// 平行導線截面：a、b 為 1（流出）或 −1（流入），u 為磁場出現程度，f 為力的方向（1 相斥、−1 相吸）
+const XW = (d, y, x0, x1, a, b, la, lb, f, L, j) => { [[x0, a, 'bad'], [x1, b, 'blue']].forEach(([x, s, c]) => { [26, 42].forEach((r, i) => { const w = d.run ? d.t * 22 % 12 : 0; P(d, `M${x + r} ${y}A${r} ${r} 0 1 0 ${x - r} ${y}A${r} ${r} 0 1 0 ${x + r} ${y}`, c, 1.6, 'none', `stroke-dasharray="7 5" stroke-dashoffset="${(-w * s).toFixed(1)}" opacity=".75"`); const dy = s > 0 ? -1 : 1; d.add(`<path d="M${x + r - 5} ${y - dy * 5}h10l-5 ${dy * 10}z" fill="var(--${c})"/><path d="M${x - r - 5} ${y + dy * 5}h10l-5 ${-dy * 10}z" fill="var(--${c})"/>`); }); d.add(`<circle cx="${x}" cy="${y}" r="12" class="e"/>`).add(s > 0 ? `<circle class="f" cx="${x}" cy="${y}" r="4"/>` : `<path class="w" d="M${x - 6} ${y - 6}L${x + 6} ${y + 6}M${x + 6} ${y - 6}L${x - 6} ${y + 6}"/>`); }); d.T(x0, y + 62, la, 'r').T(x1, y + 62, lb, 'b'); return d.S(j, q => { ar(q, x0 - 14 * f, y, x0 - (14 + L) * f, y, 'ok', 4); ar(q, x1 + 14 * f, y, x1 + (14 + L) * f, y, 'ok', 4); }); };
+solve([
+K(190, d => { const u = go(d, 1, .05, 1); CO(d, 800, 300, u, { i: 'I_{A} = 0.5 A', f: 'Φ_{AB}' }); N(d, 1, 160, 178, 'M = 6 mH', 'o'); }, 'Φ_{AB} = 1 × 10⁻⁵ Wb', [[1, 'A 線圈的磁通經鐵心穿過 B 線圈'], [2, 'M = [[N_{B}Φ_{AB}//I_{A}]] → 6 × 10⁻³ = [[300Φ_{AB}//0.5]]'], [3, 'Φ_{AB} = [[6 × 10⁻³ × 0.5//300]] = 1 × 10⁻⁵ Wb']], ['按播放看磁通由 A 線圈流到 B 線圈。', '右手四指順著電流，拇指就是磁通方向。', '互感用被交鏈的 B 線圈匝數。', '與 A 線圈的 800 匝無關。']),
+K(180, d => { XW(d, 74, 100, 220, 1, -1, '50 A ⊙', '100 A ⊗', 1, 50, 2); N(d, 1, 160, 18, '中間磁場同向，較強', 'o'); dim(d, 100, 220, 150, '20 cm'); }, 'F = 0.25 N，相斥 → (A)', [[1, '電流反向：兩線之間的磁場方向相同，互相加強'], [2, '導線被推向磁場較弱的外側 → 相斥'], [3, 'F = 2 × 10⁻⁷ × [[50 × 100 × 50//0.2]] = 0.25 N']], ['按播放看兩導線截面的磁場。⊙ 為流出、⊗ 為流入紙面。', '右手拇指為電流方向，四指為磁場方向。', '同向相吸，反向相斥。', '兩條導線受力大小相等。']),
+K(200, d => { d.W([24, 90], [296, 90]).LH(82, 90, 'L₁ = 4 H', 24).LH(162, 90, 'L₂ = 6 H', 24).LH(242, 90, 'L₃ = 8 H', 24).term(24, 90, 'a', 'l').term(296, 90, 'b').A(40, 90, 'r', '2 A', 'b', 0, 24).dot([56, 78], [190, 78], [216, 78]).J(1, .8, [24, 90], [296, 90]); const arc = (x0, x1, y, h, t, c, ty) => { P(d, `M${x0} ${y}Q${(x0 + x1) / 2} ${y - h} ${x1} ${y}`, c, 1.8); d.T((x0 + x1) / 2, ty, t, c === 'ok' ? 'g' : 'r'); }; d.S(1, () => 0); const a = j => d.k >= j || !d.run; arc(84, 158, 62, 24, a(1) ? '−2 × 3 H' : 'M₁₂ = 3 H', 'bad', 40); arc(168, 240, 62, 24, a(1) ? '−2 × 5 H' : 'M₂₃ = 5 H', 'bad', 40); arc(84, 240, 126, -34, a(2) ? '+2 × 4 H' : 'M₃₁ = 4 H', 'ok', 164); N(d, 3, 160, 188, 'L_{T} = 18 − 6 − 10 + 8 = 10 H', 'o'); }, 'W = ½ × 10 × 2² = 20 J', [[1, 'L₁、L₃ 由打點端流入，L₂ 由非打點端流入 → M₁₂、M₂₃ 互消'], [2, 'L₁ 與 L₃ 都由打點端流入 → M₃₁ 互助'], [3, 'L_{T} = 10 H → W = ½L_{T}I² = 20 J']], ['按播放看電流依序流過三個線圈。', '進點方式不同，互感取負號。', '進點方式相同，互感取正號。', '每一對互感都要計算兩次。']),
+K(180, d => { const u = go(d, 2, 0, 1); d.W([40, 50], [280, 50]).LH(110, 50, '12 mH').LH(210, 50, '8 mH').term(40, 50, '').term(280, 50, '').A(60, 50, 'r', '20 A').J(1, 1, [40, 50], [280, 50]); N(d, 1, 160, 88, 'L_{T} = 20 mH', 'o'); BR(d, 112, 'L₁ 儲能', 120, '2.4 J', 'amber', 2, u); BR(d, 142, 'L₂ 儲能', 80, '1.6 J', 'blue', 2, u); }, 'W = 2.4 + 1.6 = 4 J', [[1, '無互感串聯：L_{T} = 12 + 8 = 20 mH'], [2, 'W = ½L_{T}I² = ½ × 0.02 × 20²'], [3, 'W = 4 J']], ['按播放看電流流過兩個電感。', '沒有互感就直接相加。', '兩個電感各自的儲能與電感成正比。', '兩者相加與總電感算出的結果相同。']),
+K(190, d => { const n = Math.round(go(d, 2, 5, 10)); d.add('<rect x="40" y="40" width="240" height="34" rx="6" fill="var(--muted)" fill-opacity=".25" stroke="var(--fg)" stroke-width="1.6"/>'); for (let i = 0; i < n; i++) { const x = 160 + (i - (n - 1) / 2) * 21; P(d, `M${x - 4} 32L${x + 4} 82`, 'bad', 4); } d.T(160, 106, n * 10 + ' 匝', 'r'); BR(d, 130, '電感', 9 * 5 * (n / 5) ** 2, num(5 * (n / 5) ** 2, 1) + ' mH', 'blue', 1, 1); }, 'L = 5 × 2² = 20 mH', [[1, 'L = [[N²μA//ℓ]] → 磁路不變時 L 與 N² 成正比'], [2, '匝數 50 → 100，變 2 倍'], [3, 'L = 5 × 2² = 20 mH']], ['按播放看匝數增加。圖中每一圈代表 10 匝。', '磁路的長度、截面與材質都不變。', '電感比匝數增加得更快。', '匝數 2 倍，電感 4 倍。']),
+K(196, d => { const u = go(d, 2, 0, 1), g = d.ax({ b: [54, 34, 230, 112], x: [0, 1], y: [.76, .94], xt: [0, 1], yt: [.8, .9], xl: 't（s）', yl: 'Φ_{B}（Wb）' }); g.cv([[0, .8], [1, .9]], 'line', 2.4, '5 4'); g.cv([[0, .8], [Math.max(.02, u), .8 + .1 * Math.max(.02, u)]], 'ok', 3); g.pt(u, .8 + .1 * u); N(d, 2, g.X(.72), g.Y(.79), '每秒增加 0.1 Wb', 'g'); }, 'e_{B} = 1000 × 0.1 = 100 V', [[1, 'e_{B} = N_{B}[[ΔΦ_{B}//Δt]]，用 B 線圈自己的匝數'], [2, '[[ΔΦ_{B}//Δt]] = [[0.9 − 0.8//1]] = 0.1 Wb/s'], [3, 'e_{B} = 1000 × 0.1 = 100 V']], ['按播放看 B 線圈的磁通增加。', '法拉第定律：感應電勢等於匝數乘磁通變化率。', '磁通線性增加，變化率固定。', '所以感應電勢是固定的 100 V。']),
+K(214, d => { const f = x => 2 + sin1(x), e = x => Math.cos(S2 * x), p = d.run ? d.p % 2 : 1.1; const g = d.ax({ b: [52, 26, 246, 66], x: [0, 2], y: [0, 3.2], yl: 'i' }); g.cv(rng(0, 2, 80, f), 'blue', 2.8); g.pt(p, f(p)); const h = d.ax({ b: [52, 124, 246, 66], x: [0, 2], y: [-1.3, 1.3], xl: '', yl: 'e' }); h.cv(rng(0, 2, 80, e), 'bad', 2.8); h.pt(p, e(p)); const s = Math.abs(e(p)) < .08 ? '電流最大或最小 → e = 0' : e(p) > 0 ? '電流上升 → e 為正' : '電流下降 → e 為負'; d.T(170, 210, s, 'o'); }, '感應電壓可能為正或負 → (D)', [[1, '脈動直流：電流方向不變，但大小會變'], [2, 'e = L × 電流變化率'], [3, '上升時 e 為正，下降時 e 為負']], ['按播放看電流與感應電壓的關係。', '藍線一直在零線以上，所以是直流。', '看的是電流變化的快慢，不是電流的大小。', '有電流就有儲能，所以 A 也不對。']),
+K(180, d => { const u = go(d, 1, 0, 1), p = d.run ? -d.t * 24 % 13 : 0; d.add('<rect x="70" y="58" width="180" height="40" rx="6" fill="var(--muted)" fill-opacity=".22" stroke="var(--fg)" stroke-width="1.6"/>'); for (const y of [70, 78, 86]) { P(d, `M44 ${y}H276`, 'ok', 1 + 1.6 * u, 'none', `stroke-dasharray="8 5" stroke-dashoffset="${p.toFixed(1)}"`); } am(d, 262, 78, 286, 78, 'ok', .5); for (let i = 0; i < 8; i++) P(d, `M${90 + i * 19} 50L${96 + i * 19} 106`, 'bad', 3.6); am(d, 109, 50, 115, 106, 'bad', .22); am(d, 185, 50, 191, 106, 'bad', .22); d.W([40, 34], [90, 34], [90, 50]).W([229, 106], [229, 122], [280, 122]); ar(d, 44, 24, 80, 24, 'bad'); d.T(62, 14, '10 A', 'r').T(170, 34, '100 匝', 'r').T(292, 83, 'Φ', 'g', 'start'); N(d, 1, 140, 134, 'Φ = 0.02 Wb', 'g'); }, 'L = 100 × 0.02 ÷ 10 = 0.2 H', [[1, '1 Wb = 10⁸ 線 → Φ = [[2 × 10⁶//10⁸]] = 0.02 Wb'], [2, 'L = [[NΦ//I]]'], [3, 'L = [[100 × 0.02//10]] = 0.2 H']], ['按播放看線圈產生的磁力線。右手四指順著電流，拇指指向磁通方向。', '先把「線」換成韋伯。', '電感是每安培產生的磁通鏈。', '0.02 是磁通，不是電感。']),
+K(180, d => { XW(d, 74, 100, 220, 1, 1, 'I₁ = 2I₂', 'I₂', -1, 37, 1); dim(d, 100, 220, 150, '2 cm'); N(d, 1, 160, 18, 'F = 0.016 N', 'g'); }, 'I₂ = 10 A，I₁ = 20 A → (D)', [[1, 'F = 2 × 10⁻⁷ × [[I₁I₂ℓ//d]]，代入 I₁ = 2I₂'], [2, '0.016 = 2 × 10⁻⁷ × [[2I₂² × 8//0.02]] = 1.6 × 10⁻⁴ I₂²'], [3, 'I₂² = 100 → I₂ = 10 A，I₁ = 20 A']], ['按播放看兩導線截面的磁場。圖中假設兩電流同向，互相吸引。', '⊙ 表示電流流出紙面。', '只剩一個未知數。', '題目只給力的大小，方向不影響答案。']),
+K(200, d => { const s = d.run && d.k > 1; if (!s) { if (!d.run || d.k === 1) { net(d, 'bad', [[20, 84], [48, 84]], [[48, 84], [48, 40], [168, 40], [168, 84]]); net(d, 'blue', [[108, 84], [108, 132], [228, 132], [228, 84]]); } d.W([20, 84], [300, 84]).W([48, 84], [48, 40], [168, 40], [168, 84]).W([108, 84], [108, 132], [228, 132], [228, 84]).LH(78, 84, '6', 24).LH(138, 84, '6', 24).LH(198, 84, '6', 24).LH(262, 84, '9', 24).dot([48, 84], [108, 84], [168, 84], [228, 84]).T(160, 166, '單位：mH', 's'); d.J(1, .4, [48, 84], [108, 84]).J(1, .4, [168, 84], [108, 84]).J(1, .4, [168, 84], [228, 84]).J(1, .7, [48, 84], [48, 40], [168, 40], [168, 84]).J(1, .7, [108, 84], [108, 132], [228, 132], [228, 84]).J(1, 1, [20, 84], [48, 84]).J(1, 1, [228, 84], [300, 84]); } else { d.W([20, 84], [300, 84]).W([70, 84], [70, 44], [180, 44], [180, 84]).W([70, 84], [70, 124], [180, 124], [180, 84]).LH(125, 44, '6').LH(125, 84, '6').LH(125, 124, '6').LH(244, 84, '9').dot([70, 84], [180, 84]).T(160, 166, '單位：mH', 's'); [44, 84, 124].forEach(y => d.J(1, .4, [70, 84], [70, y], [180, y], [180, 84])); d.J(1, 1, [20, 84], [70, 84]).J(1, 1, [180, 84], [300, 84]); } d.term(20, 84, 'a', 'l').term(300, 84, 'b'); }, 'L = 6/3 + 9 = 11 mH', [[1, '紅線都是 a 點，藍線是同一個節點'], [2, '三個 6 mH 都接在這兩點之間 → 並聯 = [[6//3]] = 2 mH'], [3, '再串聯 9 mH → 11 mH']], ['按播放看電路重新整理。停止時顯示原題電路。', '沿導線找出同一個節點。', '重畫後可看出三個電感並聯。', '沒有互感，計算方式與電阻相同。']),
+K(196, d => { const u = go(d, 1, 0, 1), g = d.ax({ b: [54, 34, 230, 112], x: [0, 6], y: [.16, .34], xt: [0, 5], yt: [.2, .3], xl: 'A 線圈電流增加量（A）', yl: 'Φ_{B}（Wb）' }); g.cv([[0, .2], [5, .3]], 'line', 2.4, '5 4'); g.cv([[0, .2], [5 * Math.max(.02, u), .2 + .1 * Math.max(.02, u)]], 'ok', 3); g.pt(5 * u, .2 + .1 * u); }, 'M = 300 × 0.1 ÷ 5 = 6 H', [[1, 'A 電流增加 5 A，B 的磁通增加 0.1 Wb'], [2, 'M = N_{B}[[ΔΦ_{B}//ΔI_{A}]]，用 B 線圈的匝數'], [3, 'M = 300 × [[0.1//5]] = 6 H']], ['按播放看 B 的磁通隨 A 的電流增加。', '兩者成正比。', '感應發生在 B 線圈，所以用 300 匝。', '若誤用 200 匝會得到 4 H。']),
+K(204, d => { const f = m => (144 - m * m) / (25 - 2 * m), g = d.ax({ b: [62, 34, 234, 124], x: [0, 16], y: [0, 10], xt: [9, 12, 15], yt: [9], xl: '互感 M（mH）', yl: '並聯 L_{eq}（mH）' }), m = d.k === 1 ? 12 : go(d, 2, 0, 9); if (d.k > 1) { const M = d.run && d.k === 2 ? m : 11.99; g.cv(rng(0, M, 60, f), 'blue', 2.8); g.pt(Math.min(m, 9), f(Math.min(m, 9))); } R(d, g.X(12), 34, g.X(16) - g.X(12), 124, 'bad', .15); d.T(g.X(14), 80, '不可能', 'r'); }, '並聯最大 9 mH → (C)', [[1, 'M 最大 = √(16 × 9) = 12 mH → 15 mH 不可能（A 錯）'], [2, 'L_{eq} = [[144 − M²//25 − 2M]]，M = 9 mH 時最大，為 9 mH'], [3, '串聯最大 = 16 + 9 + 24 = 49 mH（B 錯），並聯 16 mH 也不可能（D 錯）']], ['按播放看互助並聯的等效電感隨 M 改變。', '紅色區域超過耦合係數 1 的上限。', '曲線最高點正好是 9 mH。', '等效電感不會超過較小的那個電感。']),
+]);
+})();
+</script>
+<!-- 統測題解答動畫 -->
 </body>
 </html>

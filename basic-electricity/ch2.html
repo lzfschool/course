@@ -1574,6 +1574,16 @@ const ch = (d, x, y, s = '+') => d.add(`<circle cx="${x.toFixed(1)}" cy="${y.toF
 // 表格：X 各欄中心，rows=[[文字…, 步驟, 顏色]]
 const TB = (d, y, X, head, rows) => { head.forEach((t, i) => d.T(X[i], y, t, 's')); P(d, `M14 ${y + 8}H306`, 'line', 1.4); rows.forEach((r, k) => { const c = r[X.length + 1] || '', j = r[X.length] || 1; d.S(j, q => X.forEach((x, i) => q.T(x, y + 28 + k * 26, r[i], i ? c : ''))); }); return d; };
 const BR = (d, y, l, w, t, c = 'blue', j = 1, u = 1) => d.S(j, q => bar(q, y, l, w * u, t, c));
+// 電荷由 (x0,v0) 移到 (x1,v1)
+const MV = (d, Y, j, x0, v0, x1, v1, s = '+Q') => { const u = !d.run || d.k > j ? 1 : d.k < j ? 0 : sm(d.u * 1.2), a = (x0 + x1) / 2, x = u < .25 ? x0 + (a - x0) * u * 4 : u > .75 ? a + (x1 - a) * (u * 4 - 3) : a, y = Y(v0) + (Y(v1) - Y(v0)) * clamp(u * 2 - .5, 0, 1) - 13; if (d.k >= j) { P(d, `M${x0} ${Y(v0) - 13}H${a}V${Y(v1) - 13}H${x1}`, 'accent', 1.6, 'none', 'stroke-dasharray="4 4"'); ch(d, x, y, s === '+Q' ? '+' : s); } return d; };
+// 水平獨立電流源：dir=1 向右
+Dg.prototype.IH = function (x, y, l = '', dir = 1, dy = -22) { this.box(x - 18, y - 18, 36, 36).add(`<circle class="e" cx="${x}" cy="${y}" r="16"/><path class="w" d="M${x - 9 * dir} ${y}H${x + 4 * dir}"/><path class="f" d="M${x + 2 * dir} ${y - 5}v10l${9 * dir} -5z"/>`); return l ? this.T(x, y + dy, l) : this; };
+// 移除電源：SH0 短路、OV／OH 開路（垂直／水平）
+Dg.prototype.S0 = function (x, y, side = 'r') { return this.T(x + (side === 'r' ? 10 : -10), y + 5, '短路', 'g', side === 'r' ? 'start' : 'end'); };
+Dg.prototype.OV = function (x, y, side = 'r') { return this.bg(x - 4, y - 16, 8, 32).term(x, y - 16, '').term(x, y + 16, '').T(x + (side === 'r' ? 10 : -10), y + 5, '開路', 'r', side === 'r' ? 'start' : 'end'); };
+Dg.prototype.OH = function (x, y, dy = -12) { return this.bg(x - 16, y - 4, 32, 8).term(x - 16, y, '').term(x + 16, y, '').T(x, y + dy, '開路', 'r'); };
+const N = (d, j, x, y, t, c = 'o', a = 'middle') => d.S(j, q => q.T(x, y, t, c, a)); // 第 j 步標示文字
+const kl = d => d.run && d.k === 1; // 播放第一步：關閉電源求等效電阻
 // ---- 第 2 章統測題解答動畫 ----
 const CY = (d, x, y, w, r, c, l) => { d.add(`<rect x="${x}" y="${y - r}" width="${w}" height="${2 * r}" fill="var(--${c})" opacity=".45"/><path d="M${x} ${y - r}H${x + w}M${x} ${y + r}H${x + w}" stroke="var(--fg)" stroke-width="1.6"/><ellipse cx="${x}" cy="${y}" rx="${r * .35}" ry="${r}" fill="var(--${c})" stroke="var(--fg)" stroke-width="1.6"/><ellipse cx="${x + w}" cy="${y}" rx="${r * .35}" ry="${r}" class="e"/>`); return l ? d.T(x - 14, y + 5, l, '', 'end') : d; };
 // 電源接一個電阻的迴路：電阻以色碼呈現
