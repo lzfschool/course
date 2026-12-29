@@ -1151,5 +1151,252 @@ footer { padding-block: 32px; color: var(--muted); font-size: 14px; }
   d.onclick = e => { if (e.target === d || e.target.closest('button')) d.close(); };
   bs.forEach(b => b.onclick = () => { const i = b.querySelector('img'), c = b.parentNode.querySelector('figcaption'); d.querySelector('img').src = i.src; d.querySelector('img').alt = i.alt; d.querySelector('p').textContent = c.querySelector('b').textContent + '：' + c.querySelector('span').textContent; d.showModal(); }); })();
 </script>
+<!-- 統測題解答動畫 -->
+<style>
+.sx svg.dg { width: 100%; height: auto; display: block; border-radius: 10px; background: var(--sunk); }
+.sx svg.dg text { font-family: var(--font-num); font-size: 13px; font-weight: 600; fill: var(--fg); }
+.sx svg.dg text.s { font-size: 12px; font-weight: 500; fill: var(--muted); font-family: var(--font-body); }
+.sx svg.dg text.b { fill: var(--blue); } .sx svg.dg text.r { fill: var(--bad); } .sx svg.dg text.o { fill: var(--accent); } .sx svg.dg text.g { fill: var(--ok); }
+.sx .dg .w { fill: none; stroke: var(--fg); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.sx .dg .k { fill: none; stroke: var(--fg); stroke-width: 3; stroke-linecap: round; }
+.sx .dg .f { fill: var(--fg); } .sx .dg .e { fill: var(--surface); stroke: var(--fg); stroke-width: 1.8; }
+.sx .dg .grid { stroke: var(--line); stroke-width: 1; } .sx .dg .ax { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.sx .dg .cur { fill: var(--blue); }
+/* 練習題解答動畫 */
+.sx { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.sx svg.dg { max-width: 460px; background: var(--surface); --sunk: var(--surface); }
+.sx svg.dg text { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.sx .btn { margin-top: 0; }
+.sxeq { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 14.5px; }
+.sxeq li { padding: 3px 0 3px 10px; border-left: 3px solid var(--line); overflow-wrap: anywhere; transition: opacity .3s; }
+.sxeq li.off { opacity: .15; } .sxeq li.now { border-color: var(--amber); font-weight: 700; }
+.sxt { font-size: 14.5px !important; color: var(--muted); min-height: 4.6em; }
+</style>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+// ---- 數字與單位 ----
+const num = (x, d = 3) => { if (!isFinite(x)) return '∞'; const r = +(+x).toFixed(d); return String(r === 0 ? 0 : r).replace('-', '−'); };
+const sg = (x, n = 3) => { if (!isFinite(x)) return '∞'; if (!x) return '0'; const e = Math.floor(Math.log10(Math.abs(x))); return num(x, Math.max(0, Math.min(6, n - 1 - e))); };
+const eng = (v, u, n = 3) => {
+  if (!isFinite(v)) return '∞'; const a = Math.abs(v); if (a < 1e-13) return '0 ' + u;
+  for (const [k, p] of [[1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'μ'], [1e-9, 'n'], [1e-12, 'p']]) if (a >= k * 0.9995) return sg(v / k, n) + ' ' + p + u;
+  return '≈0 ' + u;
+};
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const par = (...r) => 1 / r.reduce((s, x) => s + 1 / x, 0);
+const mx = s => String(s).replace(/~\{(.+?)\}/g, '<span style="text-decoration:overline">$1</span>').replace(/\[\[(.+?)(?<! )\/\/(?! )(.+?)\]\]/g, '<span class="mfr"><span>$1</span><span>$2</span></span>').replace(/_\{(.+?)\}/g, '<sub>$1</sub>').replace(/\^\{(.+?)\}/g, '<sup>$1</sup>');
+const ts = s => String(s).replace(/~\{(.+?)\}/g, '<tspan text-decoration="overline">$1</tspan>').replace(/_\{(.+?)\}/g, '<tspan dy="4" font-size="10">$1</tspan><tspan dy="-4">\u200B</tspan>').replace(/\^\{(.+?)\}/g, '<tspan dy="-5" font-size="11">$1</tspan><tspan dy="5">\u200B</tspan>');
+// ---- 電路繪圖 ----
+class Dg {
+  constructor(w = 480, h = 260) { this.w = w; this.h = h; this.o = ''; this.hide = []; this.fl = []; }
+  add(s) { this.o += s; return this; }
+  box(x, y, w, h) { this.hide.push([x, y, w, h]); return this; }
+  W(...p) { return this.add(`<path class="w" d="M${p.map(a => a.join(' ')).join('L')}"/>`); }
+  dot(...p) { p.forEach(([x, y]) => this.add(`<circle class="f" cx="${x}" cy="${y}" r="3.6"/>`)); return this; }
+  T(x, y, s, c = '', a = 'middle', st = '') { return this.add(`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}"${st ? ` style="${st}"` : ''}>${ts(s)}</text>`); }
+  term(x, y, s, side = 'r', c = '') { this.add(`<circle class="e" cx="${x}" cy="${y}" r="4"/>`); const d = { r: [10, 5, 'start'], l: [-10, 5, 'end'], u: [0, -10, 'middle'], d: [0, 20, 'middle'] }[side]; return s ? this.T(x + d[0], y + d[1], s, c, d[2]) : this; }
+  bg(x, y, w, h) { return this.add(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--sunk)"/>`); }
+  // 垂直元件：中心 (x,y)，佔 44 高；標籤 side r/l
+  RV(x, y, l = '', side = 'r', l2 = '') {
+    this.bg(x - 3, y - 22, 6, 44).box(x - 9, y - 24, 18, 48).W([x, y - 22], [x + 7, y - 18], [x - 7, y - 11], [x + 7, y - 4], [x - 7, y + 4], [x + 7, y + 11], [x - 7, y + 18], [x, y + 22]);
+    return this.lab2(x, y, l, l2, side, 13);
+  }
+  lab2(x, y, l, l2, side, d) { const s = side === 'r' ? 1 : -1, a = side === 'r' ? 'start' : 'end'; if (l) this.T(x + s * d, y + (l2 ? -3 : 5), l, '', a); if (l2) this.T(x + s * d, y + 13, l2, '', a); return this; }
+  RH(x, y, l = '', dy = -13) {
+    this.bg(x - 22, y - 3, 44, 6).box(x - 24, y - 9, 48, 18).W([x - 22, y], [x - 18, y - 7], [x - 11, y + 7], [x - 4, y - 7], [x + 4, y + 7], [x + 11, y - 7], [x + 18, y + 7], [x + 22, y]);
+    return l ? this.T(x, y + dy, l) : this;
+  }
+  CH(x, y, l = '', dy = -17) { this.bg(x - 4, y - 3, 8, 6).box(x - 7, y - 13, 14, 26).add(`<path class="k" d="M${x - 5} ${y - 11}V${y + 11}M${x + 5} ${y - 11}V${y + 11}"/>`); return l ? this.T(x, y + dy, l) : this; }
+  CV(x, y, l = '', side = 'r') { this.bg(x - 3, y - 4, 6, 8).box(x - 13, y - 7, 26, 14).add(`<path class="k" d="M${x - 11} ${y - 5}H${x + 11}M${x - 11} ${y + 5}H${x + 11}"/>`); return this.lab2(x, y, l, '', side, 16); }
+  G(x, y) { return this.add(`<path class="w" d="M${x} ${y}v6M${x - 11} ${y + 6}h22M${x - 7} ${y + 11}h14M${x - 3} ${y + 16}h6"/>`); }
+  VS(x, y, l = '', side = 'l', flip = 0) { // 電池符號（長線為正）
+    this.bg(x - 3, y - 5, 6, 10).box(x - 15, y - 18, 30, 34); const a = flip ? 7 : 13, b = flip ? 13 : 7;
+    this.add(`<path class="w" d="M${x - a} ${y - 5}h${2 * a}" style="stroke-width:${flip ? 3.4 : 2}"/><path class="w" d="M${x - b} ${y + 5}h${2 * b}" style="stroke-width:${flip ? 2 : 3.4}"/>`);
+    this.T(x + 9, y - 10, flip ? '−' : '+', 'o').T(x + 9, y + 19, flip ? '+' : '−', 'o'); return this.lab2(x, y, l, '', side, 20);
+  }
+  AC(x, y, l = '', side = 'l') { this.box(x - 18, y - 18, 36, 36).add(`<circle class="e" cx="${x}" cy="${y}" r="16"/><path class="w" d="M${x - 9} ${y}q4.5 -10 9 0t9 0"/>`); return this.lab2(x, y, l, '', side, 22); }
+  IS(x, y, l = '', up = 1, side = 'r') { this.box(x - 18, y - 18, 36, 36).add(`<path class="e" d="M${x} ${y - 18}L${x + 16} ${y}L${x} ${y + 18}L${x - 16} ${y}Z"/>`).add(`<path class="w" d="M${x} ${y + 9 * up}V${y - 4 * up}"/><path class="f" d="M${x - 5} ${y - 2 * up}h10l-5 ${-9 * up}z"/>`); return this.lab2(x, y, l, '', side, 21); }
+  // 二極體：d = 電流方向 r/l/u/d；k = ''|'z'|'led'；on=導通上色
+  D(x, y, d = 'd', k = '', on = 0) {
+    const r = { r: 0, d: 90, l: 180, u: 270 }[d], c = on ? 'var(--amber)' : 'var(--surface)';
+    this.box(x - 13, y - 13, 26, 26).add(`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-9 -9L9 0L-9 9Z" fill="${c}" stroke="var(--fg)" stroke-width="1.8" stroke-linejoin="round"/><path class="w" style="stroke-width:2.4" d="${k === 'z' ? 'M4 -13L9 -9V9L14 13' : 'M9 -10V10'}"/>${k === 'led' ? '<path class="w" d="M0 -13l7 -9m0 5v-5h-5M9 -13l7 -9m0 5v-5h-5"/>' : ''}</g>`); return this;
+  }
+  // BJT：基極端 (x-30,y)，集極端 (x+12,y-34)，射極端 (x+12,y+34)。pnp 時上方為射極
+  Q(x, y, l = '', pnp = 0, flip = 0) {
+    this.box(x - 20, y - 24, 44, 48); const s = flip ? -1 : 1;
+    this.add(`<g transform="translate(${x} ${y}) scale(${s} 1)"><circle class="e" cx="3" cy="0" r="22"/><path class="w" d="M-30 0H-7M-7 -7L12 -18V-34M-7 7L12 18V34"/><path class="k" d="M-7 -13V13"/>${pnp ? '<path class="f" d="M-3.5 -9.2L7.8 -10.4L3.6 -17.6Z"/>' : '<path class="f" d="M12 18L0.4 16.6L4.6 9.4Z"/>'}</g>`);
+    return l ? this.T(x + s * 32, y + 5, l, '', flip ? 'end' : 'start') : this;
+  }
+  // MOSFET：閘極端 (x-30,y)，汲極端 (x+12,y-34)，源極端 (x+12,y+34)，基體接源極
+  M(x, y, l = '', dep = 0) {
+    this.box(x - 20, y - 24, 44, 48).add(`<g transform="translate(${x} ${y})"><circle class="e" cx="3" cy="0" r="23"/><path class="w" d="M-30 0H-11M-11 -12V12M-4 -12H12V-34M-4 12H12V34M-4 0H12V12"/><path class="k" d="${dep ? 'M-5 -16V16' : 'M-5 -16V-8M-5 -4V4M-5 8V16'}"/><path class="f" d="M-3 0L5 -4.5V4.5Z"/></g>`);
+    return l ? this.T(x + 33, y + 5, l, '', 'start') : this;
+  }
+  A(x, y, d, l = '', c = 'b', lx = 0, ly = 0, a = '') { // 電流箭頭
+    const r = { r: 0, d: 90, l: 180, u: 270 }[d], v = d === 'u' || d === 'd'; this.box(x - 9, y - 9, 18, 18);
+    this.add(`<path transform="translate(${x} ${y}) rotate(${r})" d="M-6 -6L7 0L-6 6Z" fill="var(--${{ b: 'blue', o: 'accent', g: 'ok', r: 'bad' }[c]})"/>`);
+    return l ? this.T(x + (lx || (v ? 11 : 0)), y + (ly || (v ? 5 : -11)), l, c, a || (v ? 'start' : 'middle')) : this;
+  }
+  F(i, c, ...p) { if (Math.abs(i) > 1e-3) this.fl.push([i < 0 ? p.slice().reverse() : p, Math.min(1, Math.abs(i)), c]); return this; } // i：相對電流 0–1
+  svg() { return this.o + '<g class="dots"></g>'; }
+}
+// ---- 播放控制：預設停止；cb(dt) 播放中每格呼叫；stop() 停止時呼叫 ----
+function player(btn, cb, stop, txt = ['▶ 播放動畫', '⏸ 停止動畫']) {
+  const b = $(btn); let on = false, last = 0; b.className = 'btn'; b.type = 'button';
+  const lbl = () => { b.textContent = txt[+on]; b.setAttribute('aria-pressed', on); };
+  const f = t => { if (!on) return; const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; cb(dt); requestAnimationFrame(f); };
+  b.onclick = () => { on = !on; lbl(); if (on) { last = performance.now(); requestAnimationFrame(f); } else if (stop) stop(); }; lbl();
+  return { get on() { return on; } };
+}
+const rng = (a, b, n, f) => Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * i / n; return [x, f(x)]; });
+// ---- 下冊（第 7～11 章）追加的符號與工具 ----
+// 運算放大器：中心 (x,y)。輸入端 (x-40, y±18)，輸出端 (x+46, y)。flip=1 時 ＋ 在上
+Dg.prototype.OP = function (x, y, flip = 0, l = '') {
+  this.box(x - 32, y - 38, 72, 76).add(`<path class="e" d="M${x - 30} ${y - 38}V${y + 38}L${x + 36} ${y}Z" stroke-linejoin="round"/>`).W([x - 40, y - 18], [x - 30, y - 18]).W([x - 40, y + 18], [x - 30, y + 18]).W([x + 36, y], [x + 46, y]);
+  this.T(x - 21, y - 13, flip ? '+' : '−', 'o', 'middle', 'font-size:16px').T(x - 21, y + 23, flip ? '−' : '+', 'o', 'middle', 'font-size:16px'); return l ? this.T(x + 1, y + 5, l) : this;
+};
+// P 通道 MOSFET：源極在上 (x+12,y-34)，汲極在下 (x+12,y+34)，閘極 (x-30,y)
+Dg.prototype.MP = function (x, y, l = '') {
+  this.box(x - 20, y - 24, 44, 48).add(`<g transform="translate(${x} ${y})"><circle class="e" cx="3" cy="0" r="23"/><path class="w" d="M-30 0H-11M-11 -12V12M-4 -12H12V-34M-4 12H12V34M-4 0H12V-12"/><path class="k" d="M-5 -16V-8M-5 -4V4M-5 8V16"/><path class="f" d="M8 0L0 -4.5V4.5Z"/></g>`); return l ? this.T(x + 33, y + 5, l, '', 'start') : this;
+};
+// 邏輯電路用簡化 MOSFET：閘極 (x-34,y)，上下端 (x,y∓26)。p=1 為 PMOS（有圓圈），on=導通
+Dg.prototype.ML = function (x, y, l = '', p = 0, on = 0, ls = 'l') {
+  const c = on ? 'var(--ok)' : 'var(--muted)', s = `fill="none" stroke="${c}" stroke-width="${on ? 4 : 2.2}" stroke-linejoin="round"`;
+  this.bg(x - 3, y - 24, 6, 48).box(x - 24, y - 16, 28, 32).add(`<path ${s} d="M${x} ${y - 26}V${y - 11}H${x - 12}V${y + 11}H${x}V${y + 26}"/><path ${s} d="M${x - 18} ${y - 11}V${y + 11}"/>`);
+  if (p) this.add(`<circle cx="${x - 23}" cy="${y}" r="4" fill="var(--surface)" stroke="${c}" stroke-width="2"/>`).W([x - 34, y], [x - 28, y]); else this.W([x - 34, y], [x - 18, y]);
+  return l ? this.T(x - 38, y + 5, l, on ? 'g' : '', 'end') : this;
+};
+Dg.prototype.LH = function (x, y, l = '', dy = -16) { this.bg(x - 24, y - 3, 48, 6).box(x - 26, y - 12, 52, 18).add(`<path class="w" d="M${x - 24} ${y}a6 7 0 0 1 12 0a6 7 0 0 1 12 0a6 7 0 0 1 12 0a6 7 0 0 1 12 0"/>`); return l ? this.T(x, y + dy, l) : this; };
+Dg.prototype.LV = function (x, y, l = '', side = 'r') { this.bg(x - 3, y - 24, 6, 48).box(x - 6, y - 26, 18, 52).add(`<path class="w" d="M${x} ${y - 24}a7 6 0 0 1 0 12a7 6 0 0 1 0 12a7 6 0 0 1 0 12a7 6 0 0 1 0 12"/>`); return this.lab2(x, y, l, '', side, 15); };
+// 雙稽納限幅（背對背），垂直，中心 (x,y)，佔 44 高
+Dg.prototype.ZZ = function (x, y, l = '', side = 'r') { this.D(x, y - 13, 'd', 'z').D(x, y + 13, 'u', 'z'); return this.lab2(x, y, l, '', side, 18); };
+Dg.prototype.B = function (x, y, w, h, s, c = '') { this.box(x, y, w, h).add(`<rect class="e" x="${x}" y="${y}" width="${w}" height="${h}" rx="7"/>`); return this.T(x + w / 2, y + h / 2 + 5, s, c); };
+const S2 = 2 * Math.PI, sin1 = x => Math.sin(S2 * x), sqr = x => ((x % 1) + 1) % 1 < .5 ? 1 : -1, tri = x => { const u = ((x + .25) % 1 + 1) % 1; return u < .5 ? 4 * u - 1 : 3 - 4 * u; };
+// ---- 練習題解答動畫：solve([{ h, draw(d), eq:[[步驟, 算式],…], txt:[說明, 步驟一, 步驟二…], ac }])
+// draw 內可用 d.k（目前步驟 1 起）、d.u（該步驟進度 0–1）、d.p（交流相位，週期）、d.run（播放中）；停止時顯示完整圖、沒有電流圓點
+const sm = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+Dg.prototype.at = function (j) { return this.k > j ? 1 : this.k === j ? sm(this.u * 1.6) : 0; }; // 第 j 步出現的程度
+Dg.prototype.I = function (j, i, ...p) { if (this.k >= j) this.cu.push([p, i, 1]); return this; };   // 交流電流：v_i 正半週時沿路徑方向
+Dg.prototype.Ip = function (j, i, ph, ...p) { if (this.k >= j) this.cu.push([p, i, 1 + ph * Math.PI / 180]); return this; };   // 交流電流，相角 ph 度
+Dg.prototype.J = function (j, i, ...p) { if (this.k >= j) this.cu.push([p, i, 0]); return this; };   // 直流電流
+Dg.prototype.S = function (j, fn) { const a = this.at(j); if (a > .01) { const o = this.o; this.o = ''; fn(this); const s = this.o; this.o = o + (a > .99 ? s : `<g opacity="${a.toFixed(2)}">${s}</g>`); } return this; };
+Dg.prototype.HL = function (x, y, w, h, c = 'amber') { return this.add(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="var(--${c})" opacity=".22"/>`); };
+Dg.prototype.dots = function () {
+  let o = ''; if (!this.run) return o;
+  this.cu.forEach(([p, i, ac]) => {
+    const m = clamp(Math.abs(i), .3, 1), gap = 17, off = ac ? -Math.cos(S2 * this.p + ac - 1) * 17 * m * Math.sign(i) : this.t * 38 * m; let s0 = 0; const tot = p.slice(1).reduce((a, q, k) => a + Math.hypot(q[0] - p[k][0], q[1] - p[k][1]), 0);
+    for (let s = ((off % gap) + gap) % gap; s < tot; s += gap) { let k = 0, r = s, l; while (r > (l = Math.hypot(p[k + 1][0] - p[k][0], p[k + 1][1] - p[k][1])) && k < p.length - 2) { r -= l; k++; } const f = r / l, x = p[k][0] + (p[k + 1][0] - p[k][0]) * f, y = p[k][1] + (p[k + 1][1] - p[k][1]) * f; if (this.hide.some(b => x > b[0] - 4 && x < b[0] + b[2] + 4 && y > b[1] - 4 && y < b[1] + b[3] + 4)) continue; o += `<circle class="sxd" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="var(--blue)"/>`; }
+  }); return o;
+};
+// 波形列：R=[[出現步驟, 標籤, 峰值文字, 顏色, 振幅px（負值=反相）],…]，y 為第一列上緣
+Dg.prototype.wv = function (y, R) {
+  R.forEach(([j, l, v, c, a]) => { const h = Math.abs(a) + 7, m = y + h; this.S(j, d => { d.add(`<path class="ax" d="M92 ${m}H308"/><path d="M${rng(0, 2, 90, x => m - a * sin1(x)).map(([x, q]) => (92 + x * 106).toFixed(1) + ' ' + q.toFixed(1)).join('L')}" fill="none" stroke="var(--${c})" stroke-width="2.4"/>`).T(6, m - 3, l, '', 'start').T(6, m + 16, v, 's', 'start'); if (d.run) d.add(`<circle cx="${92 + d.p % 2 * 106}" cy="${m - a * sin1(d.p)}" r="4.5" fill="var(--${c})"/>`); }); y += Math.max(2 * h + 2, 46); }); return this;
+};
+// 小座標圖
+Dg.prototype.ax = function (o) {
+  const [L, T, w, h] = o.b, [x0, x1] = o.x, [y0, y1] = o.y, X = x => L + (x - x0) / (x1 - x0) * w, Y = y => T + (y1 - y) / (y1 - y0) * h, d = this, ox = clamp(X(0), L, L + w), oy = clamp(Y(0), T, T + h);
+  (o.xt || []).forEach(v => { d.add(`<path class="grid" d="M${X(v)} ${T}V${T + h}"/>`).T(X(v), T + h + 15, num(v), 's'); }); (o.yt || []).forEach(v => { d.add(`<path class="grid" d="M${L} ${Y(v)}H${L + w}"/>`).T((o.yr ? ox : L) - 5, Y(v) + 4, num(v), 's', 'end'); });
+  d.add(`<path class="ax" d="M${L} ${oy}H${L + w}M${ox} ${T}V${T + h}"/>`).T(o.yr ? ox + 6 : L - 4, T - 13, o.yl || '', 's', o.yr ? 'start' : 'middle').T(L + w, T + h + 31, o.xl || '', 's', 'end');
+  const cv = (p, c = 'blue', W = 2.4, ds = '') => { const q = p.filter(([x, y]) => x >= x0 - 1e-9 && x <= x1 + 1e-9 && y >= y0 - 1e-9 && y <= y1 + 1e-9); if (q.length > 1) d.add(`<path d="M${q.map(([x, y]) => X(x).toFixed(1) + ' ' + Y(y).toFixed(1)).join('L')}" fill="none" stroke="var(--${c})" stroke-width="${W}"${ds ? ` stroke-dasharray="${ds}"` : ''}/>`); };
+  return { X, Y, cv, pt: (x, y, c = 'bad', r = 5) => d.add(`<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="var(--${c})" stroke="var(--surface)" stroke-width="1.5"/>`) };
+};
+function solve(S) {
+  window.__X = []; const nb = t => mx(t).replace(/(\d) (?=[μnmkM]?[AVΩ])/g, '$1\u00a0'); // 數字與單位不拆行
+  [...$('examList').children].forEach((c, i) => {
+    const s = S[i]; if (!s) return; const a = c.querySelector('.ans'), id = 'sxe' + (i + 1), nm = c.querySelector('.src').textContent.trim(), N = s.txt.length - 1, STEP = 3.4;
+    a.insertAdjacentHTML('beforeend', `<div class="sx"><svg id="${id}" role="img" aria-label="${nm} 解答動畫"></svg><ol class="sxeq">${s.eq.map(([j, t]) => `<li data-j="${j}">${nb(t)}</li>`).join('')}</ol><button id="${id}B"></button><p class="sxt" aria-live="polite"></p></div>`);
+    const L = [...a.querySelectorAll('.sxeq li')], T = a.querySelector('.sxt'); let t = 0, ls = -1;
+    const draw = (k, u, run) => { const d = new Dg(320, s.h); Object.assign(d, { k, u, run, t, p: t / 2.6, cu: [] }); s.draw(d); const e = $(id); e.setAttribute('viewBox', `0 0 ${d.w} ${d.h}`); e.setAttribute('class', 'dg'); e.innerHTML = d.o + d.dots(); L.forEach(l => { l.classList.toggle('off', +l.dataset.j > k); l.classList.toggle('now', run && +l.dataset.j === k); }); const st = run ? k : 0; if (st !== ls) { ls = st; T.innerHTML = nb((st ? '①②③④⑤'[st - 1] + ' ' : '') + s.txt[st] + (!st && s.ac ? '電流箭頭是 v_{i} 正半週時的方向。' : '')); } };
+    const P = player(id + 'B', dt => { t += dt; if (t > N * STEP + 3) t = 0; const k = Math.min(N, Math.floor(t / STEP) + 1); draw(k, k === N && t > N * STEP ? 1 : (t % STEP) / STEP, true); }, () => { t = 0; draw(N, 1, false); }, ['▶ 播放解答動畫', '⏸ 停止解答動畫']);
+    draw(N, 1, false); new MutationObserver(() => { if (a.hidden && P.on) $(id + 'B').click(); }).observe(a, { attributes: true, attributeFilter: ['hidden'] }); __X.push({ i: i + 1, N, draw: (k, u, run, tt = 0) => { t = tt; draw(k, u, run); t = 0; }, P });
+  });
+}
+const P = (d, s, c = 'fg', w = 2, f = 'none', x = '') => d.add(`<path d="${s}" fill="${f}" stroke="var(--${c})" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`);
+const R = (d, x, y, w, h, c, o = 1, r = 0) => d.add(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0, w).toFixed(1)}" height="${h.toFixed(1)}" rx="${r}" fill="var(--${c})" opacity="${o}"/>`);
+const ar = (d, x0, y0, x1, y1, c = 'blue', w = 2.2) => { const a = Math.atan2(y1 - y0, x1 - x0), q = b => `L${(x1 - 8 * Math.cos(a + b)).toFixed(1)} ${(y1 - 8 * Math.sin(a + b)).toFixed(1)}`; return P(d, `M${x0} ${y0}L${x1} ${y1}${q(.5)}M${x1} ${y1}${q(-.5)}`, c, w); };
+const EL = (d, x, y, r = 4) => d.add(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="var(--blue)"/>`);
+const HO = (d, x, y, r = 4) => d.add(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="var(--surface)" stroke="var(--bad)" stroke-width="2"/>`);
+const go = (d, j, a, b) => !d.run ? b : d.k < j ? a : d.k > j ? b : a + (b - a) * sm(d.u * 1.2); // 第 j 步由 a 變到 b
+const box = (d, x, y, w, t, c = 'g') => d.add(`<rect class="e" x="${x - w / 2}" y="${y - 20}" width="${w}" height="30" rx="6"/>`).T(x, y, t, c);
+const bar = (d, y, l, w, t, c, cl = '', x0 = 86) => { d.T(8, y + 15, l, '', 'start'); R(d, x0, y, w, 20, c, .85, 3); return d.T(x0 + 8 + Math.max(0, w), y + 15, t, cl, 'start'); };
+const dim = (d, x0, x1, y, t, c = 'accent', cl = 'o', dy = 16) => { P(d, `M${x0} ${y}H${x1}M${x0} ${y - 5}v10M${x1} ${y - 5}v10`, c, 1.6); return d.T((x0 + x1) / 2, y + dy, t, cl); };
+// ---- 基本電學統測題共用繪圖工具 ----
+// 獨立電流源（圓形，up=1 向上）與獨立電壓源（圓形）
+Dg.prototype.IS = function (x, y, l = '', up = 1, side = 'l') { this.box(x - 18, y - 18, 36, 36).add(`<circle class="e" cx="${x}" cy="${y}" r="16"/><path class="w" d="M${x} ${y + 9 * up}V${y - 4 * up}"/><path class="f" d="M${x - 5} ${y - 2 * up}h10l-5 ${-9 * up}z"/>`); return this.lab2(x, y, l, '', side, 21); };
+Dg.prototype.VC = function (x, y, l = '', side = 'l', flip = 0) { this.box(x - 18, y - 18, 36, 36).add(`<circle class="e" cx="${x}" cy="${y}" r="16"/>`).T(x, y - 3, flip ? '−' : '+', 'o').T(x, y + 12, flip ? '+' : '−', 'o'); return this.lab2(x, y, l, '', side, 21); };
+// 水平電池：pl=1 正端在左
+Dg.prototype.BH = function (x, y, l = '', pl = 1, dy = -20) { const a = pl ? 13 : 7, b = pl ? 7 : 13; this.bg(x - 5, y - 3, 10, 6).box(x - 18, y - 16, 36, 32).add(`<path class="w" d="M${x - 5} ${y - a}v${2 * a}" style="stroke-width:${pl ? 2 : 3.4}"/><path class="w" d="M${x + 5} ${y - b}v${2 * b}" style="stroke-width:${pl ? 3.4 : 2}"/>`).T(x - 14, y - 6, pl ? '+' : '−', 'o').T(x + 14, y - 6, pl ? '−' : '+', 'o'); return l ? this.T(x, y + dy, l) : this; };
+// 開關：水平／垂直，on=1 閉合
+Dg.prototype.SH = function (x, y, l = '', on = 0, dy = -12) { this.bg(x - 11, y - 3, 22, 6).box(x - 14, y - 16, 28, 24).add(`<path class="w" d="M${x - 10} ${y}L${x + 10} ${on ? y : y - 12}"/><circle class="e" cx="${x - 10}" cy="${y}" r="3"/><circle class="e" cx="${x + 10}" cy="${y}" r="3"/>`); return l ? this.T(x, y + (on ? dy + 2 : dy - 5), l, on ? 'g' : '') : this; };
+Dg.prototype.SV = function (x, y, l = '', on = 0, side = 'r') { this.bg(x - 3, y - 11, 6, 22).box(x - 8, y - 14, 24, 28).add(`<path class="w" d="M${x} ${y + 10}L${on ? x : x + 12} ${y - 10}"/><circle class="e" cx="${x}" cy="${y - 10}" r="3"/><circle class="e" cx="${x}" cy="${y + 10}" r="3"/>`); return this.lab2(x, y, l, '', side, 18); };
+// 斜向電阻：(x0,y0)→(x1,y1)，標籤在中點偏移 (dx,dy)
+Dg.prototype.RX = function (x0, y0, x1, y1, l = '', dx = 0, dy = 0, a = 'middle') { const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, t = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI; this.W([x0, y0], [x1, y1]).box(mx - 20, my - 20, 40, 40).add(`<g transform="translate(${mx} ${my}) rotate(${t})"><rect x="-22" y="-3" width="44" height="6" fill="var(--sunk)"/><path class="w" d="M-22 0L-18 -7L-11 7L-4 -7L4 7L11 -7L18 7L22 0"/></g>`); return l ? this.T(mx + dx, my + dy, l, '', a) : this; };
+// 線段中點的方向箭頭
+const am = (d, x0, y0, x1, y1, c = 'blue', f = .5) => { const x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f, t = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI; return d.box(x - 7, y - 7, 14, 14).add(`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${t.toFixed(1)})" d="M-6 -6L7 0L-6 6Z" fill="var(--${c})"/>`); };
+const LS = (d, y, L) => { L.forEach(([j, t, c], i) => d.S(j, q => q.T(160, y + i * 22, t, c || 'o'))); return d; };
+// 一題：y 為圖的底部，最後一步出現結果框
+const K = (y, f, res, eq, txt, w = 270) => ({ h: y + 48, eq, txt, draw: d => { f(d); d.S(txt.length - 1, q => box(q, 160, y + 29, w, res)); } });
+// 同電位的線：以顏色加粗標示
+const net = (d, c, ...L) => { L.forEach(p => P(d, 'M' + p.map(a => a.join(' ')).join('L'), c, 4, 'none', 'opacity=".55"')); return d; };
+// 色碼電阻：中心 (x,y)，cs 為色名字串，gap 後的最後一環是誤差
+const CK = { 黑: '#222', 棕: '#8a4b20', 紅: '#d62d20', 橙: '#f58220', 黃: '#f5d312', 綠: '#2e9e44', 藍: '#2563c9', 紫: '#8b45b5', 灰: '#9a9a9a', 白: '#fff', 金: '#c8a02c', 銀: '#c4c8cc' };
+const CC = (d, x, y, cs, v, j = 1) => { const n = cs.length, X = i => x - 52 + (i === n - 1 ? 96 : i * 22); d.box(x - 72, y - 18, 144, 36).add(`<rect x="${x - 70}" y="${y - 16}" width="140" height="32" rx="14" fill="#ead9b5" stroke="var(--fg)" stroke-width="1.6"/>`); [...cs].forEach((c, i) => { d.add(`<rect x="${X(i)}" y="${y - 15}" width="10" height="30" fill="${CK[c]}" stroke="#555" stroke-width=".7"/>`).T(X(i) + 5, y - 22, c); if (v) d.S(j, q => q.T(X(i) + 5, y + 32, v[i], 'o', 'middle', 'font-size:12px')); }); return d; };
+// 電位高低圖：L=[[名稱, 電位, x]]，電荷由 a 移到 b
+const PT = (d, y0, h, vmin, vmax, L) => { const Y = v => y0 + h * (vmax - v) / (vmax - vmin); d.add(`<path class="ax" d="M36 ${y0 - 8}V${y0 + h + 8}"/>`).T(36, y0 - 14, '電位', 's'); if (vmin <= 0 && vmax >= 0) d.add(`<path class="ax" d="M36 ${Y(0)}H46"/>`).T(30, Y(0) + 4, '0', 's', 'end'); L.forEach(([n, v, x, t, c, j]) => d.S(j || 1, q => { P(q, `M${x - 30} ${Y(v)}H${x + 30}`, 'fg', 3); q.T(x, Y(v) + 18, n + (t === undefined ? '' : ' = ' + t), c || ''); })); return Y; };
+const ch = (d, x, y, s = '+') => d.add(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="var(--bad)"/><text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="middle" style="fill:#fff;stroke:none;font-weight:700">${s}</text>`);
+// 表格：X 各欄中心，rows=[[文字…, 步驟, 顏色]]
+const TB = (d, y, X, head, rows) => { head.forEach((t, i) => d.T(X[i], y, t, 's')); P(d, `M14 ${y + 8}H306`, 'line', 1.4); rows.forEach((r, k) => { const c = r[X.length + 1] || '', j = r[X.length] || 1; d.S(j, q => X.forEach((x, i) => q.T(x, y + 28 + k * 26, r[i], i ? c : ''))); }); return d; };
+const BR = (d, y, l, w, t, c = 'blue', j = 1, u = 1) => d.S(j, q => bar(q, y, l, w * u, t, c));
+// 電荷由 (x0,v0) 移到 (x1,v1)
+const MV = (d, Y, j, x0, v0, x1, v1, s = '+Q') => { const u = !d.run || d.k > j ? 1 : d.k < j ? 0 : sm(d.u * 1.2), a = (x0 + x1) / 2, x = u < .25 ? x0 + (a - x0) * u * 4 : u > .75 ? a + (x1 - a) * (u * 4 - 3) : a, y = Y(v0) + (Y(v1) - Y(v0)) * clamp(u * 2 - .5, 0, 1) - 13; if (d.k >= j) { P(d, `M${x0} ${Y(v0) - 13}H${a}V${Y(v1) - 13}H${x1}`, 'accent', 1.6, 'none', 'stroke-dasharray="4 4"'); ch(d, x, y, s === '+Q' ? '+' : s); } return d; };
+// 水平獨立電流源：dir=1 向右
+Dg.prototype.IH = function (x, y, l = '', dir = 1, dy = -22) { this.box(x - 18, y - 18, 36, 36).add(`<circle class="e" cx="${x}" cy="${y}" r="16"/><path class="w" d="M${x - 9 * dir} ${y}H${x + 4 * dir}"/><path class="f" d="M${x + 2 * dir} ${y - 5}v10l${9 * dir} -5z"/>`); return l ? this.T(x, y + dy, l) : this; };
+// 移除電源：SH0 短路、OV／OH 開路（垂直／水平）
+Dg.prototype.S0 = function (x, y, side = 'r') { return this.T(x + (side === 'r' ? 10 : -10), y + 5, '短路', 'g', side === 'r' ? 'start' : 'end'); };
+Dg.prototype.OV = function (x, y, side = 'r') { return this.bg(x - 4, y - 16, 8, 32).term(x, y - 16, '').term(x, y + 16, '').T(x + (side === 'r' ? 10 : -10), y + 5, '開路', 'r', side === 'r' ? 'start' : 'end'); };
+Dg.prototype.OH = function (x, y, dy = -12) { return this.bg(x - 16, y - 4, 32, 8).term(x - 16, y, '').term(x + 16, y, '').T(x, y + dy, '開路', 'r'); };
+const N = (d, j, x, y, t, c = 'o', a = 'middle') => d.S(j, q => q.T(x, y, t, c, a)); // 第 j 步標示文字
+const kl = d => d.run && d.k === 1; // 播放第一步：關閉電源求等效電阻
+// 暫態曲線：t 由 0 走到 tm，第 j 步畫出；o={x 刻度, y:[下,上], yt, f, xl, yl, c}
+const TC = (d, y, tm, j, o) => { const g = d.ax({ b: [50, y, 240, 72], x: [0, tm], y: o.y, xt: o.xt, yt: o.yt, xl: o.xl || 't（ms）', yl: o.yl }), u = Math.max(.004, go(d, j, 0, 1)) * tm; g.cv(rng(0, tm, 60, o.f), 'line', 2, '5 4'); if (!d.run || d.k >= j) { g.cv(rng(0, u, 60, o.f), o.c || 'bad', 2.8); g.pt(u, o.f(u)); } return g; };
+const EX = (a, b, T) => t => b + (a - b) * Math.exp(-t / T); // 由 a 趨近 b，時間常數 T
+// 複數平面箭頭：L=[[步驟, x0, y0, x1, y1, 顏色, 標籤, dx, dy, 對齊],…]，s 為每單位的像素
+const ZP = (d, cx, cy, s, w, h, L, ax = ['實部', 'j']) => { d.add(`<path class="ax" d="M${cx - w[0]} ${cy}H${cx + w[1]}M${cx} ${cy - h[0]}V${cy + h[1]}"/>`); if (ax[0]) d.T(cx + w[1], cy + 15, ax[0], 's', 'end').T(cx + 5, cy - h[0] + 4, ax[1], 's', 'start'); const m = { bad: 'r', blue: 'b', ok: 'g', accent: 'o', amber: 'o' }; L.forEach(([j, x0, y0, x1, y1, c, t, dx = 0, dy = 0, a = 'middle']) => { const u = d.run && d.k === j ? sm(d.u * 1.4) : d.k >= j || !d.run ? 1 : 0; if (u < .03) return; const X = cx + x0 * s, Y = cy - y0 * s, X1 = X + (x1 - x0) * s * u, Y1 = Y - (y1 - y0) * s * u; ar(d, X, Y, X1, Y1, c, 3); d.S(j, q => q.T((X + X1) / 2 + dx, (Y + Y1) / 2 + dy, t, m[c], a)); }); return d; };
+// 旋轉相量與波形：L=[[步驟, 相對大小 0–1, 相角(度), 顏色, 標籤],…]，cos=1 表示以 cos 為基準
+const RP = (d, y, L, o = {}) => { const r = 46, cx = 62, cy = y + 52, x0 = 134, w = 172, n = o.n || 1.5, p = d.run ? d.p % n : 0, F = o.cos ? Math.cos : Math.sin, m = { bad: 'r', blue: 'b', ok: 'g', accent: 'o' }; d.add(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--line)"/><path class="ax" d="M${cx - 52} ${cy}H${cx + 54}M${x0} ${cy}H${x0 + w}M${x0} ${cy - 50}V${cy + 50}"/>`); L.forEach(([j, a, ph, c]) => { if (d.run && d.k < j) return; const q = ph * Math.PI / 180, R0 = a * r, Y = t => cy - R0 * F(S2 * t + q), th = S2 * p + q; d.S(j, e => { e.add(`<path d="M${rng(0, n, 90, Y).map(([t, v]) => (x0 + t / n * w).toFixed(1) + ' ' + v.toFixed(1)).join('L')}" fill="none" stroke="var(--${c})" stroke-width="2.4"/>`); ar(e, cx, cy, cx + R0 * Math.cos(th), cy - R0 * Math.sin(th), c, 3); if (d.run) e.add(`<circle cx="${(x0 + p / n * w).toFixed(1)}" cy="${Y(p).toFixed(1)}" r="4.5" fill="var(--${c})"/>`); }); }); L.forEach(([j, a, ph, c, t], i) => d.S(j, e => e.T(12, y + 124 + i * 19, t, m[c], 'start'))); return d; };
+// 折線波形：S=[[t0,v0],…]，A=[[步驟, [[t,v],…], 顏色, 文字, tx, vy],…] 為面積
+const PW = (d, o, S, A = []) => { const g = d.ax(o); A.forEach(([j, p, c, t, tx, vy, cl]) => d.S(j, q => { q.add(`<path d="M${p.map(([x, y]) => g.X(x).toFixed(1) + ' ' + g.Y(y).toFixed(1)).join('L')}Z" fill="var(--${c})" opacity=".32"/>`); if (t) q.T(g.X(tx), g.Y(vy) + 4, t, cl || 'b'); })); g.cv(S, 'fg', 2.4); if (d.run) { const [a, b] = o.x, T = a + (d.t * (b - a) / 6) % (b - a); let v = 0; for (let i = 1; i < S.length; i++) if (T >= S[i - 1][0] && T <= S[i][0] && S[i][0] > S[i - 1][0]) v = S[i - 1][1] + (S[i][1] - S[i - 1][1]) * (T - S[i - 1][0]) / (S[i][0] - S[i - 1][0]); g.pt(T, v); } return g; };
+Dg.prototype.AP = function (x, y, l, side = 'r') { return this.AC(x, y, l, side).T(x - 12, y - 20, '+', 'o').T(x - 12, y + 30, '−', 'o'); };   // 交流電源，標參考極性
+// 瞬時功率：P 平均、S 視在、th 阻抗角、f 電壓初相角；1 畫波形、2 平均值、3 最大值
+const PP = (d, y, P, S, th, f, o) => { const r = Math.PI / 180, lo = Math.min(P - S, -.72 * S) * 1.12, g = d.ax({ b: [58, y, 232, 104], x: [0, 1.5], y: [lo, (P + S) * 1.1], xt: o.xt || [.5, 1, 1.5], yt: o.yt, xl: o.xl || '電源週期數', yl: o.yl }), p = x => P - S * Math.cos(2 * S2 * x + (2 * f - th) * r), v = x => .7 * S * Math.sin(S2 * x + f * r), u = Math.max(.01, go(d, 1, 0, 1.5)); g.cv(rng(0, u, 90, v), 'blue', 1.8, '5 3'); g.cv(rng(0, u, 120, p), 'bad', 2.8); if (d.run) { const x = d.k === 1 ? u : d.p * .5 % 1.5; g.pt(x, p(x)); } d.S(2, () => g.cv([[0, P], [1.5, P]], 'accent', 2.2, '6 4')); d.S(3, () => g.cv([[0, P + S], [1.5, P + S]], 'ok', 2.2, '6 4')); d.T(58, y + 150, '紅：瞬時功率', 'r', 'start').T(156, y + 150, '藍虛線：電壓（不同刻度）', 'b', 'start', 'font-size:11.5px'); return g; };
+const BX = (d, x, y, w, h, t, c = 'fg') => { d.box(x - w / 2, y - h / 2, w, h).add(`<rect class="e" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" fill="var(--surface)" stroke="var(--${c})" stroke-width="1.8"/>`); [].concat(t).forEach((q, i, a) => d.T(x, y + 5 + (i - (a.length - 1) / 2) * 17, q)); return d; };
+// 斜向元件：ZX 阻抗方塊、LX 電感、AX 交流電源
+const RT = (d, x0, y0, x1, y1, s) => { const x = (x0 + x1) / 2, y = (y0 + y1) / 2; d.box(x - 13, y - 13, 26, 26).add(`<g transform="translate(${x} ${y}) rotate(${Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI})">${s}</g>`); return [x, y]; };
+const ZX = (d, x0, y0, x1, y1, l = '', dx = 0, dy = 0, a = 'middle') => { d.W([x0, y0], [x1, y1]); const [x, y] = RT(d, x0, y0, x1, y1, '<rect x="-15" y="-7" width="30" height="14" fill="var(--surface)" stroke="var(--fg)" stroke-width="1.8"/>'); return l ? d.T(x + dx, y + dy + 5, l, '', a) : d; };
+const LX = (d, x0, y0, x1, y1, l = '', dx = 0, dy = 0, a = 'middle') => { d.W([x0, y0], [x1, y1]); const [x, y] = RT(d, x0, y0, x1, y1, '<rect x="-16" y="-3" width="32" height="6" fill="var(--surface)"/><path class="w" d="M-16 0a4 5 0 0 1 8 0a4 5 0 0 1 8 0a4 5 0 0 1 8 0a4 5 0 0 1 8 0"/>'); return l ? d.T(x + dx, y + dy + 5, l, '', a) : d; };
+const AX = (d, x0, y0, x1, y1) => { d.W([x0, y0], [x1, y1]); const x = (x0 + x1) / 2, y = (y0 + y1) / 2; d.box(x - 14, y - 14, 28, 28).add(`<circle cx="${x}" cy="${y}" r="13" fill="var(--surface)" stroke="var(--fg)" stroke-width="1.8"/><path class="w" d="M${x - 7.5} ${y}q3.75 -8 7.5 0t7.5 0"/>`); return d; };
+const S3 = d => BX(d, 34, 100, 46, 132, ['三相', '平衡', '電源']);
+// 三相電源接 Δ 負載：a 上、b 左、c 右；ph 為相電流 i_ab 的角度，el(d, 起點, 終點, 序) 畫各邊
+const D3 = (d, ph, el, j = 1) => { const a = [196, 44], b = [140, 124], c = [252, 124]; d.W([57, 44], a).W([57, 124], b).W([57, 158], [252, 158], c); el(d, a, b, 0); el(d, b, c, 1); el(d, c, a, 2); S3(d); d.dot(a, b, c).T(76, 36, 'a').T(76, 116, 'b').T(76, 174, 'c'); d.Ip(j, 1, ph - 30, [57, 44], a).Ip(j, 1, ph - 150, [57, 124], b).Ip(j, 1, ph + 90, [57, 158], [252, 158], c).Ip(j, .6, ph, a, b).Ip(j, .6, ph - 120, b, c).Ip(j, .6, ph + 120, c, a); return d; };
+// ---- 第 12 章統測題解答動畫 ----
+solve([
+K(236, d => { const [a, n, b] = [40, 112, 184]; d.W([50, a], [262, a], [262, b], [50, b], [50, a]).W([50, n], [262, n]).AP(50, 76, 'v_{an}').AP(50, 148, 'v_{nb}'); [a, n, b].forEach(y => d.RH(130, y, '1 Ω').LH(196, y, 'j1 Ω')); BX(d, 262, 76, 34, 26, 'Z_{L}'); BX(d, 262, 148, 34, 26, 'Z_{L}'); d.dot([50, n], [262, n]).T(50, a - 10, 'a').T(262, a - 10, 'A').T(66, n + 18, 'n').T(50, b + 20, 'b').T(262, b + 20, 'B').I(1, 1, [50, 76], [50, a], [262, a], [262, b], [50, b], [50, 76]); N(d, 1, 92, n - 10, '0 A', 'g'); N(d, 2, 90, a - 10, '11 A', 'b'); LS(d, 226, [[3, '損失只在上、下兩條火線', 'o']]); }, '總損失 = 2 × 11² × 1 = 242 W', [[1, '兩負載相同 → 中性線電流 = 0'], [2, '~{Z} = (1 + j1) + (7 + j5) = 8 + j6 → Z = 10 Ω，I = [[110//10]] = 11 A'], [3, '損失 = 2 × 11² × 1 = 242 W']], ['按播放看電流只走上、下兩條火線。', '兩側平衡，中性線沒有損失。', '以單側計算：110 V 除以 10 Ω。', '只有電阻消耗平均功率。']),
+K(292, d => { D3(d, -37, (q, p, r, i) => ZX(q, ...p, ...r, 'Z_{p}', [-24, 0, 24][i], [-8, 18, -8][i])); ZP(d, 90, 276, .075, [10, 190], [8, 8], [[1, 0, 0, 1200, 0, 'accent', '1200 W', 0, 16], [2, 1200, 0, 1200, 900, 'blue', '900 VAR', 10, 5, 'start'], [2, 0, 0, 1200, 900, 'ok', '1500 VA', -12, -8, 'end']], []); }, '~{Z}_{p} = 60(0.8 + j0.6) = 48 + j36 Ω → (C)', [[1, 'Δ 接：相電壓 300 V；每相 [[3600//3]] = 1200 W'], [2, '每相 S = [[1200//0.8]] = 1500 VA'], [3, 'Z_{p} = [[300²//1500]] = 60 Ω → 48 + j36 Ω']], ['按播放看三相電流與每相功率三角形。', 'Δ 接的相電壓等於線電壓。', '功率除以功率因數得到視在功率。', '落後代表電感性，虛部為正。'], 306),
+K(216, d => { const p = d.run ? Math.max(0, Math.sin(S2 * d.t * 1.83)) * 9 : 0, y = 122; R(d, 40, 142, 240, 8, 'line', 1, 2); d.add(`<circle cx="66" cy="126" r="15" fill="var(--surface)" stroke="var(--fg)" stroke-width="2"/>`); P(d, `M86 140V118Q92 110 110 111Q${132} ${111 + p * 1.6} 154 111H246Q262 114 268 140Z`, 'fg', 2, 'var(--surface)'); d.add(`<circle cx="132" cy="${44 + p}" r="13" fill="var(--surface)" stroke="var(--blue)" stroke-width="2.4"/>`); P(d, `M132 ${57 + p}V${66 + p}M132 ${66 + p}L122 ${88 + p}L132 ${108 + p}L142 ${88 + p}Z`, 'blue', 3); P(d, `M124 ${110 + p}H140`, 'blue', 6); d.S(3, q => ar(q, 164, 72, 164, 104, 'bad', 3).T(176, 92, '往下壓 5～6 公分', 'r', 'start')); LS(d, 168, [[1, '確認環境安全、先斷電', 'o'], [2, '呼救並取得 AED', 'o'], [3, '立刻施行心肺復甦術', 'g']]); }, '立刻施行心肺復甦術 → (D)', [[1, '先斷電，避免施救者也感電'], [2, '呼救，並請人取得 AED'], [3, '心跳停止 → 立刻施行 CPR']], ['按播放看胸部按壓。此圖只示意觀念，實際操作請接受急救訓練。', '確認現場安全才靠近。', '黃金時間只有 4～6 分鐘。', '不能等待，也不能只吹氣。']),
+K(292, d => { const o = [196, 92]; d.W([57, 44], [196, 44], o).W(o, [156, 126], [57, 126]).W(o, [236, 126], [262, 126], [262, 158], [57, 158]); ZX(d, 196, 46, 196, 90, '~{Z}_{Y}', 24, 0); ZX(d, ...o, 156, 126, '~{Z}_{Y}', -26, -8); ZX(d, ...o, 236, 126, '~{Z}_{Y}', 26, -8); S3(d); d.dot(o).T(76, 36, 'a').T(76, 118, 'b').T(76, 174, 'c'); d.Ip(1, 1, 0, [57, 44], [196, 44], o).Ip(1, 1, -120, [57, 126], [156, 126], o).Ip(1, 1, 120, [57, 158], [262, 158], [262, 126], [236, 126], o); ZP(d, 90, 276, 15, [10, 190], [8, 8], [[2, 0, 0, 5, 0, 'accent', '5 kW', 0, 16], [2, 5, 0, 5, 5, 'blue', '5 kVAR', 10, 5, 'start'], [2, 0, 0, 5, 5, 'ok', '5√2 kVA', -12, -8, 'end']], []); }, '~{Z}_{Y} = 4 + j4 Ω → (B)', [[1, 'Y 接：相電壓 = [[200√3//√3]] = 200 V'], [2, '每相 5 kW、5 kVAR → S = 5√2 kVA'], [3, 'Z_{Y} = [[200²//5000√2]] = 4√2 Ω，45° → 4 + j4 Ω']], ['按播放看三相電流與每相功率三角形。', 'Y 接的相電壓是線電壓除以 √3。', '總功率除以 3 就是每相。', '平均功率與虛功率相等，所以電阻等於感抗。']),
+K(206, d => { const L = [['A 類', '普通可燃物', '木材、紙張'], ['B 類', '可燃液體', '油類'], ['C 類', '通電的電氣設備', '變壓器、配電盤'], ['D 類', '可燃金屬', '鎂、鈉']], h = d.run && d.k === 1 ? Math.min(3, Math.floor(d.u * 4)) : 2; L.forEach((r, i) => { const y = 20 + i * 44, on = i === h; R(d, 16, y, 288, 36, on ? 'amber' : 'line', on ? .38 : .22, 7); d.T(42, y + 23, r[0], on ? 'r' : '').T(74, y + 23, r[1], '', 'start').T(292, y + 23, r[2], 's', 'end'); }); }, '電氣設備火災 → C 類 → (B)', [[1, '依燃燒物分成 A、B、C、D 四類'], [2, '變壓器、發電機、配電盤 → 通電的電氣設備'], [3, '屬於 C 類火災']], ['按播放逐一比對四類火災。', '分類看的是什麼東西在燒。', '不可用水或泡沫直接撲救。', '先切斷電源，再滅火。']),
+K(206, d => { const a = [176, 44], b = [116, 136], c = [236, 136], m = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], ab = m(a, b), bc = m(b, c), ca = m(c, a); d.W([57, 44], a).W([57, 136], b).W([57, 164], [236, 164], c); d.W(a, [288, 44], [288, 136], c); d.RX(...a, ...ab, '3 Ω', -14, -8, 'end'); LX(d, ...ab, ...b, 'j4 Ω', -14, -8, 'end'); d.RX(...b, ...bc, '3 Ω', 0, 20); LX(d, ...bc, ...c, 'j4 Ω', 0, 16); d.RX(...c, ...ca, '3 Ω', 14, -8, 'start'); LX(d, ...ca, ...a, 'j4 Ω', 14, -8, 'start'); S3(d); d.dot(a, b, c).T(72, 36, 'a').T(72, 128, 'b').T(72, 180, 'c'); [[98, 44, 'A'], [288, 90, 'V']].forEach(([x, y, t]) => d.box(x - 15, y - 15, 30, 30).add(`<circle class="e" cx="${x}" cy="${y}" r="14" fill="var(--surface)" stroke="var(--fg)" stroke-width="1.8"/>`).T(x, y + 5, t)); N(d, 1, 98, 20, '8.66 A', 'b'); N(d, 3, 268, 88, '25 V', 'g', 'end'); d.Ip(1, 1, -30, [57, 44], a).Ip(1, 1, -150, [57, 136], b).Ip(1, 1, 90, [57, 164], [236, 164], c).Ip(1, .6, 0, a, b).Ip(1, .6, -120, b, c).Ip(1, .6, 120, c, a); }, 'P = 3 × 5² × 3 = 225 W → (A)', [[1, 'Δ 接：相電流 = [[8.66//√3]] = 5 A'], [2, 'P = 3 × 5² × 3 = 225 W'], [3, 'Q = 300 VAR，S = 375 VA，電壓表 = 5 × 5 = 25 V']], ['按播放看線電流分到兩個相。', '電流表量的是線電流。', '三相都要計算，所以乘 3。', '(B)、(C)、(D) 的數值都不對。']),
+K(292, d => { [44, 100, 156].forEach((y, i) => { d.W([57, y], [262, y]); d.dot([88, y]).T(88, y - 9, 'abc'[i]); BX(d, 172, y, 44, 28, '~{Z}_{L}'); }); d.W([262, 44], [262, 156]).dot([262, 100]); S3(d); d.Ip(1, 1, 0, [57, 44], [262, 44], [262, 100]).Ip(1, 1, -120, [57, 100], [262, 100]).Ip(1, 1, 120, [57, 156], [262, 156], [262, 100]); ZP(d, 100, 278, 38, [10, 180], [8, 8], [[2, 0, 0, 1.6, 0, 'accent', '1.6 kW', 0, 16], [2, 1.6, 0, 1.6, 2.133, 'blue', '2.13 kVAR', 10, 5, 'start'], [2, 0, 0, 1.6, 2.133, 'ok', '2.67 kVA', -12, -6, 'end']], []); }, '~{Z}_{L} = 20(0.6 + j0.8) = 12 + j16 Ω → (D)', [[1, 'Y 接：相電壓 = [[400//√3]] V；每相 [[4800//3]] = 1600 W'], [2, '每相 S = [[1600//0.6]] ≈ 2667 VA'], [3, 'Z_{L} = [[400²/3//2667]] = 20 Ω → 12 + j16 Ω']], ['按播放看三相電流流向共同點。', '三個負載的右端接在一起，是 Y 接。', '功率除以功率因數得到視在功率。', '落後代表電感性，虛部為正。'], 306),
+K(262, d => { [44, 100, 156].forEach((y, i) => { d.W([57, y], [240, y]).T(80, y - 9, 'abc'[i]); d.Ip(1, 1, -120 * i, [57, y], [216, y]); }); S3(d); BX(d, 242, 100, 56, 132, ['三相', '平衡', '負載']); N(d, 1, 148, 34, '線電流 10 A', 'b'); N(d, 1, 148, 76, '線電壓 220 V', 'o'); [0, 1, 2].forEach(i => d.S(2, q => { const w = 84, g = d.run && d.k === 2 ? 0 : 6, x = 28 + i * (w + g); R(q, x, 196, w, 30, ['blue', 'amber', 'ok'][i], .55, 4); if (d.k > 2 || !d.run) q.T(x + w / 2, 216, '1100 W'); })); if (d.run && d.k === 2) d.T(154, 216, '三相共 3300 W'); }, '每相 = 3300 ÷ 3 = 1100 W', [[1, '線電壓 220 V、線電流 10 A，PF = 0.866'], [2, 'P_{T} = √3 × 220 × 10 × 0.866 = 3300 W'], [3, '每相 = [[3300//3]] = 1100 W']], ['按播放看三相功率平分到每相。', '用線電壓、線電流計算，不必知道是 Y 或 Δ 接。', '√3 × 0.866 = 1.5。', '題目問的是每相，不是總功率。']),
+K(230, d => { const [a, n, b] = [36, 106, 176]; d.W([50, a], [276, a], [276, b], [50, b], [50, a]).W([50, n], [276, n]).W([210, n], [210, b]).AP(50, 71, '110 V').AP(50, 141, '110 V'); [a, n, b].forEach((y, i) => d.RH(136, y, '0.1 Ω', i === 1 ? 20 : undefined)); BX(d, 276, 71, 62, 28, '設備 A'); BX(d, 276, 141, 62, 28, '設備 B'); d.dot([50, n], [210, n], [276, n], [210, b]).T(202, 146, '短路', 'r', 'end').T(292, 52, '2 Ω', '', 'start', 'font-size:12px'); net(d, 'bad', [[210, n], [210, b]]); d.Ip(1, .5, 0, [50, 71], [50, a], [276, a], [276, n], [210, n]).Ip(1, 1.2, 0, [210, n], [210, b], [50, b], [50, n]).Ip(1, 1, 0, [50, n], [210, n]).Ip(1, .5, 0, [50, n], [50, 71]); d.T(196, 60, '↻ I₁', 'b').T(166, 168, '↻ I₂', 'b'); N(d, 3, 196, 80, '76.7 A', 'b'); N(d, 3, 196, 195, '588.4 A', 'r'); LS(d, 218, [[1, '設備 B 被短路，沒有電流', 'o']]); }, 'I₂ = 2530 ÷ 4.3 ≈ 588.4 A', [[1, '上迴路：2.2I₁ − 0.1I₂ = 110'], [2, '下迴路：−0.1I₁ + 0.2I₂ = 110 → I₁ = 2I₂ − 1100'], [3, '代入：4.3I₂ = 2530 → I₂ ≈ 588.4 A，I₁ ≈ 76.7 A']], ['按播放看短路後的電流。', '順時針繞上迴路，中性線由兩個迴路共用。', '短路後，下迴路只剩兩條線的電阻。', '中性線電流是兩者之差，約 511.7 A。']),
+K(310, d => { const a = [84, 42], c = [84, 152], b = [148, 97], B = [204, 97], A = [284, 42], C = [284, 152]; d.W(a, A).W(c, C).W(b, B); AX(d, ...a, ...c); AX(d, ...a, ...b); AX(d, ...b, ...c); ZX(d, ...A, ...B); ZX(d, ...B, ...C); ZX(d, ...A, ...C); d.dot(a, b, c, A, B, C).T(76, 34, 'a').T(162, 90, 'b').T(76, 170, 'c').T(64, 101, '240∠120°', '', 'end', 'font-size:12px').T(136, 66, '240∠0°', '', 'start', 'font-size:12px').T(136, 138, '240∠−120°', '', 'start', 'font-size:12px').T(96, 82, '−', 'o').T(76, 122, '+', 'o').T(106, 48 + 6, '+', 'o').T(130, 98, '−', 'o').T(134, 122, '+', 'o').T(94, 134, '−', 'o').A(190, 42, 'r', '~{I}_{A}').T(236, 101, '每相 Z', '', 'middle', 'font-size:12px'); d.Ip(1, 1, -90, a, A).Ip(1, 1, 150, b, B).Ip(1, 1, 30, c, C).Ip(1, .6, -60, A, B).Ip(1, .6, 180, B, C).Ip(1, .6, 60, C, A).Ip(1, .6, -60, b, a).Ip(1, .6, 180, c, b).Ip(1, .6, 60, a, c); d.T(204, 176, 'Z = 12∠60° Ω', 'o'); ZP(d, 150, 194, 3, [70, 100], [8, 108], [[1, 0, 0, 10, -17.32, 'blue', '~{I}_{ab} = 20∠−60°', 14, -4, 'start'], [2, 10, -17.32, 0, -34.64, 'bad', '−~{I}_{ca}', 14, 12, 'start'], [3, 0, 0, 0, -34.64, 'ok', '~{I}_{A}', -10, 5, 'end']], []); }, '~{I}_{A} = 20√3∠−90° A → (A)', [[1, '~{I}_{ab} = [[240∠0°//12∠60°]] = 20∠−60° A'], [2, '~{I}_{A} = ~{I}_{ab} − ~{I}_{ca}，~{I}_{ca} = 20∠60° A'], [3, '線電流 = √3 倍，再落後 30° → 20√3∠−90° A']], ['按播放看線電流由兩個相電流合成。電壓單位是 V。', 'Δ 接負載的相電壓等於線電壓。', '減去 ~{I}_{ca}，等於加上反方向的相量。', '−60° − 30° = −90°。']),
+K(292, d => { D3(d, -60, (q, p, r, i) => ZX(q, ...p, ...r, i === 1 ? '11∠60° Ω' : '', 0, 18)); ZP(d, 100, 276, .0078, [10, 180], [8, 8], [[3, 0, 0, 6600, 0, 'accent', '6600 W', 0, 16], [2, 0, 0, 6600, 11431, 'ok', '13200 VA', -12, -6, 'end'], [3, 6600, 0, 6600, 11431, 'blue', '11.4 kVAR', 10, 5, 'start']], []); }, 'P = 13200 × cos 60° = 6600 W → (B)', [[1, 'Δ 接：相電壓 220 V → 相電流 = [[220//11]] = 20 A'], [2, 'S = 3 × 220 × 20 = 13200 VA'], [3, 'P = 13200 × cos 60° = 6600 W']], ['按播放看三相電流與功率三角形。', 'Δ 接的相電壓等於線電壓。', '(A) 是視在功率，還要乘功率因數。', '阻抗角 60° 就是功率因數角。']),
+K(292, d => { D3(d, -60, (q, p, r, i) => ZX(q, ...p, ...r, i === 1 ? '5 + j8.66 Ω' : '', 0, 18)); ZP(d, 100, 276, 10.4, [10, 180], [8, 8], [[1, 0, 0, 5, 0, 'accent', '5 Ω', 0, 16], [1, 5, 0, 5, 8.66, 'blue', '8.66 Ω', 10, 5, 'start'], [1, 0, 0, 5, 8.66, 'ok', '10 Ω', -12, -6, 'end']], []); }, 'P = 3 × 22² × 5 = 7260 W → (D)', [[1, 'Z = √(5² + 8.66²) = 10 Ω'], [2, 'Δ 接：相電流 = [[220//10]] = 22 A'], [3, 'P = 3 × 22² × 5 = 7260 W']], ['按播放看三相電流與阻抗三角形。', '用畢氏定理求阻抗大小。', '題目的 220 V 視為線電壓。', '只有電阻消耗平均功率，三相要乘 3。']),
+]);
+})();
+</script>
+<!-- 統測題解答動畫 -->
 </body>
 </html>
