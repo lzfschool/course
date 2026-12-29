@@ -223,6 +223,39 @@ table.t5 td.l { text-align: left; white-space: normal; }
 .sxeq li.off { opacity: .15; } .sxeq li.now { border-color: var(--amber); font-weight: 700; }
 .sxt { font-size: 14.5px !important; color: var(--muted); min-height: 4.6em; }
 </style>
+<!-- 動畫暫停控制 -->
+<style>
+.pzbar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sx .pzbar { display: flex; } .sx .pzbar .btn { flex: 1 1 auto; }
+.pzbar .btn { margin-top: 0; } .pzbar [hidden] { display: none; }
+</style>
+<script>
+(() => {
+'use strict';
+// 播放中按「暫停」：畫面與圓點停在原處；「繼續」由原處接著播；「停止」回到完成圖
+const raf = window.requestAnimationFrame.bind(window), all = new Map();
+let cur = null; // 目前執行中的動畫屬於哪一顆播放按鈕
+window.requestAnimationFrame = cb => { const o = cur; return raf(t => {
+  if (o && o.paused) { o.held.push(cb); return; }
+  const p = cur; cur = o; try { cb(t); } finally { cur = p; }
+}); };
+const free = o => { o.paused = false; const h = o.held; o.held = []; const p = cur; cur = o; h.forEach(cb => window.requestAnimationFrame(cb)); cur = p; };
+const label = o => { o.b.textContent = o.paused ? '▶ 繼續' : '⏸ 暫停'; };
+// 由頁面共用迴圈推動的動畫：暫停時時間固定不動
+window.pzT = (id, t) => { const o = all.get(document.getElementById(id)); if (!o || !o.paused) return t; if (o.t === null) o.t = t; return o.t; };
+function add(play) {
+  const bar = document.createElement('span'), b = document.createElement('button'), o = { b, paused: false, held: [], t: null };
+  bar.className = 'pzbar'; b.type = 'button'; b.className = 'btn pz'; b.hidden = true; label(o);
+  play.before(bar); bar.append(play, b); all.set(play, o);
+  b.onclick = () => { if (o.paused) free(o); else { o.paused = true; o.t = null; } label(o); };
+  new MutationObserver(() => { const on = play.getAttribute('aria-pressed') === 'true'; b.hidden = !on; if (!on) { if (o.paused) free(o); label(o); } }).observe(play, { attributes: true, attributeFilter: ['aria-pressed'] });
+}
+window.addEventListener('click', e => { const p = e.target.closest && e.target.closest('button'); cur = all.get(p) || null; }, true);
+window.addEventListener('click', () => { cur = null; });
+document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('button[aria-pressed]').forEach(b => { if (/^▶ 播放.*動畫$/.test(b.textContent.trim())) add(b); }));
+})();
+</script>
+<!-- 動畫暫停控制 -->
 </head>
 <body>
 <header class="hero gutter"><div class="wrap"><div><div class="eyebrow">電子學（下）· 第 7 章</div><h1>金氧半場效電晶體放大電路</h1><p class="lede">閘極不吃電流，只要一點點電壓變化，就能推動汲極電流。換三種接法，看看增益與電阻怎麼變。</p><div class="hero-stats"><div><b>6</b><span>個互動實驗</span></div><div><b>5</b><span>則公式推導</span></div><div><b>23</b><span>題自編練習</span></div><div><b>22</b><span>題歷屆統測</span></div></div></div><svg id="hero" role="img" aria-label="金氧半場效電晶體放大電路示意圖"></svg></div></header>
@@ -392,10 +425,10 @@ class Dg {
 const show = (id, d) => { const e = $(id); e.setAttribute('viewBox', `0 0 ${d.w} ${d.h}`); e.classList.add('dg'); e.innerHTML = d.svg(); };
 const FIG = (id, w, h, fn) => { const d = new Dg(w, h); fn(d); show(id, d); };
 // ---- 播放控制：預設停止；cb(dt) 播放中每格呼叫；stop() 停止時呼叫 ----
-function player(btn, cb, stop, txt = ['▶ 播放動畫', '⏸ 停止動畫']) {
+function player(btn, cb, stop, txt = ['▶ 播放動畫', '■ 停止動畫']) {
   const b = $(btn); let on = false, last = 0; b.className = 'btn'; b.type = 'button';
   const lbl = () => { b.textContent = txt[+on]; b.setAttribute('aria-pressed', on); };
-  const f = t => { if (!on) return; const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; cb(dt); requestAnimationFrame(f); };
+  const f = t => { if (!on) return; const dt = Math.min(0.05, Math.max(0, (t - last) / 1000 || 0)); last = t; cb(dt); requestAnimationFrame(f); };
   b.onclick = () => { on = !on; lbl(); if (on) { last = performance.now(); requestAnimationFrame(f); } else if (stop) stop(); }; lbl();
   return { get on() { return on; } };
 }
@@ -415,7 +448,7 @@ function flow(svgId, btn, getD, extra) {
     });
     g.innerHTML = o;
   };
-  const P = player(btn, dt => { ph += dt * 45; if (extra) extra(dt); draw(); }, draw, ['▶ 播放電流動畫', '⏸ 停止電流動畫']);
+  const P = player(btn, dt => { ph += dt * 45; if (extra) extra(dt); draw(); }, draw, ['▶ 播放電流動畫', '■ 停止電流動畫']);
   return Object.assign(draw, { P });
 }
 // ---- 座標圖 ----
@@ -625,7 +658,7 @@ function solve(S, X = 0) {
     a.insertAdjacentHTML('beforeend', `<div class="sx"><svg id="${id}" role="img" aria-label="${X ? `${__E[i][0]} 統測第 ${__E[i][1]} 題` : `第 ${i + 1} 題`}解答動畫"></svg><ol class="sxeq">${s.eq.map(([j, t]) => `<li data-j="${j}">${nb(t)}</li>`).join('')}</ol><button id="${id}B"></button><p class="sxt" aria-live="polite"></p></div>`);
     const L = [...a.querySelectorAll('.sxeq li')], T = a.querySelector('.sxt'); let t = 0, ls = -1;
     const draw = (k, u, run) => { const d = new Dg(320, s.h); Object.assign(d, { k, u, run, t, p: t / 2.6, cu: [] }); s.draw(d); const e = $(id); e.setAttribute('viewBox', `0 0 ${d.w} ${d.h}`); e.setAttribute('class', 'dg'); e.innerHTML = d.o + d.dots(); L.forEach(l => { l.classList.toggle('off', +l.dataset.j > k); l.classList.toggle('now', run && +l.dataset.j === k); }); const st = run ? k : 0; if (st !== ls) { ls = st; T.innerHTML = nb((st ? '①②③④⑤'[st - 1] + ' ' : '') + s.txt[st] + (!st && s.ac ? '電流箭頭是 v_{i} 正半週時的方向。' : '')); } };
-    const P = player(id + 'B', dt => { t += dt; if (t > N * STEP + 3) t = 0; const k = Math.min(N, Math.floor(t / STEP) + 1); draw(k, k === N && t > N * STEP ? 1 : (t % STEP) / STEP, true); }, () => { t = 0; draw(N, 1, false); }, ['▶ 播放解答動畫', '⏸ 停止解答動畫']);
+    const P = player(id + 'B', dt => { t += dt; if (t > N * STEP + 3) t = 0; const k = Math.min(N, Math.floor(t / STEP) + 1); draw(k, k === N && t > N * STEP ? 1 : (t % STEP) / STEP, true); }, () => { t = 0; draw(N, 1, false); }, ['▶ 播放解答動畫', '■ 停止解答動畫']);
     draw(N, 1, false); Z.push({ i: i + 1, N, draw: (k, u, run, tt = 0) => { t = tt; draw(k, u, run); t = 0; }, P });
   });
 }
