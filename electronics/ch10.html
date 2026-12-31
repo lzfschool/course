@@ -899,7 +899,7 @@ function build(svg, items, T) {
   svg.querySelectorAll('circle').forEach(c => { const r = +c.getAttribute('r'); if (r >= 12 && r <= 20) { const x = +c.getAttribute('cx'), y = +c.getAttribute('cy'); pad.push([x - r - 2, y - r - 2, x + r + 2, y + r + 2]); } });
   const hide = i => { kids[i].setAttribute('data-h', ''); hid.push(kids[i]); };
   svg.prepend(back); svg.append(top);
-  const label = (x, y, s, c) => { const m = s.split('_'), e = el(top, 'text', { x, y, 'text-anchor': 'middle', style: `fill:${col(c)};font-size:12px` }); e.textContent = m[0]; if (m[1]) { const q = m[1].match(/^(\w)(.*)$/), t = el(e, 'tspan', { dy: 3, 'font-size': 9 }); t.textContent = q[1]; if (q[2]) el(e, 'tspan', { dy: -3 }).textContent = q[2]; } return e; };
+  const label = (x, y, s, c, z = 12) => { const m = s.split('_'), e = el(top, 'text', { x, y, 'text-anchor': 'middle', style: `fill:${col(c)};font-size:${z}px` }); e.textContent = m[0]; if (m[1]) { const q = m[1].match(/^(\w)(.*)$/), t = el(e, 'tspan', { dy: 3, 'font-size': 9 }); t.textContent = q[1]; if (q[2]) el(e, 'tspan', { dy: -3 }).textContent = q[2]; } return e; };
   const hold = (t, T, o) => { const u = (t % T) / T; return o.nohold ? u : o.pp ? (1 - Math.cos(2 * Math.PI * u)) / 2 : Math.min(1, u * 1.2); };
   const win = (o, t) => !o.w || !Array.isArray(o.w) || ((t % T) / T >= o.w[0] && (t % T) / T < o.w[1]);
   items.forEach(o => {
@@ -952,8 +952,23 @@ function build(svg, items, T) {
       const c = el(top, 'rect', { rx: 6, style: 'fill:none;stroke-width:2.6' }), n = o.L.length; return void run.push(t => { const q = o.L[Math.floor(t / 1.1) % n]; c.setAttribute('x', q[0] - q[2]); c.setAttribute('y', q[1] - q[3]); c.setAttribute('width', 2 * q[2]); c.setAttribute('height', 2 * q[3]); c.setAttribute('rx', q[2] === q[3] ? q[2] : 6); c.style.stroke = col(q[4]); c.style.opacity = (Math.sqrt(Math.max(0, Math.sin(Math.PI * ((t / 1.1) % 1)))) * .9).toFixed(2); }); }
     if (K === 'w') { const c = el(back, 'circle', { cx: o.x, cy: o.y, r: o.r, style: 'fill:var(--amber)' }); return void run.push(t => { c.style.opacity = o.o * (o.ac ? Math.sin(2 * Math.PI * t / AC) ** 2 : .85 + .15 * Math.sin(5 * t)); }); }
     if (K === 'r') { const c = el(top, 'circle', { cx: o.x, cy: o.y, style: `fill:none;stroke:${col(o.c)};stroke-width:2` }); return void run.push(t => { const u = (t / 1.4) % 1; c.setAttribute('r', (o.r * (.45 + .55 * u)).toFixed(1)); c.style.opacity = 1 - u; }); }
-    if (K === 't') { const e = label(o.x, o.y, o.t, o.c); return void run.push(t => { e.style.opacity = win(o, t) ? 1 : 0; }); }
+    if (K === 't') { const e = label(o.x, o.y, o.t, o.c, o.z); return void run.push(t => { e.style.opacity = win(o, t) ? 1 : 0; }); }
     if (K === 'o') { const g = el(top, 'g', {}); o.e.forEach(i => { g.append(kids[i].cloneNode(true)); hide(i); }); return void run.push(t => g.setAttribute('transform', `rotate(${((t % T) / T * 360 * o.n).toFixed(1)} ${o.x} ${o.y})`)); }
+    if (K === 'k') { // 粒子：依時刻移動、出現、消失
+      const nt = e => e.textContent.replace(/[\s\u200b]/g, ''), X = [...svg.querySelectorAll('text')], G = el(top, 'g', {});
+      (o.hd || []).forEach(q => { const [s, n] = Array.isArray(q) ? q : [q, 0], e = X.filter(e => nt(e) === s)[n]; if (!e) throw Error('找不到標示 ' + s); hide(kids.indexOf(e)); });
+      if (o.hc) kids.forEach((e, i) => { const w = +e.getAttribute('width'); if (e.tagName === 'circle' || (e.tagName === 'rect' && w < 20) || (e.tagName === 'path' && e.getAttribute('d').includes('h8M'))) hide(i); });
+      o.L.forEach(([k, F], i) => {
+        const e = el(G, 'g', {}), C = (r, s) => el(e, 'circle', { r, style: s });
+        if (k === 'e') C(6, 'fill:var(--blue)'); else if (k === 'h') C(6, 'fill:var(--surface);stroke:var(--bad);stroke-width:2.2');
+        else if (k === 'r') C(13, 'fill:none;stroke:var(--amber);stroke-width:3'); else if (k === 'd') C(6, 'fill:var(--bad);stroke:var(--surface);stroke-width:1.5');
+        else { el(e, 'rect', { x: -7, y: -7, width: 14, height: 14, rx: 2, style: 'fill:none;stroke:var(--muted);stroke-width:1.4' }); el(e, 'path', { d: 'M-4 0h8M0 -4v8', style: 'stroke:var(--muted);stroke-width:1.6' }); }
+        const J = k === 'e' || k === 'h' ? 2 : 0;
+        run.push(t => { const u = (t % T) / T; let j = 0; while (j < F.length - 1 && F[j + 1][0] <= u) j++; const a = F[j], b = F[Math.min(j + 1, F.length - 1)], q = b === a ? 0 : ease((u - a[0]) / (b[0] - a[0])), v = n => a[n] + (b[n] - a[n]) * q;
+          e.setAttribute('transform', `translate(${(v(1) + J * Math.sin(2.1 * t + i * 1.7)).toFixed(1)} ${(v(2) + J * Math.cos(1.7 * t + i * 2.3)).toFixed(1)})`); e.style.opacity = v(3).toFixed(2); });
+      });
+      return;
+    }
     if (K === 'b') return o.L.forEach(([x, A, h, s, c]) => { el(top, 'path', { d: `M${x - 13} ${o.y}H${x + 13}`, style: 'stroke:var(--muted);stroke-width:1.2' }); label(x, o.y + 37, s, c); const r = el(top, 'rect', { x: x - 7, width: 14, style: `fill:${col(c)}` }); run.push(t => { const v = A * Math.sin(2 * Math.PI * t / AC + h * Math.PI / 180); r.setAttribute('y', (o.y - Math.max(0, v)).toFixed(1)); r.setAttribute('height', Math.abs(v).toFixed(1)); }); });
   });
   return { draw: t => run.forEach(f => f(t)), end() { top.remove(); back.remove(); hid.forEach(e => e.removeAttribute('data-h')); } };
