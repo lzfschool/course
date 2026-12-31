@@ -325,6 +325,7 @@ html { scroll-behavior: smooth; }
       <p class="formula">1 個電子 = −1.602 × 10⁻¹⁹ C</p>
       <details class="proof"><summary>說明：基本電荷 e = 1.602 × 10⁻¹⁹ C</summary>
         <svg class="pcir" viewBox="0 0 400 192" role="img" aria-label="油滴實驗：兩平行極板接電源，帶負電的油滴受電力向上、重力向下"><path class="w" d="M70 80 L70 22 L230 22 L230 45"/><path class="w" d="M70 110 L70 160 L230 160 L230 137"/><circle class="s" cx="70" cy="95" r="15"/><text class="pm" x="70" y="92" text-anchor="middle">+</text><text class="pm" x="70" y="106" text-anchor="middle">−</text><text x="49" y="100" text-anchor="end">V</text><path d="M150 45H310" style="stroke:var(--fg);stroke-width:5;fill:none"/><path d="M150 137H310" style="stroke:var(--fg);stroke-width:5;fill:none"/><text x="322" y="50" text-anchor="start" class="sm">正極板</text><text x="322" y="142" text-anchor="start" class="sm">負極板</text><path d="M230.0 79.0L230.0 63.0" style="stroke:var(--bad);stroke-width:2.2;fill:none"/><path d="M230.0 54.0L234.5 63.0L225.5 63.0Z" style="fill:var(--bad)"/><path d="M230.0 103.0L230.0 121.0" style="stroke:var(--ok);stroke-width:2.2;fill:none"/><path d="M230.0 130.0L225.5 121.0L234.5 121.0Z" style="fill:var(--ok)"/><circle cx="230" cy="91" r="11" style="stroke:var(--amber);stroke-width:2;fill:var(--surface)"/><text x="230" y="95.5" text-anchor="middle" class="pm">−</text><text x="240" y="68" text-anchor="start" class="cut">電力 qE</text><text x="240" y="124" text-anchor="start" class="lbt">重力 mg</text><text x="212" y="95" text-anchor="end">油滴 −q</text><text x="200" y="184" text-anchor="middle" class="sm">油滴靜止時 qE = mg，由此算出電量 q，結果都是 e 的整數倍</text></svg>
+        <div class="pplay"><button type="button" class="btn" id="pf0" aria-pressed="false">▶ 播放證明動畫</button><span class="pnote">油滴停在原處：向上的電力與向下的重力同時作用、大小相等。</span></div>
         <ol>
           <li>這個數值是<strong>實驗量出來的</strong>，不是推導的結果。密立坎（Millikan）的油滴實驗發現，帶電油滴的電量都是某個最小值的整數倍，這個最小值就是基本電荷 e。</li>
           <li>電子帶 −e，質子帶 +e，所以任何帶電體的電量都是 e 的整數倍。</li>
@@ -397,6 +398,7 @@ html { scroll-behavior: smooth; }
       <p class="formula"><span class="fseg">W = F × S</span>　　<span class="fseg">1&nbsp;J = 1&nbsp;N·m</span></p>
       <details class="proof"><summary>說明：W = F × S，1 J = 1 N·m</summary>
         <svg class="pcir" viewBox="0 0 400 164" role="img" aria-label="物體受力 F 向右移動距離 S"><path d="M30 104H375" style="stroke:var(--fg);stroke-width:2;fill:none"/><rect class="r" x="70" y="62" width="50" height="42" rx="3"/><path d="M290 62H340V104H290Z" style="stroke:var(--muted);stroke-width:1.4;fill:none;stroke-dasharray:4 4"/><path d="M120.0 83.0L173.0 83.0" style="stroke:var(--bad);stroke-width:2.2;fill:none"/><path d="M182.0 83.0L173.0 87.5L173.0 78.5Z" style="fill:var(--bad)"/><text x="152" y="73" text-anchor="middle" class="cut">F = 10 N</text><path d="M95.0 106.0L95.0 138.0" style="stroke:var(--muted);stroke-width:1.4;fill:none;stroke-dasharray:4 4"/><path d="M315.0 106.0L315.0 138.0" style="stroke:var(--muted);stroke-width:1.4;fill:none;stroke-dasharray:4 4"/><path d="M205.0 132.0L104.0 132.0" style="stroke:var(--fg);stroke-width:1.2;fill:none"/><path d="M95.0 132.0L104.0 127.5L104.0 136.5Z" style="fill:var(--fg)"/><path d="M205.0 132.0L306.0 132.0" style="stroke:var(--fg);stroke-width:1.2;fill:none"/><path d="M315.0 132.0L306.0 136.5L306.0 127.5Z" style="fill:var(--fg)"/><text x="205" y="126" text-anchor="middle">S = 2 m</text><text x="200" y="156" text-anchor="middle" class="sm">施力 F 與移動方向相同：W = 10 × 2 = 20 J</text></svg>
+        <div class="pplay"><button type="button" class="btn" id="pf1" aria-pressed="false">▶ 播放證明動畫</button><span class="pnote">物塊受力往右移動 2 m，移動距離愈長，作的功愈多。</span></div>
         <ol>
           <li>功是<strong>定義</strong>出來的：施力 F 使物體沿力的方向移動距離 S，所作的功就是兩者相乘。<span class="eq">W = F × S</span></li>
           <li>單位直接相乘：力用牛頓（N），距離用公尺（m），功的單位就是 N·m，取名為焦耳：<span class="eq"><strong>1 J = 1 N × 1 m = 1 N·m</strong></span></li>
@@ -425,6 +427,7 @@ html { scroll-behavior: smooth; }
       <p class="formula">Q = N × 1.6 × 10⁻¹⁹ C</p>
       <details class="proof"><summary>證明：Q = N × 1.6 × 10⁻¹⁹ C</summary>
         <svg class="pcir" viewBox="0 0 400 178" role="img" aria-label="電源與導體電路，電子由右往左通過導體截面"><path class="w" d="M60 75 L60 42 L340 42 L340 140 L60 140 L60 105"/><circle class="s" cx="60" cy="90" r="15"/><text class="pm" x="60" y="87" text-anchor="middle">+</text><text class="pm" x="60" y="101" text-anchor="middle">−</text><text x="39" y="95" text-anchor="end">E</text><rect class="r" x="332" y="72" width="16" height="40" rx="2"/><text x="326" y="97" text-anchor="end">R</text><rect x="110" y="22" width="190" height="40" rx="8" style="fill:var(--sunk);stroke:var(--fg);stroke-width:1.6"/><path d="M139.0 42.0L133.0 42.0" style="stroke:var(--ok);stroke-width:1.6;fill:none"/><path d="M124.0 42.0L133.0 37.5L133.0 46.5Z" style="fill:var(--ok)"/><circle cx="148" cy="42" r="9" style="stroke:var(--blue);stroke-width:1.6;fill:var(--surface)"/><text x="148" y="46" text-anchor="middle" class="lat">−</text><path d="M177.0 42.0L171.0 42.0" style="stroke:var(--ok);stroke-width:1.6;fill:none"/><path d="M162.0 42.0L171.0 37.5L171.0 46.5Z" style="fill:var(--ok)"/><circle cx="186" cy="42" r="9" style="stroke:var(--blue);stroke-width:1.6;fill:var(--surface)"/><text x="186" y="46" text-anchor="middle" class="lat">−</text><path d="M231.0 42.0L225.0 42.0" style="stroke:var(--ok);stroke-width:1.6;fill:none"/><path d="M216.0 42.0L225.0 37.5L225.0 46.5Z" style="fill:var(--ok)"/><circle cx="240" cy="42" r="9" style="stroke:var(--blue);stroke-width:1.6;fill:var(--surface)"/><text x="240" y="46" text-anchor="middle" class="lat">−</text><path d="M271.0 42.0L265.0 42.0" style="stroke:var(--ok);stroke-width:1.6;fill:none"/><path d="M256.0 42.0L265.0 37.5L265.0 46.5Z" style="fill:var(--ok)"/><circle cx="280" cy="42" r="9" style="stroke:var(--blue);stroke-width:1.6;fill:var(--surface)"/><text x="280" y="46" text-anchor="middle" class="lat">−</text><path d="M211 16V68" style="stroke:var(--bad);stroke-width:1.8;fill:none;stroke-dasharray:5 3"/><text x="211" y="82" text-anchor="middle" class="cut">截面</text><text x="280" y="82" text-anchor="middle" class="lat">每個電子 −e</text><text x="140" y="82" text-anchor="middle" class="lbt">← 電子流</text><path style="fill:var(--bad)" d="M336.0 42.0L325.0 47.0L325.0 37.0Z"/><text x="334" y="32" text-anchor="middle" class="cut">I</text><text x="200" y="170" text-anchor="middle" class="sm">N 個電子通過截面，總電量 Q = N × 1.6 × 10⁻¹⁹ C</text></svg>
+        <div class="pplay"><button type="button" class="btn" id="pf2" aria-pressed="false">▶ 播放證明動畫</button><span class="pnote">電子（藍點）由右往左通過截面，電流 I 的方向相反。</span></div>
         <ol>
           <li>每個電子帶的電量大小都是 e = 1.6 × 10⁻¹⁹ C（1-1）。</li>
           <li>N 個電子的電量就是 N 個 e 相加：<span class="eq"><strong>Q = N × e = N × 1.6 × 10⁻¹⁹ C</strong></span></li>
@@ -473,6 +476,7 @@ html { scroll-behavior: smooth; }
       <p class="formula"><span class="fseg">V = W ÷ Q</span>　　<span class="fseg">V<sub>AB</sub> = V<sub>A</sub> − V<sub>B</sub></span></p>
       <details class="proof"><summary>說明：V = W ÷ Q，V<sub>AB</sub> = V<sub>A</sub> − V<sub>B</sub></summary>
         <svg class="pcir" viewBox="0 0 400 195" role="img" aria-label="60 V 電源經 R1、R2 接地，A 點 60 V、B 點 20 V"><path class="w" d="M60 40 L340 40 L340 150 L60 150 L60 40"/><circle class="s" cx="60" cy="95" r="15"/><text class="pm" x="60" y="92" text-anchor="middle">+</text><text class="pm" x="60" y="106" text-anchor="middle">−</text><text x="39" y="100" text-anchor="end">60 V</text><rect class="r" x="178" y="32" width="44" height="16" rx="2"/><text x="200" y="23" text-anchor="middle">R<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"> </tspan></text><rect class="r" x="332" y="75" width="16" height="40" rx="2"/><text x="326" y="100" text-anchor="end">R<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"> </tspan></text><circle class="dot" cx="110" cy="40" r="4"/><text x="110" y="28" text-anchor="middle">A（60 V）</text><circle class="dot" cx="340" cy="40" r="4"/><text x="340" y="28" text-anchor="end">B（20 V）</text><path class="cu" d="M261 40 L250 35 L250 45 Z"/><text x="200" y="70" text-anchor="middle" class="cut">V<tspan dy="4" font-size="10">AB</tspan><tspan dy="-4"> = 40 V</tspan></text><circle class="dot" cx="200" cy="150" r="4"/><path class="w" style="stroke:var(--fg)" d="M189 160 L211 160 M193 165 L207 165 M197 170 L203 170"/><text x="214" y="172" text-anchor="start" class="sm">0 V（參考點）</text><text x="326" y="119" text-anchor="end" class="sm">20 V</text><text x="200" y="188" text-anchor="middle" class="sm">電位都相對接地點；V<tspan dy="4" font-size="10">AB</tspan><tspan dy="-4"> = V</tspan><tspan dy="4" font-size="10">A</tspan><tspan dy="-4"> − V</tspan><tspan dy="4" font-size="10">B</tspan><tspan dy="-4"> = 60 − 20 = 40 V</tspan></text></svg>
+        <div class="pplay"><button type="button" class="btn" id="pf3" aria-pressed="false">▶ 播放證明動畫</button><span class="pnote">每 1 庫侖由 60 V 處出發，經 R<sub>1</sub> 降到 20 V，再經 R<sub>2</sub> 降到 0 V。</span></div>
         <ol>
           <li>電壓是<strong>定義</strong>出來的：把電荷 Q 由一點移到另一點，所需的功（或得到的能量）除以電量，就是每庫侖的能量：<span class="eq"><strong>V = <span class="mfr"><span>W</span><span>Q</span></span></strong>，1 V = 1 J/C</span></li>
           <li>選定零電位點（大地或無窮遠處），每一點相對它的電壓就是該點的<strong>電位</strong>，例如 V<sub>A</sub>、V<sub>B</sub>。</li>
@@ -488,6 +492,7 @@ html { scroll-behavior: smooth; }
       <p class="formula">端電壓 Vt = 電動勢 E − 電壓降 Vd</p>
       <details class="proof"><summary>證明：V<sub>t</sub> = E − V<sub>d</sub></summary>
         <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="電池內含電動勢 E 與內阻 r，接負載 RL，伏特計量端電壓 Vt"><rect class="bx" x="30" y="25" width="120" height="125" rx="8" style="fill:none;stroke-dasharray:5 4"/><text x="90" y="170" text-anchor="middle" class="sm">電池</text><path class="w" d="M70 40 L70 135"/><path class="w" d="M70 40 L290 40"/><path class="w" d="M70 135 L290 135"/><path class="w" d="M290 40 L290 135"/><circle class="s" cx="70" cy="70" r="15"/><text class="pm" x="70" y="67" text-anchor="middle">+</text><text class="pm" x="70" y="81" text-anchor="middle">−</text><text x="49" y="75" text-anchor="end">E</text><rect class="r" x="62" y="92" width="16" height="40" rx="2"/><text x="56" y="117" text-anchor="end">r</text><rect class="r" x="282" y="68" width="16" height="40" rx="2"/><text x="304" y="93" text-anchor="start">R<tspan dy="4" font-size="10">L</tspan><tspan dy="-4"> </tspan></text><circle class="dot" cx="180" cy="40" r="4"/><circle class="dot" cx="180" cy="135" r="4"/><path class="w" d="M180 40 L180 76"/><path class="w" d="M180 100 L180 135"/><circle class="s" style="stroke:var(--fg)" cx="180" cy="88" r="13"/><text x="180" y="93" text-anchor="middle">V</text><text x="196" y="72" text-anchor="start" class="sm">V<tspan dy="4" font-size="10">t</tspan><tspan dy="-4"> </tspan></text><path class="cu" d="M241 40 L230 35 L230 45 Z"/><text x="235" y="30" text-anchor="middle" class="cut">I</text><text x="84" y="116" text-anchor="start" class="sm">V<tspan dy="4" font-size="10">d</tspan><tspan dy="-4"> </tspan></text></svg>
+        <div class="pplay"><button type="button" class="btn" id="pf4" aria-pressed="false">▶ 播放證明動畫</button><span class="pnote">電流在電池內也要經過 r，所以端電壓比 E 少了 V<sub>d</sub>。</span></div>
         <ol>
           <li>電動勢 E 是電池每送出 1 庫侖電荷所提供的能量（V = W/Q）。</li>
           <li>電池內部也有電阻 r。電流 I 流過 r 時，每庫侖要先在電池內部消耗一部分能量，這就是內部電壓降：<span class="eq">V<sub>d</sub> = I × r</span></li>
@@ -536,6 +541,7 @@ html { scroll-behavior: smooth; }
       <p class="formula">I = Q ÷ t = A·v·n·e</p>
       <details class="proof"><summary>證明：I = Q ÷ t = A·v·n·e</summary>
         <svg class="pcir" viewBox="0 0 400 165" role="img" aria-label="導線截面積 A，t 秒內電荷前進 v t，掃過體積 A v t"><ellipse cx="90" cy="75" rx="16" ry="40" style="fill:var(--sunk);stroke:var(--fg);stroke-width:1.6"/><path class="w" style="stroke:var(--fg)" d="M90 35 L330 35 M90 115 L330 115"/><ellipse cx="270" cy="75" rx="16" ry="40" style="fill:none;stroke:var(--fg);stroke-width:1.6;stroke-dasharray:4 4"/><path class="w" style="stroke:var(--fg)" d="M330 35 A16 40 0 0 1 330 115"/><circle cx="120" cy="55" r="4" style="fill:var(--blue)"/><circle cx="150" cy="90" r="4" style="fill:var(--blue)"/><circle cx="185" cy="62" r="4" style="fill:var(--blue)"/><circle cx="210" cy="98" r="4" style="fill:var(--blue)"/><circle cx="240" cy="70" r="4" style="fill:var(--blue)"/><circle cx="130" cy="100" r="4" style="fill:var(--blue)"/><circle cx="225" cy="50" r="4" style="fill:var(--blue)"/><circle cx="170" cy="80" r="4" style="fill:var(--blue)"/><text x="90" y="22" text-anchor="middle">截面 A</text><path class="w" style="stroke:var(--amber)" d="M90 135 L270 135"/><path class="cu" d="M272 135 L261 130 L261 140 Z"/><text x="180" y="152" text-anchor="middle" class="sm">t 秒內前進 v × t，掃過體積 A·v·t</text><text x="180" y="25" text-anchor="middle" class="sm">電荷密度 n（個/m³）</text></svg>
+        <div class="pplay"><button type="button" class="btn" id="pf5" aria-pressed="false">▶ 播放證明動畫</button><span class="pnote">t 秒內通過截面 A 的電荷，剛好填滿長 v × t 的圓柱。</span></div>
         <ol>
           <li>電流是<strong>定義</strong>：每秒流過截面的電量。<span class="eq"><strong>I = Q ÷ t</strong>，1 A = 1 C/s</span></li>
           <li>設導線截面積 A，每立方公尺有 n 個自由電荷，每個帶電 e，平均漂移速度 v。t 秒內電荷前進 v × t，所以通過截面的是這一段圓柱裡的電荷：<span class="eq">體積 = A × v × t</span><span class="eq">電荷數 = n × A × v × t</span></li>
@@ -587,6 +593,7 @@ html { scroll-behavior: smooth; }
       <p class="formula"><span class="fseg">P = W ÷ t = VI</span>　　<span class="fseg">W = P × t</span></p>
       <details class="proof"><summary>證明：P = W ÷ t = VI</summary>
         <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="電源 V 接電器，電流 I"><path class="w" d="M110 40 L290 40 L290 150 L110 150 L110 40"/><circle class="s" cx="110" cy="95" r="15"/><text class="pm" x="110" y="92" text-anchor="middle">+</text><text class="pm" x="110" y="106" text-anchor="middle">−</text><text x="89" y="100" text-anchor="end">V</text><rect class="r" x="282" y="75" width="16" height="40" rx="2"/><text x="304" y="100" text-anchor="start">電器</text><path class="cu" d="M206 40 L195 35 L195 45 Z"/><text x="200" y="30" text-anchor="middle" class="cut">I（每秒 I 庫侖）</text><text x="200" y="100" text-anchor="middle" class="sm">每庫侖放出 V 焦耳</text><text x="200" y="172" text-anchor="middle" class="sm">每秒的能量 = 每秒的電量 × 每庫侖的能量 = I × V</text></svg>
+        <div class="pplay"><button type="button" class="btn" id="pf6" aria-pressed="false">▶ 播放證明動畫</button><span class="pnote">每秒有 I 庫侖流過電器，每庫侖放出 V 焦耳。</span></div>
         <ol>
           <li>功率是<strong>定義</strong>：每秒的能量（或作功）。<span class="eq"><strong>P = W ÷ t</strong>，1 W = 1 J/s，所以 <strong>W = P × t</strong></span></li>
           <li>由電壓的定義（1-5），電荷 Q 通過電壓 V 的能量是：<span class="eq">W = Q × V</span></li>
@@ -606,6 +613,7 @@ html { scroll-behavior: smooth; }
       <p class="formula"><span class="fseg">η = Pout ÷ Pin × 100%</span>　　<span class="fseg">ηT = η1 × η2 × …</span></p>
       <details class="proof"><summary>證明：η<sub>T</sub> = η<sub>1</sub> × η<sub>2</sub> × …</summary>
         <svg class="pcir" viewBox="0 0 400 150" role="img" aria-label="兩級串接：第一級輸出是第二級輸入"><rect class="bx" x="80" y="45" width="80" height="44" rx="8"/><text x="120" y="72" text-anchor="middle">η<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"> </tspan></text><rect class="bx" x="240" y="45" width="80" height="44" rx="8"/><text x="280" y="72" text-anchor="middle">η<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"> </tspan></text><path class="w" d="M20 67 L80 67"/><path class="w" d="M160 67 L240 67"/><path class="w" d="M320 67 L380 67"/><path class="cu" d="M61 67 L50 62 L50 72 Z"/><path class="cu" d="M211 67 L200 62 L200 72 Z"/><path class="cu" d="M361 67 L350 62 L350 72 Z"/><text x="45" y="58" text-anchor="middle">P<tspan dy="4" font-size="10">in</tspan><tspan dy="-4"> </tspan></text><text x="200" y="58" text-anchor="middle">η₁P<tspan dy="4" font-size="10">in</tspan><tspan dy="-4"> </tspan></text><text x="355" y="58" text-anchor="middle">η₂η₁P<tspan dy="4" font-size="10">in</tspan><tspan dy="-4"> </tspan></text><path class="cu" d="M120 111 L115 100 L125 100 Z"/><path class="cu" d="M280 111 L275 100 L285 100 Z"/><text x="120" y="128" text-anchor="middle" class="sm">損失</text><text x="280" y="128" text-anchor="middle" class="sm">損失</text></svg>
+        <div class="pplay"><button type="button" class="btn" id="pf7" aria-pressed="false">▶ 播放證明動畫</button><span class="pnote">每經過一級就有一部分變成損失，往下一級的功率愈來愈小。</span></div>
         <ol>
           <li>效率是<strong>定義</strong>：輸出佔輸入的比例。<span class="eq"><strong>η = <span class="mfr"><span>P<sub>out</sub></span><span>P<sub>in</sub></span></span> × 100%</strong></span></li>
           <li>由能量守恆，輸入 = 輸出 + 損失。損失不會是負的，所以輸出不會大於輸入，η ≤ 1，實際機器一定有損失，η &lt; 1。</li>
@@ -673,6 +681,10 @@ html { scroll-behavior: smooth; }
 .proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
 .proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
 .proof .pcir { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 0 12px; }
+.pplay { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 14px; }
+.pplay .btn { margin-top: 0; }
+.pnote { flex: 1 1 240px; font-size: .88rem; line-height: 1.6; color: var(--muted); }
+.pcir [data-h] { visibility: hidden; }
 .pcir .w { stroke: var(--muted); stroke-width: 2; fill: none; }
 .pcir .r { fill: var(--surface); stroke: var(--fg); stroke-width: 1.6; }
 .pcir .s { fill: var(--surface); stroke: var(--amber); stroke-width: 2; }
@@ -1742,5 +1754,84 @@ K(172, d => { const u = go(d, 1, 0, 1); BR(d, 20, '電鍋', 132, '4.8 度', 'bad
 })();
 </script>
 <!-- 統測題解答動畫 -->
+<!-- 證明圖動畫 -->
+<script>
+(() => {
+'use strict';
+// 證明圖動畫：按播放才加上動畫圖層，停止就移除，圖恢復原狀
+const PF = [[[[{"k":"f","p":"230 78 230 56","i":0.5,"c":"bad","r":2.4,"s":1},{"k":"f","p":"230 104 230 128","i":0.5,"c":"ok","r":2.4,"s":1}],4]],[[[{"k":"h","e":[2]},{"k":"c","e":[1],"a":[0,0],"b":[220,0]},{"k":"c","e":[3,4,5],"a":[0,0],"b":[216,0]},{"k":"g","p":[95,132,315,132],"c":"amber","w":4}],4]],[[[{"k":"h","e":[8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]},{"k":"e","p":[298,42,112,42],"n":4},{"k":"f","p":"110 42 60 42 60 140 340 140 340 42 300 42","i":0.6,"c":"blue","r":2.4,"s":1}],4]],[[[{"k":"f","p":"60 150 60 40 340 40 340 150 60 150","i":1,"c":"amber"}],4]],[[[{"k":"f","p":"70 135 70 40 290 40 290 135 70 135","i":1,"c":"amber"}],4]],[[[{"k":"c","e":[4,5,6,7,8,9,10,11],"a":[-180,0],"b":[0,0],"min":90},{"k":"c","e":[2],"a":[-180,0],"b":[0,0]},{"k":"g","p":[90,135,264,135],"c":"bad","w":4}],4]],[[[{"k":"f","p":"110 150 110 40 290 40 290 150 110 150","i":1,"c":"amber"},{"k":"w","x":290,"y":95,"r":26,"o":0.4}],4]],[[[{"k":"f","p":"20 67 80 67","i":1.5,"c":"amber","o":1},{"k":"f","p":"160 67 240 67","i":1.1,"c":"amber","o":1},{"k":"f","p":"320 67 380 67","i":0.8,"c":"amber","o":1},{"k":"f","p":"120 90 120 114","i":0.4,"c":"bad","r":2.4,"s":1},{"k":"f","p":"280 90 280 114","i":0.3,"c":"bad","r":2.4,"s":1}],4]]];
+const NS = 'http://www.w3.org/2000/svg', V = 40, GAP = 26, AC = 3, AMP = 26;
+const el = (p, n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.append(e); return e; };
+const col = c => 'var(--' + c + ')', ease = u => u * u * (3 - 2 * u);
+function build(svg, items, T) {
+  const top = document.createElementNS(NS, 'g'), back = document.createElementNS(NS, 'g'), kids = [...svg.children], hid = [], run = [];
+  const pad = [...svg.querySelectorAll('text')].map(t => t.getBBox()).filter(b => b.width).map(b => [b.x - 3, b.y + 1, b.x + b.width + 3, b.y + b.height - 1]);
+  svg.querySelectorAll('circle').forEach(c => { const r = +c.getAttribute('r'); if (r >= 12 && r <= 20) { const x = +c.getAttribute('cx'), y = +c.getAttribute('cy'); pad.push([x - r - 2, y - r - 2, x + r + 2, y + r + 2]); } });
+  const hide = i => { kids[i].setAttribute('data-h', ''); hid.push(kids[i]); };
+  svg.prepend(back); svg.append(top);
+  const label = (x, y, s, c) => { const m = s.split('_'), e = el(top, 'text', { x, y, 'text-anchor': 'middle', style: `fill:${col(c)};font-size:12px` }); e.textContent = m[0]; if (m[1]) { const q = m[1].match(/^(\w)(.*)$/), t = el(e, 'tspan', { dy: 3, 'font-size': 9 }); t.textContent = q[1]; if (q[2]) el(e, 'tspan', { dy: -3 }).textContent = q[2]; } return e; };
+  const hold = (t, T, o) => { const u = (t % T) / T; return o.nohold ? u : o.pp ? (1 - Math.cos(2 * Math.PI * u)) / 2 : Math.min(1, u * 1.2); };
+  const win = (o, t) => !o.w || !Array.isArray(o.w) || ((t % T) / T >= o.w[0] && (t % T) / T < o.w[1]);
+  items.forEach(o => {
+    const K = o.k, TT = o.T || T;
+    if (K === 'h') return o.e.forEach(hide);
+    if (K === 'l') return void el(top, 'path', { d: `M${o.p[0]} ${o.p[1]}L${o.p[2]} ${o.p[3]}`, style: `stroke:${col(o.c)};stroke-width:${o.w};fill:none` });
+    if ('fxua'.includes(K)) { // 電流點
+      const d = o.p[0] === 'M' ? o.p : 'M' + o.p.split(' ').map((v, i) => (i % 2 ? v : (i ? 'L' : '') + v)).join(' ');
+      const P = el(top, 'path', { d, style: 'fill:none;stroke:none' }), L = P.getTotalLength(), n = Math.max(1, Math.round(L / GAP)), g = L / n;
+      const z = pad.concat((o.z || []).map(q => [q[0] - 9, q[1] - 9, q[0] + 9, q[1] + 9])), D = [];
+      const N = 160, X = Array.from({ length: N + 1 }, (_, i) => { const p = P.getPointAtLength(L * i / N); return [p.x, p.y]; });
+      const at = s => { const v = s / L * N, i = Math.min(N - 1, Math.floor(v)), q = v - i; return d.includes('C') || d.includes('A') ? [X[i][0] + (X[i + 1][0] - X[i][0]) * q, X[i][1] + (X[i + 1][1] - X[i][1]) * q] : (p => [p.x, p.y])(P.getPointAtLength(s)); };
+      for (let i = 0; i < n; i++) D.push(el(top, 'circle', { r: o.r || 3.2, style: `fill:${col(o.c)};stroke:var(--surface);stroke-width:.6` }));
+      return void run.push(t => {
+        const w = t % T, on = win(o, t); let s, op = 1;
+        if (K === 'f') s = V * o.i * t;
+        else if (K === 'a') s = -AMP * o.i * Math.cos(2 * Math.PI * t / AC + o.h * Math.PI / 180);
+        else { const k = T / 6; s = K === 'x' ? V * (o.a * w + o.b * k * (1 - Math.exp(-w / k))) : V * o.i * w * w / (2 * T) * 1.6; op = Math.max(0, Math.min(1, w / .2, (T - w) / .25)); }
+        D.forEach((c, i) => { const [x, y] = at((((i + .5) * g + s) % L + L) % L), k = on && !z.some(b => x > b[0] && x < b[2] && y > b[1] && y < b[3]); c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); c.style.opacity = k ? op : 0; });
+      });
+    }
+    if (K === 'm') { const q = o.p.split(' ').map(Number), c = el(top, 'circle', { r: 4, style: `fill:${col(o.c)}` }); return void run.push(t => { const u = ease(hold(t % 2, 2, o)); c.setAttribute('cx', q[0] + (q[2] - q[0]) * u); c.setAttribute('cy', q[1] + (q[3] - q[1]) * u); }); }
+    if (K === 'c') { // 移動原圖零件
+      const C = o.e.map(i => { const c = kids[i].cloneNode(true); hide(i); top.append(c); return [c, +c.getAttribute('cx')]; });
+      return void run.push(t => { const u = hold(t, TT, o), x = o.a[0] + (o.b[0] - o.a[0]) * u, y = o.a[1] + (o.b[1] - o.a[1]) * u; C.forEach(([c, cx]) => { c.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); if (o.min) c.style.opacity = cx + x < o.min ? 0 : 1; }); });
+    }
+    if (K === 'e') { // 電子
+      const [x1, y1, x2] = o.p, g = (x1 - x2) / o.n, E = Array.from({ length: o.n }, () => { const e = el(top, 'g', {}); el(e, 'circle', { r: 9, style: 'fill:var(--surface);stroke:var(--blue);stroke-width:1.6' }); const s = el(e, 'text', { y: 4, 'text-anchor': 'middle', style: 'fill:var(--blue)' }); s.textContent = '−'; return e; });
+      return void run.push(t => E.forEach((e, i) => { const L = x1 - x2, s = (i * g + 24 * t) % L; e.setAttribute('transform', `translate(${(x1 - s).toFixed(1)} ${y1})`); e.style.opacity = Math.min(1, Math.max(0, (Math.min(s, L - s) - 6) / 8)); }));
+    }
+    if (K === 'g') { const [a, b, c, d] = o.p, e = el(top, 'path', { style: `stroke:${col(o.c)};stroke-width:${o.w};fill:none;opacity:.75` }); return void run.push(t => { let u = hold(t, TT, o); if (o.w2) u = Math.max(0, Math.min(1, ((t % T) / T - o.w2[0]) / (o.w2[1] - o.w2[0]))); if (o.cos) u = (1 - Math.cos(Math.PI * u)) / 2; e.setAttribute('d', `M${a} ${b}L${(a + (c - a) * u).toFixed(1)} ${(b + (d - b) * u).toFixed(1)}`); }); }
+    if (K === 'q') { const [x, y, w, h] = o.p, e = el(top, 'rect', { x, y, height: h, style: `fill:${col(o.c)};opacity:.22` }); return void run.push(t => e.setAttribute('width', (w * hold(t, TT, o)).toFixed(1))); }
+    if (K === 'p') { // 沿曲線走的點與輔助線
+      const P = o.P, S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + (o.byx ? Math.abs(P[i][0] - P[i - 1][0]) : 1)); const L = S[P.length - 1];
+      const A = o.fill && el(top, 'path', { style: `fill:${col(o.c)};opacity:.3` }), G = el(top, 'path', { style: `stroke:${col(o.c)};stroke-width:1.6;fill:none;stroke-dasharray:4 3` }), O = o.o && el(top, 'path', { style: `stroke:${col(o.c)};stroke-width:2;fill:none` });
+      const c = el(top, 'circle', { r: 4.5, style: `fill:${col(o.c)};stroke:var(--surface);stroke-width:1` }), k = o.tk && el(top, 'circle', { r: 4.5, style: `fill:${col(o.c)};stroke:var(--surface);stroke-width:1` });
+      return void run.push(t => {
+        const s = hold(t, TT, o) * L; let i = 1; while (i < P.length - 1 && S[i] < s) i++;
+        const q = S[i] === S[i - 1] ? 1 : Math.min(1, (s - S[i - 1]) / (S[i] - S[i - 1])), x = P[i - 1][0] + (P[i][0] - P[i - 1][0]) * q, y = P[i - 1][1] + (P[i][1] - P[i - 1][1]) * q, X = x.toFixed(1), Y = y.toFixed(1);
+        c.setAttribute('cx', X); c.setAttribute('cy', Y); if (k) { k.setAttribute('cx', X); k.setAttribute('cy', o.tk); }
+        if (!o.ng) G.setAttribute('d', 'M' + X + ' ' + Y + (o.by !== undefined ? 'V' + o.by : '') + (o.lx !== undefined ? 'M' + X + ' ' + Y + 'H' + o.lx : ''));
+        if (O) O.setAttribute('d', `M${o.o[0]} ${o.o[1]}L${X} ${Y}`);
+        if (A) A.setAttribute('d', `M${P[0][0]} ${o.by}L` + P.slice(0, i).map(v => v[0] + ' ' + v[1]).join('L') + `L${X} ${Y}V${o.by}Z`);
+      });
+    }
+    if (K === 's') { const c = el(top, 'rect', { rx: 6, style: 'fill:none;stroke-width:2.6' }), n = o.L.length; return void run.push(t => { const q = o.L[Math.floor(t / 1.1) % n]; c.setAttribute('x', q[0] - q[2]); c.setAttribute('y', q[1] - q[3]); c.setAttribute('width', 2 * q[2]); c.setAttribute('height', 2 * q[3]); c.setAttribute('rx', q[2] === q[3] ? q[2] : 6); c.style.stroke = col(q[4]); c.style.opacity = (Math.sqrt(Math.max(0, Math.sin(Math.PI * ((t / 1.1) % 1)))) * .9).toFixed(2); }); }
+    if (K === 'w') { const c = el(back, 'circle', { cx: o.x, cy: o.y, r: o.r, style: 'fill:var(--amber)' }); return void run.push(t => { c.style.opacity = o.o * (o.ac ? Math.sin(2 * Math.PI * t / AC) ** 2 : .85 + .15 * Math.sin(5 * t)); }); }
+    if (K === 'r') { const c = el(top, 'circle', { cx: o.x, cy: o.y, style: `fill:none;stroke:${col(o.c)};stroke-width:2` }); return void run.push(t => { const u = (t / 1.4) % 1; c.setAttribute('r', (o.r * (.45 + .55 * u)).toFixed(1)); c.style.opacity = 1 - u; }); }
+    if (K === 't') { const e = label(o.x, o.y, o.t, o.c); return void run.push(t => { e.style.opacity = win(o, t) ? 1 : 0; }); }
+    if (K === 'o') { const g = el(top, 'g', {}); o.e.forEach(i => { g.append(kids[i].cloneNode(true)); hide(i); }); return void run.push(t => g.setAttribute('transform', `rotate(${((t % T) / T * 360 * o.n).toFixed(1)} ${o.x} ${o.y})`)); }
+    if (K === 'b') return o.L.forEach(([x, A, h, s, c]) => { el(top, 'path', { d: `M${x - 13} ${o.y}H${x + 13}`, style: 'stroke:var(--muted);stroke-width:1.2' }); label(x, o.y + 37, s, c); const r = el(top, 'rect', { x: x - 7, width: 14, style: `fill:${col(c)}` }); run.push(t => { const v = A * Math.sin(2 * Math.PI * t / AC + h * Math.PI / 180); r.setAttribute('y', (o.y - Math.max(0, v)).toFixed(1)); r.setAttribute('height', Math.abs(v).toFixed(1)); }); });
+  });
+  return { draw: t => run.forEach(f => f(t)), end() { top.remove(); back.remove(); hid.forEach(e => e.removeAttribute('data-h')); } };
+}
+PF.forEach((F, i) => {
+  const b = document.getElementById('pf' + i), box = b.closest('details'), svgs = box.querySelectorAll('svg.pcir'); let A = null, last = 0, t = 0;
+  const step = now => { if (!A) return; if (last) t += Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; A.forEach(a => a.draw(t)); requestAnimationFrame(step); };
+  const stop = () => { if (!A) return; A.forEach(a => a.end()); A = null; b.setAttribute('aria-pressed', 'false'); b.textContent = '▶ 播放證明動畫'; };
+  b.onclick = () => { if (A) return stop(); t = last = 0; A = F.map(([s, T], j) => build(svgs[j], s, T)); b.setAttribute('aria-pressed', 'true'); b.textContent = '■ 停止'; requestAnimationFrame(step); };
+  box.addEventListener('toggle', () => { if (!box.open) stop(); });
+});
+})();
+</script>
 </body>
 </html>

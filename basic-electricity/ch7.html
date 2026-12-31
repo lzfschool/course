@@ -168,6 +168,10 @@ table.sym td.s { font-family: var(--font-num); font-size: 19px; font-weight: 700
 .proof ol { margin: 0 0 14px; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }
 .proof .eq { display: block; margin-top: 4px; color: var(--fg); font-family: var(--font-num); line-height: 1.9; }
 .proof .pcir { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 0 12px; }
+.pplay { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 14px; }
+.pplay .btn { margin-top: 0; }
+.pnote { flex: 1 1 240px; font-size: .88rem; line-height: 1.6; color: var(--muted); }
+.pcir [data-h] { visibility: hidden; }
 .pcir .w { stroke: var(--muted); stroke-width: 2; fill: none; }
 .pcir .r { fill: var(--surface); stroke: var(--fg); stroke-width: 1.6; }
 .pcir .s { fill: var(--surface); stroke: var(--amber); stroke-width: 2; }
@@ -325,6 +329,7 @@ document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('b
         <div class="formula">τ = R × C ｜ 充電：vC = E(1 − e<sup>−t/τ</sup>) ｜ 放電：vC = E·e<sup>−t/τ</sup></div>
         <details class="proof"><summary>證明：充電 v<sub>C</sub> = E(1 − e<sup>−t/τ</sup>)，τ = RC</summary>
         <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="RC 充電電路：E、開關、R、C 串聯"><path class="w" d="M60 40 L100 40"/><path class="w" d="M150 40 L340 40 L340 150 L60 150 L60 40"/><rect class="bg" x="100" y="24" width="50" height="20"/><circle class="t" cx="103" cy="40" r="3"/><circle class="t" cx="147" cy="40" r="3"/><path class="co" d="M105 39 L146 27"/><text x="125.0" y="22" text-anchor="middle" class="sm">S</text><circle class="s" cx="60" cy="95" r="15"/><text class="pm" x="60" y="92" text-anchor="middle">+</text><text class="pm" x="60" y="106" text-anchor="middle">−</text><text x="39" y="100" text-anchor="end">E</text><rect class="r" x="208" y="32" width="44" height="16" rx="2"/><text x="230" y="23" text-anchor="middle">R</text><rect class="bg" x="328" y="90" width="24" height="10"/><path class="c" d="M328 91 L352 91 M328 99 L352 99"/><text x="358" y="100" text-anchor="start">C</text><text x="230" y="68" text-anchor="middle" class="sm">v<tspan dy="4" font-size="10">R</tspan><tspan dy="-4"> </tspan></text><text x="326" y="100" text-anchor="end" class="sm">v<tspan dy="4" font-size="10">C</tspan><tspan dy="-4"> </tspan></text><path class="cu" d="M301 40 L290 35 L290 45 Z"/><text x="295" y="30" text-anchor="middle" class="cut">i</text><text x="200" y="172" text-anchor="middle" class="sm">開關閉合後 E、R、C 串聯：E = v<tspan dy="4" font-size="10">R</tspan><tspan dy="-4"> + v</tspan><tspan dy="4" font-size="10">C</tspan><tspan dy="-4"> </tspan></text></svg>
+        <div class="pplay"><button type="button" class="btn" id="pf0" aria-pressed="false">▶ 播放證明動畫</button><span class="pnote">開關閉合後電流最大，隨著電容充電愈來愈慢，最後停止。</span></div>
           <ol>
             <li>充電迴路只有 E、R、C 串聯，由 KVL 得：<span class="eq">E = v<sub>R</sub> + v<sub>C</sub>，其中 v<sub>R</sub> = i × R</span></li>
             <li>在很短的時間 Δt 內，流入電容的電荷是 ΔQ = i × Δt。由 Q = Cv<sub>C</sub>，電容電壓上升：<span class="eq">Δv<sub>C</sub> = <span class="mfr"><span>i × Δt</span><span>C</span></span> = <span class="mfr"><span>v<sub>R</sub> × Δt</span><span>R × C</span></span></span></li>
@@ -340,6 +345,7 @@ document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('b
         </details>
         <details class="proof"><summary>證明：放電 v<sub>C</sub> = E·e<sup>−t/τ</sup></summary>
         <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="RC 放電電路：C 與 R 形成迴路"><path class="w" d="M120 40 L280 40 L280 150 L120 150 L120 40"/><rect class="bg" x="108" y="90" width="24" height="10"/><path class="c" d="M108 91 L132 91 M108 99 L132 99"/><text x="102" y="100" text-anchor="end">C</text><text x="140" y="89" text-anchor="middle" class="pm">+</text><text x="140" y="109" text-anchor="middle" class="pm">−</text><rect class="r" x="272" y="75" width="16" height="40" rx="2"/><text x="294" y="100" text-anchor="start">R</text><path class="cu" d="M206 40 L195 35 L195 45 Z"/><text x="200" y="30" text-anchor="middle" class="cut">i</text><text x="200" y="172" text-anchor="middle" class="sm">只剩 R 與 C：R 的電壓就是 v<tspan dy="4" font-size="10">C</tspan><tspan dy="-4"> </tspan></text></svg>
+        <div class="pplay"><button type="button" class="btn" id="pf1" aria-pressed="false">▶ 播放證明動畫</button><span class="pnote">電容放電：開始電流最大，之後愈來愈小。</span></div>
           <ol>
             <li>電容已充到 E，開關切到放電後，迴路裡只剩 R 與 C，電阻兩端的電壓就是電容電壓：<span class="eq">放電電流大小 i = <span class="mfr"><span>v<sub>C</sub></span><span>R</span></span></span></li>
             <li>在 Δt 內流出的電荷是 i × Δt，電容電壓因此下降：<span class="eq">Δv<sub>C</sub> = −<span class="mfr"><span>i × Δt</span><span>C</span></span> = −v<sub>C</sub> × <span class="mfr"><span>Δt</span><span>RC</span></span> = −v<sub>C</sub> × <span class="mfr"><span>Δt</span><span>τ</span></span></span></li>
@@ -401,6 +407,7 @@ document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('b
         <div class="formula">τ = L ÷ R ｜ 儲能：iL = (E/R)(1 − e<sup>−t/τ</sup>) ｜ vL = E·e<sup>−t/τ</sup></div>
         <details class="proof"><summary>證明：儲能 v<sub>L</sub> = E·e<sup>−t/τ</sup>，i<sub>L</sub> = (E/R)(1 − e<sup>−t/τ</sup>)，τ = L/R</summary>
         <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="RL 儲能電路：E、開關、R、L 串聯"><path class="w" d="M60 40 L100 40"/><path class="w" d="M150 40 L340 40 L340 150 L60 150 L60 40"/><rect class="bg" x="100" y="24" width="50" height="20"/><circle class="t" cx="103" cy="40" r="3"/><circle class="t" cx="147" cy="40" r="3"/><path class="co" d="M105 39 L146 27"/><text x="125.0" y="22" text-anchor="middle" class="sm">S</text><circle class="s" cx="60" cy="95" r="15"/><text class="pm" x="60" y="92" text-anchor="middle">+</text><text class="pm" x="60" y="106" text-anchor="middle">−</text><text x="39" y="100" text-anchor="end">E</text><rect class="r" x="208" y="32" width="44" height="16" rx="2"/><text x="230" y="23" text-anchor="middle">R</text><rect class="bg" x="338" y="73" width="14" height="44"/><path class="co" d="M340 73 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11"/><text x="358" y="100" text-anchor="start">L</text><text x="230" y="68" text-anchor="middle" class="sm">v<tspan dy="4" font-size="10">R</tspan><tspan dy="-4"> </tspan></text><text x="326" y="100" text-anchor="end" class="sm">v<tspan dy="4" font-size="10">L</tspan><tspan dy="-4"> </tspan></text><path class="cu" d="M301 40 L290 35 L290 45 Z"/><text x="295" y="30" text-anchor="middle" class="cut">i<tspan dy="4" font-size="10">L</tspan><tspan dy="-4"> </tspan></text><text x="200" y="172" text-anchor="middle" class="sm">開關閉合後 E、R、L 串聯：E = v<tspan dy="4" font-size="10">R</tspan><tspan dy="-4"> + v</tspan><tspan dy="4" font-size="10">L</tspan><tspan dy="-4"> </tspan></text></svg>
+        <div class="pplay"><button type="button" class="btn" id="pf2" aria-pressed="false">▶ 播放證明動畫</button><span class="pnote">開關閉合後電流由 0 開始，愈來愈快，最後穩定在 E/R。</span></div>
           <ol>
             <li>儲能迴路只有 E、R、L 串聯，由 KVL 得：<span class="eq">E = v<sub>R</sub> + v<sub>L</sub>，其中 v<sub>R</sub> = i<sub>L</sub> × R</span></li>
             <li>由第 6 章的 v<sub>L</sub> = LΔi/Δt，電流在 Δt 內增加：<span class="eq">Δi<sub>L</sub> = <span class="mfr"><span>v<sub>L</sub> × Δt</span><span>L</span></span></span></li>
@@ -415,6 +422,7 @@ document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('b
         </details>
         <details class="proof"><summary>證明：釋能 i<sub>L</sub> = I₀·e<sup>−t/τ</sup></summary>
         <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="RL 釋能電路：L 與 R 形成迴路"><path class="w" d="M120 40 L280 40 L280 150 L120 150 L120 40"/><rect class="r" x="112" y="75" width="16" height="40" rx="2"/><text x="106" y="100" text-anchor="end">R</text><rect class="bg" x="278" y="73" width="14" height="44"/><path class="co" d="M280 73 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11"/><text x="298" y="100" text-anchor="start">L</text><text x="268" y="81" text-anchor="middle" class="pm">−</text><text x="268" y="125" text-anchor="middle" class="pm">+</text><path class="cu" d="M206 40 L195 35 L195 45 Z"/><text x="200" y="30" text-anchor="middle" class="cut">i<tspan dy="4" font-size="10">L</tspan><tspan dy="-4"> </tspan></text><text x="200" y="172" text-anchor="middle" class="sm">電感電流 I₀ 沿原方向繼續流，v<tspan dy="4" font-size="10">L</tspan><tspan dy="-4"> 極性反過來</tspan></text></svg>
+        <div class="pplay"><button type="button" class="btn" id="pf3" aria-pressed="false">▶ 播放證明動畫</button><span class="pnote">電感讓電流沿原方向繼續流，再逐漸減小到 0。</span></div>
           <ol>
             <li>電感已有電流 I₀，切離電源後迴路裡只剩 L 與 R，由 KVL 得：<span class="eq">v<sub>L</sub> + i<sub>L</sub> × R = 0，v<sub>L</sub> = −i<sub>L</sub> × R</span></li>
             <li>負號表示電感電壓的極性<strong>反過來</strong>，由電感繼續推動原方向的電流。</li>
@@ -476,6 +484,7 @@ document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('b
         <div class="formula"><span class="fseg">ETh = E·R₂/(R₁+R₂) ｜</span> <span class="fseg">RTh = (R₁ // R₂) + R₃</span></div>
         <details class="proof"><summary>證明：E<sub>Th</sub> = E·R₂/(R₁+R₂)，R<sub>Th</sub> = (R₁ // R₂) + R₃</summary>
         <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="E、R1、R2 分壓後經 R3 接電容或電感"><path class="w" d="M60 40 L340 40 L340 150 L60 150 L60 40"/><path class="w" d="M200 40 L200 150"/><circle class="s" cx="60" cy="95" r="15"/><text class="pm" x="60" y="92" text-anchor="middle">+</text><text class="pm" x="60" y="106" text-anchor="middle">−</text><text x="39" y="100" text-anchor="end">E</text><rect class="r" x="108" y="32" width="44" height="16" rx="2"/><text x="130" y="23" text-anchor="middle">R<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"> </tspan></text><rect class="r" x="192" y="75" width="16" height="40" rx="2"/><text x="214" y="100" text-anchor="start">R<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"> </tspan></text><rect class="r" x="248" y="32" width="44" height="16" rx="2"/><text x="270" y="23" text-anchor="middle">R<tspan dy="4" font-size="10">3</tspan><tspan dy="-4"> </tspan></text><rect class="bg" x="328" y="90" width="24" height="10"/><path class="c" d="M328 91 L352 91 M328 99 L352 99"/><text x="358" y="100" text-anchor="start">C</text><text x="358" y="116" text-anchor="start" class="sm">或 L</text><text x="324" y="100" text-anchor="end">v</text><circle class="dot" cx="200" cy="40" r="4"/><circle class="dot" cx="200" cy="150" r="4"/><text x="200" y="28" text-anchor="middle">A</text><path class="cu" d="M318 40 L307 35 L307 45 Z"/><text x="312" y="30" text-anchor="middle" class="cut">i</text><text x="200" y="172" text-anchor="middle" class="sm">從電容（或電感）兩端往左看，等效成 E<tspan dy="4" font-size="10">Th</tspan><tspan dy="-4"> 串聯 R</tspan><tspan dy="4" font-size="10">Th</tspan><tspan dy="-4"> </tspan></text></svg>
+        <div class="pplay"><button type="button" class="btn" id="pf4" aria-pressed="false">▶ 播放證明動畫</button><span class="pnote">充電時 R<sub>3</sub> 的電流漸減到 0，R<sub>2</sub> 的電流漸增；最後 E 的電流全部流過 R<sub>2</sub>。</span></div>
           <ol>
             <li>設 R₁、R₂、R₃ 的接點為 A，電壓是 V<sub>A</sub>，經 R₃ 流向電容（或電感）的電流是 i。</li>
             <li>在 A 點用 KCL，流入 = 流出：<span class="eq"><span class="mfr"><span>E − V<sub>A</sub></span><span>R₁</span></span> = <span class="mfr"><span>V<sub>A</sub></span><span>R₂</span></span> + i</span></li>
@@ -525,6 +534,7 @@ document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('b
         <div class="formula"><span class="fseg">t = 0⁺：C 短路、L 開路 ｜</span> <span class="fseg">t → ∞：C 開路、L 短路</span></div>
         <details class="proof"><summary>證明：t = 0⁺ 時 C 短路、L 開路</summary>
         <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="切換台電路：E、R1 後接 C，與 R2 串聯 L 的支路並聯"><path class="w" d="M60 40 L340 40"/><path class="w" d="M60 150 L340 150"/><path class="w" d="M60 40 L60 150"/><path class="w" d="M220 40 L220 150"/><path class="w" d="M340 40 L340 150"/><circle class="dot" cx="220" cy="40" r="4"/><circle class="dot" cx="220" cy="150" r="4"/><circle class="s" cx="60" cy="95" r="15"/><text class="pm" x="60" y="92" text-anchor="middle">+</text><text class="pm" x="60" y="106" text-anchor="middle">−</text><text x="39" y="100" text-anchor="end">E</text><rect class="r" x="108" y="32" width="44" height="16" rx="2"/><text x="130" y="23" text-anchor="middle">R<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"> </tspan></text><rect class="bg" x="208" y="90" width="24" height="10"/><path class="c" d="M208 91 L232 91 M208 99 L232 99"/><text x="238" y="100" text-anchor="start">C</text><rect class="r" x="332" y="48" width="16" height="40" rx="2"/><text x="354" y="73" text-anchor="start">R<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"> </tspan></text><rect class="bg" x="338" y="100" width="14" height="44"/><path class="co" d="M340 100 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11"/><text x="358" y="127" text-anchor="start">L</text><text x="200" y="172" text-anchor="middle" class="sm">t = 0⁺：C 視為短路、L 視為開路，電流只經 R₁ 與 C</text></svg>
+        <div class="pplay"><button type="button" class="btn" id="pf5" aria-pressed="false">▶ 播放證明動畫</button><span class="pnote">剛接通時電流全部走 C，R<sub>2</sub> 與 L 沒有電流。</span></div>
           <ol>
             <li>電容電壓的變化量，由流入的電荷決定：<span class="eq">Δv<sub>C</sub> = <span class="mfr"><span>i<sub>C</sub> × Δt</span><span>C</span></span></span></li>
             <li>電流被電阻限制，不會無限大。開關閉合的「瞬間」Δt → 0，所以 Δv<sub>C</sub> → 0，<strong>電容電壓不能突變</strong>。</li>
@@ -538,6 +548,7 @@ document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('b
         </details>
         <details class="proof"><summary>證明：t → ∞ 時 C 開路、L 短路</summary>
         <svg class="pcir" viewBox="0 0 400 185" role="img" aria-label="切換台電路：E、R1 後接 C，與 R2 串聯 L 的支路並聯"><path class="w" d="M60 40 L340 40"/><path class="w" d="M60 150 L340 150"/><path class="w" d="M60 40 L60 150"/><path class="w" d="M220 40 L220 150"/><path class="w" d="M340 40 L340 150"/><circle class="dot" cx="220" cy="40" r="4"/><circle class="dot" cx="220" cy="150" r="4"/><circle class="s" cx="60" cy="95" r="15"/><text class="pm" x="60" y="92" text-anchor="middle">+</text><text class="pm" x="60" y="106" text-anchor="middle">−</text><text x="39" y="100" text-anchor="end">E</text><rect class="r" x="108" y="32" width="44" height="16" rx="2"/><text x="130" y="23" text-anchor="middle">R<tspan dy="4" font-size="10">1</tspan><tspan dy="-4"> </tspan></text><rect class="bg" x="208" y="90" width="24" height="10"/><path class="c" d="M208 91 L232 91 M208 99 L232 99"/><text x="238" y="100" text-anchor="start">C</text><rect class="r" x="332" y="48" width="16" height="40" rx="2"/><text x="354" y="73" text-anchor="start">R<tspan dy="4" font-size="10">2</tspan><tspan dy="-4"> </tspan></text><rect class="bg" x="338" y="100" width="14" height="44"/><path class="co" d="M340 100 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11 a5.5 5.5 0 0 1 0 11"/><text x="358" y="127" text-anchor="start">L</text><text x="200" y="172" text-anchor="middle" class="sm">t → ∞：C 視為開路、L 視為短路，電流經 R₁ → R₂ → L</text></svg>
+        <div class="pplay"><button type="button" class="btn" id="pf6" aria-pressed="false">▶ 播放證明動畫</button><span class="pnote">穩態時 C 沒有電流，電流走 R<sub>1</sub> → R<sub>2</sub> → L。</span></div>
           <ol>
             <li>直流穩態的意思是電壓、電流都<strong>不再變化</strong>：<span class="eq">Δv<sub>C</sub> = 0，Δi<sub>L</sub> = 0</span></li>
             <li>代入電容電流：<span class="eq">i<sub>C</sub> = C × <span class="mfr"><span>Δv<sub>C</sub></span><span>Δt</span></span> = 0</span></li>
@@ -1738,5 +1749,84 @@ K(268, d => { const on = d.run ? 1 : 0; d.W([44, 34], [272, 34], [272, 134], [44
 })();
 </script>
 <!-- 統測題解答動畫 -->
+<!-- 證明圖動畫 -->
+<script>
+(() => {
+'use strict';
+// 證明圖動畫：按播放才加上動畫圖層，停止就移除，圖恢復原狀
+const PF = [[[[{"k":"h","e":[5]},{"k":"l","p":[106,40,144,40],"c":"fg","w":2.4},{"k":"x","p":"60 150 60 40 340 40 340 150 60 150","a":0,"b":1.6,"c":"amber","z":[[340,95]]}],4]],[[[{"k":"x","p":"120 150 120 40 280 40 280 150 120 150","a":0,"b":1.6,"c":"amber","z":[[120,95]]}],4]],[[[{"k":"h","e":[5]},{"k":"l","p":[106,40,144,40],"c":"fg","w":2.4},{"k":"x","p":"60 150 60 40 340 40 340 150 60 150","a":1.3,"b":-1.3,"c":"amber"}],4]],[[[{"k":"x","p":"120 150 120 40 280 40 280 150 120 150","a":0,"b":1.6,"c":"amber"}],4]],[[[{"k":"x","p":"200 150 60 150 60 40 200 40","a":1.2,"b":0.3,"c":"amber","z":[]},{"k":"x","p":"200 40 200 150","a":1.2,"b":-0.6,"c":"amber"},{"k":"x","p":"200 40 340 40 340 150 200 150","a":0,"b":0.9,"c":"amber","z":[[340,95]]}],4]],[[[{"k":"f","p":"60 150 60 40 220 40 220 150 60 150","i":1.5,"c":"amber"},{"k":"l","p":[220,86,220,104],"c":"bad","w":4},{"k":"t","x":286,"y":88,"t":"C 短路","c":"bad"},{"k":"t","x":286,"y":106,"t":"L 開路","c":"blue"}],4]],[[[{"k":"f","p":"60 150 60 40 340 40 340 150 60 150","i":0.5,"c":"amber"},{"k":"t","x":268,"y":70,"t":"C 開路","c":"bad"},{"k":"t","x":280,"y":126,"t":"L 短路","c":"blue"}],4]]];
+const NS = 'http://www.w3.org/2000/svg', V = 40, GAP = 26, AC = 3, AMP = 26;
+const el = (p, n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.append(e); return e; };
+const col = c => 'var(--' + c + ')', ease = u => u * u * (3 - 2 * u);
+function build(svg, items, T) {
+  const top = document.createElementNS(NS, 'g'), back = document.createElementNS(NS, 'g'), kids = [...svg.children], hid = [], run = [];
+  const pad = [...svg.querySelectorAll('text')].map(t => t.getBBox()).filter(b => b.width).map(b => [b.x - 3, b.y + 1, b.x + b.width + 3, b.y + b.height - 1]);
+  svg.querySelectorAll('circle').forEach(c => { const r = +c.getAttribute('r'); if (r >= 12 && r <= 20) { const x = +c.getAttribute('cx'), y = +c.getAttribute('cy'); pad.push([x - r - 2, y - r - 2, x + r + 2, y + r + 2]); } });
+  const hide = i => { kids[i].setAttribute('data-h', ''); hid.push(kids[i]); };
+  svg.prepend(back); svg.append(top);
+  const label = (x, y, s, c) => { const m = s.split('_'), e = el(top, 'text', { x, y, 'text-anchor': 'middle', style: `fill:${col(c)};font-size:12px` }); e.textContent = m[0]; if (m[1]) { const q = m[1].match(/^(\w)(.*)$/), t = el(e, 'tspan', { dy: 3, 'font-size': 9 }); t.textContent = q[1]; if (q[2]) el(e, 'tspan', { dy: -3 }).textContent = q[2]; } return e; };
+  const hold = (t, T, o) => { const u = (t % T) / T; return o.nohold ? u : o.pp ? (1 - Math.cos(2 * Math.PI * u)) / 2 : Math.min(1, u * 1.2); };
+  const win = (o, t) => !o.w || !Array.isArray(o.w) || ((t % T) / T >= o.w[0] && (t % T) / T < o.w[1]);
+  items.forEach(o => {
+    const K = o.k, TT = o.T || T;
+    if (K === 'h') return o.e.forEach(hide);
+    if (K === 'l') return void el(top, 'path', { d: `M${o.p[0]} ${o.p[1]}L${o.p[2]} ${o.p[3]}`, style: `stroke:${col(o.c)};stroke-width:${o.w};fill:none` });
+    if ('fxua'.includes(K)) { // 電流點
+      const d = o.p[0] === 'M' ? o.p : 'M' + o.p.split(' ').map((v, i) => (i % 2 ? v : (i ? 'L' : '') + v)).join(' ');
+      const P = el(top, 'path', { d, style: 'fill:none;stroke:none' }), L = P.getTotalLength(), n = Math.max(1, Math.round(L / GAP)), g = L / n;
+      const z = pad.concat((o.z || []).map(q => [q[0] - 9, q[1] - 9, q[0] + 9, q[1] + 9])), D = [];
+      const N = 160, X = Array.from({ length: N + 1 }, (_, i) => { const p = P.getPointAtLength(L * i / N); return [p.x, p.y]; });
+      const at = s => { const v = s / L * N, i = Math.min(N - 1, Math.floor(v)), q = v - i; return d.includes('C') || d.includes('A') ? [X[i][0] + (X[i + 1][0] - X[i][0]) * q, X[i][1] + (X[i + 1][1] - X[i][1]) * q] : (p => [p.x, p.y])(P.getPointAtLength(s)); };
+      for (let i = 0; i < n; i++) D.push(el(top, 'circle', { r: o.r || 3.2, style: `fill:${col(o.c)};stroke:var(--surface);stroke-width:.6` }));
+      return void run.push(t => {
+        const w = t % T, on = win(o, t); let s, op = 1;
+        if (K === 'f') s = V * o.i * t;
+        else if (K === 'a') s = -AMP * o.i * Math.cos(2 * Math.PI * t / AC + o.h * Math.PI / 180);
+        else { const k = T / 6; s = K === 'x' ? V * (o.a * w + o.b * k * (1 - Math.exp(-w / k))) : V * o.i * w * w / (2 * T) * 1.6; op = Math.max(0, Math.min(1, w / .2, (T - w) / .25)); }
+        D.forEach((c, i) => { const [x, y] = at((((i + .5) * g + s) % L + L) % L), k = on && !z.some(b => x > b[0] && x < b[2] && y > b[1] && y < b[3]); c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); c.style.opacity = k ? op : 0; });
+      });
+    }
+    if (K === 'm') { const q = o.p.split(' ').map(Number), c = el(top, 'circle', { r: 4, style: `fill:${col(o.c)}` }); return void run.push(t => { const u = ease(hold(t % 2, 2, o)); c.setAttribute('cx', q[0] + (q[2] - q[0]) * u); c.setAttribute('cy', q[1] + (q[3] - q[1]) * u); }); }
+    if (K === 'c') { // 移動原圖零件
+      const C = o.e.map(i => { const c = kids[i].cloneNode(true); hide(i); top.append(c); return [c, +c.getAttribute('cx')]; });
+      return void run.push(t => { const u = hold(t, TT, o), x = o.a[0] + (o.b[0] - o.a[0]) * u, y = o.a[1] + (o.b[1] - o.a[1]) * u; C.forEach(([c, cx]) => { c.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); if (o.min) c.style.opacity = cx + x < o.min ? 0 : 1; }); });
+    }
+    if (K === 'e') { // 電子
+      const [x1, y1, x2] = o.p, g = (x1 - x2) / o.n, E = Array.from({ length: o.n }, () => { const e = el(top, 'g', {}); el(e, 'circle', { r: 9, style: 'fill:var(--surface);stroke:var(--blue);stroke-width:1.6' }); const s = el(e, 'text', { y: 4, 'text-anchor': 'middle', style: 'fill:var(--blue)' }); s.textContent = '−'; return e; });
+      return void run.push(t => E.forEach((e, i) => { const L = x1 - x2, s = (i * g + 24 * t) % L; e.setAttribute('transform', `translate(${(x1 - s).toFixed(1)} ${y1})`); e.style.opacity = Math.min(1, Math.max(0, (Math.min(s, L - s) - 6) / 8)); }));
+    }
+    if (K === 'g') { const [a, b, c, d] = o.p, e = el(top, 'path', { style: `stroke:${col(o.c)};stroke-width:${o.w};fill:none;opacity:.75` }); return void run.push(t => { let u = hold(t, TT, o); if (o.w2) u = Math.max(0, Math.min(1, ((t % T) / T - o.w2[0]) / (o.w2[1] - o.w2[0]))); if (o.cos) u = (1 - Math.cos(Math.PI * u)) / 2; e.setAttribute('d', `M${a} ${b}L${(a + (c - a) * u).toFixed(1)} ${(b + (d - b) * u).toFixed(1)}`); }); }
+    if (K === 'q') { const [x, y, w, h] = o.p, e = el(top, 'rect', { x, y, height: h, style: `fill:${col(o.c)};opacity:.22` }); return void run.push(t => e.setAttribute('width', (w * hold(t, TT, o)).toFixed(1))); }
+    if (K === 'p') { // 沿曲線走的點與輔助線
+      const P = o.P, S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + (o.byx ? Math.abs(P[i][0] - P[i - 1][0]) : 1)); const L = S[P.length - 1];
+      const A = o.fill && el(top, 'path', { style: `fill:${col(o.c)};opacity:.3` }), G = el(top, 'path', { style: `stroke:${col(o.c)};stroke-width:1.6;fill:none;stroke-dasharray:4 3` }), O = o.o && el(top, 'path', { style: `stroke:${col(o.c)};stroke-width:2;fill:none` });
+      const c = el(top, 'circle', { r: 4.5, style: `fill:${col(o.c)};stroke:var(--surface);stroke-width:1` }), k = o.tk && el(top, 'circle', { r: 4.5, style: `fill:${col(o.c)};stroke:var(--surface);stroke-width:1` });
+      return void run.push(t => {
+        const s = hold(t, TT, o) * L; let i = 1; while (i < P.length - 1 && S[i] < s) i++;
+        const q = S[i] === S[i - 1] ? 1 : Math.min(1, (s - S[i - 1]) / (S[i] - S[i - 1])), x = P[i - 1][0] + (P[i][0] - P[i - 1][0]) * q, y = P[i - 1][1] + (P[i][1] - P[i - 1][1]) * q, X = x.toFixed(1), Y = y.toFixed(1);
+        c.setAttribute('cx', X); c.setAttribute('cy', Y); if (k) { k.setAttribute('cx', X); k.setAttribute('cy', o.tk); }
+        if (!o.ng) G.setAttribute('d', 'M' + X + ' ' + Y + (o.by !== undefined ? 'V' + o.by : '') + (o.lx !== undefined ? 'M' + X + ' ' + Y + 'H' + o.lx : ''));
+        if (O) O.setAttribute('d', `M${o.o[0]} ${o.o[1]}L${X} ${Y}`);
+        if (A) A.setAttribute('d', `M${P[0][0]} ${o.by}L` + P.slice(0, i).map(v => v[0] + ' ' + v[1]).join('L') + `L${X} ${Y}V${o.by}Z`);
+      });
+    }
+    if (K === 's') { const c = el(top, 'rect', { rx: 6, style: 'fill:none;stroke-width:2.6' }), n = o.L.length; return void run.push(t => { const q = o.L[Math.floor(t / 1.1) % n]; c.setAttribute('x', q[0] - q[2]); c.setAttribute('y', q[1] - q[3]); c.setAttribute('width', 2 * q[2]); c.setAttribute('height', 2 * q[3]); c.setAttribute('rx', q[2] === q[3] ? q[2] : 6); c.style.stroke = col(q[4]); c.style.opacity = (Math.sqrt(Math.max(0, Math.sin(Math.PI * ((t / 1.1) % 1)))) * .9).toFixed(2); }); }
+    if (K === 'w') { const c = el(back, 'circle', { cx: o.x, cy: o.y, r: o.r, style: 'fill:var(--amber)' }); return void run.push(t => { c.style.opacity = o.o * (o.ac ? Math.sin(2 * Math.PI * t / AC) ** 2 : .85 + .15 * Math.sin(5 * t)); }); }
+    if (K === 'r') { const c = el(top, 'circle', { cx: o.x, cy: o.y, style: `fill:none;stroke:${col(o.c)};stroke-width:2` }); return void run.push(t => { const u = (t / 1.4) % 1; c.setAttribute('r', (o.r * (.45 + .55 * u)).toFixed(1)); c.style.opacity = 1 - u; }); }
+    if (K === 't') { const e = label(o.x, o.y, o.t, o.c); return void run.push(t => { e.style.opacity = win(o, t) ? 1 : 0; }); }
+    if (K === 'o') { const g = el(top, 'g', {}); o.e.forEach(i => { g.append(kids[i].cloneNode(true)); hide(i); }); return void run.push(t => g.setAttribute('transform', `rotate(${((t % T) / T * 360 * o.n).toFixed(1)} ${o.x} ${o.y})`)); }
+    if (K === 'b') return o.L.forEach(([x, A, h, s, c]) => { el(top, 'path', { d: `M${x - 13} ${o.y}H${x + 13}`, style: 'stroke:var(--muted);stroke-width:1.2' }); label(x, o.y + 37, s, c); const r = el(top, 'rect', { x: x - 7, width: 14, style: `fill:${col(c)}` }); run.push(t => { const v = A * Math.sin(2 * Math.PI * t / AC + h * Math.PI / 180); r.setAttribute('y', (o.y - Math.max(0, v)).toFixed(1)); r.setAttribute('height', Math.abs(v).toFixed(1)); }); });
+  });
+  return { draw: t => run.forEach(f => f(t)), end() { top.remove(); back.remove(); hid.forEach(e => e.removeAttribute('data-h')); } };
+}
+PF.forEach((F, i) => {
+  const b = document.getElementById('pf' + i), box = b.closest('details'), svgs = box.querySelectorAll('svg.pcir'); let A = null, last = 0, t = 0;
+  const step = now => { if (!A) return; if (last) t += Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; A.forEach(a => a.draw(t)); requestAnimationFrame(step); };
+  const stop = () => { if (!A) return; A.forEach(a => a.end()); A = null; b.setAttribute('aria-pressed', 'false'); b.textContent = '▶ 播放證明動畫'; };
+  b.onclick = () => { if (A) return stop(); t = last = 0; A = F.map(([s, T], j) => build(svgs[j], s, T)); b.setAttribute('aria-pressed', 'true'); b.textContent = '■ 停止'; requestAnimationFrame(step); };
+  box.addEventListener('toggle', () => { if (!box.open) stop(); });
+});
+})();
+</script>
 </body>
 </html>
