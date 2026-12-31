@@ -803,7 +803,7 @@ function build(svg, items, T) {
         const e = el(G, 'g', {}), C = (r, s) => el(e, 'circle', { r, style: s });
         if (k === 'e') C(6, 'fill:var(--blue)'); else if (k === 'h') C(6, 'fill:var(--surface);stroke:var(--bad);stroke-width:2.2');
         else if (k === 'r') C(13, 'fill:none;stroke:var(--amber);stroke-width:3'); else if (k === 'd') C(6, 'fill:var(--bad);stroke:var(--surface);stroke-width:1.5');
-        else { el(e, 'rect', { x: -7, y: -7, width: 14, height: 14, rx: 2, style: 'fill:none;stroke:var(--muted);stroke-width:1.4' }); el(e, 'path', { d: 'M-4 0h8M0 -4v8', style: 'stroke:var(--muted);stroke-width:1.6' }); }
+        else { el(e, 'rect', { x: -7, y: -7, width: 14, height: 14, rx: 2, style: 'fill:none;stroke:var(--muted);stroke-width:1.4' }); el(e, 'path', { d: k === 'j' ? 'M-4 0h8' : 'M-4 0h8M0 -4v8', style: 'stroke:var(--muted);stroke-width:1.6' }); }
         const J = k === 'e' || k === 'h' ? 2 : 0;
         run.push(t => { const u = (t % T) / T; let j = 0; while (j < F.length - 1 && F[j + 1][0] <= u) j++; const a = F[j], b = F[Math.min(j + 1, F.length - 1)], q = b === a ? 0 : ease((u - a[0]) / (b[0] - a[0])), v = n => a[n] + (b[n] - a[n]) * q;
           e.setAttribute('transform', `translate(${(v(1) + J * Math.sin(2.1 * t + i * 1.7)).toFixed(1)} ${(v(2) + J * Math.cos(1.7 * t + i * 2.3)).toFixed(1)})`); e.style.opacity = v(3).toFixed(2); });
