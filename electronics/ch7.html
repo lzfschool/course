@@ -936,12 +936,17 @@ function build(svg, items, T) {
     if (K === 'k') { // 粒子：依時刻移動、出現、消失
       const nt = e => e.textContent.replace(/[\s\u200b]/g, ''), X = [...svg.querySelectorAll('text')], G = el(top, 'g', {});
       (o.hd || []).forEach(q => { const [s, n] = Array.isArray(q) ? q : [q, 0], e = X.filter(e => nt(e) === s)[n]; if (!e) throw Error('找不到標示 ' + s); hide(kids.indexOf(e)); });
-      if (o.hc) kids.forEach((e, i) => { const w = +e.getAttribute('width'); if (e.tagName === 'circle' || (e.tagName === 'rect' && w < 20) || (e.tagName === 'path' && e.getAttribute('d').includes('h8M'))) hide(i); });
-      o.L.forEach(([k, F], i) => {
+      if (o.hc) kids.forEach((e, i) => { const w = +e.getAttribute('width'); if (e.tagName === 'circle' || e.hasAttribute('data-z') || o.hc < 2 && ((e.tagName === 'rect' && w < 20) || (e.tagName === 'path' && e.getAttribute('d').includes('h8M')))) hide(i); });
+      o.L.forEach(([k, F, A, cc], i) => {
         const e = el(G, 'g', {}), C = (r, s) => el(e, 'circle', { r, style: s });
         if (k === 'e') C(6, 'fill:var(--blue)'); else if (k === 'h') C(6, 'fill:var(--surface);stroke:var(--bad);stroke-width:2.2');
         else if (k === 'r') C(13, 'fill:none;stroke:var(--amber);stroke-width:3'); else if (k === 'd') C(6, 'fill:var(--bad);stroke:var(--surface);stroke-width:1.5');
         else { el(e, 'rect', { x: -7, y: -7, width: 14, height: 14, rx: 2, style: 'fill:none;stroke:var(--muted);stroke-width:1.4' }); el(e, 'path', { d: k === 'j' ? 'M-4 0h8' : 'M-4 0h8M0 -4v8', style: 'stroke:var(--muted);stroke-width:1.6' }); }
+        if ('zpq'.includes(k)) { // 空乏區、淡入的線、電位階梯
+          e.replaceChildren(); const s = k === 'z' ? el(e, 'rect', { y: A[0], height: A[1], 'stroke-dasharray': '4 3', style: 'fill:var(--amber);fill-opacity:.2;stroke:var(--muted)' }) : k === 'p' ? el(e, 'path', { d: A, style: `fill:${col(cc)};stroke:${col(cc)};stroke-width:2` }) : el(e, 'path', { style: 'fill:none;stroke:var(--ok);stroke-width:2.6' });
+          return void run.push(t => { const u = (t % T) / T; let j = 0; while (j < F.length - 1 && F[j + 1][0] <= u) j++; const a = F[j], b = F[Math.min(j + 1, F.length - 1)], q = b === a ? 0 : ease((u - a[0]) / (b[0] - a[0])), v = n => a[n] + (b[n] - a[n]) * q, l = v(1), r = v(2), m = (l + r) / 2;
+            if (k === 'q') s.setAttribute('d', `M30 130H${l}C${m} 130 ${m} ${130 - v(3)} ${r} ${130 - v(3)}H450`); else { if (k === 'z') { s.setAttribute('x', l); s.setAttribute('width', r - l); } s.style.opacity = v(3); } });
+        }
         const J = k === 'e' || k === 'h' ? 2 : 0;
         run.push(t => { const u = (t % T) / T; let j = 0; while (j < F.length - 1 && F[j + 1][0] <= u) j++; const a = F[j], b = F[Math.min(j + 1, F.length - 1)], q = b === a ? 0 : ease((u - a[0]) / (b[0] - a[0])), v = n => a[n] + (b[n] - a[n]) * q;
           e.setAttribute('transform', `translate(${(v(1) + J * Math.sin(2.1 * t + i * 1.7)).toFixed(1)} ${(v(2) + J * Math.cos(1.7 * t + i * 2.3)).toFixed(1)})`); e.style.opacity = v(3).toFixed(2); });
